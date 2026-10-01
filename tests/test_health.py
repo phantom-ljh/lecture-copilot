@@ -2,7 +2,6 @@ from fastapi.testclient import TestClient
 
 from lecture_copilot.main import app
 
-
 client = TestClient(app)
 
 
