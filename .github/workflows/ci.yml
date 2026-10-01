@@ -25,6 +25,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
       - name: Install audio decoder
         run: sudo apt-get install -y ffmpeg
 

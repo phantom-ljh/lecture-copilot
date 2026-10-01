@@ -7,6 +7,7 @@
   <title>Lecture Copilot · 课程工作台</title>
   <link rel="stylesheet" href="/assets/workspace.css">
   <script src="/assets/workspace.js" defer></script>
+  <script src="/assets/live-captions.js" defer></script>
   <script src="/assets/recorder.js" defer></script>
 </head>
 <body>
@@ -23,14 +24,16 @@
     <section class="intro"><p class="eyebrow">先了解课程，再走进课堂</p><h1>把课件变成你的课程地图。</h1><p>上传讲义、幻灯片或笔记，整理章节、术语和缩写。每条结果都能追溯到原文。</p></section>
     <section class="panel saved-library" aria-label="已保存课程"><label for="saved-courses">已保存课程（最近 100 门）</label><select id="saved-courses"><option value="">选择课程…</option></select><button type="button" class="secondary" id="load-button" disabled>打开课程</button><button type="button" class="text-button" id="refresh-courses">刷新列表</button></section>
     <section class="panel audio-panel" aria-labelledby="audio-title">
-      <div class="results-heading"><div><p class="eyebrow">课堂音频 · 录音测试版</p><h2 id="audio-title">录下声音，准备转录。</h2><p>音频保留在当前页面，可回放和下载。刷新后清空。点击生成文字时，才上传到本地服务转录。</p></div><span id="audio-clock" class="audio-clock" aria-label="录音时长">00:00</span></div>
+      <div class="results-heading"><div><p class="eyebrow">课堂音频 · 录音测试版</p><h2 id="audio-title">录下声音，准备转录。</h2><p>音频保留在当前页面，可回放和下载。刷新后清空。默认点击生成文字后才上传。开启周期字幕后，录音期间会自动上传到本地服务，停止后自动生成完整转录。</p></div><span id="audio-clock" class="audio-clock" aria-label="录音时长">00:00</span></div>
       <p id="audio-course">未关联课程；也可以独立录音。</p>
+      <div class="transcription-controls"><label for="transcript-language">录音语言<select id="transcript-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label><label class="candidate-option"><input id="live-enabled" type="checkbox" disabled> 开启周期字幕（约每 8 秒，自动上传）</label></div>
+      <section id="live-output" aria-labelledby="live-title" hidden><h3 id="live-title">暂定字幕 · 可被后续结果替换</h3><p id="live-status" role="status" aria-live="polite"></p><p id="live-info"></p><pre id="live-text"></pre><div class="form-actions"><button id="live-cancel" type="button" class="text-button">停止字幕等待</button><button id="live-download" type="button" class="secondary" disabled>下载字幕原始历史</button></div><p class="results-footnote">周期识别累计音频，尚非低延迟流式 ASR。预览可能暂时遗漏或改写识别文字；以停止后的完整转录为核查版本，原始识别历史始终可查看。</p></section>
       <div class="form-actions"><button id="record-start" class="primary" type="button">开始录音</button><button id="record-stop" class="secondary" type="button" disabled>停止录音</button><button id="record-clear" class="text-button" type="button" disabled>清除录音</button></div>
       <p id="audio-status" class="audio-status" role="status" aria-live="polite">每段最多 5 分钟、16 MB。请在安静环境中测试麦克风。</p>
+      <p id="asr-status" role="status" aria-live="polite">正在检查转录服务…</p>
       <div id="audio-output" hidden><audio id="audio-player" controls preload="metadata" aria-label="录音回放"></audio><p id="audio-details"></p><div class="form-actions"><a id="audio-download" class="secondary">下载音频</a><button id="audio-metadata" type="button" class="secondary">下载录音信息</button></div>
-        <div class="transcription-controls"><label for="transcript-language">录音语言<select id="transcript-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label><button id="transcribe-button" type="button" class="primary" disabled>生成原始文字</button><button id="transcribe-cancel" type="button" class="text-button" hidden>取消等待</button></div>
-        <p id="asr-status" role="status" aria-live="polite">正在检查转录服务…</p>
-        <section id="transcript-output" aria-labelledby="transcript-title" hidden><h3 id="transcript-title">原始转录</h3><p id="transcript-info"></p><pre id="transcript-text"></pre><div id="transcript-segments"></div><button id="transcript-download" type="button" class="secondary">下载转录 JSON</button><p class="results-footnote">这是 ASR 的原始输出，可能有误识别。课程术语未自动修正文字；当前为整段转录，尚非实时字幕。</p></section>
+        <div class="transcription-controls"><button id="transcribe-button" type="button" class="primary" disabled>生成原始文字</button><button id="transcribe-cancel" type="button" class="text-button" hidden>取消等待</button></div>
+        <section id="transcript-output" aria-labelledby="transcript-title" hidden><h3 id="transcript-title">原始转录</h3><p id="transcript-info"></p><pre id="transcript-text"></pre><div id="transcript-segments"></div><button id="transcript-download" type="button" class="secondary">下载转录 JSON</button><p class="results-footnote">这是 ASR 的原始输出，可能有误识别。课程术语未自动修正文字；这是完整录音的整段转录；暂定字幕历史单独保留。</p></section>
       </div>
     </section>
     <div class="workspace-grid">

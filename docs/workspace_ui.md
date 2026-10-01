@@ -1,4 +1,4 @@
-# Local workspace — M4B
+# Local workspace — M4C
 
 Install `.[dev,smoke]`, start `uvicorn lecture_copilot.main:app --reload`, and open
 `http://127.0.0.1:8000/`. The same FastAPI application serves the workspace and APIs;
@@ -57,7 +57,7 @@ python -m playwright install chromium
 RUN_BROWSER_TESTS=1 python -m pytest tests/test_ui_browser.py -q
 ```
 
-The workspace is a local development interface. Original-file viewing, OCR and live audio/translation remain
+The workspace is a local development interface. Original-file viewing, OCR, low-latency streaming and translation remain
 future milestones. It has not been published or given a public access URL.
 
 See [saved-course storage and API details](course_storage.md).
@@ -74,8 +74,7 @@ results and current phrase hints. Version conflicts prompt reopening the course;
 late responses after cancellation are ignored.
 
 **查看当前识别短语** shows reviewed labels/expansions and headings. Original
-extraction phrases remain in the original result category and JSON pack. Audio
-recognition has not been connected. See [the retrieval contract](retrieval_contract.md).
+extraction phrases remain in the original result category and JSON pack. Course hints are not injected into audio recognition. See [the retrieval contract](retrieval_contract.md).
 
 ## Microphone capture
 
@@ -90,3 +89,10 @@ recording, displays raw text/timestamped segments and exports transcript JSON. E
 and cancelled waits preserve the page audio. Changing language clears previous text.
 This is batch transcription, with no automatic course-term correction or translation.
 See [the transcription contract](transcription_contract.md).
+
+Before starting, **开启周期字幕** opts into automatic audio uploads and provisional
+cumulative text while recording. Stopping triggers full-recording ASR, displayed
+separately from provisional text. Raw preview/final history can be downloaded.
+Cancelling captions leaves microphone recording active until stopped; failures
+preserve playback/download and manual retry. See [periodic captions](live_captions.md)
+for ordering, privacy and performance limits.
