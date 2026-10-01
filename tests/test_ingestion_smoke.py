@@ -131,3 +131,35 @@ def test_real_page_limit_rejects_without_silent_truncation(monkeypatch) -> None:
     body = response.json()
     assert body["parsed"] == []
     assert body["rejected"][0]["code"] == "parser_failed"
+
+
+def test_real_docx_upload_to_course_context() -> None:
+    output = BytesIO()
+    doc = Document()
+    doc.add_heading("Management Accounting", 0)
+    doc.add_paragraph("Depreciation: allocation of asset cost.\nCost Volume Profit (CVP)")
+    doc.save(output)
+    with TestClient(app) as client:
+        parsed = client.post(
+            "/api/v1/ingestion/parse",
+            files={
+                "files": ("synthetic-context.docx", output.getvalue()),
+            },
+        ).json()
+        assert not parsed["rejected"]
+        response = client.post(
+            "/api/v1/context/build",
+            json={
+                "course": {"name": "Accounting"},
+                "documents": parsed["parsed"],
+            },
+        )
+    assert response.status_code == 200
+    pack = response.json()
+    assert pack["topics"][0]["name"] == "Management Accounting"
+    assert pack["glossary"][0]["term"] == "Depreciation"
+    assert pack["acronyms"][0]["acronym"] == "CVP"
+    assert (
+        pack["glossary"][0]["evidence"][0]["source_document_id"]
+        == parsed["parsed"][0]["source"]["id"]
+    )
