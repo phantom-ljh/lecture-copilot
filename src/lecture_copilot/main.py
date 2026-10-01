@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from lecture_copilot.api.health import router as health_router
+from lecture_copilot.api.ingestion import router as ingestion_router
 from lecture_copilot.config import settings
 
 app = FastAPI(
@@ -10,3 +11,4 @@ app = FastAPI(
 )
 
 app.include_router(health_router, prefix=settings.api_prefix)
+app.include_router(ingestion_router, prefix=settings.api_prefix)
