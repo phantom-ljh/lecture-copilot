@@ -18,3 +18,11 @@ class DocumentParser(Protocol):
 
 class UnsupportedDocumentParserError(RuntimeError):
     pass
+
+
+class DocumentParsingError(RuntimeError):
+    """A parser failed; public messages must not contain uploaded document content."""
+
+
+class ParserDependencyError(DocumentParsingError):
+    """An optional parser dependency or model is unavailable."""

@@ -18,6 +18,11 @@ Milestone 0 establishes the engineering baseline only:
 
 No ASR model is coupled to the core package yet.
 
+Current development has reached M1B: upload inspection and a Docling parsing adapter
+with normalized document output. The adapter is verified against Docling's core
+document model; full-engine file conversion and a parse HTTP endpoint are pending.
+See [the ingestion contract](docs/ingestion_contract.md) for supported mappings and limitations.
+
 ## Planned milestones
 
 1. Course Context Builder v0.1

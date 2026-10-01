@@ -1,0 +1,143 @@
+from __future__ import annotations
+
+from importlib.metadata import PackageNotFoundError, version
+from io import BytesIO
+from typing import Any, BinaryIO
+
+from lecture_copilot.ingestion.models import (
+    BoundingBox,
+    ElementKind,
+    ParsedDocument,
+    ParsedElement,
+    SourceDocument,
+    SourceFormat,
+    SourceLocator,
+)
+from lecture_copilot.ingestion.parser import DocumentParsingError, ParserDependencyError
+
+LABEL_KINDS = {
+    "title": ElementKind.TITLE,
+    "section_header": ElementKind.HEADING,
+    "text": ElementKind.PARAGRAPH,
+    "paragraph": ElementKind.PARAGRAPH,
+    "list_item": ElementKind.LIST_ITEM,
+    "table": ElementKind.TABLE,
+    "formula": ElementKind.FORMULA,
+    "picture": ElementKind.IMAGE,
+    "caption": ElementKind.CAPTION,
+}
+
+
+def _value(value: Any) -> str:
+    return str(getattr(value, "value", value))
+
+
+def normalize_docling_document(
+    source: SourceDocument, document: Any, parser_version: str | None = None
+) -> ParsedDocument:
+    """Translate Docling's public document API without leaking it into domain models."""
+    elements: list[ParsedElement] = []
+    sections: list[tuple[int, str]] = []
+    scope_number: int | None = None
+    for item, _ in document.iterate_items():
+        if source.source_format in {SourceFormat.PPTX, SourceFormat.XLSX} and item.prov:
+            current_scope = item.prov[0].page_no
+            if current_scope != scope_number:
+                sections = []
+                scope_number = current_scope
+        label = _value(item.label)
+        kind = LABEL_KINDS.get(label, ElementKind.OTHER)
+        text = getattr(item, "text", "")
+        if kind is ElementKind.TABLE:
+            text = item.export_to_markdown(doc=document)
+        if kind is ElementKind.TITLE:
+            sections = [(0, text)]
+        elif kind is ElementKind.HEADING:
+            heading_level = getattr(item, "level", 1)
+            sections = [(level, name) for level, name in sections if level < heading_level]
+            sections.append((heading_level, text))
+
+        locators: list[SourceLocator] = []
+        for provenance in item.prov:
+            bbox = provenance.bbox
+            locator = SourceLocator(
+                section_path=[name for _, name in sections],
+                bounding_box=BoundingBox(
+                    left=min(bbox.l, bbox.r),
+                    top=min(bbox.t, bbox.b),
+                    right=max(bbox.l, bbox.r),
+                    bottom=max(bbox.t, bbox.b),
+                ),
+                coordinate_origin=_value(bbox.coord_origin),
+            )
+            if source.source_format is SourceFormat.PPTX:
+                locator.slide_number = provenance.page_no
+            else:
+                # For XLSX, Docling's page number is the worksheet ordinal.
+                # Do not manufacture worksheet names or A1 cell addresses.
+                locator.page_number = provenance.page_no
+            locators.append(locator)
+
+        metadata: dict[str, str | int | float | bool | None] = {
+            "docling_label": label,
+            "docling_ref": item.self_ref,
+            "has_provenance": bool(locators),
+        }
+        if source.source_format is SourceFormat.XLSX:
+            metadata["page_number_role"] = "worksheet_ordinal"
+        if kind is ElementKind.TABLE:
+            # Markdown alone loses merged-cell structure; retain the structured table.
+            metadata["table_data_json"] = item.data.model_dump_json()
+        elements.append(
+            ParsedElement(
+                source_document_id=source.id,
+                element_index=len(elements),
+                kind=kind,
+                text=text,
+                locator=locators[0]
+                if locators
+                else SourceLocator(section_path=[name for _, name in sections]),
+                additional_locators=locators[1:],
+                metadata=metadata,
+            )
+        )
+    return ParsedDocument(
+        source=source, elements=elements, parser_name="docling", parser_version=parser_version
+    )
+
+
+class DoclingDocumentParser:
+    """Lazy optional adapter. No dependency imports or model downloads at app startup."""
+
+    @property
+    def supported_formats(self) -> frozenset[SourceFormat]:
+        return frozenset(SourceFormat)
+
+    def parse(self, source: SourceDocument, stream: BinaryIO) -> ParsedDocument:
+        try:
+            from docling.datamodel.base_models import DocumentStream
+            from docling.document_converter import DocumentConverter
+        except ImportError as exc:
+            raise ParserDependencyError(
+                "Docling is unavailable; install lecture-copilot[ingestion]"
+            ) from exc
+
+        try:
+            stream.seek(0)
+            # Docling expects BytesIO; isolate it from the caller's upload stream.
+            document_stream = DocumentStream(name=source.filename, stream=BytesIO(stream.read()))
+            converter = DocumentConverter()
+            result = converter.convert(document_stream)
+            if _value(result.status) != "success":
+                raise DocumentParsingError("Docling did not complete document conversion")
+            try:
+                parser_version = version("docling")
+            except PackageNotFoundError:
+                parser_version = None
+            return normalize_docling_document(source, result.document, parser_version)
+        except DocumentParsingError:
+            raise
+        except Exception as exc:
+            raise DocumentParsingError("Docling could not parse this document") from exc
+        finally:
+            stream.seek(0)

@@ -6,6 +6,12 @@ Engineering skeleton, test baseline, project rules.
 ## M1 — Course Context Builder v0.1
 Upload and parse course files; retain file/page/slide provenance; expose structured output.
 
+- M1A complete: upload inspection, signatures, size limits, hash and provenance models.
+- M1B complete: lazy Docling adapter, element normalization, multi-location provenance,
+  structured tables and deterministic/core-contract tests.
+- Next: full-engine synthetic file smoke tests, then a parse API with resource limits
+  and per-file status. Exact XLSX sheet/cell mapping remains pending.
+
 ## M2 — Context extraction
 Topic map, glossary, acronyms, entities, formulas and course profile.
 
