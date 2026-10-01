@@ -60,6 +60,10 @@ See [the saved-course contract](docs/course_storage.md). See [the workspace guid
 M3A adds course-scoped lexical search and current reviewed phrase hints, exposed
 in the saved-course workspace. See [the retrieval contract](docs/retrieval_contract.md).
 M4A adds local microphone recording/playback/download and an offline transcript
-WER/CER scoring CLI. Audio stays in the page; ASR/translation are not connected yet.
+WER/CER scoring CLI. Audio stays in the page until explicit upload.
 See [the audio capture guide](docs/audio_capture.md).
+M4B connects explicit recording uploads to bounded FFmpeg normalization and a local
+faster-whisper adapter. It returns raw text/segments with source and model fingerprints.
+A real local-model smoke test passes; streaming/correction/translation are pending.
+See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.

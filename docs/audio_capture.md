@@ -7,13 +7,14 @@ metadata download and **清除录音**. Recording is independent of course prepa
 If a saved course is open when capture starts, its ID/name/version/fingerprint are
 snapshotted into the metadata; later edits or course switches do not relabel that
 recording. Unsaved courses are not associated. The microphone is requested only
-on an explicit start click. Audio never leaves the page in this milestone.
+on an explicit start click. Audio stays in the page until the M4B **生成原始文字** action explicitly uploads it
+to the local transcription service.
 
 `recorder.js` is separate from course UI logic. It uses getUserMedia plus
 MediaRecorder, choosing supported WebM/Opus, Ogg/Opus or MP4 audio and falling back
 to the browser's default. Download extensions follow the reported MIME type.
 This is encoded browser audio, not a promised 16 kHz PCM stream. Playback requires
-browser codec support; no resampling, VAD, ASR or translation is performed.
+browser codec support; no resampling, VAD, ASR or translation is performed during recording.
 
 State transitions: idle/error → requesting → recording → stopping → ready.
 Permission denial restores start controls; pending permission can be cancelled.
@@ -85,3 +86,5 @@ measurement, followed by consenting/public Indian-English benchmark samples.
 
 API references: [MediaRecorder stop event](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/stop_event),
 [final dataavailable chunks](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/dataavailable_event).
+
+M4B connects batch transcription separately; see [the transcription contract](transcription_contract.md).

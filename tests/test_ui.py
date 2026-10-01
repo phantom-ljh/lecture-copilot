@@ -24,6 +24,9 @@ def test_workspace_assets_security_and_current_config(monkeypatch) -> None:
         assert config["max_file_bytes"] == 7 * 1024 * 1024
         assert config["parse_url"] == f"{settings.api_prefix}/ingestion/parse"
         assert set(config) == {
+            "transcribe_url",
+            "asr_available",
+            "asr_timeout_seconds",
             "parse_url",
             "context_url",
             "courses_url",

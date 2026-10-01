@@ -1,3 +1,5 @@
+import importlib.util
+import shutil
 from pathlib import Path
 
 from fastapi import APIRouter
@@ -27,7 +29,17 @@ def workspace() -> FileResponse:
 
 @router.get("/ui/config")
 def workspace_config() -> dict:
+    model = settings.asr_model_path
+    asr_available = bool(
+        model
+        and all((model / name).is_file() for name in ("model.bin", "config.json", "tokenizer.json"))
+        and shutil.which("ffmpeg")
+        and importlib.util.find_spec("faster_whisper")
+    )
     return {
+        "transcribe_url": f"{settings.api_prefix}/audio/transcribe",
+        "asr_available": asr_available,
+        "asr_timeout_seconds": settings.asr_timeout_seconds,
         "parse_url": f"{settings.api_prefix}/ingestion/parse",
         "courses_url": f"{settings.api_prefix}/courses",
         "context_url": f"{settings.api_prefix}/context/build",

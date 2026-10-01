@@ -1,0 +1,59 @@
+from typing import Annotated, Literal
+from uuid import UUID
+
+import anyio
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+
+from lecture_copilot.api.courses import Repository, current_course, private_response
+from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, AudioError
+from lecture_copilot.asr.models import CourseBinding, TranscriptionResult
+from lecture_copilot.asr.service import IsolatedTranscriptionService
+from lecture_copilot.config import settings
+
+router = APIRouter(prefix="/audio", tags=["audio"], dependencies=[Depends(private_response)])
+limiter = anyio.CapacityLimiter(1)
+
+
+def get_transcription_service() -> IsolatedTranscriptionService:
+    return IsolatedTranscriptionService(settings.asr_model_path, settings.asr_timeout_seconds)
+
+
+@router.post("/transcribe", response_model=TranscriptionResult)
+async def transcribe_audio(
+    repository: Repository,
+    service: Annotated[IsolatedTranscriptionService, Depends(get_transcription_service)],
+    file: Annotated[UploadFile, File()],
+    language: Annotated[Literal["en", "zh", "auto"], Form()] = "en",
+    course_id: Annotated[UUID | None, Form()] = None,
+    course_version: Annotated[int | None, Form(ge=1)] = None,
+) -> TranscriptionResult:
+    binding = None
+    if (course_id is None) != (course_version is None):
+        raise HTTPException(422, "course ID and version must be supplied together")
+    if course_id is not None:
+        course = await anyio.to_thread.run_sync(
+            current_course, course_id, course_version, repository
+        )
+        binding = CourseBinding(
+            course_id=course_id,
+            course_version=course.version,
+            course_name=course.original_pack.course_name,
+            content_fingerprint=course.original_pack.content_fingerprint,
+        )
+    content = await file.read(16 * 1024 * 1024 + 1)
+    if len(content) > 16 * 1024 * 1024:
+        raise HTTPException(413, "audio exceeds 16 MiB")
+    try:
+        result = await anyio.to_thread.run_sync(
+            service.transcribe, file.filename or "", content, language, limiter=limiter
+        )
+        result.course = binding
+        return result
+    except AudioError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except ASRUnavailable as exc:
+        raise HTTPException(503, "local ASR model, package or FFmpeg is unavailable") from exc
+    except ASRTimeout as exc:
+        raise HTTPException(504, "audio decoding or ASR exceeded time limit") from exc
+    except ASRFailed as exc:
+        raise HTTPException(502, "ASR failed; original audio remains downloadable") from exc

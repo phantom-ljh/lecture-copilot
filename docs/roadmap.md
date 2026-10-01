@@ -41,8 +41,10 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
 
 - M4A complete: local microphone capture/playback/download, course snapshot metadata,
   bounded recording and device lifecycle handling, plus offline WER/CER scoring.
-- Next: audio decoding/resampling and a replaceable ASR adapter. VAD and live
-  transcription remain pending.
+- M4B complete: bounded audio decode/normalization, replaceable local faster-whisper
+  adapter, raw transcript API, explicit UI uploads, source/model fingerprints and
+  a successful real-model synthetic smoke test.
+- Live/incremental transcription remains pending.
 
 ## M5 — Indian-English ASR evaluation
 Evaluate multiple engines on public Indian-English data and real consenting samples; compare WER, terminology accuracy, latency and robustness.

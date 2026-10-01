@@ -1,4 +1,4 @@
-# Local workspace — M4A
+# Local workspace — M4B
 
 Install `.[dev,smoke]`, start `uvicorn lecture_copilot.main:app --reload`, and open
 `http://127.0.0.1:8000/`. The same FastAPI application serves the workspace and APIs;
@@ -84,3 +84,9 @@ permission, stop finalizes local audio, and download exports the file or descrip
 metadata. A saved course is snapshotted at capture start. Completed audio must be
 cleared before another recording. Refresh discards undownloaded audio. See
 [the audio capture guide](audio_capture.md) for limits and offline scoring.
+
+With the local ASR model configured, **生成原始文字** explicitly uploads the completed
+recording, displays raw text/timestamped segments and exports transcript JSON. Errors
+and cancelled waits preserve the page audio. Changing language clears previous text.
+This is batch transcription, with no automatic course-term correction or translation.
+See [the transcription contract](transcription_contract.md).
