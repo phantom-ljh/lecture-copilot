@@ -16,6 +16,9 @@ def test_workspace_assets_security_and_current_config(monkeypatch) -> None:
         assert response.headers["cache-control"] == "no-store"
         assert client.get("/assets/workspace.css").status_code == 200
         assert client.get("/assets/workspace.js").status_code == 200
+        assert client.get("/assets/recorder.js").status_code == 200
+        assert "media-src 'self' blob:" in response.headers["content-security-policy"]
+        assert "microphone=(self)" in response.headers["permissions-policy"]
         config = client.get("/ui/config").json()
         assert config["max_files"] == 2
         assert config["max_file_bytes"] == 7 * 1024 * 1024

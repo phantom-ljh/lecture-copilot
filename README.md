@@ -59,4 +59,7 @@ Glossary/acronym confirmations and edits retain original evidence and revision h
 See [the saved-course contract](docs/course_storage.md). See [the workspace guide](docs/workspace_ui.md).
 M3A adds course-scoped lexical search and current reviewed phrase hints, exposed
 in the saved-course workspace. See [the retrieval contract](docs/retrieval_contract.md).
+M4A adds local microphone recording/playback/download and an offline transcript
+WER/CER scoring CLI. Audio stays in the page; ASR/translation are not connected yet.
+See [the audio capture guide](docs/audio_capture.md).
 API documentation remains at `http://127.0.0.1:8000/docs`.

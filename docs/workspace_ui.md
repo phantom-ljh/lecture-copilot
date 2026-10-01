@@ -1,4 +1,4 @@
-# Local workspace — M3A
+# Local workspace — M4A
 
 Install `.[dev,smoke]`, start `uvicorn lecture_copilot.main:app --reload`, and open
 `http://127.0.0.1:8000/`. The same FastAPI application serves the workspace and APIs;
@@ -76,3 +76,11 @@ late responses after cancellation are ignored.
 **查看当前识别短语** shows reviewed labels/expansions and headings. Original
 extraction phrases remain in the original result category and JSON pack. Audio
 recognition has not been connected. See [the retrieval contract](retrieval_contract.md).
+
+## Microphone capture
+
+The recording panel works independently of course uploads. Start requests microphone
+permission, stop finalizes local audio, and download exports the file or descriptive
+metadata. A saved course is snapshotted at capture start. Completed audio must be
+cleared before another recording. Refresh discards undownloaded audio. See
+[the audio capture guide](audio_capture.md) for limits and offline scoring.

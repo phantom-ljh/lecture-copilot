@@ -39,6 +39,11 @@ ASR phrase index plus semantic retrieval index; context-pack versioning.
 ## M4 — Live audio + benchmark harness
 Microphone pipeline, VAD, recording stability, benchmark framework.
 
+- M4A complete: local microphone capture/playback/download, course snapshot metadata,
+  bounded recording and device lifecycle handling, plus offline WER/CER scoring.
+- Next: audio decoding/resampling and a replaceable ASR adapter. VAD and live
+  transcription remain pending.
+
 ## M5 — Indian-English ASR evaluation
 Evaluate multiple engines on public Indian-English data and real consenting samples; compare WER, terminology accuracy, latency and robustness.
 
