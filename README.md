@@ -26,7 +26,7 @@ layer, with explicit warnings; scanned documents require future OCR support.
 M2A adds `POST /api/v1/context/build`: a stateless rule-based builder that turns
 parsed documents into a source-linked heading map, glossary/acronym candidates,
 existing formula entries and ASR phrase hints. Candidates require review; semantic
-inference and storage are pending. See the
+inference is pending. See the
 [context contract](docs/context_contract.md) for inputs, evidence and limitations.
 See [the ingestion contract](docs/ingestion_contract.md) for supported mappings and limitations.
 
@@ -54,6 +54,7 @@ uvicorn lecture_copilot.main:app --reload
 For real parsing and generated-format tests, install `.[dev,smoke]` instead.
 Open `http://127.0.0.1:8000/` for the local course workspace: upload files, build
 context, search candidates, inspect original quotes and export JSON. Results are
-held only in page memory and cleared on refresh. Course storage and candidate
-editing are pending. See [the workspace guide](docs/workspace_ui.md).
+saved explicitly to local SQLite storage and can be reopened after refresh.
+Glossary/acronym confirmations and edits retain original evidence and revision history.
+See [the saved-course contract](docs/course_storage.md). See [the workspace guide](docs/workspace_ui.md).
 API documentation remains at `http://127.0.0.1:8000/docs`.

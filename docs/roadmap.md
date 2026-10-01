@@ -23,8 +23,11 @@ Topic map, glossary, acronyms, entities, formulas and course profile.
 - M2B complete: local responsive upload/results workspace, source quote review,
   filtering/search, JSON export, current backend limits and cancellation/stale-result
   handling, with browser flow tests.
-- Next: persistent course workspaces and candidate confirmation/editing. Semantic
-  inference, entities and inferred profiles remain pending.
+- M2C complete: local SQLite course storage, refresh/restart recovery, separate
+  candidate confirmation/edit history, immutable original evidence and transactionally
+  checked review versions.
+- Next: retrieval over confirmed course context. Semantic inference, entities and
+  inferred profiles remain pending.
 
 ## M3 — Retrieval
 ASR phrase index plus semantic retrieval index; context-pack versioning.

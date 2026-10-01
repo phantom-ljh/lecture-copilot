@@ -19,7 +19,7 @@ from docx import Document
 
 
 @pytest.fixture(scope="module")
-def server():
+def server(tmp_path_factory):
     with socket.socket() as connection:
         connection.bind(("127.0.0.1", 0))
         port = connection.getsockname()[1]
@@ -35,6 +35,12 @@ def server():
             "--port",
             str(port),
         ],
+        env={
+            **os.environ,
+            "LECTURE_COPILOT_COURSE_DATABASE_PATH": str(
+                tmp_path_factory.mktemp("courses") / "courses.sqlite3"
+            ),
+        },
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -174,3 +180,61 @@ def test_cancel_ignores_late_responses(page) -> None:
     page.evaluate("window.releaseParse()")
     playwright.expect(page.locator("#status")).to_contain_text("已取消等待")
     playwright.expect(page.locator("#results")).to_be_hidden()
+
+
+def test_saved_course_edit_survives_refresh_and_exports_original(page):
+    upload(
+        page,
+        {"name": "course.docx", "mimeType": "application/octet-stream", "buffer": course_file()},
+    )
+    playwright.expect(page.locator("#results")).to_be_visible(timeout=90000)
+    page.locator("#save-button").click()
+    playwright.expect(page.locator("#save-button")).to_contain_text("版本 1")
+    page.get_by_role("button", name="术语 2", exact=True).click()
+    form = page.locator(".review-form").first
+    form.locator("input").fill("Reviewed Depreciation")
+    form.locator("textarea").fill("A confirmed allocation definition")
+    form.get_by_role("button", name="确认此条目").click()
+    playwright.expect(page.locator("#save-button")).to_contain_text("版本 2")
+    page.reload()
+    playwright.expect(page.locator("#build-button")).to_be_enabled()
+    page.locator("#saved-courses").select_option(label="Management Accounting · 版本 2")
+    page.locator("#load-button").click()
+    playwright.expect(page.locator("#results")).to_be_visible()
+    page.get_by_role("button", name="术语 2", exact=True).click()
+    playwright.expect(page.locator("#result-list")).to_contain_text("Reviewed Depreciation")
+    playwright.expect(page.locator("#result-list")).to_contain_text("已确认")
+    page.locator(".result-card").first.locator("details").first.locator("summary").click()
+    playwright.expect(page.locator("blockquote").first).to_contain_text(
+        "Depreciation: allocation of asset cost"
+    )
+    with page.expect_download() as downloaded:
+        page.locator("#export-button").click()
+    exported = json.loads(Path(downloaded.value.path()).read_text())
+    assert exported["original_pack"]["glossary"][0]["term"] == "Depreciation"
+    assert exported["history"][0]["label"] == "Reviewed Depreciation"
+    assert exported["version"] == 2
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+    # Another page commits first; the visible draft must not overwrite its change.
+    course_id = exported["original_pack"]["course_id"]
+    response = page.request.patch(
+        f"{page.url.rstrip('/')}/api/v1/courses/{course_id}/reviews",
+        data={
+            "expected_version": 2,
+            "category": "glossary",
+            "item_index": 0,
+            "label": "Other page",
+            "value": "Other page confirmed value",
+        },
+    )
+    assert response.status == 200
+    form = page.locator(".review-form").first
+    form.locator("textarea").fill("My conflicting draft")
+    form.get_by_role("button", name="保存修改并确认").click()
+    playwright.expect(page.locator("#status")).to_contain_text("其他页面修改")
+    playwright.expect(form.locator("textarea")).to_have_value("My conflicting draft")
+    latest = page.request.get(f"{page.url.rstrip('/')}/api/v1/courses/{course_id}").json()
+    assert latest["version"] == 3
+    assert latest["history"][-1]["value"] == "Other page confirmed value"

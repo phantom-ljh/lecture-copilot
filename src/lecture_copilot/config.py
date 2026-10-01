@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -6,6 +8,7 @@ class Settings(BaseSettings):
     app_name: str = "Lecture Copilot"
     environment: str = "development"
     api_prefix: str = "/api/v1"
+    course_database_path: Path = Path("storage/courses.sqlite3")
     max_upload_mb: int = 100
     parse_max_upload_mb: int = Field(default=20, ge=1, le=100)
     parse_max_files: int = Field(default=4, ge=1, le=20)
