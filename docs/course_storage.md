@@ -31,7 +31,8 @@ silently retry a conflicting edit.
 Original evidence, candidate values, extraction flags, warnings, ASR hints and
 content fingerprint never change on review. Human edits may differ from the quote;
 they are visibly labeled as confirmed, with the original candidate and history
-available. Confirmed edits are not yet integrated into ASR phrase hints or retrieval.
+available. M3A retrieval and current phrase hints use the latest confirmed values separately
+from original pack hints; see [the retrieval contract](retrieval_contract.md).
 Saving/exporting a saved course includes the original pack and complete history.
 Exporting an unsaved extraction retains the original CourseContextPack JSON shape.
 

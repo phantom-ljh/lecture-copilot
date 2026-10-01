@@ -11,6 +11,8 @@ from lecture_copilot.courses.repository import (
     CourseNotFound,
     SQLiteCourseRepository,
 )
+from lecture_copilot.retrieval.models import PhraseHintsResponse, SearchRequest, SearchResponse
+from lecture_copilot.retrieval.service import CourseRetriever, LexicalCourseRetriever
 
 
 def private_response(response: Response) -> None:
@@ -68,3 +70,46 @@ def review_course(
         raise HTTPException(409, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+def get_course_retriever() -> CourseRetriever:
+    return LexicalCourseRetriever()
+
+
+Retriever = Annotated[CourseRetriever, Depends(get_course_retriever)]
+
+
+def current_course(
+    course_id: UUID, version: int, repository: SQLiteCourseRepository
+) -> SavedCourse:
+    try:
+        course = repository.load(course_id)
+    except CourseNotFound as exc:
+        raise HTTPException(404, "course not found") from exc
+    if course.version != version:
+        raise HTTPException(409, "course changed; reopen before retrieval")
+    return course
+
+
+@router.post("/{course_id}/search", response_model=SearchResponse)
+def search_course(
+    course_id: UUID,
+    request: SearchRequest,
+    repository: Repository,
+    retriever: Retriever,
+) -> SearchResponse:
+    course = current_course(course_id, request.expected_version, repository)
+    try:
+        return retriever.search(course, request)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.get("/{course_id}/phrases", response_model=PhraseHintsResponse)
+def course_phrases(
+    course_id: UUID,
+    expected_version: Annotated[int, Query(ge=1)],
+    repository: Repository,
+    retriever: Retriever,
+) -> PhraseHintsResponse:
+    return retriever.phrases(current_course(course_id, expected_version, repository))

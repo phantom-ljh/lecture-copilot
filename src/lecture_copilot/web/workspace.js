@@ -56,11 +56,15 @@
     $("refresh-courses").disabled = value || !config;
     $("load-button").disabled = value || !config || !$("saved-courses").value;
     document.querySelectorAll(".review-form button, .review-form input, .review-form textarea").forEach((element) => { element.disabled = value; });
+    $("retrieval-panel").hidden = !saved;
+    for (const id of ["retrieval-query", "include-candidates", "retrieval-button", "phrases-button"]) $(id).disabled = value || !saved;
+    $("retrieval-form").setAttribute("aria-busy", String(value));
     $("course-form").setAttribute("aria-busy", String(value));
     document.querySelectorAll(".remove-file").forEach((button) => { button.disabled = value; });
   }
   function invalidate() {
-    pack = null; saved = null;
+    pack = null; saved = null; clearRetrieval();
+    $("retrieval-query").value = ""; $("retrieval-panel").hidden = true;
     $("save-button").disabled = true;
     $("results").hidden = true;
     $("rejections").hidden = true;
@@ -92,9 +96,9 @@
     try {
       const response = await fetch(url, { ...options, signal: owner.signal });
       if (!response.ok) {
-        if (response.status === 409) throw new Error("课程已在其他页面修改。请重新打开课程，再确认或编辑。");
+        if (response.status === 409) throw new Error("课程已在其他页面修改。请重新打开课程，再确认、编辑或查询。");
         if (response.status === 404) throw new Error("找不到已保存课程，请刷新列表。");
-        if (response.status === 422) throw new Error("请求未通过检查。请减少课件或检查课程名称后重试。");
+        if (response.status === 422) throw new Error("请求未通过检查。请检查输入内容和文件限制后重试。");
         if (response.status === 413) throw new Error("上传内容超过服务限制，请减少文件后重试。");
         throw new Error("服务暂时无法完成请求，请稍后重试。");
       }
@@ -259,18 +263,66 @@
           method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
         }, 15000);
         if (current !== generation) return;
-        saved = result; render(); status("条目已确认，原始候选与修改历史已保留。");
+        saved = result; clearRetrieval(); render(); status("条目已确认，原始候选与修改历史已保留。");
         await refreshCourses();
       });
     });
     card.append(form);
   }
+  function clearRetrieval() {
+    $("retrieval-results").replaceChildren(); $("current-phrases").replaceChildren();
+    $("retrieval-summary").textContent = "";
+  }
+  $("retrieval-query").addEventListener("input", () => {
+    $("retrieval-results").replaceChildren(); $("retrieval-summary").textContent = "";
+  });
+  $("include-candidates").addEventListener("change", () => {
+    $("retrieval-results").replaceChildren(); $("retrieval-summary").textContent = "";
+  });
+  $("retrieval-form").addEventListener("submit", (event) => {
+    event.preventDefault(); if (!saved || busy) return;
+    const query = $("retrieval-query").value.trim();
+    if (!query || !/[\p{L}\p{N}]/u.test(query)) { status("请输入要查找的词语，不能只输入标点。", true); return; }
+    $("retrieval-results").replaceChildren(); $("retrieval-summary").textContent = "正在查询课程…";
+    const queryGeneration = generation + 1;
+    savedAction(async (current) => {
+      const result = await request(`${config.courses_url}/${saved.original_pack.course_id}/search`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query, expected_version: saved.version, include_candidates: $("include-candidates").checked }),
+      }, 15000);
+      if (current !== generation) return;
+      $("retrieval-summary").textContent = result.total_matches
+        ? `课程版本 ${result.course_version} · ${result.total_matches} 条匹配 · 显示 ${result.hits.length} 条。多词查询可能只匹配部分词语。`
+        : "未找到匹配条目。可以更换词语，或勾选待确认候选。";
+      result.hits.forEach((hit) => {
+        const card = node("article", undefined, "result-card");
+        const heading = node("div", undefined, "card-heading");
+        heading.append(node("h3", hit.label), node("span", {confirmed: "已确认", candidate: "待确认", extracted: "课件提取"}[hit.status], hit.status === "confirmed" ? "candidate confirmed" : "candidate"));
+        card.append(heading, node("p", hit.value));
+        card.append(node("p", `${labels[hit.category]} · 匹配词语：${hit.matched_tokens.join("、")}`, "retrieval-meta"));
+        if (hit.status === "confirmed") card.append(node("p", `原始候选：${hit.original_label} · ${hit.original_value}`, "review-original"));
+        evidence(card, hit.evidence); $("retrieval-results").append(card);
+      });
+      status("课程查询完成。结果依据词语匹配，请结合原文判断。");
+    }).finally(() => { if (queryGeneration === generation && $("retrieval-summary").textContent === "正在查询课程…") $("retrieval-summary").textContent = "查询未完成，请查看状态提示后重试。"; });
+  });
+  $("phrases-button").addEventListener("click", () => {
+    if (!saved || busy) return;
+    $("current-phrases").replaceChildren();
+    savedAction(async (current) => {
+      const result = await request(`${config.courses_url}/${saved.original_pack.course_id}/phrases?expected_version=${saved.version}`, {}, 15000);
+      if (current !== generation) return;
+      result.phrases.forEach((phrase) => $("current-phrases").append(node("span", phrase, "hint")));
+      if (!result.phrases.length) $("current-phrases").append(node("p", "暂无当前短语，请先确认术语或缩写。"));
+      status(`已读取课程版本 ${result.course_version} 的 ${result.phrases.length} 个短语。${result.warnings.length ? "部分短语因长度或数量限制未纳入。" : ""}`);
+    });
+  });
   $("saved-courses").addEventListener("change", () => setBusy(busy));
   $("refresh-courses").addEventListener("click", () => savedAction(async () => { await refreshCourses(); status("课程列表已刷新。"); }));
   $("save-button").addEventListener("click", () => savedAction(async (current) => {
     const result = await request(config.courses_url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pack) }, 15000);
     if (current !== generation) return;
-    saved = result; render(); status("课程已保存，刷新页面后可从列表重新打开。"); await refreshCourses();
+    saved = result; clearRetrieval(); render(); status("课程已保存，刷新页面后可从列表重新打开。"); await refreshCourses();
   }));
   $("load-button").addEventListener("click", () => {
     const id = $("saved-courses").value;
@@ -300,6 +352,7 @@
   }));
   $("cancel-button").addEventListener("click", () => {
     generation++; controller?.abort("cancelled"); setBusy(false); flow(0);
+    if ($("retrieval-summary").textContent === "正在查询课程…") $("retrieval-summary").textContent = "已取消查询等待。";
     status("已取消等待。服务器操作可能已执行；保存或确认后请重新打开课程检查。");
   });
   $("export-button").addEventListener("click", () => {

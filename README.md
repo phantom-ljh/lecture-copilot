@@ -57,4 +57,6 @@ context, search candidates, inspect original quotes and export JSON. Results are
 saved explicitly to local SQLite storage and can be reopened after refresh.
 Glossary/acronym confirmations and edits retain original evidence and revision history.
 See [the saved-course contract](docs/course_storage.md). See [the workspace guide](docs/workspace_ui.md).
+M3A adds course-scoped lexical search and current reviewed phrase hints, exposed
+in the saved-course workspace. See [the retrieval contract](docs/retrieval_contract.md).
 API documentation remains at `http://127.0.0.1:8000/docs`.
