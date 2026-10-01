@@ -1,4 +1,4 @@
-# Local workspace — M2B
+# Local workspace — M2C
 
 Install `.[dev,smoke]`, start `uvicorn lecture_copilot.main:app --reload`, and open
 `http://127.0.0.1:8000/`. The same FastAPI application serves the workspace and APIs;
@@ -18,17 +18,22 @@ Results can be filtered by chapter, glossary, acronym, formula, phrase hint or
 source file, searched and inspected through expandable original quotes. All
 source locations are shown; XLSX page ordinals are labeled as worksheet ordinals.
 Unknown positions remain "位置未提供". Candidate review flags and parser/conflict
-warnings remain visible. Confirmation/editing is not implemented in this stage.
+warnings remain visible. Save the course to confirm or edit glossary/acronym entries.
+Confirmed values display separately from the immutable original candidates and evidence.
+History is expandable on each reviewed item.
 
-Export downloads the unmodified pack as `course-context.json`. All frontend state
-is held in memory, with no localStorage, cookies or external analytics. Refreshing
-the page clears it. Changing the course name or file selection invalidates the
+Export downloads `course-context.json`: an unmodified pack before saving, or a
+SavedCourse with original pack and review history after saving. Saved courses can be
+reopened from the course list after refresh; unsaved work and unsubmitted edits are
+cleared. There is no localStorage, cookies or external analytics. Changing the course name or file selection invalidates the
 previous results and export, preventing stale course output from being reused.
 
 "取消等待" aborts client requests and ignores late responses. It does not promise
 to stop a converter already running on the server; that converter still completes
 or reaches its server timeout. Generation guards prevent cancelled/older responses
-from replacing a newer workspace. Network failures restore controls for retry.
+from replacing a newer workspace. Saving/confirming may already have committed when
+a request is cancelled; reopen the course to check. Network failures restore controls
+for retry. Stale review versions return a visible conflict without overwriting data.
 
 The interface is responsive and supports keyboard controls, visible focus, a skip
 link, descriptive input/button labels, live status announcements and native details
@@ -52,6 +57,7 @@ python -m playwright install chromium
 RUN_BROWSER_TESTS=1 python -m pytest tests/test_ui_browser.py -q
 ```
 
-The workspace is a local development interface. Persistent courses, editable
-candidate review, original-file viewing, OCR and live audio/translation remain
+The workspace is a local development interface. Original-file viewing, OCR and live audio/translation remain
 future milestones. It has not been published or given a public access URL.
+
+See [saved-course storage and API details](course_storage.md).

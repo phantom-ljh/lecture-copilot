@@ -15,11 +15,12 @@
     <p class="sidebar-label">学习空间</p>
     <div class="nav-current"><span aria-hidden="true">▤</span> 课程工作台</div>
     <div class="nav-future">实时课堂 <span>开发中</span></div>
-    <div class="sidebar-note"><span class="status-dot"></span> 本地工作台<br><small>本页暂存，刷新后清空。<br>需要保留时请导出结果。</small></div>
+    <div class="sidebar-note"><span class="status-dot"></span> 本地工作台<br><small>保存后可重新打开课程。<br>资料仅存于本地服务。</small></div>
   </aside>
   <main id="main">
     <header class="topbar"><span>课程准备 / Course preparation</span><span class="version">基础提取版</span></header>
     <section class="intro"><p class="eyebrow">先了解课程，再走进课堂</p><h1>把课件变成你的课程地图。</h1><p>上传讲义、幻灯片或笔记，整理章节、术语和缩写。每条结果都能追溯到原文。</p></section>
+    <section class="panel saved-library" aria-label="已保存课程"><label for="saved-courses">已保存课程（最近 100 门）</label><select id="saved-courses"><option value="">选择课程…</option></select><button type="button" class="secondary" id="load-button" disabled>打开课程</button><button type="button" class="text-button" id="refresh-courses">刷新列表</button></section>
     <div class="workspace-grid">
       <section class="panel preparation" aria-labelledby="prepare-title">
         <div class="section-heading"><span class="step-number">01</span><div><h2 id="prepare-title">准备课程资料</h2><p>适用于物理、会计及其他专业课程</p></div></div>
@@ -48,11 +49,11 @@
     <div id="status" class="message" role="status" aria-live="polite" hidden></div>
     <section id="rejections" class="panel rejection-panel" aria-labelledby="rejection-title" hidden><h2 id="rejection-title">部分文件未能处理</h2><ul id="rejection-list"></ul></section>
     <section id="results" class="panel results" aria-labelledby="results-title" hidden>
-      <div class="results-heading"><div><p class="eyebrow">课程上下文</p><h2 id="results-title"></h2><p id="result-summary"></p></div><button type="button" class="secondary" id="export-button" disabled>导出 JSON</button></div>
+      <div class="results-heading"><div><p class="eyebrow">课程上下文</p><h2 id="results-title"></h2><p id="result-summary"></p></div><div class="form-actions"><button type="button" class="primary" id="save-button" disabled>保存课程</button><button type="button" class="secondary" id="export-button" disabled>导出 JSON</button></div></div>
       <div id="warnings" class="warnings"></div>
       <div class="view-controls"><div id="view-tabs" class="view-tabs" role="group" aria-label="结果分类"></div><label class="search-label" for="search">搜索结果<input id="search" type="search" placeholder="搜索术语、定义或引用…"></label></div>
       <div id="result-list" class="result-list"></div>
-      <p class="results-footnote">来源位置缺失时会显示“位置未提供”。本页展示候选结果；确认与编辑功能尚在开发中。</p>
+      <p class="results-footnote">来源位置缺失时会显示“位置未提供”。请先保存课程，再确认或编辑术语与缩写。原始结果和引用始终保留，导出包含确认历史。</p>
     </section>
     <footer>Lecture Copilot <span>课程准备工作台 · 实时转录与翻译仍在开发中</span></footer>
   </main>

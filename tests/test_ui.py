@@ -23,6 +23,7 @@ def test_workspace_assets_security_and_current_config(monkeypatch) -> None:
         assert set(config) == {
             "parse_url",
             "context_url",
+            "courses_url",
             "max_files",
             "max_file_bytes",
             "parse_timeout_seconds",

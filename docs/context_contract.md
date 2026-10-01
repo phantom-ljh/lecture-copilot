@@ -42,8 +42,8 @@ does not establish improved ASR accuracy or enable any transcript correction.
 fingerprint hashes builder version, course name and ordered document content,
 including parser metadata, warnings and provenance. It excludes generated document
 and element UUIDs so re-parsing unchanged material does not create a new content
-fingerprint. Evidence still carries the current input IDs. No context version is
-persisted yet; the fingerprint is not a substitute for a future storage version.
+fingerprint. Evidence still carries the current input IDs. The builder remains stateless. M2C saved courses have a separate storage revision;
+the extraction fingerprint does not change when a candidate is manually reviewed.
 
 Limits: 20 documents, 20,000 elements and 1,000,000 text/metadata characters per
 build. Explicit heading text is limited to 200 characters; definition/acronym lines
@@ -64,5 +64,5 @@ fingerprint stability and input validation. A generated DOCX also exercises the
 complete upload → parse → build API flow using the actual parsing worker.
 
 Entity extraction, inferred course profiles, semantic topic mapping, table-derived
-glossary entries, OCR, glossary review/editing, persistent packs and an upload UI
-remain future work.
+glossary entries and OCR remain future work. M2B/M2C supply the upload UI, saved
+packs and manual review; see [the saved-course contract](course_storage.md).

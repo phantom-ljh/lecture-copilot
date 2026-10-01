@@ -28,6 +28,7 @@ def workspace() -> FileResponse:
 def workspace_config() -> dict:
     return {
         "parse_url": f"{settings.api_prefix}/ingestion/parse",
+        "courses_url": f"{settings.api_prefix}/courses",
         "context_url": f"{settings.api_prefix}/context/build",
         "max_files": settings.parse_max_files,
         "max_file_bytes": settings.parse_max_upload_mb * 1024 * 1024,
