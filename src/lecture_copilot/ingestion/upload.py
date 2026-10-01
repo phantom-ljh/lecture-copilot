@@ -23,6 +23,8 @@ DEFAULT_MEDIA_TYPES = {
     SourceFormat.XLSX: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 }
 
+ZIP_SIGNATURES = (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08")
+
 
 class UploadValidationError(ValueError):
     pass
@@ -39,6 +41,18 @@ def normalize_filename(filename: str | None) -> str:
     return safe_name
 
 
+def validate_signature(source_format: SourceFormat, header: bytes) -> None:
+    if source_format is SourceFormat.PDF:
+        if b"%PDF-" not in header[:1024]:
+            raise UploadValidationError("file extension is .pdf but PDF header was not detected")
+        return
+
+    if not header.startswith(ZIP_SIGNATURES):
+        raise UploadValidationError(
+            f"file extension is .{source_format.value} but an Office ZIP container was not detected"
+        )
+
+
 async def inspect_upload(upload: UploadFile, max_bytes: int) -> SourceDocument:
     filename = normalize_filename(upload.filename)
     extension = Path(filename).suffix.lower()
@@ -51,15 +65,25 @@ async def inspect_upload(upload: UploadFile, max_bytes: int) -> SourceDocument:
 
     digest = sha256()
     size_bytes = 0
+    header = b""
 
     while chunk := await upload.read(CHUNK_SIZE):
+        if not header:
+            header = chunk[:1024]
+
         size_bytes += len(chunk)
         if size_bytes > max_bytes:
             await upload.seek(0)
             raise UploadValidationError(f"file exceeds the {max_bytes // (1024 * 1024)} MB limit")
+
         digest.update(chunk)
 
     await upload.seek(0)
+
+    if size_bytes == 0:
+        raise UploadValidationError("file is empty")
+
+    validate_signature(source_format, header)
 
     return SourceDocument(
         filename=filename,
