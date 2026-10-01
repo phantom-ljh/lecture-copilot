@@ -238,3 +238,95 @@ def test_saved_course_edit_survives_refresh_and_exports_original(page):
     latest = page.request.get(f"{page.url.rstrip('/')}/api/v1/courses/{course_id}").json()
     assert latest["version"] == 3
     assert latest["history"][-1]["value"] == "Other page confirmed value"
+
+
+def test_course_retrieval_candidates_latest_review_quotes_and_hints(page):
+    upload(
+        page,
+        {"name": "retrieval.docx", "mimeType": "application/octet-stream", "buffer": course_file()},
+    )
+    playwright.expect(page.locator("#results")).to_be_visible(timeout=90000)
+    playwright.expect(page.locator("#retrieval-panel")).to_be_hidden()
+    page.locator("#save-button").click()
+    playwright.expect(page.locator("#retrieval-panel")).to_be_visible()
+    page.locator("#retrieval-query").fill("asset cost")
+    page.locator("#retrieval-button").click()
+    playwright.expect(page.locator("#retrieval-summary")).to_contain_text("未找到匹配")
+    page.locator("#include-candidates").check()
+    page.locator("#retrieval-button").click()
+    playwright.expect(page.locator("#retrieval-results")).to_contain_text("Depreciation")
+    playwright.expect(page.locator("#retrieval-results")).to_contain_text("待确认")
+    page.get_by_role("button", name="术语 2", exact=True).click()
+    form = page.locator(".review-form").first
+    form.locator("input").fill("Amortization")
+    form.locator("textarea").fill("A revised definition")
+    form.get_by_role("button", name="确认此条目").click()
+    playwright.expect(page.locator("#save-button")).to_contain_text("版本 2")
+    playwright.expect(page.locator("#retrieval-results .result-card")).to_have_count(0)
+    page.locator("#retrieval-query").fill("amortization")
+    page.locator("#retrieval-button").click()
+    playwright.expect(page.locator("#retrieval-results")).to_contain_text("Amortization")
+    playwright.expect(page.locator("#retrieval-results")).to_contain_text("已确认")
+    page.locator("#retrieval-results summary").click()
+    playwright.expect(page.locator("#retrieval-results blockquote")).to_contain_text(
+        "Depreciation: allocation of asset cost"
+    )
+    page.locator("#phrases-button").click()
+    playwright.expect(page.locator("#current-phrases")).to_contain_text("Amortization")
+    playwright.expect(page.locator("#current-phrases")).not_to_contain_text("Depreciation")
+    playwright.expect(page.locator("#current-phrases")).not_to_contain_text("Markup")
+    page.locator("#retrieval-query").fill("Depreciation")
+    page.locator("#retrieval-button").click()
+    playwright.expect(page.locator("#retrieval-summary")).to_contain_text("未找到匹配")
+    page.locator("#retrieval-query").fill("Markup")
+    page.locator("#retrieval-button").click()
+    playwright.expect(page.locator("#retrieval-results")).to_contain_text("<img")
+    assert page.locator("#retrieval-results img").count() == 0
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.locator("#course-name").fill("New workspace")
+    playwright.expect(page.locator("#retrieval-panel")).to_be_hidden()
+
+
+def test_cancelled_retrieval_cannot_replace_a_new_query(page):
+    upload(
+        page,
+        {
+            "name": "cancel-search.docx",
+            "mimeType": "application/octet-stream",
+            "buffer": course_file(),
+        },
+    )
+    playwright.expect(page.locator("#results")).to_be_visible(timeout=90000)
+    page.locator("#save-button").click()
+    playwright.expect(page.locator("#retrieval-panel")).to_be_visible()
+    page.evaluate("""() => {
+      const original = window.fetch.bind(window); let first = true;
+      window.fetch = (url, options) => {
+        if (String(url).endsWith('/search') && first) {
+          first = false;
+          return new Promise(resolve => { window.releaseSearch = () => resolve(new Response(
+            JSON.stringify({course_version: 1, total_matches: 1, hits: [{label: 'LATE',
+              value: 'stale response', category: 'glossary', status: 'candidate',
+              matched_tokens: ['late'], evidence: []}]}), {status: 200}
+          )); });
+        }
+        return original(url, options);
+      };
+    }""")
+    page.locator("#retrieval-query").fill("Depreciation")
+    page.locator("#retrieval-button").click()
+    playwright.expect(page.locator("#retrieval-summary")).to_contain_text("正在查询")
+    page.locator("#cancel-button").click()
+    page.locator("#retrieval-query").fill("unrelatedword")
+    page.locator("#retrieval-button").click()
+    playwright.expect(page.locator("#retrieval-summary")).to_contain_text("未找到匹配")
+    page.evaluate("window.releaseSearch()")
+    playwright.expect(page.locator("#retrieval-results .result-card")).to_have_count(0)
+    playwright.expect(page.locator("#retrieval-summary")).to_contain_text("未找到匹配")
+    # A revision committed elsewhere invalidates the visible snapshot rather than mixing sources.
+    page.route("**/search", lambda route: route.fulfill(status=409, json={"detail": "changed"}))
+    page.locator("#retrieval-button").click()
+    playwright.expect(page.locator("#status")).to_contain_text("其他页面修改")
+    playwright.expect(page.locator("#retrieval-summary")).to_contain_text("查询未完成")
+    playwright.expect(page.locator("#retrieval-button")).to_be_enabled()

@@ -1,4 +1,4 @@
-# Local workspace — M2C
+# Local workspace — M3A
 
 Install `.[dev,smoke]`, start `uvicorn lecture_copilot.main:app --reload`, and open
 `http://127.0.0.1:8000/`. The same FastAPI application serves the workspace and APIs;
@@ -61,3 +61,18 @@ The workspace is a local development interface. Original-file viewing, OCR and l
 future milestones. It has not been published or given a public access URL.
 
 See [saved-course storage and API details](course_storage.md).
+
+## Querying a saved course
+
+After saving/reopening, **查询课程依据** searches current confirmed glossary/acronyms
+and explicit headings/formulas. Candidate matching is an explicit checkbox. This
+is separate from the existing category substring filter, which also inspects
+original quotes. Query results show matched words, status, current values and
+expandable original quotes. Multiple-word queries can match only some words.
+Changing query/options clears previous hits; review/save/load invalidates query
+results and current phrase hints. Version conflicts prompt reopening the course;
+late responses after cancellation are ignored.
+
+**查看当前识别短语** shows reviewed labels/expansions and headings. Original
+extraction phrases remain in the original result category and JSON pack. Audio
+recognition has not been connected. See [the retrieval contract](retrieval_contract.md).

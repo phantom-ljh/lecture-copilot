@@ -53,6 +53,20 @@
       <div id="warnings" class="warnings"></div>
       <div class="view-controls"><div id="view-tabs" class="view-tabs" role="group" aria-label="结果分类"></div><label class="search-label" for="search">搜索结果<input id="search" type="search" placeholder="搜索术语、定义或引用…"></label></div>
       <div id="result-list" class="result-list"></div>
+      <section id="retrieval-panel" class="course-retrieval" aria-labelledby="retrieval-title" hidden>
+        <h2 id="retrieval-title">查询课程依据</h2>
+        <p>在已确认术语、缩写、章节和公式中查找相关词语。结果附原文引用；人工修改不会改写原文。</p>
+        <form id="retrieval-form" class="retrieval-form">
+          <label for="retrieval-query">查找词语<input id="retrieval-query" maxlength="300" required placeholder="例如：asset cost、CVP、折旧"></label>
+          <label class="candidate-option"><input id="include-candidates" type="checkbox"> 同时检索待确认候选</label>
+          <button id="retrieval-button" type="submit" class="primary">查询课程</button>
+        </form>
+        <p id="retrieval-summary" role="status" aria-live="polite"></p>
+        <div id="retrieval-results" class="result-list"></div>
+        <div class="form-actions"><button id="phrases-button" type="button" class="secondary">查看当前识别短语</button></div>
+        <p class="results-footnote">当前识别短语来自已确认条目和章节标题。基础提取中的短语仍保留在原始结果中；语音识别接入尚在开发。</p>
+        <div id="current-phrases" class="hint-list"></div>
+      </section>
       <p class="results-footnote">来源位置缺失时会显示“位置未提供”。请先保存课程，再确认或编辑术语与缩写。原始结果和引用始终保留，导出包含确认历史。</p>
     </section>
     <footer>Lecture Copilot <span>课程准备工作台 · 实时转录与翻译仍在开发中</span></footer>

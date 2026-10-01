@@ -26,11 +26,15 @@ Topic map, glossary, acronyms, entities, formulas and course profile.
 - M2C complete: local SQLite course storage, refresh/restart recovery, separate
   candidate confirmation/edit history, immutable original evidence and transactionally
   checked review versions.
-- Next: retrieval over confirmed course context. Semantic inference, entities and
-  inferred profiles remain pending.
+- Semantic inference, entities and inferred profiles remain pending.
 
 ## M3 — Retrieval
 ASR phrase index plus semantic retrieval index; context-pack versioning.
+
+- M3A complete: snapshot-versioned lexical retrieval over effective confirmed entries
+  and explicit headings/formulas, candidate opt-in, source evidence, current reviewed
+  phrase hints and a workspace query panel.
+- Semantic and full-document chunk retrieval remain pending.
 
 ## M4 — Live audio + benchmark harness
 Microphone pipeline, VAD, recording stability, benchmark framework.
