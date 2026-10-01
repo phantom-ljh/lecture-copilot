@@ -38,35 +38,52 @@ class IsolatedTranscriptionService:
                 )
             )
             try:
-                subprocess.run(
-                    [sys.executable, "-m", "lecture_copilot.asr.worker", temporary],
-                    check=True,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    timeout=self.timeout_seconds,
-                )
-            except subprocess.TimeoutExpired as exc:
-                raise ASRTimeout("ASR timed out") from exc
-            except (OSError, subprocess.CalledProcessError) as exc:
-                raise ASRFailed("ASR worker failed") from exc
-            try:
-                path = directory / "result.json"
-                if path.stat().st_size > 2 * 1024 * 1024:
-                    raise ValueError("output exceeds limit")
-                data = json.loads(path.read_bytes())
-                if data.get("error") == "unsupported_language":
-                    raise AudioError("selected language is unsupported by the configured model")
-                if data.get("error") == "unavailable":
-                    raise ASRUnavailable("ASR model or package is unavailable")
-                if data.get("error"):
-                    raise ASRFailed("ASR could not process audio")
-                result = TranscriptionResult.model_validate(data)
-                if (
-                    result.source != source
-                    or result.duration_seconds != duration
-                    or result.course is not None
-                ):
-                    raise ValueError("unexpected worker source")
-                return result
-            except (OSError, ValueError, TypeError, AttributeError) as exc:
-                raise ASRFailed("invalid ASR worker output") from exc
+                self._run_worker(directory)
+                return self._read_result(directory, source, duration)
+            except (ASRFailed, ASRTimeout, ASRUnavailable):
+                self._discard_worker()
+                raise
+
+    def _run_worker(self, directory: Path):
+        try:
+            subprocess.run(
+                [sys.executable, "-m", "lecture_copilot.asr.worker", str(directory)],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=self.timeout_seconds,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise ASRTimeout("ASR timed out") from exc
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise ASRFailed("ASR worker failed") from exc
+
+    def _discard_worker(self):
+        pass  # One-shot subprocess.run already reaps its worker.
+
+    def close(self):
+        pass
+
+    @staticmethod
+    def _read_result(directory, source, duration):
+        try:
+            path = directory / "result.json"
+            if path.stat().st_size > 2 * 1024 * 1024:
+                raise ValueError("output exceeds limit")
+            data = json.loads(path.read_bytes())
+            if data.get("error") == "unsupported_language":
+                raise AudioError("selected language is unsupported by the configured model")
+            if data.get("error") == "unavailable":
+                raise ASRUnavailable("ASR model or package is unavailable")
+            if data.get("error"):
+                raise ASRFailed("ASR could not process audio")
+            result = TranscriptionResult.model_validate(data)
+            if (
+                result.source != source
+                or result.duration_seconds != duration
+                or result.course is not None
+            ):
+                raise ValueError("unexpected worker source")
+            return result
+        except (OSError, ValueError, TypeError, AttributeError) as exc:
+            raise ASRFailed("invalid ASR worker output") from exc

@@ -1,3 +1,6 @@
+from contextlib import asynccontextmanager
+
+import anyio
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
@@ -8,9 +11,28 @@ from lecture_copilot.api.ingestion import router as ingestion_router
 from lecture_copilot.api.transcription import router as transcription_router
 from lecture_copilot.api.ui import WEB_DIRECTORY
 from lecture_copilot.api.ui import router as ui_router
+from lecture_copilot.asr.service import IsolatedTranscriptionService
+from lecture_copilot.asr.warm_service import WarmTranscriptionService
 from lecture_copilot.config import settings
 
+
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    service_type = WarmTranscriptionService if settings.asr_reuse_worker else IsolatedTranscriptionService
+    service = service_type(settings.asr_model_path, settings.asr_timeout_seconds)
+    application.state.transcription_service = service
+    try:
+        yield
+    finally:
+        try:
+            with anyio.CancelScope(shield=True):
+                await anyio.to_thread.run_sync(service.close)
+        finally:
+            application.state.transcription_service = None
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title=settings.app_name,
     version="0.0.1",
     description="Context-first AI lecture copilot API",
