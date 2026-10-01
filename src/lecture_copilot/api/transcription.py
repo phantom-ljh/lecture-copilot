@@ -2,20 +2,22 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 import anyio
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 
 from lecture_copilot.api.courses import Repository, current_course, private_response
 from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, AudioError
 from lecture_copilot.asr.models import CourseBinding, TranscriptionResult
 from lecture_copilot.asr.service import IsolatedTranscriptionService
-from lecture_copilot.config import settings
 
 router = APIRouter(prefix="/audio", tags=["audio"], dependencies=[Depends(private_response)])
 limiter = anyio.CapacityLimiter(1)
 
 
-def get_transcription_service() -> IsolatedTranscriptionService:
-    return IsolatedTranscriptionService(settings.asr_model_path, settings.asr_timeout_seconds)
+def get_transcription_service(request: Request) -> IsolatedTranscriptionService:
+    service = getattr(request.app.state, "transcription_service", None)
+    if service is None:
+        raise HTTPException(503, "transcription service lifecycle is unavailable")
+    return service
 
 
 @router.post("/transcribe", response_model=TranscriptionResult)

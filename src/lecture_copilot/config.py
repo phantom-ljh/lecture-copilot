@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     api_prefix: str = "/api/v1"
     course_database_path: Path = Path("storage/courses.sqlite3")
     asr_model_path: Path | None = None
+    asr_reuse_worker: bool = True
     asr_timeout_seconds: int = Field(default=180, ge=10, le=600)
     max_upload_mb: int = 100
     parse_max_upload_mb: int = Field(default=20, ge=1, le=100)

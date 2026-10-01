@@ -65,8 +65,9 @@ invented. ASR output remains fallible and requires listening/checking.
 
 Inference timeout defaults to 180 seconds; configure
 `LECTURE_COPILOT_ASR_TIMEOUT_SECONDS` (10–600). A per-process capacity limiter allows
-one transcription worker at a time. Workers load the model per request in this
-initial batch implementation; model-load/decode/queue time is not included in
+one transcription worker at a time. M4D defaults to a lazy reusable isolated model
+worker; set `LECTURE_COPILOT_ASR_REUSE_WORKER=false` for one-shot workers. See
+[worker lifecycle and recovery](warm_worker.md). Model-load/decode/queue time is not included in
 `inference_seconds`. Output JSON is bounded at 2 MiB, 5000 segments and 200000 raw
 characters. Parent validation checks source identity/duration and transcript
 consistency. This remains a local single-user service without account isolation.

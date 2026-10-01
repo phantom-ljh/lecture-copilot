@@ -1,0 +1,61 @@
+"""Private pipe worker: keep model weights, never keep transcript sessions."""
+
+import json
+import os
+from multiprocessing.connection import Connection
+from pathlib import Path
+
+from lecture_copilot.asr.audio import ASRUnavailable, AudioError
+from lecture_copilot.asr.models import AudioSource
+from lecture_copilot.asr.provider import FasterWhisperProvider
+
+
+def process_job(directory: Path, provider):
+    manifest = json.loads((directory / "manifest.json").read_text())
+    result = provider.transcribe(
+        directory / "normalized.wav",
+        AudioSource.model_validate(manifest["source"]),
+        manifest["duration"],
+        manifest["language"],
+    )
+    serialized = result.model_dump_json()
+    if len(serialized.encode()) > 2 * 1024 * 1024:
+        raise ValueError("ASR output exceeds budget")
+    return serialized
+
+
+def serve_worker(connection: Connection, model_path: Path, provider_factory=FasterWhisperProvider):
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
+    # Native/provider diagnostics must not leak private audio or local paths to server output.
+    with open(os.devnull, "w") as sink:
+        os.dup2(sink.fileno(), 1)
+        os.dup2(sink.fileno(), 2)
+    provider = None
+    try:
+        while True:
+            request = json.loads(connection.recv_bytes(2048))
+            directory = Path(request["directory"])
+            retire = False
+            try:
+                if provider is None:
+                    provider = provider_factory(model_path)
+                serialized = process_job(directory, provider)
+            except AudioError:
+                serialized = json.dumps({"error": "unsupported_language"})
+            except ASRUnavailable:
+                serialized = json.dumps({"error": "unavailable"})
+                retire = True
+            except Exception:  # noqa: BLE001 - provider/native boundary, safe error labels only.
+                serialized = json.dumps({"error": "failed"})
+                retire = True
+            (directory / "result.json").write_text(serialized, encoding="utf-8")
+            connection.send_bytes(request["request_id"].encode("ascii"))
+            # Per-job objects disappear before waiting; only the model survives.
+            del request, directory, serialized
+            if retire:
+                return
+    except (EOFError, OSError, ValueError, KeyError, TypeError):
+        return
+    finally:
+        connection.close()

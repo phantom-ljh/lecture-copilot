@@ -47,13 +47,15 @@ reserving a 40th revision for the final result; PCM is capped at 300 seconds
 maximum. ASR output bounds and server worker limits are inherited from M4B.
 
 This is periodic cumulative batch inference, not a low-latency streaming protocol.
-Model loading and re-decoding prefixes increase work as a recording grows. Eight
+M4D reuses the isolated model between requests; re-decoding prefixes still
+increases work as a recording grows. Eight
 seconds is a scheduling interval, not a latency guarantee; slow inference, startup,
 background throttling or suspended audio contexts delay or omit previews. PCM begins
 after worklet initialization, and its unflushed tail can omit up to 4095 samples.
 The displayed preview duration measures received PCM, not wall recording time.
 The full original recording is always used for final ASR, covering startup/tail
-speech that previews may miss. A persistent model worker, rolling overlap/alignment,
+speech that previews may miss. A [persistent model worker](warm_worker.md) is now
+available; rolling overlap/alignment,
 explicit discontinuity detection and latency benchmarks remain future work.
 
 ## Failures, cancellation and privacy

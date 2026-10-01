@@ -67,6 +67,8 @@ faster-whisper adapter. It returns raw text/segments with source and model finge
 A real local-model smoke test passes. M4C adds explicit opt-in periodic cumulative
 WAV previews, sequential request scheduling, complete-recording final transcription
 and raw revision exports. See [periodic captions](docs/live_captions.md).
+M4D reuses a lazy isolated model process between requests, with timeout/crash
+recovery and lifespan cleanup. See [the worker guide](docs/warm_worker.md).
 Low-latency streaming, correction and translation remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.

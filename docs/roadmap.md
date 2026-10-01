@@ -46,7 +46,9 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   a successful real-model synthetic smoke test.
 - M4C complete: explicit opt-in periodic cumulative PCM previews, sequential requests,
   complete-recording final transcription, untouched revision history and safe failure/cancellation.
-- Low-latency streaming, persistent model workers, durable audio/transcript sessions
+- M4D complete: lazy model reuse in a serialized isolated process, bounded native
+  timeout/crash recovery, application lifecycle cleanup and a one-shot escape hatch.
+- Low-latency streaming, durable audio/transcript sessions
   and measured latency/accuracy remain pending.
 
 ## M5 — Indian-English ASR evaluation
