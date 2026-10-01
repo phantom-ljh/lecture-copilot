@@ -6,6 +6,8 @@
   let chunks = [], bytes = 0, tick = null, deadline = null, stopWatchdog = null;
   let startTime = 0, endTime = 0, startedAt = null, endedAt = null, stopReason = "manual";
   let currentCourse = null, captureCourse = null, metadata = null, objectURL = null;
+  let recordingBlob = null, asrConfig = null, transcribing = false, transcript = null;
+  let transcriptionGeneration = 0, transcriptionController = null;
   const supported = window.isSecureContext && navigator.mediaDevices?.getUserMedia && window.MediaRecorder;
   function message(text, error = false) {
     $("audio-status").textContent = text; $("audio-status").classList.toggle("error", error);
@@ -14,7 +16,18 @@
     $("record-start").disabled = !supported || ["requesting", "recording", "stopping", "ready"].includes(phase);
     $("record-stop").disabled = !["requesting", "recording"].includes(phase);
     $("record-stop").textContent = phase === "requesting" ? "取消等待" : "停止录音";
-    $("record-clear").disabled = ["requesting", "recording", "stopping"].includes(phase) || !objectURL;
+    $("record-clear").disabled = transcribing || ["requesting", "recording", "stopping"].includes(phase) || !objectURL;
+  }
+  function transcriptionControls() {
+    $("transcribe-button").disabled = transcribing || !recordingBlob || !asrConfig?.asr_available;
+    $("transcript-language").disabled = transcribing;
+    $("transcribe-cancel").hidden = !transcribing;
+    $("record-clear").disabled = transcribing || !objectURL;
+  }
+  function invalidateTranscript() {
+    transcriptionGeneration++; transcriptionController?.abort(); transcript = null;
+    $("transcript-output").hidden = true; $("transcript-text").textContent = "";
+    $("transcript-segments").replaceChildren();
   }
   function showCourse() {
     const snapshot = ["recording", "stopping", "ready"].includes(phase) ? captureCourse : currentCourse;
@@ -33,7 +46,7 @@
     $("audio-player").pause(); $("audio-player").removeAttribute("src"); $("audio-player").load();
     $("audio-download").removeAttribute("href");
     if (objectURL) URL.revokeObjectURL(objectURL);
-    objectURL = null; metadata = null; chunks = []; bytes = 0; $("audio-output").hidden = true;
+    objectURL = null; metadata = null; recordingBlob = null; invalidateTranscript(); transcriptionControls(); chunks = []; bytes = 0; $("audio-output").hidden = true;
   }
   function fail(text) {
     generation++; release();
@@ -78,7 +91,7 @@
         release();
         if (!bytes) { fail("未收到可播放的录音数据，请检查麦克风后重试。"); return; }
         const blob = new Blob(chunks, { type: mimeType }); chunks = [];
-        objectURL = URL.createObjectURL(blob);
+        recordingBlob = blob; objectURL = URL.createObjectURL(blob);
         const extension = mimeType.includes("webm") ? "webm" : mimeType.includes("ogg") ? "ogg" : mimeType.includes("mp4") ? "m4a" : "bin";
         const filename = `lecture-recording-${startedAt.replace(/[:.]/g, "-")}.${extension}`;
         metadata = { schema_version: "1", filename, mime_type: mimeType, size_bytes: blob.size,
@@ -86,7 +99,7 @@
           stop_reason: stopReason, course: captureCourse };
         $("audio-player").src = objectURL; $("audio-download").href = objectURL; $("audio-download").download = filename;
         $("audio-details").textContent = `${(blob.size / 1024).toFixed(1)} KB · ${(elapsed / 1000).toFixed(1)} 秒 · ${mimeType}`;
-        $("audio-output").hidden = false; phase = "ready"; recorder = null; controls(); showCourse();
+        $("audio-output").hidden = false; phase = "ready"; recorder = null; controls(); transcriptionControls(); showCourse();
         message(stopReason === "device_ended" ? "设备连接中断，已保留收到的录音，请回放检查。" : stopReason === "duration_limit" ? "已达到 5 分钟上限，录音可回放或下载。" : "录音完成，麦克风已释放。请回放检查后下载。");
       };
       stream.getAudioTracks().forEach((track) => { track.onended = () => stop("device_ended"); });
@@ -113,7 +126,7 @@
     else stop();
   });
   $("record-clear").addEventListener("click", () => {
-    if (phase !== "ready") return;
+    if (phase !== "ready" || transcribing) return;
     clearOutput(); captureCourse = null; phase = "idle"; $("audio-clock").textContent = "00:00";
     controls(); showCourse(); message("录音已清除，可以重新录制。");
   });
@@ -123,9 +136,62 @@
     const link = document.createElement("a"); link.href = url; link.download = "recording-info.json";
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
+  $("transcribe-button").addEventListener("click", async () => {
+    if (transcribing || !recordingBlob || !asrConfig?.asr_available) return;
+    invalidateTranscript(); const current = transcriptionGeneration;
+    const owner = new AbortController(); transcriptionController = owner; transcribing = true;
+    transcriptionControls(); $("asr-status").textContent = "正在上传并生成原始文字，请稍候…";
+    const timer = setTimeout(() => owner.abort(), (asrConfig.asr_timeout_seconds + 60) * 1000);
+    try {
+      const data = new FormData(); data.append("file", recordingBlob, metadata.filename);
+      data.append("language", $("transcript-language").value);
+      if (metadata.course) { data.append("course_id", metadata.course.course_id); data.append("course_version", metadata.course.course_version); }
+      const response = await fetch(asrConfig.transcribe_url, {method: "POST", body: data, signal: owner.signal});
+      if (!response.ok) throw new Error({503: "本地模型、ASR 依赖或 FFmpeg 不可用，请检查启动配置。", 504: "转录超时，请录制更短片段后重试。", 422: "音频格式、时长或语言不符合要求。", 413: "音频超过上传限制。", 409: "关联课程版本已改变。原音频仍可下载，请重新录制对应课程的片段。"}[response.status] || "转录失败，请重试。原音频仍可下载。");
+      const result = await response.json();
+      if (current !== transcriptionGeneration) return;
+      transcript = result;
+      $("transcript-text").textContent = result.raw_text || "未检测到可转录的语音。";
+      $("transcript-info").textContent = `${result.engine} · ${result.model_name} · ${result.language} · ${result.duration_seconds.toFixed(1)} 秒音频 · 推理 ${result.inference_seconds.toFixed(1)} 秒`;
+      result.segments.forEach(segment => {
+        const row = document.createElement("p"); row.textContent = `${segment.start_seconds.toFixed(1)}–${segment.end_seconds.toFixed(1)} 秒：${segment.text}`;
+        $("transcript-segments").append(row);
+      });
+      $("transcript-output").hidden = false; $("asr-status").textContent = "原始转录完成，请对照录音核查。";
+    } catch (error) {
+      if (current === transcriptionGeneration) $("asr-status").textContent = owner.signal.aborted
+        ? "转录等待超时。服务器操作可能继续至超时，原音频仍可下载。"
+        : error instanceof TypeError ? "无法连接转录服务，请检查后重试。" : error.message;
+    } finally {
+      clearTimeout(timer);
+      if (current === transcriptionGeneration) { transcribing = false; transcriptionControls(); }
+    }
+  });
+  $("transcribe-cancel").addEventListener("click", () => {
+    invalidateTranscript(); transcribing = false; transcriptionControls();
+    $("asr-status").textContent = "已取消转录等待。服务器可能继续至完成或超时，原音频仍可下载。";
+  });
+  $("transcript-language").addEventListener("change", () => { invalidateTranscript(); $("asr-status").textContent = "语言已更改，请重新生成原始文字。"; });
+  $("transcript-download").addEventListener("click", () => {
+    if (!transcript) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(transcript, null, 2)], {type: "application/json"}));
+    const link = document.createElement("a"); link.href = url; link.download = "raw-transcript.json";
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  (async () => {
+    try {
+      const response = await fetch("/ui/config", {cache: "no-store", signal: AbortSignal.timeout(10000)});
+      if (!response.ok) throw new Error("config");
+      const value = await response.json();
+      if (new URL(value.transcribe_url, location.href).origin !== location.origin || !Number.isFinite(value.asr_timeout_seconds) || value.asr_timeout_seconds < 10) throw new Error("config");
+      asrConfig = value;
+      $("asr-status").textContent = value.asr_available ? "本地转录组件已配置。点击生成文字后上传本段音频。" : "转录尚未配置：需安装 ASR 依赖、FFmpeg，并指定本地模型目录。";
+    } catch { $("asr-status").textContent = "无法检查转录服务，请刷新页面。录音与下载仍可使用。"; }
+    transcriptionControls();
+  })();
   window.addEventListener("pagehide", () => {
     generation++; release(); if (recorder?.state !== "inactive") { try { recorder?.stop(); } catch { /* Navigating away. */ } }
-    recorder = null; clearOutput(); phase = "idle"; controls(); showCourse(); $("audio-clock").textContent = "00:00";
+    recorder = null; transcribing = false; clearOutput(); phase = "idle"; controls(); showCourse(); $("audio-clock").textContent = "00:00";
   });
   controls();
   if (!supported) message("浏览器不支持录音，或页面不在安全环境。请使用本机 localhost / 127.0.0.1 或 HTTPS。", true);

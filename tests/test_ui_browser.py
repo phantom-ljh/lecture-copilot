@@ -456,3 +456,89 @@ def test_recorder_limits_and_device_failures_release_tracks(page, scenario):
         playwright.expect(page.locator("#record-start")).to_be_enabled()
     else:
         playwright.expect(page.locator("#audio-output")).to_be_visible()
+
+
+def enable_transcription_ui(page):
+    def configuration(route):
+        response = route.fetch()
+        route.fulfill(json={**response.json(), "asr_available": True})
+
+    page.route("**/ui/config", configuration)
+    page.reload()
+    playwright.expect(page.locator("#build-button")).to_be_enabled()
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#audio-clock")).not_to_have_text("00:00")
+    page.locator("#record-stop").click()
+    playwright.expect(page.locator("#audio-output")).to_be_visible()
+    playwright.expect(page.locator("#transcribe-button")).to_be_enabled()
+
+
+def test_transcription_upload_raw_output_export_and_retry(page):
+    uploaded = []
+
+    def transcribe(route):
+        uploaded.append(route.request.post_data_buffer)
+        route.fulfill(
+            json={
+                "engine": "fixture",
+                "model_name": "test-model",
+                "language": "en",
+                "duration_seconds": 1.0,
+                "inference_seconds": 0.1,
+                "raw_text": '<img src=x onerror="window.injected=1">',
+                "corrected_text": None,
+                "segments": [
+                    {
+                        "start_seconds": 0.0,
+                        "end_seconds": 1.0,
+                        "text": '<img src=x onerror="window.injected=1">',
+                    }
+                ],
+            }
+        )
+
+    page.route("**/audio/transcribe", transcribe)
+    enable_transcription_ui(page)
+    assert uploaded == []  # Recording does not implicitly upload.
+    page.locator("#transcribe-button").click()
+    playwright.expect(page.locator("#transcript-output")).to_be_visible()
+    assert b"\x1aE\xdf\xa3" in uploaded[0]
+    assert page.locator("#transcript-output img").count() == 0
+    with page.expect_download() as downloaded:
+        page.locator("#transcript-download").click()
+    exported = json.loads(Path(downloaded.value.path()).read_text())
+    assert exported["corrected_text"] is None
+    assert exported["raw_text"].startswith("<img")
+    page.locator("#transcript-language").select_option("auto")
+    playwright.expect(page.locator("#transcript-output")).to_be_hidden()
+    page.unroute("**/audio/transcribe", transcribe)
+    page.route(
+        "**/audio/transcribe", lambda route: route.fulfill(status=503, json={"detail": "missing"})
+    )
+    page.locator("#transcribe-button").click()
+    playwright.expect(page.locator("#asr-status")).to_contain_text("不可用")
+    playwright.expect(page.locator("#transcribe-button")).to_be_enabled()
+    playwright.expect(page.locator("#audio-output")).to_be_visible()
+    assert page.locator("#audio-download").get_attribute("href").startswith("blob:")
+
+
+def test_cancelled_transcription_ignores_late_result_and_preserves_audio(page):
+    enable_transcription_ui(page)
+    page.evaluate("""() => {
+      const original = window.fetch.bind(window);
+      window.fetch = (url, options) => String(url).endsWith('/audio/transcribe')
+        ? new Promise(resolve => { window.releaseTranscript = () => resolve(new Response(
+            JSON.stringify({raw_text: 'LATE', engine: 'fixture', model_name: 'fixture', language: 'en',
+              duration_seconds: 1, inference_seconds: 1, segments: []}), {status: 200}
+          )); }) : original(url, options);
+    }""")
+    page.locator("#transcribe-button").click()
+    playwright.expect(page.locator("#transcribe-cancel")).to_be_visible()
+    page.locator("#transcribe-cancel").click()
+    page.evaluate("window.releaseTranscript()")
+    playwright.expect(page.locator("#transcript-output")).to_be_hidden()
+    playwright.expect(page.locator("#asr-status")).to_contain_text("已取消")
+    playwright.expect(page.locator("#audio-output")).to_be_visible()
+    playwright.expect(page.locator("#record-clear")).to_be_enabled()
+    page.locator("#record-clear").click()
+    playwright.expect(page.locator("#transcribe-button")).to_be_disabled()

@@ -25,6 +25,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
 
+      - name: Install audio decoder
+        run: sudo apt-get install -y ffmpeg
+
       - name: Install package and development dependencies
         run: python -m pip install -e '.[dev,smoke]'
 
@@ -42,6 +45,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - name: Install audio decoder
+        run: sudo apt-get install -y ffmpeg
       - name: Install UI test dependencies
         run: python -m pip install -e '.[dev,smoke,ui]'
       - name: Install Chromium
