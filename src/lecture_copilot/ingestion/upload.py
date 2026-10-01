@@ -1,0 +1,70 @@
+from __future__ import annotations
+
+from hashlib import sha256
+from pathlib import Path
+
+from fastapi import UploadFile
+
+from lecture_copilot.ingestion.models import SourceDocument, SourceFormat
+
+CHUNK_SIZE = 1024 * 1024
+
+FORMAT_BY_EXTENSION = {
+    ".pdf": SourceFormat.PDF,
+    ".pptx": SourceFormat.PPTX,
+    ".docx": SourceFormat.DOCX,
+    ".xlsx": SourceFormat.XLSX,
+}
+
+DEFAULT_MEDIA_TYPES = {
+    SourceFormat.PDF: "application/pdf",
+    SourceFormat.PPTX: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    SourceFormat.DOCX: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    SourceFormat.XLSX: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+}
+
+
+class UploadValidationError(ValueError):
+    pass
+
+
+def normalize_filename(filename: str | None) -> str:
+    if not filename:
+        raise UploadValidationError("file must have a filename")
+
+    safe_name = Path(filename).name
+    if safe_name != filename or safe_name in {".", ".."}:
+        raise UploadValidationError("filename must not contain a path")
+
+    return safe_name
+
+
+async def inspect_upload(upload: UploadFile, max_bytes: int) -> SourceDocument:
+    filename = normalize_filename(upload.filename)
+    extension = Path(filename).suffix.lower()
+
+    try:
+        source_format = FORMAT_BY_EXTENSION[extension]
+    except KeyError as exc:
+        supported = ", ".join(sorted(FORMAT_BY_EXTENSION))
+        raise UploadValidationError(f"unsupported file type; supported extensions: {supported}") from exc
+
+    digest = sha256()
+    size_bytes = 0
+
+    while chunk := await upload.read(CHUNK_SIZE):
+        size_bytes += len(chunk)
+        if size_bytes > max_bytes:
+            await upload.seek(0)
+            raise UploadValidationError(f"file exceeds the {max_bytes // (1024 * 1024)} MB limit")
+        digest.update(chunk)
+
+    await upload.seek(0)
+
+    return SourceDocument(
+        filename=filename,
+        source_format=source_format,
+        media_type=upload.content_type or DEFAULT_MEDIA_TYPES[source_format],
+        size_bytes=size_bytes,
+        sha256=digest.hexdigest(),
+    )
