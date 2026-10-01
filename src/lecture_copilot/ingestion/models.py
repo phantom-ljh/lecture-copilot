@@ -53,7 +53,7 @@ class SourceDocument(BaseModel):
     source_format: SourceFormat
     media_type: str
     size_bytes: int = Field(ge=0)
-    sha256: str = Field(min_length=64, max_length=64)
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
 class ParsedElement(BaseModel):
@@ -71,3 +71,15 @@ class ParsedDocument(BaseModel):
     elements: list[ParsedElement] = Field(default_factory=list)
     parser_name: str
     parser_version: str | None = None
+
+    @model_validator(mode="after")
+    def validate_provenance(self) -> ParsedDocument:
+        source_ids = {element.source_document_id for element in self.elements}
+        if source_ids and source_ids != {self.source.id}:
+            raise ValueError("all parsed elements must reference the parsed source document")
+
+        indexes = [element.element_index for element in self.elements]
+        if len(indexes) != len(set(indexes)):
+            raise ValueError("parsed element indexes must be unique")
+
+        return self
