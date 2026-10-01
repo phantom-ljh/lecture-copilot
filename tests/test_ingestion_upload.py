@@ -1,4 +1,5 @@
 from io import BytesIO
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import pytest
 from fastapi import UploadFile
@@ -9,6 +10,7 @@ from lecture_copilot.ingestion.upload import (
     UploadValidationError,
     inspect_upload,
     normalize_filename,
+    validate_office_archive,
 )
 
 
@@ -57,3 +59,22 @@ async def test_rejects_file_over_limit_and_resets_stream() -> None:
 def test_rejects_path_filename() -> None:
     with pytest.raises(UploadValidationError, match="must not contain a path"):
         normalize_filename("../lecture.pdf")
+
+
+def test_office_archive_expansion_and_member_limits() -> None:
+    output = BytesIO()
+    with ZipFile(output, "w", compression=ZIP_DEFLATED) as archive:
+        archive.writestr("[Content_Types].xml", "types")
+        archive.writestr("word/document.xml", "a" * 1000)
+    validate_office_archive(SourceFormat.DOCX, output.getvalue())
+    with pytest.raises(UploadValidationError, match="expansion limit"):
+        validate_office_archive(SourceFormat.DOCX, output.getvalue(), max_expanded_bytes=500)
+    with pytest.raises(UploadValidationError, match="expansion limit"):
+        validate_office_archive(SourceFormat.DOCX, output.getvalue(), max_members=1)
+    with pytest.raises(UploadValidationError, match="does not match"):
+        validate_office_archive(SourceFormat.XLSX, output.getvalue())
+
+
+def test_invalid_office_zip_is_rejected() -> None:
+    with pytest.raises(UploadValidationError, match="archive is invalid"):
+        validate_office_archive(SourceFormat.DOCX, b"PK\x03\x04broken")

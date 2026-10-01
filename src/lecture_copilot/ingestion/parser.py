@@ -23,6 +23,18 @@ class UnsupportedDocumentParserError(RuntimeError):
 class DocumentParsingError(RuntimeError):
     """A parser failed; public messages must not contain uploaded document content."""
 
+    code = "parser_failed"
+
 
 class ParserDependencyError(DocumentParsingError):
     """An optional parser dependency or model is unavailable."""
+
+    code = "dependency_unavailable"
+
+
+class ParserTimeoutError(DocumentParsingError):
+    code = "parse_timeout"
+
+
+class ParserOutputLimitError(DocumentParsingError):
+    code = "result_too_large"
