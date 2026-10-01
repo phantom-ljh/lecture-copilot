@@ -44,7 +44,10 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
 - M4B complete: bounded audio decode/normalization, replaceable local faster-whisper
   adapter, raw transcript API, explicit UI uploads, source/model fingerprints and
   a successful real-model synthetic smoke test.
-- Live/incremental transcription remains pending.
+- M4C complete: explicit opt-in periodic cumulative PCM previews, sequential requests,
+  complete-recording final transcription, untouched revision history and safe failure/cancellation.
+- Low-latency streaming, persistent model workers, durable audio/transcript sessions
+  and measured latency/accuracy remain pending.
 
 ## M5 — Indian-English ASR evaluation
 Evaluate multiple engines on public Indian-English data and real consenting samples; compare WER, terminology accuracy, latency and robustness.

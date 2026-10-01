@@ -542,3 +542,186 @@ def test_cancelled_transcription_ignores_late_result_and_preserves_audio(page):
     playwright.expect(page.locator("#record-clear")).to_be_enabled()
     page.locator("#record-clear").click()
     playwright.expect(page.locator("#transcribe-button")).to_be_disabled()
+
+
+def prepare_live_ui(page):
+    def configuration(route):
+        response = route.fetch()
+        route.fulfill(json={**response.json(), "asr_available": True})
+
+    page.route("**/ui/config", configuration)
+    page.reload()
+    playwright.expect(page.locator("#live-enabled")).to_be_enabled()
+    page.locator("#live-enabled").check()
+    page.clock.install()
+
+
+def install_held_caption_requests(page):
+    # A provider ignoring AbortSignal makes the ordering/cancellation checks adversarial.
+    page.evaluate("""() => {
+      const original = window.fetch.bind(window); window.captionRequests = [];
+      window.fetch = async (url, options) => {
+        if (!String(url).endsWith('/audio/transcribe')) return original(url, options);
+        const file = options.body.get('file');
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        return new Promise(resolve => {
+          const request = {name: file.name, size: file.size, header: Array.from(bytes.slice(0, 44)),
+            language: options.body.get('language'), course: options.body.get('course_id'),
+            version: options.body.get('course_version'), resolve};
+          window.captionRequests.push(request);
+          document.querySelector('#live-info').dataset.requestCount = window.captionRequests.length;
+        });
+      };
+      window.releaseCaption = (index, text, status = 200) => {
+        window.captionRequests[index].resolve(new Response(JSON.stringify({engine: 'fixture',
+          model_name: 'test-model', language: 'en', duration_seconds: 8, inference_seconds: 0.1,
+          raw_text: text, corrected_text: null, segments: [{start_seconds: 0, end_seconds: 8, text}]
+        }), {status}));
+      };
+    }""")
+
+
+def test_live_actual_pcm_order_final_priority_history_and_course_binding(page):
+    prepare_live_ui(page)
+    install_held_caption_requests(page)
+    page.evaluate("""() => window.dispatchEvent(new CustomEvent('course-snapshot', {detail: {
+      course_id: '00000000-0000-0000-0000-000000000003', course_version: 7,
+      course_name: 'Live Accounting', content_fingerprint: 'c'.repeat(64),
+    }}))""")
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#live-status")).to_contain_text("周期字幕已开启")
+    playwright.expect(page.locator("#live-info")).to_have_attribute(
+        "data-request-count", "1", timeout=20000
+    )
+    request = page.evaluate("window.captionRequests[0]")
+    assert bytes(request["header"][0:4]) == b"RIFF"
+    assert bytes(request["header"][8:12]) == b"WAVE"
+    assert int.from_bytes(bytes(request["header"][24:28]), "little") == 16000
+    assert int.from_bytes(bytes(request["header"][22:24]), "little") == 1
+    assert request["size"] > 16000 * 2  # Actual AudioWorklet samples, not a fabricated WAV.
+    assert request["language"] == "en" and request["version"] == "7"
+    playwright.expect(page.locator("#transcript-language")).to_be_disabled()
+    page.evaluate("window.dispatchEvent(new CustomEvent('course-snapshot', {detail: null}))")
+    # Advancing timer while inference is held must skip snapshots rather than enqueue them.
+    page.clock.fast_forward(24000)
+    assert page.evaluate("window.captionRequests.length") == 1
+    page.locator("#record-stop").click()
+    playwright.expect(page.locator("#audio-output")).to_be_visible()
+    playwright.expect(page.locator("#live-status")).to_contain_text("等待当前预览结束")
+    playwright.expect(page.locator("#record-clear")).to_be_disabled()
+    page.evaluate("window.releaseCaption(0, 'OBSOLETE preview')")
+    playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "2")
+    playwright.expect(page.locator("#live-text")).not_to_contain_text("OBSOLETE")
+    assert page.evaluate("window.captionRequests[1].name.endsWith('.webm')")
+    assert page.evaluate("window.captionRequests[1].version") == "7"
+    page.evaluate("window.releaseCaption(1, '<img src=x onerror=alert(1)> FINAL')")
+    playwright.expect(page.locator("#transcript-output")).to_be_visible()
+    playwright.expect(page.locator("#transcript-text")).to_contain_text("FINAL")
+    playwright.expect(page.locator("#record-clear")).to_be_enabled()
+    assert page.locator("#transcript-output img").count() == 0
+    with page.expect_download() as downloaded:
+        page.locator("#live-download").click()
+    history = json.loads(Path(downloaded.value.path()).read_text())
+    assert [revision["kind"] for revision in history["revisions"]] == ["preview", "final"]
+    assert history["revisions"][0]["result"]["raw_text"] == "OBSOLETE preview"
+    assert history["course"]["course_version"] == 7
+    assert history["revisions"][1]["result"]["corrected_text"] is None
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
+def test_live_preview_visible_and_cancel_rejects_late_results(page):
+    prepare_live_ui(page)
+    install_held_caption_requests(page)
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#live-info")).to_have_attribute(
+        "data-request-count", "1", timeout=20000
+    )
+    page.evaluate("window.releaseCaption(0, '<img src=x> provisional')")
+    playwright.expect(page.locator("#live-text")).to_contain_text("provisional")
+    assert page.locator("#live-output img").count() == 0
+    playwright.expect(page.locator("#transcript-output")).to_be_hidden()
+    page.clock.fast_forward(8000)
+    playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "2")
+    page.locator("#live-cancel").click()
+    page.evaluate("window.releaseCaption(1, 'LATE cancelled')")
+    playwright.expect(page.locator("#live-text")).not_to_contain_text("LATE")
+    playwright.expect(page.locator("#live-status")).to_contain_text("不再自动上传")
+    page.locator("#record-stop").click()
+    playwright.expect(page.locator("#audio-output")).to_be_visible()
+    assert page.evaluate("window.captionRequests.length") == 2
+    playwright.expect(page.locator("#transcribe-button")).to_be_enabled()
+    with page.expect_download() as downloaded:
+        page.locator("#live-download").click()
+    history = json.loads(Path(downloaded.value.path()).read_text())
+    assert history["cancelled"] is True and len(history["revisions"]) == 1
+    page.locator("#record-clear").click()
+    playwright.expect(page.locator("#live-output")).to_be_hidden()
+
+
+@pytest.mark.parametrize("failure", ["unavailable", "timeout"])
+def test_live_preview_failure_preserves_recording_and_attempts_final(page, failure):
+    prepare_live_ui(page)
+    install_held_caption_requests(page)
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#live-info")).to_have_attribute(
+        "data-request-count", "1", timeout=20000
+    )
+    if failure == "timeout":
+        page.clock.fast_forward(240001)
+        page.evaluate("window.releaseCaption(0, 'LATE timeout response')")
+    else:
+        page.evaluate("window.releaseCaption(0, 'failed', 503)")
+    playwright.expect(page.locator("#live-status")).to_contain_text("预览已暂停")
+    playwright.expect(page.locator("#record-stop")).to_be_enabled()
+    page.locator("#record-stop").click()
+    playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "2")
+    page.evaluate("window.releaseCaption(1, 'failed', 504)")
+    playwright.expect(page.locator("#live-status")).to_contain_text("最终转录未完成")
+    playwright.expect(page.locator("#transcribe-button")).to_be_enabled()
+    playwright.expect(page.locator("#record-clear")).to_be_enabled()
+    playwright.expect(page.locator("#transcript-output")).to_be_hidden()
+    assert page.locator("#audio-download").get_attribute("href").startswith("blob:")
+
+
+def test_live_worklet_failure_falls_back_to_final_and_releases_context(page):
+    prepare_live_ui(page)
+    install_held_caption_requests(page)
+    page.evaluate("""() => {
+      const Original = window.AudioContext;
+      window.AudioContext = class extends Original {
+        constructor(options) {super(options); window.captionContext = this;}
+      };
+      window.AudioWorkletNode = class {constructor() {throw new Error('unsupported');}};
+    }""")
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#live-status")).to_contain_text("无法启动字幕采集")
+    assert page.evaluate("window.captionContext.state") == "closed"
+    playwright.expect(page.locator("#audio-clock")).not_to_have_text("00:00")
+    page.locator("#record-stop").click()
+    playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "1")
+    assert page.evaluate("window.captionRequests[0].name.endsWith('.webm')")
+    page.evaluate("window.releaseCaption(0, 'final after fallback')")
+    playwright.expect(page.locator("#transcript-text")).to_contain_text("final after fallback")
+
+
+@pytest.mark.parametrize("cancel_button", ["live-cancel", "transcribe-cancel"])
+def test_cancel_automatic_final_cannot_become_completed_transcript(page, cancel_button):
+    prepare_live_ui(page)
+    install_held_caption_requests(page)
+    page.evaluate("""() => {
+      window.AudioWorkletNode = class {constructor() {throw new Error('unavailable');}};
+    }""")
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#live-status")).to_contain_text("无法启动字幕采集")
+    playwright.expect(page.locator("#audio-clock")).not_to_have_text("00:00")
+    page.locator("#record-stop").click()
+    playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "1")
+    page.locator(f"#{cancel_button}").click()
+    page.evaluate("window.releaseCaption(0, 'LATE FINAL')")
+    playwright.expect(page.locator("#transcript-output")).to_be_hidden()
+    playwright.expect(page.locator("#transcribe-button")).to_be_enabled()
+    playwright.expect(page.locator("#record-clear")).to_be_enabled()
+    playwright.expect(page.locator("#live-download")).to_be_disabled()
+    page.locator("#record-clear").click()
+    playwright.expect(page.locator("#record-start")).to_be_enabled()

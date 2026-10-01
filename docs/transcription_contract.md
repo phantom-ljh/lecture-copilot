@@ -92,7 +92,9 @@ check. On one synthetic sentence, reference `asset cost` became `asset costs`:
 1 substitution across 6 normalized words (WER 1/6). This is a pipeline smoke result,
 not an accent or general accuracy benchmark. No personal audio was recorded.
 
-Next: incremental/live transcription, durable transcript sessions, course-grounded
+M4C adds optional [periodic provisional captions](live_captions.md) using this API.
+
+Next: low-latency streaming, durable transcript sessions, course-grounded
 correction with separate raw/corrected fields, translation and broader benchmarks.
 
 Adapter reference: [official faster-whisper implementation](https://github.com/SYSTRAN/faster-whisper/blob/master/faster_whisper/transcribe.py).
