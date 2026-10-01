@@ -1,0 +1,57 @@
+# Local workspace — M2B
+
+Install `.[dev,smoke]`, start `uvicorn lecture_copilot.main:app --reload`, and open
+`http://127.0.0.1:8000/`. The same FastAPI application serves the workspace and APIs;
+no Node build step or separate frontend server is required. Web assets are included
+in the Python wheel.
+
+## User flow
+
+Enter a course name, choose or drop PDF/PPTX/DOCX/XLSX files and generate context.
+The UI obtains current file limits and API URLs from `/ui/config`. It validates
+file count, extension, empty files and size before sending; server validation is
+still authoritative. Processing stages reflect actual parse/build requests, not
+an estimated progress percentage.
+
+Successful files produce a context pack; rejected files remain visible independently.
+Results can be filtered by chapter, glossary, acronym, formula, phrase hint or
+source file, searched and inspected through expandable original quotes. All
+source locations are shown; XLSX page ordinals are labeled as worksheet ordinals.
+Unknown positions remain "位置未提供". Candidate review flags and parser/conflict
+warnings remain visible. Confirmation/editing is not implemented in this stage.
+
+Export downloads the unmodified pack as `course-context.json`. All frontend state
+is held in memory, with no localStorage, cookies or external analytics. Refreshing
+the page clears it. Changing the course name or file selection invalidates the
+previous results and export, preventing stale course output from being reused.
+
+"取消等待" aborts client requests and ignores late responses. It does not promise
+to stop a converter already running on the server; that converter still completes
+or reaches its server timeout. Generation guards prevent cancelled/older responses
+from replacing a newer workspace. Network failures restore controls for retry.
+
+The interface is responsive and supports keyboard controls, visible focus, a skip
+link, descriptive input/button labels, live status announcements and native details
+elements. Result categories are ordinary pressed-state buttons, not an incomplete
+ARIA tab widget. All uploaded names, quotes and results are rendered with textContent;
+none are interpreted as HTML. The page uses a same-origin CSP with no inline scripts,
+external fonts, remote scripts or frame embedding. System CJK fonts are used for
+Chinese; minimal Linux installations may need a Chinese font package installed.
+
+## Verification
+
+Backend tests cover root/config/assets and response headers. Chromium tests exercise
+real upload → parse → context results, partial failures, search, original quotes,
+JSON download, HTML-like document text, course-name invalidation, invalid-file
+preflight, mobile horizontal overflow, recoverable API failure and late-response
+cancellation. A separate CI job runs the browser suite with pinned Playwright.
+
+```bash
+python -m pip install -e '.[dev,smoke,ui]'
+python -m playwright install chromium
+RUN_BROWSER_TESTS=1 python -m pytest tests/test_ui_browser.py -q
+```
+
+The workspace is a local development interface. Persistent courses, editable
+candidate review, original-file viewing, OCR and live audio/translation remain
+future milestones. It has not been published or given a public access URL.

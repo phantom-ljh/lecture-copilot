@@ -31,6 +31,9 @@ smoke = [
   "lecture-copilot[ingestion]",
   "reportlab>=4,<5",
 ]
+ui = [
+  "playwright==1.58.0",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/lecture_copilot"]

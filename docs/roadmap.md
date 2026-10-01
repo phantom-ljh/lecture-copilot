@@ -11,7 +11,7 @@ Upload and parse course files; retain file/page/slide provenance; expose structu
   structured tables and deterministic/core-contract tests.
 - M1C complete: real-format synthetic smoke tests, bounded subprocess parsing API,
   per-file errors and explicit native PDF limitations.
-- Next: context extraction from parsed course material and a usable upload interface.
+- Context extraction and the upload workspace are tracked under M2.
   OCR/complex PDF layout and exact XLSX sheet/cell mapping remain pending.
 
 ## M2 — Context extraction
@@ -20,7 +20,10 @@ Topic map, glossary, acronyms, entities, formulas and course profile.
 - M2A complete: stateless context build API, explicit heading map, source-grounded
   glossary/acronym candidates, existing formula elements, phrase hints and content
   fingerprint. Conflicts and parser limitations remain visible.
-- Next: upload/context review UI and persistent course workspaces. Semantic topic
+- M2B complete: local responsive upload/results workspace, source quote review,
+  filtering/search, JSON export, current backend limits and cancellation/stale-result
+  handling, with browser flow tests.
+- Next: persistent course workspaces and candidate confirmation/editing. Semantic
   inference, entities and inferred profiles remain pending.
 
 ## M3 — Retrieval

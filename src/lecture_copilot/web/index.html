@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Lecture Copilot · 课程工作台</title>
+  <link rel="stylesheet" href="/assets/workspace.css">
+  <script src="/assets/workspace.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳转到课程工作台</a>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="Lecture Copilot 首页"><span class="brand-icon">LC</span><span>Lecture<br>Copilot</span></a>
+    <p class="sidebar-label">学习空间</p>
+    <div class="nav-current"><span aria-hidden="true">▤</span> 课程工作台</div>
+    <div class="nav-future">实时课堂 <span>开发中</span></div>
+    <div class="sidebar-note"><span class="status-dot"></span> 本地工作台<br><small>本页暂存，刷新后清空。<br>需要保留时请导出结果。</small></div>
+  </aside>
+  <main id="main">
+    <header class="topbar"><span>课程准备 / Course preparation</span><span class="version">基础提取版</span></header>
+    <section class="intro"><p class="eyebrow">先了解课程，再走进课堂</p><h1>把课件变成你的课程地图。</h1><p>上传讲义、幻灯片或笔记，整理章节、术语和缩写。每条结果都能追溯到原文。</p></section>
+    <div class="workspace-grid">
+      <section class="panel preparation" aria-labelledby="prepare-title">
+        <div class="section-heading"><span class="step-number">01</span><div><h2 id="prepare-title">准备课程资料</h2><p>适用于物理、会计及其他专业课程</p></div></div>
+        <form id="course-form">
+          <label for="course-name">课程名称 <span class="required">*</span></label>
+          <input id="course-name" name="course-name" placeholder="例如：Management Accounting" maxlength="200" required autocomplete="off">
+          <div class="drop-zone" id="drop-zone">
+            <span class="upload-mark" aria-hidden="true">↑</span>
+            <h3>拖入课件，或选择文件</h3>
+            <p>PDF · PPTX · DOCX · XLSX</p>
+            <button type="button" class="secondary" id="browse-files">选择课件</button>
+            <input type="file" id="files" accept=".pdf,.pptx,.docx,.xlsx" multiple hidden aria-label="课程文件">
+            <small id="upload-limit">正在读取上传限制…</small>
+          </div>
+          <ul id="file-list" class="file-list" aria-label="已选择的课件"></ul>
+          <div class="capability-note"><strong>关于 PDF</strong><p>当前提取已有文字层。扫描件需要后续 OCR；PDF 表格、公式和阅读顺序可能无法完整识别。</p></div>
+          <div class="form-actions"><button class="primary" id="build-button" disabled type="submit">生成课程上下文 <span aria-hidden="true">→</span></button><button type="button" id="reset-button" class="text-button">清空</button><button type="button" id="cancel-button" class="text-button" hidden>取消等待</button></div>
+        </form>
+      </section>
+      <section class="panel guidance" aria-labelledby="flow-title">
+        <p class="eyebrow">你的准备流程</p><h2 id="flow-title">让课堂内容更有上下文</h2>
+        <ol class="flow-list"><li id="step-upload" class="current"><span>1</span><div><strong>选择课程资料</strong><p>提供术语与章节的来源</p></div></li><li id="step-parse"><span>2</span><div><strong>读取课件内容</strong><p>保留页码与幻灯片位置</p></div></li><li id="step-context"><span>3</span><div><strong>生成课程地图</strong><p>整理术语、缩写与原文引用</p></div></li></ol>
+        <div class="quality-note"><strong>结果需要你的判断</strong><p>提取器依据明确标题和定义生成候选条目。遇到不同定义会同时保留；它不会替你决定哪个正确。</p></div>
+      </section>
+    </div>
+    <div id="status" class="message" role="status" aria-live="polite" hidden></div>
+    <section id="rejections" class="panel rejection-panel" aria-labelledby="rejection-title" hidden><h2 id="rejection-title">部分文件未能处理</h2><ul id="rejection-list"></ul></section>
+    <section id="results" class="panel results" aria-labelledby="results-title" hidden>
+      <div class="results-heading"><div><p class="eyebrow">课程上下文</p><h2 id="results-title"></h2><p id="result-summary"></p></div><button type="button" class="secondary" id="export-button" disabled>导出 JSON</button></div>
+      <div id="warnings" class="warnings"></div>
+      <div class="view-controls"><div id="view-tabs" class="view-tabs" role="group" aria-label="结果分类"></div><label class="search-label" for="search">搜索结果<input id="search" type="search" placeholder="搜索术语、定义或引用…"></label></div>
+      <div id="result-list" class="result-list"></div>
+      <p class="results-footnote">来源位置缺失时会显示“位置未提供”。本页展示候选结果；确认与编辑功能尚在开发中。</p>
+    </section>
+    <footer>Lecture Copilot <span>课程准备工作台 · 实时转录与翻译仍在开发中</span></footer>
+  </main>
+</body>
+</html>
