@@ -34,6 +34,9 @@ def normalize_filename(filename: str | None) -> str:
     if not filename:
         raise UploadValidationError("file must have a filename")
 
+    if "/" in filename or "\\" in filename:
+        raise UploadValidationError("filename must not contain a path")
+
     safe_name = Path(filename).name
     if safe_name != filename or safe_name in {".", ".."}:
         raise UploadValidationError("filename must not contain a path")
