@@ -45,6 +45,7 @@ class SourceLocator(BaseModel):
     cell_range: str | None = None
     section_path: list[str] = Field(default_factory=list)
     bounding_box: BoundingBox | None = None
+    coordinate_origin: str | None = None
 
 
 class SourceDocument(BaseModel):
@@ -63,6 +64,7 @@ class ParsedElement(BaseModel):
     kind: ElementKind
     text: str = ""
     locator: SourceLocator = Field(default_factory=SourceLocator)
+    additional_locators: list[SourceLocator] = Field(default_factory=list)
     metadata: dict[str, str | int | float | bool | None] = Field(default_factory=dict)
 
 
