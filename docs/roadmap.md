@@ -1,0 +1,31 @@
+# Roadmap
+
+## M0 — Bootstrap
+Engineering skeleton, test baseline, project rules.
+
+## M1 — Course Context Builder v0.1
+Upload and parse course files; retain file/page/slide provenance; expose structured output.
+
+## M2 — Context extraction
+Topic map, glossary, acronyms, entities, formulas and course profile.
+
+## M3 — Retrieval
+ASR phrase index plus semantic retrieval index; context-pack versioning.
+
+## M4 — Live audio + benchmark harness
+Microphone pipeline, VAD, recording stability, benchmark framework.
+
+## M5 — Indian-English ASR evaluation
+Evaluate multiple engines on public Indian-English data and real consenting samples; compare WER, terminology accuracy, latency and robustness.
+
+## M6 — Dual-ASR + context correction
+Fast provisional transcript plus accurate background re-decode and guarded correction.
+
+## M7 — Live intelligence
+Chinese translation, current-topic detection, rolling summaries and “what did I miss?” queries.
+
+## M8 — Multimodal alignment
+Current slide/screen understanding, equation/diagram references, source-linked notes.
+
+## M9 — Personalization
+Professor profiles, learned correction dictionaries and evidence-based fine-tuning only when justified.
