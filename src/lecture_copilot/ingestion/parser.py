@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import BinaryIO
-from typing import Protocol
+from typing import BinaryIO, Protocol
 
 from lecture_copilot.ingestion.models import ParsedDocument, SourceDocument, SourceFormat
 
