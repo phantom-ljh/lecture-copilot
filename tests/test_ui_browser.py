@@ -1,5 +1,6 @@
 """Chromium flow tests, explicitly enabled with RUN_BROWSER_TESTS=1."""
 
+import base64
 import json
 import os
 import socket
@@ -72,7 +73,12 @@ def page(server):
         browser = runtime.chromium.launch(
             headless=True,
             executable_path=os.environ.get("BROWSER_EXECUTABLE"),
-            args=["--no-sandbox", "--disable-dev-shm-usage"],
+            args=[
+                "--no-sandbox",
+                "--disable-dev-shm-usage",
+                "--use-fake-device-for-media-stream",
+                "--use-fake-ui-for-media-stream",
+            ],
         )
         page = browser.new_page(viewport={"width": 1440, "height": 1100})
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -330,3 +336,123 @@ def test_cancelled_retrieval_cannot_replace_a_new_query(page):
     playwright.expect(page.locator("#status")).to_contain_text("其他页面修改")
     playwright.expect(page.locator("#retrieval-summary")).to_contain_text("查询未完成")
     playwright.expect(page.locator("#retrieval-button")).to_be_enabled()
+
+
+def test_real_media_recorder_playback_download_metadata_and_release(page):
+    page.evaluate("""() => {
+      const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = async options => {
+        window.lastStream = await original(options); return window.lastStream;
+      };
+      window.dispatchEvent(new CustomEvent('course-snapshot', {detail: {
+        course_id: '00000000-0000-0000-0000-000000000001', course_name: 'Test Accounting',
+        course_version: 2, content_fingerprint: 'a'.repeat(64),
+      }}));
+    }""")
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#audio-status")).to_contain_text("正在录音")
+    playwright.expect(page.locator("#audio-clock")).not_to_have_text("00:00")
+    page.evaluate("window.dispatchEvent(new CustomEvent('course-snapshot', {detail: null}))")
+    playwright.expect(page.locator("#audio-course")).to_contain_text("版本 2")
+    page.locator("#record-stop").click()
+    playwright.expect(page.locator("#audio-output")).to_be_visible()
+    assert page.evaluate(
+        "window.lastStream.getTracks().every(track => track.readyState === 'ended')"
+    )
+    with page.expect_download() as downloaded:
+        page.locator("#audio-download").click()
+    audio_bytes = Path(downloaded.value.path()).read_bytes()
+    assert len(audio_bytes) > 0
+    decoded = page.evaluate(
+        """async data => {
+      const buffer = Uint8Array.from(atob(data), char => char.charCodeAt(0)).buffer;
+      const context = new AudioContext();
+      try { const audio = await context.decodeAudioData(buffer); return {length: audio.length, duration: audio.duration}; }
+      finally { await context.close(); }
+    }""",
+        base64.b64encode(audio_bytes).decode(),
+    )
+    assert decoded["length"] > 0 and decoded["duration"] > 0
+    assert downloaded.value.suggested_filename.endswith(".webm")
+    with page.expect_download() as downloaded:
+        page.locator("#audio-metadata").click()
+    metadata = json.loads(Path(downloaded.value.path()).read_text())
+    assert metadata["course"]["course_version"] == 2
+    assert metadata["course"]["course_name"] == "Test Accounting"
+    assert metadata["size_bytes"] > 0 and metadata["elapsed_ms"] > 0
+    assert metadata["stop_reason"] == "manual"
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.locator("#record-clear").click()
+    playwright.expect(page.locator("#audio-output")).to_be_hidden()
+    playwright.expect(page.locator("#record-start")).to_be_enabled()
+
+
+def test_permission_denial_and_cancel_release_late_microphone(page):
+    page.evaluate("""() => {
+      navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('denied', 'NotAllowedError'));
+    }""")
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#audio-status")).to_contain_text("权限被拒绝")
+    playwright.expect(page.locator("#record-start")).to_be_enabled()
+    page.evaluate("""() => {
+      navigator.mediaDevices.getUserMedia = () => new Promise(resolve => {
+        window.releasePermission = () => resolve({getTracks: () => [{stop: () => {window.trackReleased = true;}}]});
+      });
+    }""")
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#record-stop")).to_have_text("取消等待")
+    page.locator("#record-stop").click()
+    page.evaluate("window.releasePermission()")
+    page.wait_for_function("window.trackReleased === true")
+    playwright.expect(page.locator("#audio-output")).to_be_hidden()
+    playwright.expect(page.locator("#record-start")).to_be_enabled()
+
+
+@pytest.mark.parametrize("scenario", ["duration", "device", "device_inactive", "error", "oversize"])
+def test_recorder_limits_and_device_failures_release_tracks(page, scenario):
+    page.clock.install()
+    page.evaluate("""() => {
+      window.track = {readyState: 'live', onended: null, stop() {this.readyState = 'ended';}};
+      navigator.mediaDevices.getUserMedia = async () => ({
+        getTracks: () => [window.track], getAudioTracks: () => [window.track],
+      });
+      window.MediaRecorder = class {
+        static isTypeSupported() {return true;}
+        constructor() {this.state = 'inactive'; this.mimeType = 'audio/webm'; window.testRecorder = this;}
+        start() {this.state = 'recording';}
+        stop() {
+          this.state = 'inactive';
+          queueMicrotask(() => {
+            this.ondataavailable?.({data: new Blob(['test audio'], {type: this.mimeType})});
+            this.onstop?.();
+          });
+        }
+      };
+    }""")
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#audio-status")).to_contain_text("正在录音")
+    if scenario == "duration":
+        page.clock.fast_forward(300001)
+        playwright.expect(page.locator("#audio-status")).to_contain_text("5 分钟上限")
+    elif scenario in ("device", "device_inactive"):
+        if scenario == "device_inactive":
+            page.evaluate("window.testRecorder.state = 'inactive'")
+        page.evaluate("window.track.onended()")
+        if scenario == "device_inactive":
+            page.evaluate("window.testRecorder.stop()")
+        playwright.expect(page.locator("#audio-status")).to_contain_text("设备连接中断")
+    elif scenario == "error":
+        page.evaluate("window.testRecorder.onerror()")
+        playwright.expect(page.locator("#audio-status")).to_contain_text("发生错误")
+    else:
+        page.evaluate(
+            "window.testRecorder.ondataavailable({data: new Blob([new Uint8Array(16 * 1024 * 1024 + 1)])})"
+        )
+        playwright.expect(page.locator("#audio-status")).to_contain_text("超过 16 MB")
+    assert page.evaluate("window.track.readyState") == "ended"
+    if scenario in ("error", "oversize"):
+        playwright.expect(page.locator("#audio-output")).to_be_hidden()
+        playwright.expect(page.locator("#record-start")).to_be_enabled()
+    else:
+        playwright.expect(page.locator("#audio-output")).to_be_visible()

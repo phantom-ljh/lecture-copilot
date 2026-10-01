@@ -45,6 +45,10 @@
   }
   function setBusy(value) {
     busy = value;
+    window.dispatchEvent(new CustomEvent("course-snapshot", { detail: saved ? {
+      course_id: saved.original_pack.course_id, course_name: saved.original_pack.course_name,
+      course_version: saved.version, content_fingerprint: saved.original_pack.content_fingerprint,
+    } : null }));
     for (const id of ["course-name", "files", "browse-files", "reset-button"]) $(id).disabled = value;
     $("build-button").disabled = value || !config;
     $("build-button").textContent = value ? "正在处理课件…" : "生成课程上下文 →";
@@ -64,6 +68,7 @@
   }
   function invalidate() {
     pack = null; saved = null; clearRetrieval();
+    window.dispatchEvent(new CustomEvent("course-snapshot", { detail: null }));
     $("retrieval-query").value = ""; $("retrieval-panel").hidden = true;
     $("save-button").disabled = true;
     $("results").hidden = true;
