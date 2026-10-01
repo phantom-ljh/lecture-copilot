@@ -1,8 +1,11 @@
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from lecture_copilot.api.context import router as context_router
 from lecture_copilot.api.health import router as health_router
 from lecture_copilot.api.ingestion import router as ingestion_router
+from lecture_copilot.api.ui import WEB_DIRECTORY
+from lecture_copilot.api.ui import router as ui_router
 from lecture_copilot.config import settings
 
 app = FastAPI(
@@ -14,3 +17,5 @@ app = FastAPI(
 app.include_router(health_router, prefix=settings.api_prefix)
 app.include_router(ingestion_router, prefix=settings.api_prefix)
 app.include_router(context_router, prefix=settings.api_prefix)
+app.include_router(ui_router)
+app.mount("/assets", StaticFiles(directory=WEB_DIRECTORY), name="assets")

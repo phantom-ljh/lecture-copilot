@@ -1,0 +1,29 @@
+from fastapi.testclient import TestClient
+
+from lecture_copilot.config import settings
+from lecture_copilot.main import app
+
+
+def test_workspace_assets_security_and_current_config(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "parse_max_files", 2)
+    monkeypatch.setattr(settings, "parse_max_upload_mb", 7)
+    with TestClient(app) as client:
+        response = client.get("/")
+        assert response.status_code == 200
+        assert 'lang="zh-CN"' in response.text
+        assert "script-src 'self'" in response.headers["content-security-policy"]
+        assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
+        assert response.headers["cache-control"] == "no-store"
+        assert client.get("/assets/workspace.css").status_code == 200
+        assert client.get("/assets/workspace.js").status_code == 200
+        config = client.get("/ui/config").json()
+        assert config["max_files"] == 2
+        assert config["max_file_bytes"] == 7 * 1024 * 1024
+        assert config["parse_url"] == f"{settings.api_prefix}/ingestion/parse"
+        assert set(config) == {
+            "parse_url",
+            "context_url",
+            "max_files",
+            "max_file_bytes",
+            "parse_timeout_seconds",
+        }
