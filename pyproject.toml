@@ -25,7 +25,11 @@ dev = [
   "ruff>=0.8,<1",
 ]
 ingestion = [
-  "docling>=2,<3",
+  "docling-slim[convert-core,format-office,format-pdf-pypdfium2]>=2.131,<3",
+]
+smoke = [
+  "lecture-copilot[ingestion]",
+  "reportlab>=4,<5",
 ]
 
 [tool.hatch.build.targets.wheel]

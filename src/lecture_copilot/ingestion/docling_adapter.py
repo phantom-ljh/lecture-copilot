@@ -109,14 +109,19 @@ def normalize_docling_document(
 class DoclingDocumentParser:
     """Lazy optional adapter. No dependency imports or model downloads at app startup."""
 
+    def __init__(self, max_pages: int = 200, max_bytes: int = 20 * 1024 * 1024) -> None:
+        self.max_pages = max_pages
+        self.max_bytes = max_bytes
+
     @property
     def supported_formats(self) -> frozenset[SourceFormat]:
         return frozenset(SourceFormat)
 
     def parse(self, source: SourceDocument, stream: BinaryIO) -> ParsedDocument:
         try:
-            from docling.datamodel.base_models import DocumentStream
-            from docling.document_converter import DocumentConverter
+            from docling.backend.pypdfium2_backend import PyPdfiumDocumentBackend
+            from docling.datamodel.base_models import DocumentStream, InputFormat
+            from docling.document_converter import DocumentConverter, NativePdfFormatOption
         except ImportError as exc:
             raise ParserDependencyError(
                 "Docling is unavailable; install lecture-copilot[ingestion]"
@@ -125,16 +130,40 @@ class DoclingDocumentParser:
         try:
             stream.seek(0)
             # Docling expects BytesIO; isolate it from the caller's upload stream.
-            document_stream = DocumentStream(name=source.filename, stream=BytesIO(stream.read()))
-            converter = DocumentConverter()
-            result = converter.convert(document_stream)
+            content = stream.read(self.max_bytes + 1)
+            if len(content) > self.max_bytes:
+                raise DocumentParsingError("Document exceeds the parser input limit")
+            document_stream = DocumentStream(name=source.filename, stream=BytesIO(content))
+            converter = DocumentConverter(
+                allowed_formats=[
+                    InputFormat.PDF,
+                    InputFormat.PPTX,
+                    InputFormat.DOCX,
+                    InputFormat.XLSX,
+                ],
+                format_options={
+                    InputFormat.PDF: NativePdfFormatOption(
+                        backend=PyPdfiumDocumentBackend,
+                    )
+                },
+            )
+            result = converter.convert(
+                document_stream,
+                max_num_pages=self.max_pages,
+                max_file_size=self.max_bytes,
+            )
             if _value(result.status) != "success":
                 raise DocumentParsingError("Docling did not complete document conversion")
             try:
-                parser_version = version("docling")
+                parser_version = version("docling-slim")
             except PackageNotFoundError:
                 parser_version = None
-            return normalize_docling_document(source, result.document, parser_version)
+            parsed = normalize_docling_document(source, result.document, parser_version)
+            if source.source_format is SourceFormat.PDF:
+                parsed.warnings.append("pdf_native_text_only")
+            if not any(element.text.strip() for element in parsed.elements):
+                parsed.warnings.append("no_text_extracted")
+            return parsed
         except DocumentParsingError:
             raise
         except Exception as exc:

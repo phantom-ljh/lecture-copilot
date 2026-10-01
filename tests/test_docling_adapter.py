@@ -142,11 +142,21 @@ def mock_docling(monkeypatch, convert) -> None:
         "docling.datamodel",
         "docling.datamodel.base_models",
         "docling.document_converter",
+        "docling.backend",
+        "docling.backend.pypdfium2_backend",
     ]:
         monkeypatch.setitem(sys.modules, name, ModuleType(name))
     sys.modules["docling.datamodel.base_models"].DocumentStream = SimpleNamespace
-    sys.modules["docling.document_converter"].DocumentConverter = lambda: SimpleNamespace(
-        convert=convert
+    sys.modules["docling.datamodel.base_models"].InputFormat = SimpleNamespace(
+        PDF="pdf",
+        PPTX="pptx",
+        DOCX="docx",
+        XLSX="xlsx",
+    )
+    sys.modules["docling.backend.pypdfium2_backend"].PyPdfiumDocumentBackend = object
+    sys.modules["docling.document_converter"].NativePdfFormatOption = SimpleNamespace
+    sys.modules["docling.document_converter"].DocumentConverter = lambda **kwargs: SimpleNamespace(
+        convert=lambda input, **limits: convert(input)
     )
 
 
@@ -191,3 +201,11 @@ def test_optional_dependency_failure_is_actionable(monkeypatch) -> None:
     monkeypatch.setitem(sys.modules, "docling", None)
     with pytest.raises(ParserDependencyError, match=r"lecture-copilot\[ingestion\]"):
         DoclingDocumentParser().parse(source(), BytesIO(b"data"))
+
+
+def test_direct_parser_input_is_bounded_and_rewound(monkeypatch) -> None:
+    mock_docling(monkeypatch, lambda _: pytest.fail("Converter must not run"))
+    stream = BytesIO(b"too large")
+    with pytest.raises(DocumentParsingError, match="input limit"):
+        DoclingDocumentParser(max_bytes=4).parse(source(), stream)
+    assert stream.tell() == 0

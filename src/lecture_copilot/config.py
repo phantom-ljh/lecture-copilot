@@ -1,3 +1,4 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -6,6 +7,10 @@ class Settings(BaseSettings):
     environment: str = "development"
     api_prefix: str = "/api/v1"
     max_upload_mb: int = 100
+    parse_max_upload_mb: int = Field(default=20, ge=1, le=100)
+    parse_max_files: int = Field(default=4, ge=1, le=20)
+    parse_max_pages: int = Field(default=200, ge=1, le=2000)
+    parse_timeout_seconds: int = Field(default=60, ge=1, le=600)
 
     @property
     def max_upload_bytes(self) -> int:

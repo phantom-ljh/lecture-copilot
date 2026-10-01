@@ -9,8 +9,10 @@ Upload and parse course files; retain file/page/slide provenance; expose structu
 - M1A complete: upload inspection, signatures, size limits, hash and provenance models.
 - M1B complete: lazy Docling adapter, element normalization, multi-location provenance,
   structured tables and deterministic/core-contract tests.
-- Next: full-engine synthetic file smoke tests, then a parse API with resource limits
-  and per-file status. Exact XLSX sheet/cell mapping remains pending.
+- M1C complete: real-format synthetic smoke tests, bounded subprocess parsing API,
+  per-file errors and explicit native PDF limitations.
+- Next: context extraction from parsed course material and a usable upload interface.
+  OCR/complex PDF layout and exact XLSX sheet/cell mapping remain pending.
 
 ## M2 — Context extraction
 Topic map, glossary, acronyms, entities, formulas and course profile.

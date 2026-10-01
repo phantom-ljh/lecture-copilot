@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
+from zipfile import BadZipFile, ZipFile
 
 from fastapi import UploadFile
 
@@ -28,6 +30,33 @@ ZIP_SIGNATURES = (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08")
 
 class UploadValidationError(ValueError):
     pass
+
+
+def validate_office_archive(
+    source_format: SourceFormat,
+    content: bytes,
+    max_expanded_bytes: int = 100 * 1024 * 1024,
+    max_members: int = 10000,
+) -> None:
+    """Check format and declared expansion before Office parsing, without extracting files."""
+    if source_format is SourceFormat.PDF:
+        return
+    required_part = {
+        SourceFormat.DOCX: "word/document.xml",
+        SourceFormat.PPTX: "ppt/presentation.xml",
+        SourceFormat.XLSX: "xl/workbook.xml",
+    }[source_format]
+    try:
+        with ZipFile(BytesIO(content)) as archive:
+            members = archive.infolist()
+            if len(members) > max_members or sum(m.file_size for m in members) > max_expanded_bytes:
+                raise UploadValidationError("Office archive exceeds the expansion limit")
+            if any(m.flag_bits & 1 for m in members):
+                raise UploadValidationError("Encrypted Office archives are not supported")
+            if not {"[Content_Types].xml", required_part}.issubset(archive.namelist()):
+                raise UploadValidationError("Office archive does not match the file extension")
+    except BadZipFile as exc:
+        raise UploadValidationError("Office archive is invalid") from exc
 
 
 def normalize_filename(filename: str | None) -> str:
@@ -64,7 +93,9 @@ async def inspect_upload(upload: UploadFile, max_bytes: int) -> SourceDocument:
         source_format = FORMAT_BY_EXTENSION[extension]
     except KeyError as exc:
         supported = ", ".join(sorted(FORMAT_BY_EXTENSION))
-        raise UploadValidationError(f"unsupported file type; supported extensions: {supported}") from exc
+        raise UploadValidationError(
+            f"unsupported file type; supported extensions: {supported}"
+        ) from exc
 
     digest = sha256()
     size_bytes = 0

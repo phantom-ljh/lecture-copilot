@@ -73,6 +73,7 @@ class ParsedDocument(BaseModel):
     elements: list[ParsedElement] = Field(default_factory=list)
     parser_name: str
     parser_version: str | None = None
+    warnings: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def validate_provenance(self) -> ParsedDocument:
