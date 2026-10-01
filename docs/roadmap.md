@@ -17,6 +17,12 @@ Upload and parse course files; retain file/page/slide provenance; expose structu
 ## M2 — Context extraction
 Topic map, glossary, acronyms, entities, formulas and course profile.
 
+- M2A complete: stateless context build API, explicit heading map, source-grounded
+  glossary/acronym candidates, existing formula elements, phrase hints and content
+  fingerprint. Conflicts and parser limitations remain visible.
+- Next: upload/context review UI and persistent course workspaces. Semantic topic
+  inference, entities and inferred profiles remain pending.
+
 ## M3 — Retrieval
 ASR phrase index plus semantic retrieval index; context-pack versioning.
 

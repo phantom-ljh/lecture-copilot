@@ -18,10 +18,16 @@ Milestone 0 establishes the engineering baseline only:
 
 No ASR model is coupled to the core package yet.
 
-Current development has reached M1C: upload inspection and a subprocess-isolated
+Current development includes M1C: upload inspection and a subprocess-isolated
 `POST /api/v1/ingestion/parse` endpoint for PDF, PPTX, DOCX and XLSX. Generated files
 of all four formats are verified end to end. PDFs currently use their native text
 layer, with explicit warnings; scanned documents require future OCR support.
+
+M2A adds `POST /api/v1/context/build`: a stateless rule-based builder that turns
+parsed documents into a source-linked heading map, glossary/acronym candidates,
+existing formula entries and ASR phrase hints. Candidates require review; semantic
+inference, storage and the upload UI are pending. See the
+[context contract](docs/context_contract.md) for inputs, evidence and limitations.
 See [the ingestion contract](docs/ingestion_contract.md) for supported mappings and limitations.
 
 ## Planned milestones
