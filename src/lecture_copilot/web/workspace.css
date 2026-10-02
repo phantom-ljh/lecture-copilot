@@ -21,3 +21,14 @@ select:focus-visible,textarea:focus-visible{outline:3px solid #bd8540;outline-of
 #notes-panel{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}#notes-status,#notes-info,.note-time{font-size:12px;margin:10px 0}.notes-range{display:flex;gap:12px;flex-wrap:wrap}.notes-range input{width:120px;padding:10px;border:1px solid var(--line);border-radius:7px;font:inherit}.note-card{padding:16px;background:var(--accent-soft);border-radius:8px;margin:12px 0;min-width:0}.note-card blockquote{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;font:inherit}.note-time{color:var(--muted)}
 
 .note-card details{overflow-wrap:anywhere;margin-top:10px}
+
+.session-panel { margin-block: 24px; min-width: 0; }
+.session-panel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.session-panel select, .session-panel input { max-width: 100%; min-width: 0; }
+.session-panel details { margin-block: 12px; }
+.session-panel h3, .session-panel p { overflow-wrap: anywhere; }
+.session-panel > p { margin-block: 10px; }
+.session-panel > label, #session-preview > label { display: block; font-size: 12px; font-weight: 600; }
+.session-panel select { display: block; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: white; font: inherit; }
+#session-preview { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px; }
+#session-preview pre { padding: 14px; border-radius: 8px; background: var(--accent-soft); font: inherit; }

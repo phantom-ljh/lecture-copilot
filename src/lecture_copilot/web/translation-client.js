@@ -19,7 +19,11 @@
     checkAbort();
     if (!response.ok) throw new Error({503: "本地翻译服务不可用。", 504: "翻译服务超时。"}[response.status]
       || "翻译服务失败。");
-    const data = await response.json();
+    return validate(await response.json(), text, signal);
+  }
+  async function validate(data, text, signal = new AbortController().signal) {
+    const checkAbort = () => { if (signal.aborted) throw new DOMException("Aborted", "AbortError"); };
+    checkAbort();
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
     checkAbort();
     const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
@@ -42,5 +46,5 @@
     const missing = review.unmatched_source_numbers.join("、"), extra = review.unexpected_target_numbers.join("、");
     return `请核查数字：${missing ? `原文未直接匹配 ${missing}。` : ""}${extra ? `译文额外出现 ${extra}。` : ""}中文数字或单位换算也可能产生提示；译文未经自动修正。`;
   }
-  window.LectureTranslationClient = {request, validateConfig, numericWarning};
+  window.LectureTranslationClient = {request, validate, validateConfig, numericWarning};
 })();

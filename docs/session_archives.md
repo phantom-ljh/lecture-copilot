@@ -1,0 +1,112 @@
+# Classroom archives — M7G
+
+## User workflow
+
+The **课堂存档 · 保存与继续** panel saves a complete-recording transcript, its current
+optional Chinese translation, and its current optional excerpts/course references.
+Saving is explicit. Provisional caption windows are never silently stitched into a
+lecture or automatically archived. The capture summary shows which results exist;
+the two checkboxes let the user leave translation or excerpts out of a new archive.
+Final automatic translations can be included as well as manual translations.
+
+A saved archive can be searched by title/course name, opened after refresh, exported
+as a complete JSON record, renamed, or deleted after an in-app confirmation. Lists
+show 20 entries per page. Search is a literal substring query (including `%` and
+`_`); SQLite provides ASCII case-insensitivity, with other characters matched as
+written. List queries read only summary columns, not every transcript payload.
+
+**恢复到工作区** restores the original transcript and available saved translation/
+excerpts. It is allowed only when the recorder is idle or in its error state.
+The user must finish, download if needed, and clear an existing recording first.
+Restoration makes the usual translation and excerpt controls available; saving
+further results creates a new archive. Rename changes only the archive title.
+
+Audio bytes, provisional caption history and provisional translation history are
+not included. Download them separately before refresh. Restored archives explicitly
+show that audio is unavailable; playback and retranscription cannot use another
+recording by accident. Source audio filename/size/SHA256, model metadata, captured
+course version, original timestamps, and timestamp-recovery audit output remain in
+the saved transcript. ASR errors, translation errors and incomplete excerpt coverage
+remain possible; archive validation does not certify meaning or recording accuracy.
+
+## API
+
+All routes are under `/api/v1/sessions` (or the configured API prefix). Successes and
+handled errors include `Cache-Control: no-store`; validation errors omit input data.
+
+| Operation | Request | Result |
+| --- | --- | --- |
+| `POST /sessions` | `{session_id, title, bundle}` | Saved record, version 1; identical retry returns existing record |
+| `GET /sessions` | `q`, `limit` 1–50, `offset` ≥0 | `{items, total, limit, offset}` with summary fields only |
+| `GET /sessions/{id}` | UUID | Validated complete record |
+| `PATCH /sessions/{id}` | `{title, expected_version}` | Updated title and incremented version |
+| `DELETE /sessions/{id}` | `expected_version` | 204 on success |
+
+A bundle has schema `1`, `source_transcript`, nullable `translation`, and nullable
+`notes`. Saved records add `version`, `created_at`, and `updated_at`. Titles contain
+1–200 characters and must not be blank or contain control characters. Original text
+and result values are preserved; schema defaults may be materialized in JSON.
+Only the title is editable in place.
+
+The client retains the same creation UUID and snapshot after a lost save response.
+A repeat of that exact creation returns the existing record, including any later
+rename, rather than creating a duplicate. Reusing that UUID for another payload
+returns 409. Deletion retains a UUID-only tombstone so delayed creation retries
+cannot resurrect deleted content. Deleted text and evidence are removed from the
+active database with SQLite `secure_delete`; this does not erase external exports,
+backups, filesystem snapshots or currently displayed workspace text.
+
+Rename/delete use optimistic versions; stale changes return 409. A cancelled or
+timed-out request may already have committed. Save can be retried with its retained
+UUID; rename/delete should be reconciled by refreshing and opening the record.
+Late read responses and deadlines from cancelled operations cannot replace the
+current archive or cancel a newer request.
+
+## Provenance and persistence
+
+The server independently checks:
+
+- Transcript text reconstructs the original ordered segments, within existing ASR
+  duration/count/text bounds and the complete-source 2 MiB UTF-8 limit.
+- Translation source text/hash/chunks match the transcript; translation chunks and
+  any numeric advisory reconstruct the saved output. Translation size is ≤256 KiB.
+- Excerpts have exact original text, timestamps, indices, source identity, requested
+  range, coverage counts and required warnings. Excerpt size is ≤2 MiB.
+- On first save, course references are rebuilt from the captured current saved
+  course and compared in full, including reviewed values, original quotes, source
+  manifests and locations. Invented evidence is rejected. Missing/stale courses
+  return 404/409; omitting excerpts allows saving the original transcript separately.
+
+Course references become an immutable historical snapshot after that successful
+write. Later course edits do not relink or invalidate an existing archive or an
+identical creation retry. This is point-in-time verification of the loaded saved
+course, not an atomic lock spanning future course edits.
+
+SQLite stores records at `storage/sessions.sqlite3`, configurable with
+`LECTURE_COPILOT_SESSION_DATABASE_PATH`. The database is mode 0600; newly created
+parent directories are mode 0700. This shares the existing local, single-user
+service boundary and adds no external storage service or authentication system.
+Storage is capped transactionally at 1000 live records and 128 MiB of serialized
+live record content. The total bundle limit is 6 MiB. These byte limits apply after
+JSON parsing and exclude database indexes, tombstones and SQLite allocation overhead.
+
+Each serialized record has a SHA256 checksum verified before loading or modifying
+it, followed by complete model/source validation. Corruption returns a sanitized
+500; storage failures return 503; quota failures return 413. Checksums detect
+accidental corruption, not malicious modification by someone with database access.
+No model inference occurs during saving, loading, renaming or deleting.
+
+## Verification
+
+Core tests cover round-trip/restart persistence, exact source/result preservation,
+invalid Unicode, wrong-source translation, invented excerpt text/course evidence,
+stale courses, saved historical references, safe retries after rename, deletion
+resurrection prevention, literal search/pagination, quota rollback, corruption,
+private error responses, concurrent creation and concurrent version updates.
+
+Chromium uses synthetic ASR/translation data with the real archive API to cover
+save → refresh → reopen → restore → continue excerpts → export, translation restore
+without inference, rename/delete conflicts, protecting current audio, safe HTML and
+mobile wrapping, lost-save retries, cancelled late reads, timer ownership, and
+rejection of tampered loaded text/segments/excerpts. Existing recording, translation
+and excerpt browser flows remain in CI.

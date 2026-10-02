@@ -13,7 +13,12 @@
       headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
     checkAbort();
     if (!response.ok) throw new Error({422: "转录或时间范围无效，请核查后重试。", 409: "录音绑定的课程版本已变化，请取消课件关联，或重新打开课程后录音。", 404: "录音绑定的课程不存在。", 413: "课件关联超过处理上限，请取消课件关联后重试。"}[response.status] || "摘录服务失败，请重试。");
-    const data = await response.json(), source = payload.transcript, range = payload.time_range;
+    return validate(await response.json(), payload, signal);
+  }
+  async function validate(data, payload, signal = new AbortController().signal) {
+    const checkAbort = () => { if (signal.aborted) throw new DOMException("Aborted", "AbortError"); };
+    checkAbort();
+    const source = payload.transcript, range = payload.time_range;
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source.raw_text));
     checkAbort();
     const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
@@ -91,5 +96,5 @@
     }
     return data;
   }
-  window.LectureNotesClient = {request};
+  window.LectureNotesClient = {request, validate};
 })();

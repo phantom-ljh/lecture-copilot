@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     environment: str = "development"
     api_prefix: str = "/api/v1"
     course_database_path: Path = Path("storage/courses.sqlite3")
+    session_database_path: Path = Path("storage/sessions.sqlite3")
     asr_model_path: Path | None = None
     asr_reuse_worker: bool = True
     asr_timeout_seconds: int = Field(default=180, ge=10, le=600)
