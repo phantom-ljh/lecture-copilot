@@ -63,3 +63,34 @@ test('ignores cancelled response even when fetch ignores abort', async () => {
   const owner = new AbortController();
   await assert.rejects(client(valid(), () => owner.abort()).request({notes_url: '/notes'}, payload, owner.signal), /Aborted/);
 });
+function linkedFixture() {
+  const p = structuredClone(payload);
+  const binding = {course_id:'12345678-1234-1234-1234-123456789abd',course_version:2,
+    course_name:'Accounting',content_fingerprint:'a'.repeat(64)};
+  p.transcript.course=binding;p.link_course=true;
+  const r=valid();r.course=binding;
+  r.course_links={method:'exact-label-v1',course:binding,
+    sources:[{source:{id:'document',filename:'course.docx',sha256:'a'.repeat(64)}}],
+    segments:[{segment_index:0,omitted_matches:0,matches:[{
+      category:'glossary',item_index:0,status:'confirmed',label:'Not',value:'reviewed',
+      original_label:'Not',original_value:'original',evidence:[{
+        source_document_id:'document',start_char:0,end_char:7,quote:'Not: no',
+        locator:{page_number:2,section_path:[]},additional_locators:[]
+      }]
+    }]},{segment_index:1,omitted_matches:0,matches:[]}]};
+  return [p,r];
+}
+test('accepts explicitly requested source-bound course links',async()=>{
+  const [p,r]=linkedFixture();assert.equal(await client(r).request({notes_url:'/notes'},p,new AbortController().signal),r);
+});
+for(const [name,mutate] of Object.entries({
+  stale:r=>r.course_links.course={...r.course_links.course,course_version:99},
+  unmatched:r=>r.course_links.segments[0].matches[0].label='taxation',
+  candidate:r=>r.course_links.segments[0].matches[0].status='candidate',
+  document:r=>r.course_links.sources=[],
+  span:r=>r.course_links.segments[0].matches[0].evidence[0].end_char=99,
+  index:r=>r.course_links.segments[0].segment_index=999,
+}))test(`rejects corrupted course ${name}`,async()=>{
+  const [p,r]=linkedFixture();mutate(r);
+  await assert.rejects(client(r).request({notes_url:'/notes'},p,new AbortController().signal),/校验失败/);
+});

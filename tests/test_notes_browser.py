@@ -205,3 +205,83 @@ def test_notes_timeout_unlocks_controls_even_when_fetch_ignores_abort(page):
     )
     playwright.expect(page.locator("#notes-output")).to_be_hidden()
     assert page.locator(".note-card").count() == 0
+
+
+def attach_course(page):
+    from test_retrieval import course
+
+    from lecture_copilot.asr.models import CourseBinding
+    from lecture_copilot.ingestion.models import ElementKind
+
+    pack = course(
+        (ElementKind.PARAGRAPH, 'Depreciation: asset cost <img src=x onerror="window.injected=1">.')
+    ).original_pack
+    saved = page.request.post(
+        page.url.rstrip("/") + "/api/v1/courses", data=pack.model_dump(mode="json")
+    ).json()
+    reviewed = page.request.patch(
+        page.url.rstrip("/") + f"/api/v1/courses/{pack.course_id}/reviews",
+        data={
+            "expected_version": 1,
+            "category": "glossary",
+            "item_index": 0,
+            "label": "Depreciation",
+            "value": "reviewed allocation",
+        },
+    ).json()
+    data = source_data()
+    data["course"] = CourseBinding(
+        course_id=pack.course_id,
+        course_name=pack.course_name,
+        course_version=reviewed["version"],
+        content_fingerprint=pack.content_fingerprint,
+    ).model_dump(mode="json")
+    page.route("**/audio/transcribe", lambda r: r.fulfill(json=data))
+    page.locator("#transcribe-button").click()
+    playwright.expect(page.locator("#notes-course")).to_be_enabled()
+    return data, saved["original_pack"]["course_id"]
+
+
+def test_linked_course_quotes_pages_and_export_use_actual_saved_course(page):
+    prepare_notes_ui(page)
+    data, _ = attach_course(page)
+    page.locator("#notes-course").check()
+    page.locator("#notes-button").click()
+    playwright.expect(page.locator("#notes-output")).to_be_visible()
+    detail = page.locator(".note-card details").first
+    detail.locator("summary").click()
+    playwright.expect(detail).to_contain_text("reviewed allocation")
+    playwright.expect(detail).to_contain_text("页 2")
+    playwright.expect(detail).to_contain_text("页 3")
+    assert detail.locator("img").count() == 0
+    with page.expect_download() as download:
+        page.locator("#notes-download").click()
+    bundle = json.loads(Path(download.value.path()).read_text())
+    assert bundle["source_transcript"] == data
+    links = bundle["notes"]["course_links"]
+    assert links["course"] == data["course"]
+    assert "<img" in links["segments"][0]["matches"][0]["evidence"][0]["quote"]
+    assert links["sources"][0]["source"]["filename"] == "course.docx"
+
+
+def test_changed_course_version_rejects_links_but_plain_excerpt_remains_available(page):
+    prepare_notes_ui(page)
+    _, course_id = attach_course(page)
+    page.request.patch(
+        page.url.rstrip("/") + f"/api/v1/courses/{course_id}/reviews",
+        data={
+            "expected_version": 2,
+            "category": "glossary",
+            "item_index": 0,
+            "label": "Depreciation",
+            "value": "new review",
+        },
+    )
+    page.locator("#notes-course").check()
+    page.locator("#notes-button").click()
+    playwright.expect(page.locator("#notes-status")).to_contain_text("课程版本已变化")
+    playwright.expect(page.locator("#notes-output")).to_be_hidden()
+    page.locator("#notes-course").uncheck()
+    page.locator("#notes-button").click()
+    playwright.expect(page.locator("#notes-output")).to_be_visible()
+    assert page.locator(".note-card details").count() == 0

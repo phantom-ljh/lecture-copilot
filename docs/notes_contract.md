@@ -106,3 +106,50 @@ exactly. The [saved evidence](../benchmarks/notes_native_smoke.json) preserves t
 native misrecognition “less five years” rather than replacing it with the reference
 “lasts five years”. This is functional evidence, not an accuracy, importance-coverage
 or accent benchmark, and does not establish that all short ASR failures are fixed.
+
+## Course references — M7E
+
+The optional **关联录音开始时的课件依据** checkbox uses the transcript's captured
+course snapshot. It is disabled without a bound course, defaults off and does not
+switch to the currently open course. `NotesRequest.link_course` is a strict boolean.
+When enabled, the API loads the saved course and checks course ID/version/name and
+original content fingerprint. Missing courses return 404; stale or mismatched
+snapshots return 409. Users can uncheck the option to keep ordinary excerpts, or
+reopen the course and record again. A concurrent review after loading does not
+relabel the captured response: evidence is a point-in-time loaded course snapshot.
+
+`course_links` is null when not requested. Otherwise `exact-label-v1` returns the
+captured course binding, source manifests for displayed evidence, and one match
+group per excerpt. Only confirmed glossary/acronym entries and extracted headings/
+formulas are eligible. Matching uses NFKC, lowercase and collapsed whitespace.
+Complete labels of 2–120 Unicode characters must occur in the ASR segment;
+non-Chinese alphanumeric edges require word boundaries. There is no fuzzy or
+semantic matching. Chinese labels can occur within longer Chinese runs.
+
+Confirmed entries are shown before extracted entries; longer labels break ties,
+then stable source order. Each excerpt includes at most three entries and an
+explicit omitted count. Scores are zero: no semantic relevance or confidence is
+claimed. Reviewed labels/values, original extracted labels/values, exact source
+quotes and all saved locations remain separate. A renamed confirmed label does
+not match its obsolete original label. Unconfirmed candidates are excluded.
+
+This is a reading reference, not verification that the lecturer used the same
+meaning or made a correct claim. A negative sentence can still link a named term.
+Missed labels, ASR mistakes, ambiguous short terms, missing locations and incomplete
+course parsing remain possible. Neither ASR text nor Chinese translation is changed.
+
+The API owns evidence linking; a replaceable notes extractor cannot inject course
+references. At most 2000 eligible entries are processed, with compiled patterns and
+one normalized text per excerpt. The augmented result is capped at 2 MiB; budget
+failures return 413 with an option to retry without links. The browser checks bound
+course identity, segment mapping, label occurrence, permitted statuses, source
+references, quote spans and locator structure before display/export. It trusts the
+local saved-course evidence; it does not independently authenticate uploaded files
+or establish factual truth. Requests remain local and responses use `no-store`.
+
+Tests cover label boundaries, normalization, negative speech, reviewed renames,
+original evidence/multiple pages, candidate exclusion, output limits, missing/stale
+courses and plain-excerpt fallback. Node checks include corrupt course bindings,
+labels, statuses, references, spans and segment indices. Chromium uses a synthetic
+saved course and an ASR double with the real linking API to verify source display,
+HTML-safe quotes, export and version-conflict recovery.

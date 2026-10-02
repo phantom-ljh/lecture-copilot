@@ -72,6 +72,8 @@ Fast provisional transcript plus accurate background re-decode and guarded corre
   quantity presence checks, exact saved evidence and a reproducible local-model smoke corpus.
 - M7D complete: source-preserving complete-recording excerpts, bounded time-range
   catch-up, exact timestamp/text verification, audio seek and source-bound JSON export.
+- M7E complete: opt-in excerpt-to-course label links, captured-version validation,
+  reviewed/original evidence and multi-location display/export without speech correction.
 - Current-topic detection, abstractive/rolling summaries and live catch-up
   across provisional windows remain pending.
 

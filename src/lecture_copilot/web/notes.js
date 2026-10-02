@@ -13,6 +13,7 @@
   function controls() {
     $("notes-button").disabled = busy || !config || !source;
     $("notes-cancel").hidden = !busy;
+    $("notes-course").disabled = !source?.course;
     const ranged = $("notes-mode").value === "range";
     $("notes-range").hidden = !ranged;
     $("notes-start").disabled = !ranged;
@@ -25,12 +26,13 @@
   }
   window.addEventListener("transcript-snapshot", event => {
     source = event.detail ? structuredClone(event.detail) : null;
+    $("notes-course").checked = false;
     $("notes-start").value = "0";
     $("notes-end").value = source ? String(source.duration_seconds) : "";
     $("notes-start").max = $("notes-end").max = source ? String(source.duration_seconds) : "300";
     invalidate(source ? "可生成完整录音摘录，或选择时间段补听。" : "等待完整录音转录。摘录不会拼接暂定字幕。");
   });
-  ["notes-mode", "notes-start", "notes-end", "notes-count"].forEach(id => {
+  ["notes-mode", "notes-start", "notes-end", "notes-count", "notes-course"].forEach(id => {
     $(id).addEventListener("input", () => invalidate("选择已改变，请重新生成摘录。"));
   });
   $("notes-form").addEventListener("submit", async event => {
@@ -45,7 +47,7 @@
     invalidate("正在选择可核查的原始片段…");
     const current = generation, owner = new AbortController(); controller = owner; busy = true; controls();
     const payload = {request_id: crypto.randomUUID(), transcript: snapshot,
-      time_range: {start_seconds: start, end_seconds: end}, max_highlights: Number($("notes-count").value)};
+      time_range: {start_seconds: start, end_seconds: end}, max_highlights: Number($("notes-count").value), link_course: $("notes-course").checked};
     const timer = setTimeout(() => {
       if (current === generation) invalidate("摘录等待超时，可重试；原文保留。");
     }, 10000);
@@ -69,7 +71,30 @@
           player.currentTime = Math.min(h.start_seconds, player.duration);
           player.play().catch(() => { if (current === generation) $("notes-status").textContent = "已定位，请使用播放器开始回放。"; });
         });
-        card.append(time, quote, seek); $("notes-list").append(card);
+        card.append(time, quote, seek);
+        if (data.course_links) {
+          const group = data.course_links.segments.find(g => g.segment_index === h.segment_index);
+          const title = document.createElement("p"); title.textContent = "课件词面匹配 · 不代表原文正确或含义一致"; card.append(title);
+          if (!group.matches.length) { const p = document.createElement("p"); p.textContent = "未发现已确认术语或明确章节/公式的完整标签匹配。"; card.append(p); }
+          for (const entry of group.matches) {
+            const detail = document.createElement("details"), summary = document.createElement("summary");
+            summary.textContent = `${entry.label} · ${entry.status === "confirmed" ? "人工确认条目" : "明确提取条目"}`;
+            detail.append(summary);
+            const value = document.createElement("p"); value.textContent = `当前条目：${entry.value}`; detail.append(value);
+            const original = document.createElement("p"); original.textContent = `原始提取：${entry.original_label} · ${entry.original_value}`; detail.append(original);
+            for (const evidence of entry.evidence) {
+              const documentSource = data.course_links.sources.find(s => s.source.id === evidence.source_document_id);
+              for (const locator of [evidence.locator, ...evidence.additional_locators]) {
+                const p = document.createElement("p");
+                p.textContent = `${documentSource.source.filename} · ${locator.page_number ? `页 ${locator.page_number}` : ""}${locator.slide_number ? ` 幻灯片 ${locator.slide_number}` : ""}${locator.sheet_name ? ` 工作表 ${locator.sheet_name} ${locator.cell_range || ""}` : ""} · ${(locator.section_path || []).join(" / ") || "章节未提供"}`; detail.append(p);
+              }
+              const q = document.createElement("blockquote"); q.textContent = evidence.quote; detail.append(q);
+            }
+            card.append(detail);
+          }
+          if (group.omitted_matches) { const p = document.createElement("p"); p.textContent = `另有 ${group.omitted_matches} 个匹配未展示。`; card.append(p); }
+        }
+        $("notes-list").append(card);
       }
       $("notes-output").hidden = false; $("notes-status").textContent = "原文摘录完成，请结合完整转录与录音核查。";
     } catch (error) {
