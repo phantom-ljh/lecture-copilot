@@ -1,5 +1,6 @@
 import hashlib
 import json
+import random
 from uuid import uuid4
 
 import pytest
@@ -288,6 +289,38 @@ def test_complete_source_metadata_shares_unicode_and_output_byte_budget():
     value.source.filename = '\ud800'
     with pytest.raises(ValidationError, match='Unicode'):
         NotesRequest(transcript=value)
+
+
+def test_bounded_selection_matches_full_sort_across_dense_sparse_and_tied_inputs(monkeypatch):
+    from lecture_copilot.notes import service
+
+    rng = random.Random(20261003)
+    optimized = service.nsmallest
+    for count in (1, 12, 100, 5000):
+        for sparse in (False, True):
+            value = transcript().model_copy(update={
+                "duration_seconds": 300,
+                "segments": [value_segment(rng, i, count, sparse) for i in range(count)],
+            })
+            value.raw_text = "".join(s.text for s in value.segments)
+            for limit in (1, 3, 6, 12):
+                request = NotesRequest(transcript=value, max_highlights=limit)
+                monkeypatch.setattr(service, "nsmallest", optimized)
+                actual = service.ExtractiveNotesService().extract(request)
+                monkeypatch.setattr(service, "nsmallest", lambda n, items, key: sorted(items, key=key)[:n])
+                assert actual == service.ExtractiveNotesService().extract(request)
+                validate_notes(actual, request)
+
+
+def value_segment(rng, index, count, sparse):
+    from lecture_copilot.asr.models import TranscriptSegment
+
+    start = 0 if sparse else index * 300 / count
+    return TranscriptSegment(
+        start_seconds=start,
+        end_seconds=start + min(1, 300 / count),
+        text=rng.choice([" same", " Cost means allocation.", " Not $2,000.", " 中文。", " "]),
+    )
     value = transcript()
     value.source.filename = 'x' * (2 * 1024 * 1024)
     with pytest.raises(ValidationError, match='2 MiB'):

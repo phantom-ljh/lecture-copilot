@@ -1,0 +1,41 @@
+{
+  "baseline_ref": "110526d041ae2e999539319b5bbc940b76f6564d",
+  "python": "3.12.14",
+  "platform": "Linux-6.18.44-x86_64-with-glibc2.39",
+  "repeats": 25,
+  "clock": "perf_counter",
+  "statistic": "median",
+  "scope": "Synthetic in-process extraction/linking; excludes API validation, I/O and ASR. Not an accuracy benchmark.",
+  "cases": {
+    "5000_segments_dense": {
+      "before_median_ms": 24.842,
+      "after_median_ms": 23.687,
+      "speedup": 1.049,
+      "identical_output": true
+    },
+    "5000_segments_sparse": {
+      "before_median_ms": 26.231,
+      "after_median_ms": 25.523,
+      "speedup": 1.028,
+      "identical_output": true
+    },
+    "12_excerpts_20_matching_entries_20_char_quotes": {
+      "before_median_ms": 1.328,
+      "after_median_ms": 1.006,
+      "speedup": 1.32,
+      "identical_output": true
+    },
+    "12_excerpts_2000_matching_entries_20_char_quotes": {
+      "before_median_ms": 18.115,
+      "after_median_ms": 14.737,
+      "speedup": 1.229,
+      "identical_output": true
+    },
+    "12_excerpts_2000_matching_entries_30000_char_quotes": {
+      "before_median_ms": 20.069,
+      "after_median_ms": 14.376,
+      "speedup": 1.396,
+      "identical_output": true
+    }
+  }
+}

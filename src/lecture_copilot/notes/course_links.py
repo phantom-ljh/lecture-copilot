@@ -3,6 +3,7 @@
 import json
 import re
 import unicodedata
+from itertools import islice
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -48,27 +49,36 @@ def label_matches(label: str, text: str) -> bool:
 
 
 def link_course(notes, course: SavedCourse) -> CourseLinks:
-    entries = list(effective_entries(course, include_candidates=False))
+    entries = list(islice(effective_entries(course, include_candidates=False), 2001))
     if len(entries) > 2000:
         raise ValueError("course entry budget exceeded")
-    patterns = [(entry, label_pattern(entry.label)) for entry in entries]
+    # Rank once per request; filtering this stable order preserves every tie.
+    prepared = [(entry, normalize(entry.label), label_pattern(entry.label)) for entry in entries]
+    prepared.sort(key=lambda item: (item[0].status != "confirmed", -len(item[1])))
+    serialized_sizes = {}  # Request-local only; private evidence is not cached across requests.
     groups = []
     used_sources = set()
     evidence_bytes = 0
     for highlight in notes.highlights:
         speech = normalize(highlight.text)
-        candidates = [entry for entry, pattern in patterns if pattern and pattern.search(speech)]
-        candidates.sort(key=lambda e: (e.status != "confirmed", -len(normalize(e.label))))
+        candidates = [
+            (index, entry, phrase)
+            for index, (entry, phrase, pattern) in enumerate(prepared)
+            if pattern and pattern.search(speech)
+        ]
         matches = []
-        for original in candidates[:3]:
-            evidence_bytes += len(
-                json.dumps(original.model_dump(mode="json"), ensure_ascii=False).encode("utf-8")
-            )
+        for index, original, phrase in candidates[:3]:
+            if index not in serialized_sizes:
+                serialized_sizes[index] = len(
+                    json.dumps(original.model_dump(mode="json"), ensure_ascii=False).encode("utf-8")
+                )
+            # Charge each occurrence, even when its serialization size is reused.
+            evidence_bytes += serialized_sizes[index]
             if evidence_bytes > 2 * 1024 * 1024:
                 raise ValueError("linked evidence budget exceeded")
             entry = original.model_copy(deep=True)
             entry.score = 0  # No semantic relevance/confidence score is claimed.
-            entry.matched_tokens = [normalize(entry.label)]
+            entry.matched_tokens = [phrase]
             used_sources.update(e.source_document_id for e in entry.evidence)
             matches.append(entry)
         groups.append(

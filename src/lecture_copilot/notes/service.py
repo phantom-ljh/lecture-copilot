@@ -3,6 +3,7 @@
 import hashlib
 import re
 from collections import Counter
+from heapq import nsmallest
 from typing import Protocol
 
 from lecture_copilot.asr.models import TranscriptSegment
@@ -126,11 +127,15 @@ class ExtractiveNotesService:
             for positions in buckets.values()
         }
         # Sparse timestamps must not reduce the requested count unnecessarily.
-        remaining = sorted(
-            (p for p in range(len(eligible)) if p not in chosen),
-            key=lambda p: (-scores[p], eligible[p][0]),
-        )
-        chosen.update(remaining[: max(0, request.max_highlights - len(chosen))])
+        slots = request.max_highlights - len(chosen)
+        if slots > 0:
+            chosen.update(
+                nsmallest(
+                    slots,
+                    (p for p in range(len(eligible)) if p not in chosen),
+                    key=lambda p: (-scores[p], eligible[p][0]),
+                )
+            )
         highlights = [
             Highlight(
                 segment_index=index,
