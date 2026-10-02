@@ -18,11 +18,11 @@ function valid() {
     highlights: source.segments.map((s, i) => ({...s, segment_index: i, crosses_requested_boundary: true})),
     warnings: ['asr_unverified', 'extractive_selection', 'range_boundary_segments']};
 }
-function client(data, callback) {
+function client(data, callback, expectedSource = source) {
   const context = {window: {}, location: {href: 'http://localhost/', origin: 'http://localhost'},
     crypto: crypto.webcrypto, URL, TextEncoder, DOMException,
     fetch: async (_url, options) => {
-      assert.equal(JSON.parse(options.body).transcript.raw_text, source.raw_text);
+      assert.equal(JSON.parse(options.body).transcript.raw_text, expectedSource.raw_text);
       return {ok: true, json: async () => { if (callback) callback(); return data; }};
     }};
   vm.runInNewContext(fs.readFileSync('src/lecture_copilot/web/notes-client.js', 'utf8'), context);
@@ -94,3 +94,16 @@ for(const [name,mutate] of Object.entries({
   const [p,r]=linkedFixture();mutate(r);
   await assert.rejects(client(r).request({notes_url:'/notes'},p,new AbortController().signal),/校验失败/);
 });
+
+for (const [index, [label, speech, expected]] of JSON.parse(fs.readFileSync('tests/fixtures/course_label_matches.json', 'utf8')).entries()) {
+  test(`shared Unicode label fixture ${index}`, async () => {
+    const [p, r] = linkedFixture();
+    p.transcript.segments[0].text = r.highlights[0].text = speech;
+    p.transcript.raw_text = p.transcript.segments.map(s => s.text).join('');
+    r.source_text_sha256 = crypto.createHash('sha256').update(p.transcript.raw_text).digest('hex');
+    r.course_links.segments[0].matches[0].label = label;
+    const result = client(r, null, p.transcript).request({notes_url:'/notes'}, p, new AbortController().signal);
+    if (expected) assert.equal(await result, r);
+    else await assert.rejects(result, /校验失败/);
+  });
+}

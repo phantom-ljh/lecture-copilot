@@ -91,6 +91,9 @@ ASR accuracy or important-point coverage. See [the excerpt contract](docs/notes_
 M7E optionally links excerpts to confirmed course labels and extracted headings/formulas,
 with saved source quotes/locations and captured course-version checks. These are literal
 label matches, not semantic verification or automatic transcript correction.
+M7F reduces repeated excerpt-selection and course-linking work, with deterministic
+output comparisons, shared browser/server Unicode matching fixtures and
+[reproducible synthetic timings](benchmarks/notes_efficiency.json).
 Low-latency streaming, guarded correction and rolling summaries remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.

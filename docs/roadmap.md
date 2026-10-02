@@ -74,6 +74,8 @@ Fast provisional transcript plus accurate background re-decode and guarded corre
   catch-up, exact timestamp/text verification, audio seek and source-bound JSON export.
 - M7E complete: opt-in excerpt-to-course label links, captured-version validation,
   reviewed/original evidence and multi-location display/export without speech correction.
+- M7F complete: bounded excerpt selection, request-local course ranking/evidence-size
+  reuse, shared Python/browser whitespace fixtures and output-equivalent synthetic timings.
 - Current-topic detection, abstractive/rolling summaries and live catch-up
   across provisional windows remain pending.
 

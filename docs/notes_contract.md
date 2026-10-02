@@ -78,7 +78,7 @@ retained as separate source segments; no duplicate speech is silently removed.
 
 Scores use segment-level token recurrence (capped at four), English stop-word
 filtering, a small set of English markers and visible numeric characters. This is
-linear token processing plus at most a 5000-segment sort; there is no quadratic
+linear token processing plus bounded top-k selection for remaining slots; there is no quadratic
 pairwise semantic comparison or generated prose. Chinese/other-language text is
 preserved, but English markers/tokenization have not been benchmarked for those
 languages. Long coarse ASR segments can produce long excerpts. Sparse timestamps
@@ -93,7 +93,7 @@ correction, cross-window stitching and longer durable sessions remain pending.
 Deterministic core tests cover amounts/negation, exact source retention, time
 coverage/ties, gaps/silence, half-open/point/boundary semantics, Chinese/Unicode/HTML,
 recovery/course evidence, malformed/over-budget input and hostile extractors.
-Node tests verify 20 browser-client cases including corrupted references, request
+Node tests verify browser-client cases including corrupted references, request
 identity, warnings, cross-origin configuration and an abort-ignoring response.
 Chromium exercises the real notes API behind an explicitly labeled ASR double:
 full/range excerpts, source export, recording seek, unsafe-looking text, mobile
@@ -153,3 +153,40 @@ courses and plain-excerpt fallback. Node checks include corrupt course bindings,
 labels, statuses, references, spans and segment indices. Chromium uses a synthetic
 saved course and an ASR double with the real linking API to verify source display,
 HTML-safe quotes, export and version-conflict recovery.
+
+## Deterministic efficiency and matching checks — M7F
+
+Sparse-bucket filling uses a bounded heap of at most 12 slots; full buckets skip
+the remaining-score scan. Course entries are ranked once per request. Serialization
+sizes are reused within that request while every displayed occurrence still counts
+toward the evidence budget. Each match retains an independent deep copy; changing
+one returned quote cannot change another excerpt or the saved course. Entry
+enumeration stops at 2001 to reject the 2000-entry limit without materializing the
+whole eligible iterator. Matching still scans each accepted entry per excerpt;
+this is not a semantic or inverted index.
+
+The browser uses an explicit whitespace set matching Python `str.split`, including
+NEL (U+0085) and U+001C–U+001F, and excluding BOM (U+FEFF). Shared JSON fixtures
+exercise the Python matcher and browser verifier with the same labels and speech.
+Source text and quotes remain untouched; only matching normalization changes.
+
+Seeded dense/sparse/tied selection tests compare bounded filling against full-sort
+filling. Course tests compare ranking, evidence and omitted counts against an
+independent per-excerpt reference, and check repeated evidence charges and mutation
+isolation. A synthetic timing comparison checks complete output equality on every
+sample. See [recorded timings](../benchmarks/notes_efficiency.json).
+These timings cover extraction/linking in one Python process, excluding request
+validation, I/O and ASR, and do not establish lecture accuracy or end-to-end latency.
+The recorded 2000-entry repeated-match cases save about 21–28% of processing time.
+Single-excerpt results are close to baseline; the unmatched case is about 2% slower
+because preparation/ranking still occurs. This is a workload tradeoff, not a claim
+that every request becomes faster. Timing differences vary with the host and run.
+
+To reproduce against a checkout of the recorded baseline commit:
+
+```sh
+python tools/benchmark_notes_efficiency.py \
+  --baseline-root /path/to/baseline-checkout \
+  --baseline-ref 110526d041ae2e999539319b5bbc940b76f6564d \
+  --repeats 25 --output /tmp/notes_efficiency.json
+```

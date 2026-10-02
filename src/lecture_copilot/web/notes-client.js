@@ -51,7 +51,10 @@
       const binding = source.course;
       const validLocator = l => l && ["page_number", "slide_number"].every(k => l[k] == null || Number.isInteger(l[k]) && l[k] > 0)
         && Array.isArray(l.section_path) && l.section_path.every(v => typeof v === "string");
-      const normalize = text => text.normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim();
+      // Explicit Python str.split whitespace: includes NEL/separators, excludes BOM.
+      const normalize = text => text.normalize("NFKC").toLowerCase()
+        .replace(/[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/gu, " ")
+        .replace(/^ | $/g, "");
       const cjk = c => /[\u3400-\u9fff]/u.test(c);
       const matches = (label, text) => {
         const phrase = normalize(label), speech = normalize(text);

@@ -1,0 +1,112 @@
+[
+  [
+    "tax",
+    "taxation",
+    false
+  ],
+  [
+    "CVP",
+    "SCVP",
+    false
+  ],
+  [
+    "CVP",
+    "(CVP)",
+    true
+  ],
+  [
+    "Asset cost",
+    "ASSET  COST is $2,000",
+    true
+  ],
+  [
+    "折旧",
+    "累计折旧不是现金支出",
+    true
+  ],
+  [
+    "Café",
+    "Cafétax",
+    false
+  ],
+  [
+    "E = mc²",
+    "E = mc²",
+    true
+  ],
+  [
+    "a",
+    "a word",
+    false
+  ],
+  [
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    false
+  ],
+  [
+    "Asset cost",
+    "Assetcost",
+    true
+  ],
+  [
+    "Asset cost",
+    "Asset\u001ccost",
+    true
+  ],
+  [
+    "Asset cost",
+    "Asset\u001fcost",
+    true
+  ],
+  [
+    "Asset cost",
+    "Asset cost",
+    true
+  ],
+  [
+    "Asset cost",
+    "Asset cost",
+    true
+  ],
+  [
+    "Asset cost",
+    "Asset cost",
+    true
+  ],
+  [
+    "Asset cost",
+    "Asset　cost",
+    true
+  ],
+  [
+    "Asset cost",
+    "Asset﻿cost",
+    false
+  ],
+  [
+    "tax",
+    "﻿tax﻿",
+    true
+  ],
+  [
+    "﻿tax",
+    "tax",
+    false
+  ],
+  [
+    "cost",
+    "_cost",
+    false
+  ],
+  [
+    "cost",
+    "cost2",
+    false
+  ],
+  [
+    "tax",
+    "②tax",
+    false
+  ]
+]

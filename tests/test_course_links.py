@@ -1,3 +1,7 @@
+import json
+import random
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 from test_notes import transcript
@@ -11,6 +15,15 @@ from lecture_copilot.main import app
 from lecture_copilot.notes.course_links import label_matches, link_course
 from lecture_copilot.notes.models import NotesRequest
 from lecture_copilot.notes.service import ExtractiveNotesService
+from lecture_copilot.retrieval.service import effective_entries
+
+
+@pytest.mark.parametrize(
+    "label,speech,expected",
+    json.loads((Path(__file__).parent / "fixtures/course_label_matches.json").read_text()),
+)
+def test_shared_browser_unicode_matching_contract(label, speech, expected):
+    assert label_matches(label, speech) is expected
 
 
 def record_and_request():
@@ -139,10 +152,68 @@ def test_course_budget_rejects_overlarge_entry_set():
         link_course(ExtractiveNotesService().extract(request), record)
 
 
+def test_entry_budget_stops_iterator_at_first_overflow(monkeypatch):
+    from lecture_copilot.notes import course_links
+
+    record, request = record_and_request()
+    entry = next(effective_entries(record, False))
+    consumed = 0
+
+    def entries(*args, **kwargs):
+        nonlocal consumed
+        for _ in range(100000):
+            consumed += 1
+            yield entry
+
+    monkeypatch.setattr(course_links, "effective_entries", entries)
+    with pytest.raises(ValueError, match="entry budget"):
+        link_course(ExtractiveNotesService().extract(request), record)
+    assert consumed == 2001
+
+
 def test_large_evidence_rejected_before_accumulating_excerpt_groups():
     record, request = record_and_request()
     evidence = record.original_pack.glossary[0].evidence[0]
     evidence.quote = 'x' * (2 * 1024 * 1024)
     evidence.end_char = evidence.start_char + len(evidence.quote)
     with pytest.raises(ValueError, match='evidence budget'):
+        link_course(ExtractiveNotesService().extract(request), record)
+
+
+def test_prepared_ranking_preserves_full_reference_results_and_source_isolation():
+    rng = random.Random(20261003)
+    record = course(*[(ElementKind.HEADING, f"Cost {i % 10}") for i in range(80)],
+                    (ElementKind.PARAGRAPH, "Cost: allocation."))
+    confirm(record, "glossary", 0, "Cost", "reviewed")
+    source = transcript()
+    for segment in source.segments:
+        segment.text = " ".join(f"Cost {rng.randrange(10)}" for _ in range(8))
+    source.raw_text = "".join(s.text for s in source.segments)
+    notes = ExtractiveNotesService().extract(NotesRequest(transcript=source))
+    snapshot = record.model_dump_json()
+    links = link_course(notes, record)
+    for highlight, group in zip(notes.highlights, links.segments):
+        entries = [e for e in effective_entries(record, False) if label_matches(e.label, highlight.text)]
+        from lecture_copilot.notes.course_links import normalize
+
+        entries.sort(key=lambda e: (e.status != "confirmed", -len(normalize(e.label))))
+        for entry in entries[:3]:
+            entry.score = 0
+            entry.matched_tokens = [normalize(entry.label)]
+        assert group.matches == entries[:3]
+        assert group.omitted_matches == max(0, len(entries) - 3)
+    links.segments[0].matches[0].evidence[0].quote = "mutated response"
+    assert links.segments[1].matches[0].evidence[0].quote != "mutated response"
+    assert record.model_dump_json() == snapshot
+
+
+def test_reused_serialization_still_charges_each_evidence_occurrence():
+    record, request = record_and_request()
+    for segment in request.transcript.segments:
+        segment.text = " Depreciation"
+    request.transcript.raw_text = "".join(s.text for s in request.transcript.segments)
+    evidence = record.original_pack.glossary[0].evidence[0]
+    evidence.quote = "x" * (400 * 1024)
+    evidence.end_char = evidence.start_char + len(evidence.quote)
+    with pytest.raises(ValueError, match="evidence budget"):
         link_course(ExtractiveNotesService().extract(request), record)
