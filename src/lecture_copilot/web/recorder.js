@@ -7,7 +7,7 @@
   let startTime = 0, endTime = 0, startedAt = null, endedAt = null, stopReason = "manual";
   let currentCourse = null, captureCourse = null, metadata = null, objectURL = null;
   let recordingBlob = null, asrConfig = null, transcribing = false, transcript = null;
-  let transcriptionGeneration = 0, transcriptionController = null, live = null;
+  let transcriptionGeneration = 0, transcriptionController = null, live = null, liveTranslation = null;
   const supported = window.isSecureContext && navigator.mediaDevices?.getUserMedia && window.MediaRecorder;
   function message(text, error = false) {
     $("audio-status").textContent = text; $("audio-status").classList.toggle("error", error);
@@ -24,6 +24,8 @@
     const capturing = ["requesting", "recording", "stopping"].includes(phase);
     $("transcript-language").disabled = transcribing || capturing;
     $("live-enabled").disabled = transcribing || capturing || phase === "ready" || !asrConfig?.asr_available || !window.AudioWorkletNode;
+    $("live-translation-enabled").disabled = transcribing || capturing || phase === "ready"
+      || !$("live-enabled").checked || !asrConfig?.translation_available;
     $("transcribe-cancel").hidden = !transcribing;
     $("record-clear").disabled = transcribing || capturing || !objectURL;
   }
@@ -47,6 +49,9 @@
     stream?.getTracks().forEach((track) => { track.onended = null; track.stop(); }); stream = null;
   }
   function clearOutput() {
+    liveTranslation?.cancel(); liveTranslation = null;
+    window.dispatchEvent(new CustomEvent("live-translation-state", {detail: false}));
+    $("live-translation-panel").hidden = true; clearLiveTranslation(); $("live-translation-download").disabled = true;
     live?.cancel(); live = null; $("live-output").hidden = true; $("live-text").textContent = "";
     $("live-info").textContent = ""; $("live-gap-note").textContent = ""; $("live-download").disabled = true;
     $("audio-player").pause(); $("audio-player").removeAttribute("src"); $("audio-player").load();
@@ -106,6 +111,7 @@
         $("audio-player").src = objectURL; $("audio-download").href = objectURL; $("audio-download").download = filename;
         $("audio-details").textContent = `${(blob.size / 1024).toFixed(1)} KB · ${(elapsed / 1000).toFixed(1)} 秒 · ${mimeType}`;
         $("audio-output").hidden = false; phase = "ready"; recorder = null; controls(); showCourse();
+        liveTranslation?.finishPreviews();
         if (live?.active) live.finish(blob, filename);
         message(stopReason === "device_ended" ? "设备连接中断，已保留收到的录音，请回放检查。" : stopReason === "duration_limit" ? "已达到 5 分钟上限，录音可回放或下载。" : "录音完成，麦克风已释放。请回放检查后下载。");
       };
@@ -116,6 +122,32 @@
       if ($("live-enabled").checked && asrConfig?.asr_available) {
         $("live-output").hidden = false; $("live-cancel").hidden = false;
         $("live-status").textContent = "正在启动周期字幕采集…";
+        if ($("live-translation-enabled").checked && asrConfig.translation_available) {
+          $("live-translation-panel").hidden = false; $("live-translation-cancel").hidden = false;
+          $("live-translation-status").textContent = "等待英文字幕…";
+          liveTranslation = new window.LectureLiveTranslation({timeout: asrConfig.translation_timeout_seconds,
+            translate: (text, signal) => window.LectureTranslationClient.request(asrConfig, text, signal),
+            onClear: clearLiveTranslation,
+            onStatus: text => {
+              if (current !== generation) return;
+              $("live-translation-status").textContent = text;
+              $("live-translation-download").disabled = !liveTranslation?.history.entries.length;
+            },
+            onResult: (translated, revision) => {
+              if (current !== generation) return;
+              $("live-translation-source").textContent = translated.source_text;
+              $("live-translation-text").textContent = translated.translated_text;
+              $("live-translation-info").textContent = revision.kind === "final" ? "完整录音 · 中文译文"
+                : `暂定窗口 · 字幕采样 ${revision.window.start_seconds.toFixed(1)}–${revision.window.end_seconds.toFixed(1)} 秒 · 中文译文`;
+              $("live-translation-output").hidden = false;
+            },
+            onState: state => {
+              if (current !== generation) return;
+              $("live-translation-cancel").hidden = !state.active || state.paused;
+              window.dispatchEvent(new CustomEvent("live-translation-state", {detail: state.active && state.busy}));
+            },
+          });
+        }
         live = new window.LectureLiveCaptions({url: asrConfig.transcribe_url, timeout: asrConfig.asr_timeout_seconds,
           language: $("transcript-language").value, course: captureCourse,
           onStatus: text => { $("live-status").textContent = text; $("live-download").disabled = !live?.history.revisions.length; },
@@ -125,9 +157,10 @@
             if (live.history.revisions.some(item => item.gap_before)) {
               $("live-gap-note").textContent = "部分采样区间未被预览覆盖，缺口已标注在原始历史中；请核查停止后的完整转录。";
             }
-            $("live-download").disabled = false;
+            $("live-download").disabled = false; liveTranslation?.offer(revision);
           },
-          onFinal: result => { renderTranscript(result); $("live-download").disabled = false; },
+          onFinalFailed: () => liveTranslation?.cancel("final-asr-failed", "完整录音转录未完成，可手动生成文字后翻译。"),
+          onFinal: (result, revision) => { renderTranscript(result); liveTranslation?.offer(revision); $("live-download").disabled = false; },
           onBusy: value => {
             transcribing = value; transcriptionControls();
             if (!value && phase === "ready") $("live-cancel").hidden = true;
@@ -177,9 +210,25 @@
     });
     $("transcript-output").hidden = false; $("asr-status").textContent = "原始转录完成，请对照录音核查。";
   }
+  function clearLiveTranslation() {
+    $("live-translation-output").hidden = true;
+    for (const id of ["live-translation-source", "live-translation-text", "live-translation-info"]) $(id).textContent = "";
+  }
+  $("live-enabled").addEventListener("change", () => {
+    if (!$("live-enabled").checked) $("live-translation-enabled").checked = false;
+    transcriptionControls();
+  });
+  $("live-translation-cancel").addEventListener("click", () => liveTranslation?.cancel());
+  $("live-translation-download").addEventListener("click", () => {
+    if (!live || !liveTranslation) return;
+    const bundle = {schema_version: "1", caption_history: live.history, translation_history: liveTranslation.history};
+    const url = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], {type: "application/json"}));
+    const link = document.createElement("a"); link.href = url; link.download = "bilingual-caption-history.json";
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
   function cancelLive() {
     if (!live?.active) return;
-    live.cancel(); $("live-cancel").hidden = true;
+    liveTranslation?.cancel(); live.cancel(); $("live-cancel").hidden = true;
     $("live-status").textContent = "字幕等待已停止，不再自动上传。服务器可能继续处理当前请求；录音仍可回放、下载或手动转录。";
     $("asr-status").textContent = "已停止字幕自动转录，可手动生成完整文字。";
   }
@@ -192,7 +241,7 @@
   });
   $("transcribe-button").addEventListener("click", async () => {
     if (transcribing || !recordingBlob || !asrConfig?.asr_available) return;
-    invalidateTranscript(); const current = transcriptionGeneration;
+    liveTranslation?.cancel(); invalidateTranscript(); const current = transcriptionGeneration;
     const owner = new AbortController(); transcriptionController = owner; transcribing = true;
     transcriptionControls(); $("asr-status").textContent = "正在上传并生成原始文字，请稍候…";
     const timer = setTimeout(() => owner.abort(), (asrConfig.asr_timeout_seconds + 60) * 1000);
@@ -219,7 +268,7 @@
     cancelLive(); invalidateTranscript(); transcribing = false; transcriptionControls();
     $("asr-status").textContent = "已取消转录等待。服务器可能继续至完成或超时，原音频仍可下载。";
   });
-  $("transcript-language").addEventListener("change", () => { invalidateTranscript(); $("asr-status").textContent = "语言已更改，请重新生成原始文字。"; });
+  $("transcript-language").addEventListener("change", () => { liveTranslation?.cancel(); clearLiveTranslation(); invalidateTranscript(); $("asr-status").textContent = "语言已更改，请重新生成原始文字。"; });
   $("transcript-download").addEventListener("click", () => {
     if (!transcript) return;
     const url = URL.createObjectURL(new Blob([JSON.stringify(transcript, null, 2)], {type: "application/json"}));
@@ -232,7 +281,7 @@
       if (!response.ok) throw new Error("config");
       const value = await response.json();
       if (new URL(value.transcribe_url, location.href).origin !== location.origin || !Number.isFinite(value.asr_timeout_seconds) || value.asr_timeout_seconds < 10) throw new Error("config");
-      asrConfig = value;
+      window.LectureTranslationClient.validateConfig(value); asrConfig = value;
       $("asr-status").textContent = value.asr_available ? "本地转录组件已配置。可手动生成文字，或在录音前开启周期字幕自动上传。" : "转录尚未配置：需安装 ASR 依赖、FFmpeg，并指定本地模型目录。";
     } catch { $("asr-status").textContent = "无法检查转录服务，请刷新页面。录音与下载仍可使用。"; }
     transcriptionControls();

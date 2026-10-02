@@ -63,7 +63,9 @@ Fast provisional transcript plus accurate background re-decode and guarded corre
 - M7A complete: explicit local English-to-simplified-Chinese translation of completed
   ASR text, bounded isolated inference, exact input/chunk fingerprints, separate
   source/translation exports and safe cancellation/invalidation.
-- Automatic provisional translation, current-topic detection, rolling summaries and
+- M7B complete: opt-in periodic Chinese translation, serial latest-pending scheduling,
+  complete-transcript priority, source-bound bilingual histories and failure/cancel isolation.
+- Current-topic detection, rolling summaries and
   “what did I miss?” queries remain pending.
 
 ## M8 — Multimodal alignment
