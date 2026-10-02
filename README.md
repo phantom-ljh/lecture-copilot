@@ -4,7 +4,11 @@ Context-first AI lecture assistant for multilingual, multi-discipline classes an
 
 ## Product principle
 
-The system learns the course context before listening. Users upload lecture slides, notes, tutorials, syllabi, and related files. The resulting Course Context Pack improves transcription, terminology handling, translation, topic tracking, and summarization.
+The intended product learns the course context before listening. Users upload lecture
+slides, notes, tutorials, syllabi and related files to build a Course Context Pack.
+The current workspace extracts and reviews source-linked context; course hints are
+not yet injected into recognition or translation. Improvement in accuracy requires
+representative benchmarks, not merely the presence of a context pack.
 
 ## Initial scope
 
@@ -80,6 +84,10 @@ scheduling, final-transcript priority and combined raw/translated history. See
 M7C adds advisory numeric review to both translation panels and an offline annotated
 term/quantity presence harness with preserved real-model smoke evidence. See
 [quality checks and limitations](docs/translation_quality.md).
+M7D adds complete-recording excerpts and time-range catch-up, quoting original ASR
+segments with verified source indices/timestamps, original-audio seek and combined
+source/excerpt exports. It supplies no generated course facts and does not certify
+ASR accuracy or important-point coverage. See [the excerpt contract](docs/notes_contract.md).
 Low-latency streaming, guarded correction and rolling summaries remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.
