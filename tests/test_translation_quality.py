@@ -23,6 +23,8 @@ from lecture_copilot.translation.quality import numbers, review_numbers
         ("$2,000", "2 000美元", False),
         ("10000", "10\u202f000", False),
         ("-2.5 eV", "2.5电子伏特", True),
+        ("−2.5 eV", "2.5电子伏特", True),
+        ("−2.5 eV", "-2.5电子伏特", False),
         ("5 percent", "50%", True),
         ("2000 and 2000", "2000", True),
         ("0 and -0.00", "0 0", False),

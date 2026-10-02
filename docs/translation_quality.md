@@ -8,7 +8,7 @@ exact original ASR/source and translated text. No text or model output is rewrit
 
 Policy `arabic-decimal-presence-v1` compares multisets of decimal values written with
 0–9 digits after Unicode NFKC normalization. Comma or single-space thousands groups,
-leading zeros, decimal trailing zeros and signed zero are normalized exactly using
+leading zeros, decimal trailing zeros, mathematical minus (−) and signed zero are normalized using
 Decimal, without float rounding. Thus `$2,000`, `2 000` and `２０００．００` can match.
 Signs and repeated occurrences matter: `-2.5` versus `2.5`, `5` versus `50`, and two
 occurrences versus one occurrence require review. Numbers adjacent to Chinese/ASCII

@@ -27,7 +27,7 @@ class NumericReview(BaseModel):
 
 def numbers(text: str) -> list[str]:
     values = []
-    for match in NUMBER.finditer(unicodedata.normalize("NFKC", text)):
+    for match in NUMBER.finditer(unicodedata.normalize("NFKC", text).replace("−", "-")):
         value = Decimal(match.group(1).replace(",", "").replace(" ", ""))
         canonical = format(value, "f")
         if "." in canonical:

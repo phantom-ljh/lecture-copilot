@@ -14,7 +14,7 @@ from lecture_copilot.translation.quality import review_numbers
 
 
 def normalized(text: str) -> str:
-    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+    return " ".join(unicodedata.normalize("NFKC", text).replace("−", "-").casefold().split())
 
 
 def contains(text: str, variant: str) -> bool:
