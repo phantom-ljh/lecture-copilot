@@ -47,7 +47,7 @@
   }
   function clearOutput() {
     live?.cancel(); live = null; $("live-output").hidden = true; $("live-text").textContent = "";
-    $("live-info").textContent = ""; $("live-download").disabled = true;
+    $("live-info").textContent = ""; $("live-gap-note").textContent = ""; $("live-download").disabled = true;
     $("audio-player").pause(); $("audio-player").removeAttribute("src"); $("audio-player").load();
     $("audio-download").removeAttribute("href");
     if (objectURL) URL.revokeObjectURL(objectURL);
@@ -118,9 +118,12 @@
         live = new window.LectureLiveCaptions({url: asrConfig.transcribe_url, timeout: asrConfig.asr_timeout_seconds,
           language: $("transcript-language").value, course: captureCourse,
           onStatus: text => { $("live-status").textContent = text; $("live-download").disabled = !live?.history.revisions.length; },
-          onPreview: result => {
+          onPreview: (result, revision) => {
             $("live-text").textContent = result.raw_text || "本次未检测到语音。";
-            $("live-info").textContent = `暂定 · 截至采样 ${result.duration_seconds.toFixed(1)} 秒 · ${result.engine} · ${result.model_name}`;
+            $("live-info").textContent = `暂定 · 字幕采样 ${revision.window.start_seconds.toFixed(1)}–${revision.window.end_seconds.toFixed(1)} 秒 · ${result.engine} · ${result.model_name}`;
+            if (live.history.revisions.some(item => item.gap_before)) {
+              $("live-gap-note").textContent = "部分采样区间未被预览覆盖，缺口已标注在原始历史中；请核查停止后的完整转录。";
+            }
             $("live-download").disabled = false;
           },
           onFinal: result => { renderTranscript(result); $("live-download").disabled = false; },

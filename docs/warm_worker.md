@@ -76,9 +76,10 @@ recognition substitution. These are two smoke observations, not a controlled
 latency benchmark or an accent/accuracy claim. A real Chromium recording check
 also passed through provisional PCM and encoded final ASR with the warmed service.
 
-Long prefixes still get re-decoded for every preview. Rolling-window alignment,
-explicit capture discontinuities, durable sessions, representative latency and
-Indian-English benchmarks, and translation remain pending.
+M4E now bounds [preview audio](live_captions.md) to a 30-second rolling window and
+marks preview coverage gaps/context interruptions. Transcript alignment, durable
+sessions, representative latency/Indian-English benchmarks, and translation remain
+pending.
 
 References: [Python multiprocessing](https://docs.python.org/3/library/multiprocessing.html),
 [FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/).

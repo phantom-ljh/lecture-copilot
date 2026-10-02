@@ -293,6 +293,7 @@ def test_models_reject_rewritten_raw_text_and_invalid_timestamps():
         {"corrected_text": "correction"},
         {"duration_seconds": float("nan")},
         {"segments": [{"start_seconds": 1, "end_seconds": 0, "text": " Original speech."}]},
+        {"segments": [{"start_seconds": 0, "end_seconds": 2, "text": " Original speech."}]},
     ]:
         with pytest.raises(ValidationError):
             TranscriptionResult.model_validate({**data, **changes})

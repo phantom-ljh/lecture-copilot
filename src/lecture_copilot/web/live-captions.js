@@ -1,7 +1,8 @@
 "use strict";
 (() => {
   const RATE = 16000, MAX_SAMPLES = RATE * 300, INTERVAL_MS = 8000;
-  function pcmWave(parts, count) {
+  function pcmWave(samples) {
+    const count = samples.length;
     const buffer = new ArrayBuffer(44 + count * 2), view = new DataView(buffer);
     const ascii = (offset, value) => [...value].forEach((char, i) => view.setUint8(offset + i, char.charCodeAt(0)));
     ascii(0, "RIFF"); view.setUint32(4, 36 + count * 2, true); ascii(8, "WAVE"); ascii(12, "fmt ");
@@ -9,15 +10,16 @@
     view.setUint32(24, RATE, true); view.setUint32(28, RATE * 2, true);
     view.setUint16(32, 2, true); view.setUint16(34, 16, true); ascii(36, "data"); view.setUint32(40, count * 2, true);
     let offset = 44;
-    for (const part of parts) for (const sample of part) { view.setInt16(offset, sample, true); offset += 2; }
+    for (const sample of samples) { view.setInt16(offset, sample, true); offset += 2; }
     return new Blob([buffer], {type: "audio/wav"});
   }
   class LiveCaptions {
     constructor(options) {
       this.options = options; this.active = true; this.capturing = true; this.busy = false;
-      this.parts = []; this.count = 0; this.sequence = 0; this.finalTask = null;
+      this.window = new window.LecturePCMWindow(); this.lastPreviewEnd = 0; this.sequence = 0; this.finalTask = null;
       this.context = null; this.node = null; this.source = null; this.timer = null; this.controller = null;
-      this.history = {schema_version: "1", mode: "periodic-cumulative", language: options.language,
+      this.history = {schema_version: "2", mode: "periodic-windowed", preview_window_seconds: 30,
+        preview_timebase: "captured-pcm", language: options.language,
         course: options.course, cancelled: false, revisions: []};
     }
     async begin(stream) {
@@ -37,8 +39,8 @@
         this.node.port.onmessage = event => {
           if (!this.active || !this.capturing) return;
           const part = new Int16Array(event.data);
-          if (this.count + part.length > MAX_SAMPLES) { this.previewFailed("字幕采集达到 5 分钟上限；停止后仍会转录完整录音。"); return; }
-          this.parts.push(part); this.count += part.length;
+          if (this.window.total + part.length > MAX_SAMPLES) { this.previewFailed("字幕采集达到 5 分钟上限；停止后仍会转录完整录音。"); return; }
+          this.window.append(part);
         };
         this.node.onprocessorerror = () => this.previewFailed("字幕音频处理失败；停止后仍会转录完整录音。");
         this.source.connect(this.node); this.node.connect(context.destination); // Processor outputs silence.
@@ -49,6 +51,12 @@
           })]);
         } finally { clearTimeout(resumeTimer); }
         if (!this.active || !this.capturing) return;
+        if (context.state !== "running") throw new Error("audio interrupted");
+        context.onstatechange = () => {
+          if (this.active && this.capturing && context.state !== "running") {
+            this.previewFailed("字幕音频采集已中断，预览暂停；停止后仍会转录完整录音。");
+          }
+        };
         this.timer = setInterval(() => this.preview(), INTERVAL_MS);
         this.options.onStatus("周期字幕已开启：约每 8 秒检查一次，文字暂定，可能被后续结果替换。");
       } catch {
@@ -59,17 +67,21 @@
       this.capturing = false; clearInterval(this.timer); this.timer = null;
       if (this.node) { this.node.port.onmessage = null; this.node.onprocessorerror = null; this.node.disconnect(); this.node.port.close(); }
       this.source?.disconnect();
-      if (this.context && this.context.state !== "closed") void this.context.close().catch(() => {});
-      this.context = null; this.node = null; this.source = null; this.parts = []; this.count = 0;
+      if (this.context) { this.context.onstatechange = null; if (this.context.state !== "closed") void this.context.close().catch(() => {}); }
+      this.context = null; this.node = null; this.source = null; this.window = null;
     }
     previewFailed(message) {
       this.closeCapture(); if (this.active) this.options.onStatus(message);
     }
     preview() {
       // Skip busy intervals instead of queuing obsolete audio snapshots.
-      if (!this.active || !this.capturing || this.busy || this.sequence >= 39 || this.count < RATE) return;
-      void this.request({blob: pcmWave(this.parts, this.count), filename: "caption-preview.wav",
-        kind: "preview", captured_seconds: this.count / RATE});
+      if (!this.active || !this.capturing || this.busy || this.sequence >= 39 || this.window.count < RATE) return;
+      const snapshot = this.window.snapshot();
+      const range = {start_seconds: snapshot.start_sample / RATE, end_seconds: snapshot.end_sample / RATE};
+      const gap = range.start_seconds > this.lastPreviewEnd
+        ? {start_seconds: this.lastPreviewEnd, end_seconds: range.start_seconds} : null;
+      void this.request({blob: pcmWave(snapshot.samples), filename: "caption-preview.wav",
+        kind: "preview", captured_seconds: range.end_seconds, window: range, gap_before: gap});
     }
     finish(blob, filename) {
       if (!this.active) return;
@@ -97,12 +109,16 @@
         const result = await response.json();
         if (!this.active) return;
         if (controller.signal.aborted) throw new DOMException("Aborted", "AbortError");
-        this.history.revisions.push({sequence: ++this.sequence, kind: task.kind,
-          captured_seconds: task.captured_seconds ?? result.duration_seconds, received_at: new Date().toISOString(), result});
+        const revision = {sequence: ++this.sequence, kind: task.kind,
+          captured_seconds: task.captured_seconds ?? result.duration_seconds,
+          window: task.window ?? null, gap_before: task.gap_before ?? null,
+          received_at: new Date().toISOString(), result};
+        this.history.revisions.push(revision);
+        if (task.kind === "preview") this.lastPreviewEnd = task.window.end_seconds;
         if (task.kind === "final") {
           this.options.onFinal(result); this.options.onStatus("完整录音转录完成。暂定字幕历史可单独下载，请对照录音核查。");
         } else if (!this.finalTask && this.capturing) {
-          this.options.onPreview(result); this.options.onStatus("暂定字幕已更新；显示的是截至本次采样的累计文字，可能被后续结果替换。");
+          this.options.onPreview(result, revision); this.options.onStatus("暂定字幕已更新；仅显示最近最多 30 秒的文字，早期原始字幕保留在下载历史中。");
         }
       } catch (error) {
         if (!this.active) return;

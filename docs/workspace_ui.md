@@ -91,7 +91,9 @@ This is batch transcription, with no automatic course-term correction or transla
 See [the transcription contract](transcription_contract.md).
 
 Before starting, **开启周期字幕** opts into automatic audio uploads and provisional
-cumulative text while recording. Stopping triggers full-recording ASR, displayed
+text from the latest window of at most 30 seconds while recording. The panel
+shows sample offsets and marks preview coverage gaps; raw windows remain separate
+in history without inferred stitching. Stopping triggers full-recording ASR, displayed
 separately from provisional text. Raw preview/final history can be downloaded.
 Cancelling captions leaves microphone recording active until stopped; failures
 preserve playback/download and manual retry. See [periodic captions](live_captions.md)

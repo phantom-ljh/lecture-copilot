@@ -725,3 +725,87 @@ def test_cancel_automatic_final_cannot_become_completed_transcript(page, cancel_
     playwright.expect(page.locator("#live-download")).to_be_disabled()
     page.locator("#record-clear").click()
     playwright.expect(page.locator("#record-start")).to_be_enabled()
+
+
+def test_rolling_caption_range_gap_history_and_final_remain_separate(page):
+    prepare_live_ui(page)
+    install_held_caption_requests(page)
+    # Controlled PCM simulates long capture without accelerating the audio hardware clock.
+    # MediaRecorder still creates the original real encoded browser recording.
+    page.evaluate("""() => {
+      const Original = window.AudioContext;
+      window.AudioContext = class extends Original {
+        createMediaStreamSource() {return {connect() {}, disconnect() {}};}
+      };
+      window.AudioWorkletNode = class {
+        constructor() {this.port = {close() {}}; window.controlledPCM = this.port;}
+        connect() {} disconnect() {}
+      };
+      window.feedPCM = seconds => {
+        for (let i = 0; i < seconds; i++) window.controlledPCM.onmessage({data: new Int16Array(16000).buffer});
+      };
+    }""")
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#live-status")).to_contain_text("周期字幕已开启")
+    page.evaluate("window.feedPCM(32)")
+    page.clock.fast_forward(8000)
+    playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "1")
+    assert page.evaluate("window.captionRequests[0].size") == 960044
+    page.evaluate("window.releaseCaption(0, 'first raw window')")
+    playwright.expect(page.locator("#live-info")).to_contain_text("2.0–32.0")
+    playwright.expect(page.locator("#live-gap-note")).to_contain_text("缺口")
+    page.evaluate("window.feedPCM(8)")
+    page.clock.fast_forward(8000)
+    playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "2")
+    page.evaluate("window.feedPCM(40)")
+    page.clock.fast_forward(40000)
+    assert page.evaluate("window.captionRequests.length") == 2  # No busy snapshot queue.
+    page.evaluate("window.releaseCaption(1, 'second raw window')")
+    playwright.expect(page.locator("#live-info")).to_contain_text("10.0–40.0")
+    page.clock.fast_forward(8000)
+    playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "3")
+    assert page.evaluate("window.captionRequests[2].size") == 960044
+    page.evaluate("window.releaseCaption(2, 'third raw window')")
+    playwright.expect(page.locator("#live-info")).to_contain_text("50.0–80.0")
+    playwright.expect(page.locator("#live-text")).to_have_text("third raw window")
+    playwright.expect(page.locator("#transcript-output")).to_be_hidden()
+    page.locator("#record-stop").click()
+    playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "4")
+    assert page.evaluate("window.captionRequests[3].name.endsWith('.webm')")
+    page.evaluate("window.releaseCaption(3, 'complete original recording')")
+    playwright.expect(page.locator("#transcript-text")).to_have_text("complete original recording")
+    with page.expect_download() as downloaded:
+        page.locator("#live-download").click()
+    history = json.loads(Path(downloaded.value.path()).read_text())
+    assert history["schema_version"] == "2" and history["mode"] == "periodic-windowed"
+    assert history["preview_timebase"] == "captured-pcm"
+    assert history["revisions"][0]["window"] == {"start_seconds": 2, "end_seconds": 32}
+    assert history["revisions"][1]["gap_before"] is None
+    assert history["revisions"][2]["gap_before"] == {"start_seconds": 40, "end_seconds": 50}
+    assert history["revisions"][3]["window"] is None
+    assert [r["result"]["raw_text"] for r in history["revisions"]] == [
+        "first raw window", "second raw window", "third raw window", "complete original recording"
+    ]
+
+
+def test_suspended_caption_audio_stops_preview_without_losing_recording(page):
+    prepare_live_ui(page)
+    install_held_caption_requests(page)
+    page.evaluate("""() => {
+      const Original = window.AudioContext;
+      window.AudioContext = class extends Original {
+        constructor(options) {super(options); window.captionContext = this;}
+      };
+    }""")
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#live-status")).to_contain_text("周期字幕已开启")
+    page.evaluate("window.captionContext.suspend()")
+    playwright.expect(page.locator("#live-status")).to_contain_text("采集已中断")
+    assert page.evaluate("window.captionContext.state") == "closed"
+    playwright.expect(page.locator("#record-stop")).to_be_enabled()
+    playwright.expect(page.locator("#audio-clock")).not_to_have_text("00:00")
+    page.locator("#record-stop").click()
+    playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "1")
+    assert page.evaluate("window.captionRequests[0].name.endsWith('.webm')")
+    page.evaluate("window.releaseCaption(0, 'final after interruption')")
+    playwright.expect(page.locator("#transcript-text")).to_have_text("final after interruption")

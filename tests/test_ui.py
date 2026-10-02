@@ -18,6 +18,7 @@ def test_workspace_assets_security_and_current_config(monkeypatch) -> None:
         assert client.get("/assets/workspace.js").status_code == 200
         assert client.get("/assets/recorder.js").status_code == 200
         assert client.get("/assets/live-captions.js").status_code == 200
+        assert client.get("/assets/pcm-window.js").status_code == 200
         assert client.get("/assets/pcm-capture.js").status_code == 200
         assert "media-src 'self' blob:" in response.headers["content-security-policy"]
         assert "microphone=(self)" in response.headers["permissions-policy"]
