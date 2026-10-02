@@ -207,7 +207,7 @@ def test_notes_timeout_unlocks_controls_even_when_fetch_ignores_abort(page):
     assert page.locator(".note-card").count() == 0
 
 
-def attach_course(page):
+def attach_course(page, review_value="reviewed allocation"):
     from test_retrieval import course
 
     from lecture_copilot.asr.models import CourseBinding
@@ -226,7 +226,7 @@ def attach_course(page):
             "category": "glossary",
             "item_index": 0,
             "label": "Depreciation",
-            "value": "reviewed allocation",
+            "value": review_value,
         },
     ).json()
     data = source_data()
@@ -244,7 +244,7 @@ def attach_course(page):
 
 def test_linked_course_quotes_pages_and_export_use_actual_saved_course(page):
     prepare_notes_ui(page)
-    data, _ = attach_course(page)
+    data, _ = attach_course(page, "reviewed allocation " + "LONG" * 200)
     page.locator("#notes-course").check()
     page.locator("#notes-button").click()
     playwright.expect(page.locator("#notes-output")).to_be_visible()
@@ -254,6 +254,8 @@ def test_linked_course_quotes_pages_and_export_use_actual_saved_course(page):
     playwright.expect(detail).to_contain_text("页 2")
     playwright.expect(detail).to_contain_text("页 3")
     assert detail.locator("img").count() == 0
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     with page.expect_download() as download:
         page.locator("#notes-download").click()
     bundle = json.loads(Path(download.value.path()).read_text())
