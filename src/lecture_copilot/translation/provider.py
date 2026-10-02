@@ -1,0 +1,95 @@
+import hashlib
+import re
+import time
+from pathlib import Path
+
+from lecture_copilot.translation.models import (
+    TranslationChunk,
+    TranslationFailed,
+    TranslationRequest,
+    TranslationResult,
+    TranslationUnavailable,
+    text_hash,
+)
+
+MODEL_FILES = ("model.bin", "config.json", "shared_vocabulary.json", "source.spm", "target.spm")
+
+
+def split_source(text: str, encode) -> list[str]:
+    """Preserve every source character; bound both characters and tokenized input."""
+    chunks = []
+    pending = [text]
+    while pending:
+        part = pending.pop()
+        if len(part) <= 400 and len(encode(part)) <= 180:
+            chunks.append(part)
+            if len(chunks) > 64:
+                raise TranslationFailed("source exceeds chunk budget")
+            continue
+        if len(part) < 2:
+            raise TranslationFailed("source token exceeds budget")
+        limit = min(400, max(1, len(part) // 2))
+        boundaries = [m.end() for m in re.finditer(r"[.!?]\s+|\s+", part[:limit])]
+        cut = boundaries[-1] if boundaries and boundaries[-1] >= limit // 2 else limit
+        pending.extend((part[cut:], part[:cut]))
+        if len(pending) + len(chunks) > 64:
+            raise TranslationFailed("source exceeds chunk budget")
+    return chunks
+
+
+class MarianTranslationProvider:
+    def __init__(self, model_path: Path):
+        if not all((model_path / name).is_file() for name in MODEL_FILES):
+            raise TranslationUnavailable()
+        try:
+            import ctranslate2
+            import sentencepiece
+        except ImportError as exc:
+            raise TranslationUnavailable() from exc
+        self.engine_version = ctranslate2.__version__
+        self.source = sentencepiece.SentencePieceProcessor(
+            model_file=str(model_path / "source.spm")
+        )
+        self.target = sentencepiece.SentencePieceProcessor(
+            model_file=str(model_path / "target.spm")
+        )
+        self.translator = ctranslate2.Translator(
+            str(model_path), device="cpu", compute_type="int8", inter_threads=1, intra_threads=2
+        )
+        with (model_path / "model.bin").open("rb") as stream:
+            self.model_sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
+        tokenizer_hash = hashlib.sha256()
+        for name in ("source.spm", "target.spm"):
+            tokenizer_hash.update((model_path / name).read_bytes())
+        self.tokenizer_sha256 = tokenizer_hash.hexdigest()
+
+    def translate(self, text: str) -> TranslationResult:
+        TranslationRequest(text=text)
+        started = time.monotonic()
+        parts = split_source(text, lambda part: self.source.encode(part, out_type=str))
+        chunks = []
+        for part in parts:
+            translated = ""
+            if part.strip():
+                tokens = [">>cmn_Hans<<", *self.source.encode(part, out_type=str), "</s>"]
+                output = self.translator.translate_batch(
+                    [tokens],
+                    beam_size=2,
+                    max_input_length=0,
+                    max_decoding_length=256,
+                    return_end_token=True,
+                )[0].hypotheses[0]
+                if not output or output[-1] != "</s>":
+                    raise TranslationFailed("translation did not reach end token")
+                translated = self.target.decode(output[:-1]).strip()
+            chunks.append(TranslationChunk(source_text=part, translated_text=translated))
+        return TranslationResult(
+            source_text=text,
+            source_sha256=text_hash(text),
+            chunks=chunks,
+            translated_text="\n".join(c.translated_text for c in chunks if c.translated_text),
+            engine_version=self.engine_version,
+            model_sha256=self.model_sha256,
+            tokenizer_sha256=self.tokenizer_sha256,
+            inference_seconds=time.monotonic() - started,
+        )

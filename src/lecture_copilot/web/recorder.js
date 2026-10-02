@@ -29,6 +29,7 @@
   }
   function invalidateTranscript() {
     transcriptionGeneration++; transcriptionController?.abort(); transcript = null;
+    window.dispatchEvent(new CustomEvent("transcript-snapshot", {detail: null}));
     $("transcript-output").hidden = true; $("transcript-text").textContent = "";
     $("transcript-segments").replaceChildren();
   }
@@ -165,7 +166,9 @@
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   function renderTranscript(result) {
-    transcript = result; $("transcript-text").textContent = result.raw_text || "未检测到可转录的语音。";
+    transcript = result;
+    window.dispatchEvent(new CustomEvent("transcript-snapshot", {detail: result}));
+    $("transcript-text").textContent = result.raw_text || "未检测到可转录的语音。";
     $("transcript-info").textContent = `${result.engine} · ${result.model_name} · ${result.language} · ${result.duration_seconds.toFixed(1)} 秒音频 · 推理 ${result.inference_seconds.toFixed(1)} 秒`;
     $("transcript-segments").replaceChildren();
     result.segments.forEach(segment => {
