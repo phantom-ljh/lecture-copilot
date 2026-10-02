@@ -42,3 +42,107 @@ assert.ok(batches[1].every(value => value === -16384));
         capture_output=True,
         timeout=10,
     )
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="Node required for rolling PCM verification")
+def test_rolling_pcm_wraparound_oversized_packets_and_snapshot_independence():
+    script = r"""
+const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
+const scope = {window: {}, Int16Array, Number, RangeError, TypeError};
+vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'), scope);
+const Window = scope.window.LecturePCMWindow, ring = new Window(17);
+let all = [], total = 0;
+for (let i = 0; i < 1000; i++) {
+  const part = Int16Array.from({length: (i * 13) % 47}, (_, j) => (i + j) % 30000);
+  const previous = ring.snapshot(), previousValues = [...previous.samples];
+  ring.append(part); total += part.length; all = all.concat([...part]).slice(-17);
+  const snapshot = ring.snapshot();
+  assert.deepEqual([...snapshot.samples], all);
+  assert.equal(snapshot.start_sample, total - all.length);
+  assert.equal(snapshot.end_sample, total);
+  assert.equal(ring.samples.byteLength, 34);
+  assert.deepEqual([...previous.samples], previousValues); // A pending upload cannot be overwritten.
+}
+assert.throws(() => new Window(480001), RangeError);
+assert.throws(() => new Window(0), RangeError);
+assert.throws(() => ring.append(new Float32Array(1)), TypeError);
+"""
+    subprocess.run(
+        ["node", "-e", script, str(WEB / "pcm-window.js")],
+        check=True, capture_output=True, timeout=10,
+    )
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="Node required for caption window verification")
+def test_long_caption_windows_overlap_gaps_wav_budget_and_final_raw_result():
+    script = r"""
+const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
+const requests = [], previews = []; let final = null, node;
+class Context {
+  constructor() {this.sampleRate = 16000; this.state = 'running'; this.audioWorklet = {addModule: async () => {}};}
+  createMediaStreamSource() {return {connect() {}, disconnect() {}};}
+  async resume() {} async close() {this.state = 'closed';}
+}
+const scope = {window: {}, Int16Array, DataView, ArrayBuffer, Blob, FormData, AbortController,
+  DOMException, Date, Number, Math, RangeError, TypeError, AudioContext: Context,
+  setTimeout, clearTimeout, setInterval() {return 1;}, clearInterval() {},
+  AudioWorkletNode: class {
+    constructor() {this.port = {close() {}}; node = this;}
+    connect() {} disconnect() {}
+  },
+  fetch: async (url, options) => {
+    const file = options.body.get('file'); requests.push(file);
+    const buffer = await file.arrayBuffer(); const view = new DataView(buffer);
+    const duration = file.name.endsWith('.wav') ? (view.byteLength - 44) / 32000 : 120;
+    const result = {raw_text: ' Raw window.', corrected_text: null, duration_seconds: duration, segments: []};
+    return {ok: true, json: async () => result};
+  },
+};
+for (const file of process.argv.slice(1)) vm.runInNewContext(fs.readFileSync(file, 'utf8'), scope);
+const flush = async () => {await new Promise(resolve => setImmediate(resolve));};
+(async () => {
+  const live = new scope.window.LectureLiveCaptions({url: '/transcribe', timeout: 180, language: 'en',
+    onStatus() {}, onBusy() {}, onPreview: (result, revision) => previews.push(revision), onFinal: result => {final = result;}});
+  await live.begin({});
+  const feed = seconds => {
+    // Known ascending-second PCM lets the test check exact retained audio boundaries.
+    for (let second = 0; second < seconds; second++) {
+      const samples = new Int16Array(16000).fill(live.window.total / 16000);
+      node.port.onmessage({data: samples.buffer});
+    }
+  };
+  feed(32); live.preview(); while (live.busy) await flush();
+  feed(8); live.preview(); while (live.busy) await flush();
+  feed(40); live.preview(); while (live.busy) await flush();
+  assert.equal(previews.length, 3);
+  assert.deepEqual(JSON.parse(JSON.stringify(previews.map(p => p.window))), [
+    {start_seconds: 2, end_seconds: 32}, {start_seconds: 10, end_seconds: 40},
+    {start_seconds: 50, end_seconds: 80},
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(previews[0].gap_before)), {start_seconds: 0, end_seconds: 2});
+  assert.equal(previews[1].gap_before, null); // Normal overlapping windows have no gap.
+  assert.deepEqual(JSON.parse(JSON.stringify(previews[2].gap_before)), {start_seconds: 40, end_seconds: 50});
+  for (let i = 0; i < requests.length; i++) {
+    assert.equal(requests[i].size, 960044); // Always 30 seconds, even at 80 seconds of capture.
+    const view = new DataView(await requests[i].arrayBuffer());
+    assert.equal(view.getUint32(24, true), 16000);
+    assert.equal(view.getUint32(40, true), 960000);
+    assert.equal(view.getInt16(44, true), previews[i].window.start_seconds);
+    assert.equal(view.getInt16(view.byteLength - 2, true), previews[i].window.end_seconds - 1);
+  }
+  const original = new Blob(['original encoded recording'], {type: 'audio/webm'});
+  live.finish(original, 'original.webm'); while (live.busy) await flush();
+  assert.equal(await requests[3].text(), 'original encoded recording');
+  assert.equal(live.window, null);
+  assert.equal(live.history.mode, 'periodic-windowed');
+  assert.equal(live.history.schema_version, '2');
+  assert.equal(live.history.revisions[3].window, null);
+  assert.equal(live.history.revisions[3].result, final);
+  assert.equal(final.raw_text, ' Raw window.');
+  assert.equal(final.corrected_text, null);
+})().catch(error => {console.error(error); process.exitCode = 1;});
+"""
+    subprocess.run(
+        ["node", "-e", script, str(WEB / "pcm-window.js"), str(WEB / "live-captions.js")],
+        check=True, capture_output=True, timeout=10,
+    )

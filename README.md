@@ -69,6 +69,8 @@ WAV previews, sequential request scheduling, complete-recording final transcript
 and raw revision exports. See [periodic captions](docs/live_captions.md).
 M4D reuses a lazy isolated model process between requests, with timeout/crash
 recovery and lifespan cleanup. See [the worker guide](docs/warm_worker.md).
+M4E bounds previews to the newest 30 seconds, records sample ranges/coverage gaps
+and exports schema-2 raw history. This limits repeated audio work as a recording grows.
 Low-latency streaming, correction and translation remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.

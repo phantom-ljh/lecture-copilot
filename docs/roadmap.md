@@ -48,6 +48,8 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   complete-recording final transcription, untouched revision history and safe failure/cancellation.
 - M4D complete: lazy model reuse in a serialized isolated process, bounded native
   timeout/crash recovery, application lifecycle cleanup and a one-shot escape hatch.
+- M4E complete: bounded 30-second rolling PCM previews, explicit window offsets/coverage
+  gaps, schema-2 raw history and pause-on-context-interruption fallback.
 - Low-latency streaming, durable audio/transcript sessions
   and measured latency/accuracy remain pending.
 
