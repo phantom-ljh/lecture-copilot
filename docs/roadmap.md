@@ -65,6 +65,8 @@ Fast provisional transcript plus accurate background re-decode and guarded corre
   source/translation exports and safe cancellation/invalidation.
 - M7B complete: opt-in periodic Chinese translation, serial latest-pending scheduling,
   complete-transcript priority, source-bound bilingual histories and failure/cancel isolation.
+- M7C complete: advisory numeric-value review, annotated source/target term and
+  quantity presence checks, exact saved evidence and a reproducible local-model smoke corpus.
 - Current-topic detection, rolling summaries and
   “what did I miss?” queries remain pending.
 

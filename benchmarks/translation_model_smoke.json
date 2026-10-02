@@ -1,0 +1,787 @@
+{
+  "schema_version": "1",
+  "policy": "annotated-variant-presence-v1",
+  "sample_count": 8,
+  "fact_count": 19,
+  "source_missing_approved_variant_count": 0,
+  "target_missing_approved_variant_count": 2,
+  "limitations": [
+    "Presence is not semantic correctness; unseen valid paraphrases can be flagged.",
+    "Numeric review compares decimal surface values, not currencies, units or roles.",
+    "Source pairs do not authenticate audio provenance or establish accent performance."
+  ],
+  "samples": [
+    {
+      "sample_id": "depreciation",
+      "subject": "accounting",
+      "reference_text": "Depreciation allocates asset cost. Annual expense is $2,000.",
+      "source_text": "Depreciation allocates asset cost. Annual expense is $2,000.",
+      "translated_text": "折旧分配资产成本,年度支出为2 000美元。",
+      "reference_sha256": "8646c373d0ed6bdbc858318ba4dfa71eb67110668065d1d7d71f3a28d50c4d61",
+      "source_sha256": "8646c373d0ed6bdbc858318ba4dfa71eb67110668065d1d7d71f3a28d50c4d61",
+      "target_sha256": "3ca8715ff9d47e408200a535d084edcdb1b39a2964d6fb92343deafbe362d4e5",
+      "facts": [
+        {
+          "name": "depreciation",
+          "kind": "term",
+          "source_matches": [
+            "Depreciation"
+          ],
+          "target_matches": [
+            "折旧"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        },
+        {
+          "name": "expense",
+          "kind": "term",
+          "source_matches": [
+            "expense"
+          ],
+          "target_matches": [],
+          "source_presence": true,
+          "target_presence": false
+        },
+        {
+          "name": "amount",
+          "kind": "quantity",
+          "source_matches": [
+            "$2,000"
+          ],
+          "target_matches": [
+            "2 000"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        }
+      ],
+      "reference_to_source_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [
+          "2000"
+        ],
+        "target_numbers": [
+          "2000"
+        ],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "source_to_target_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [
+          "2000"
+        ],
+        "target_numbers": [
+          "2000"
+        ],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "translation_result": {
+        "source_language": "en",
+        "target_language": "zh-Hans",
+        "source_text": "Depreciation allocates asset cost. Annual expense is $2,000.",
+        "source_sha256": "8646c373d0ed6bdbc858318ba4dfa71eb67110668065d1d7d71f3a28d50c4d61",
+        "translated_text": "折旧分配资产成本,年度支出为2 000美元。",
+        "chunks": [
+          {
+            "source_text": "Depreciation allocates asset cost. Annual expense is $2,000.",
+            "translated_text": "折旧分配资产成本,年度支出为2 000美元。"
+          }
+        ],
+        "engine": "ctranslate2-marian",
+        "engine_version": "4.8.2",
+        "model_name": "opus-mt-en-zh",
+        "model_sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+        "tokenizer_sha256": "44f925b60e82566eedbed8fc79262f468a04031bb7c4cec3681a5a62d984d85f",
+        "inference_seconds": 0.12080856199997925,
+        "numeric_review": {
+          "policy": "arabic-decimal-presence-v1",
+          "source_numbers": [
+            "2000"
+          ],
+          "target_numbers": [
+            "2000"
+          ],
+          "unmatched_source_numbers": [],
+          "unexpected_target_numbers": [],
+          "requires_review": false
+        }
+      }
+    },
+    {
+      "sample_id": "profit",
+      "subject": "accounting",
+      "reference_text": "Revenue of $10,000 minus expenses of $8,000 equals profit of $2,000.",
+      "source_text": "Revenue of $10,000 minus expenses of $8,000 equals profit of $2,000.",
+      "translated_text": "收入10 000美元减去开支8 000美元等于利润2 000美元。",
+      "reference_sha256": "016702607d123d3f250fed6d3129475cc761822b2f87b6c6a585fa4b5598d262",
+      "source_sha256": "016702607d123d3f250fed6d3129475cc761822b2f87b6c6a585fa4b5598d262",
+      "target_sha256": "fb0d39164a09e5c0b450f5b86398f08629d10a109af2c7d8f974a560f5583be2",
+      "facts": [
+        {
+          "name": "revenue",
+          "kind": "term",
+          "source_matches": [
+            "Revenue"
+          ],
+          "target_matches": [
+            "收入"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        },
+        {
+          "name": "profit",
+          "kind": "term",
+          "source_matches": [
+            "profit"
+          ],
+          "target_matches": [
+            "利润"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        },
+        {
+          "name": "profit-value",
+          "kind": "quantity",
+          "source_matches": [
+            "$2,000"
+          ],
+          "target_matches": [
+            "2 000"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        }
+      ],
+      "reference_to_source_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [
+          "10000",
+          "8000",
+          "2000"
+        ],
+        "target_numbers": [
+          "10000",
+          "8000",
+          "2000"
+        ],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "source_to_target_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [
+          "10000",
+          "8000",
+          "2000"
+        ],
+        "target_numbers": [
+          "10000",
+          "8000",
+          "2000"
+        ],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "translation_result": {
+        "source_language": "en",
+        "target_language": "zh-Hans",
+        "source_text": "Revenue of $10,000 minus expenses of $8,000 equals profit of $2,000.",
+        "source_sha256": "016702607d123d3f250fed6d3129475cc761822b2f87b6c6a585fa4b5598d262",
+        "translated_text": "收入10 000美元减去开支8 000美元等于利润2 000美元。",
+        "chunks": [
+          {
+            "source_text": "Revenue of $10,000 minus expenses of $8,000 equals profit of $2,000.",
+            "translated_text": "收入10 000美元减去开支8 000美元等于利润2 000美元。"
+          }
+        ],
+        "engine": "ctranslate2-marian",
+        "engine_version": "4.8.2",
+        "model_name": "opus-mt-en-zh",
+        "model_sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+        "tokenizer_sha256": "44f925b60e82566eedbed8fc79262f468a04031bb7c4cec3681a5a62d984d85f",
+        "inference_seconds": 0.15480139499993584,
+        "numeric_review": {
+          "policy": "arabic-decimal-presence-v1",
+          "source_numbers": [
+            "10000",
+            "8000",
+            "2000"
+          ],
+          "target_numbers": [
+            "10000",
+            "8000",
+            "2000"
+          ],
+          "unmatched_source_numbers": [],
+          "unexpected_target_numbers": [],
+          "requires_review": false
+        }
+      }
+    },
+    {
+      "sample_id": "variable-cost",
+      "subject": "accounting",
+      "reference_text": "Variable costs increase as production rises.",
+      "source_text": "Variable costs increase as production rises.",
+      "translated_text": "可变成本随着产量的增加而增加。",
+      "reference_sha256": "7f2c24b1105ae69ff5cb88239223f6129e2271596799fb3f8a8a726d87947f0b",
+      "source_sha256": "7f2c24b1105ae69ff5cb88239223f6129e2271596799fb3f8a8a726d87947f0b",
+      "target_sha256": "aeb9ad976c70d035dfc20c0c265537cd32b254c10a3c88ba7c963ff570f82f2b",
+      "facts": [
+        {
+          "name": "variable-costs",
+          "kind": "term",
+          "source_matches": [
+            "Variable costs"
+          ],
+          "target_matches": [
+            "可变成本"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        }
+      ],
+      "reference_to_source_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [],
+        "target_numbers": [],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "source_to_target_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [],
+        "target_numbers": [],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "translation_result": {
+        "source_language": "en",
+        "target_language": "zh-Hans",
+        "source_text": "Variable costs increase as production rises.",
+        "source_sha256": "7f2c24b1105ae69ff5cb88239223f6129e2271596799fb3f8a8a726d87947f0b",
+        "translated_text": "可变成本随着产量的增加而增加。",
+        "chunks": [
+          {
+            "source_text": "Variable costs increase as production rises.",
+            "translated_text": "可变成本随着产量的增加而增加。"
+          }
+        ],
+        "engine": "ctranslate2-marian",
+        "engine_version": "4.8.2",
+        "model_name": "opus-mt-en-zh",
+        "model_sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+        "tokenizer_sha256": "44f925b60e82566eedbed8fc79262f468a04031bb7c4cec3681a5a62d984d85f",
+        "inference_seconds": 0.1293126929999744,
+        "numeric_review": {
+          "policy": "arabic-decimal-presence-v1",
+          "source_numbers": [],
+          "target_numbers": [],
+          "unmatched_source_numbers": [],
+          "unexpected_target_numbers": [],
+          "requires_review": false
+        }
+      }
+    },
+    {
+      "sample_id": "frequency",
+      "subject": "physics",
+      "reference_text": "The frequency is 50 Hz and the wavelength is 2 metres.",
+      "source_text": "The frequency is 50 Hz and the wavelength is 2 metres.",
+      "translated_text": "频率为50赫兹,波长为2米。",
+      "reference_sha256": "4814a8682f14f19b712f3a8b337324089faf73cd2bdf68e5df324c05afb8670b",
+      "source_sha256": "4814a8682f14f19b712f3a8b337324089faf73cd2bdf68e5df324c05afb8670b",
+      "target_sha256": "5ff94f73b094f24ea6947011141ad4b80dc9f93e47a7133a0a6accdce0707492",
+      "facts": [
+        {
+          "name": "frequency",
+          "kind": "term",
+          "source_matches": [
+            "frequency"
+          ],
+          "target_matches": [
+            "频率"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        },
+        {
+          "name": "wavelength",
+          "kind": "term",
+          "source_matches": [
+            "wavelength"
+          ],
+          "target_matches": [
+            "波长"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        },
+        {
+          "name": "frequency-value",
+          "kind": "quantity",
+          "source_matches": [
+            "50"
+          ],
+          "target_matches": [
+            "50"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        }
+      ],
+      "reference_to_source_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [
+          "50",
+          "2"
+        ],
+        "target_numbers": [
+          "50",
+          "2"
+        ],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "source_to_target_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [
+          "50",
+          "2"
+        ],
+        "target_numbers": [
+          "50",
+          "2"
+        ],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "translation_result": {
+        "source_language": "en",
+        "target_language": "zh-Hans",
+        "source_text": "The frequency is 50 Hz and the wavelength is 2 metres.",
+        "source_sha256": "4814a8682f14f19b712f3a8b337324089faf73cd2bdf68e5df324c05afb8670b",
+        "translated_text": "频率为50赫兹,波长为2米。",
+        "chunks": [
+          {
+            "source_text": "The frequency is 50 Hz and the wavelength is 2 metres.",
+            "translated_text": "频率为50赫兹,波长为2米。"
+          }
+        ],
+        "engine": "ctranslate2-marian",
+        "engine_version": "4.8.2",
+        "model_name": "opus-mt-en-zh",
+        "model_sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+        "tokenizer_sha256": "44f925b60e82566eedbed8fc79262f468a04031bb7c4cec3681a5a62d984d85f",
+        "inference_seconds": 0.13849077999998372,
+        "numeric_review": {
+          "policy": "arabic-decimal-presence-v1",
+          "source_numbers": [
+            "50",
+            "2"
+          ],
+          "target_numbers": [
+            "50",
+            "2"
+          ],
+          "unmatched_source_numbers": [],
+          "unexpected_target_numbers": [],
+          "requires_review": false
+        }
+      }
+    },
+    {
+      "sample_id": "energy",
+      "subject": "physics",
+      "reference_text": "The energy is -2.5 eV; it is not 2.5 eV.",
+      "source_text": "The energy is -2.5 eV; it is not 2.5 eV.",
+      "translated_text": "能量为-2.5 eV;不是2.5 eV。",
+      "reference_sha256": "67df3ae5e011cf7d3c0c2fe3addca289dcf771e5eccd3ebfed9e0ca9404f906b",
+      "source_sha256": "67df3ae5e011cf7d3c0c2fe3addca289dcf771e5eccd3ebfed9e0ca9404f906b",
+      "target_sha256": "b2a938dda3882596974f16f2b64987b913e82555915a047f4882bf5c65bb8326",
+      "facts": [
+        {
+          "name": "energy",
+          "kind": "term",
+          "source_matches": [
+            "energy"
+          ],
+          "target_matches": [
+            "能量"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        },
+        {
+          "name": "signed-value",
+          "kind": "quantity",
+          "source_matches": [
+            "-2.5"
+          ],
+          "target_matches": [
+            "-2.5"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        }
+      ],
+      "reference_to_source_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [
+          "-2.5",
+          "2.5"
+        ],
+        "target_numbers": [
+          "-2.5",
+          "2.5"
+        ],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "source_to_target_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [
+          "-2.5",
+          "2.5"
+        ],
+        "target_numbers": [
+          "-2.5",
+          "2.5"
+        ],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "translation_result": {
+        "source_language": "en",
+        "target_language": "zh-Hans",
+        "source_text": "The energy is -2.5 eV; it is not 2.5 eV.",
+        "source_sha256": "67df3ae5e011cf7d3c0c2fe3addca289dcf771e5eccd3ebfed9e0ca9404f906b",
+        "translated_text": "能量为-2.5 eV;不是2.5 eV。",
+        "chunks": [
+          {
+            "source_text": "The energy is -2.5 eV; it is not 2.5 eV.",
+            "translated_text": "能量为-2.5 eV;不是2.5 eV。"
+          }
+        ],
+        "engine": "ctranslate2-marian",
+        "engine_version": "4.8.2",
+        "model_name": "opus-mt-en-zh",
+        "model_sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+        "tokenizer_sha256": "44f925b60e82566eedbed8fc79262f468a04031bb7c4cec3681a5a62d984d85f",
+        "inference_seconds": 0.13918660699994234,
+        "numeric_review": {
+          "policy": "arabic-decimal-presence-v1",
+          "source_numbers": [
+            "-2.5",
+            "2.5"
+          ],
+          "target_numbers": [
+            "-2.5",
+            "2.5"
+          ],
+          "unmatched_source_numbers": [],
+          "unexpected_target_numbers": [],
+          "requires_review": false
+        }
+      }
+    },
+    {
+      "sample_id": "contract",
+      "subject": "law",
+      "reference_text": "A contract requires offer and acceptance.",
+      "source_text": "A contract requires offer and acceptance.",
+      "translated_text": "合同要求要约和接受。",
+      "reference_sha256": "d859a79609a51f64760897ae44ccef7df16acff482b28ab731f68985a78e6a86",
+      "source_sha256": "d859a79609a51f64760897ae44ccef7df16acff482b28ab731f68985a78e6a86",
+      "target_sha256": "80d2f3ac5bbd41c079e7af24730c96386eba0fb9b4693e49bdafd1ab0425e4eb",
+      "facts": [
+        {
+          "name": "contract",
+          "kind": "term",
+          "source_matches": [
+            "contract"
+          ],
+          "target_matches": [
+            "合同"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        },
+        {
+          "name": "offer",
+          "kind": "term",
+          "source_matches": [
+            "offer"
+          ],
+          "target_matches": [
+            "要约"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        },
+        {
+          "name": "acceptance",
+          "kind": "term",
+          "source_matches": [
+            "acceptance"
+          ],
+          "target_matches": [],
+          "source_presence": true,
+          "target_presence": false
+        }
+      ],
+      "reference_to_source_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [],
+        "target_numbers": [],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "source_to_target_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [],
+        "target_numbers": [],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "translation_result": {
+        "source_language": "en",
+        "target_language": "zh-Hans",
+        "source_text": "A contract requires offer and acceptance.",
+        "source_sha256": "d859a79609a51f64760897ae44ccef7df16acff482b28ab731f68985a78e6a86",
+        "translated_text": "合同要求要约和接受。",
+        "chunks": [
+          {
+            "source_text": "A contract requires offer and acceptance.",
+            "translated_text": "合同要求要约和接受。"
+          }
+        ],
+        "engine": "ctranslate2-marian",
+        "engine_version": "4.8.2",
+        "model_name": "opus-mt-en-zh",
+        "model_sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+        "tokenizer_sha256": "44f925b60e82566eedbed8fc79262f468a04031bb7c4cec3681a5a62d984d85f",
+        "inference_seconds": 0.09530237199999192,
+        "numeric_review": {
+          "policy": "arabic-decimal-presence-v1",
+          "source_numbers": [],
+          "target_numbers": [],
+          "unmatched_source_numbers": [],
+          "unexpected_target_numbers": [],
+          "requires_review": false
+        }
+      }
+    },
+    {
+      "sample_id": "rate",
+      "subject": "general",
+      "reference_text": "The interest rate is 5 percent, not 50 percent.",
+      "source_text": "The interest rate is 5 percent, not 50 percent.",
+      "translated_text": "利率是5% 不是50%",
+      "reference_sha256": "8d3ea9ca3885b7be8bc653bc259229217377e32760a8713197252f0e8b1a8534",
+      "source_sha256": "8d3ea9ca3885b7be8bc653bc259229217377e32760a8713197252f0e8b1a8534",
+      "target_sha256": "af8fbe4cc0756d1fab44819160a58946ee2b01a846285d56e8231f752a6d4cfe",
+      "facts": [
+        {
+          "name": "interest",
+          "kind": "term",
+          "source_matches": [
+            "interest rate"
+          ],
+          "target_matches": [
+            "利率"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        },
+        {
+          "name": "rate-five",
+          "kind": "quantity",
+          "source_matches": [
+            "5"
+          ],
+          "target_matches": [
+            "5"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        }
+      ],
+      "reference_to_source_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [
+          "5",
+          "50"
+        ],
+        "target_numbers": [
+          "5",
+          "50"
+        ],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "source_to_target_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [
+          "5",
+          "50"
+        ],
+        "target_numbers": [
+          "5",
+          "50"
+        ],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "translation_result": {
+        "source_language": "en",
+        "target_language": "zh-Hans",
+        "source_text": "The interest rate is 5 percent, not 50 percent.",
+        "source_sha256": "8d3ea9ca3885b7be8bc653bc259229217377e32760a8713197252f0e8b1a8534",
+        "translated_text": "利率是5% 不是50%",
+        "chunks": [
+          {
+            "source_text": "The interest rate is 5 percent, not 50 percent.",
+            "translated_text": "利率是5% 不是50%"
+          }
+        ],
+        "engine": "ctranslate2-marian",
+        "engine_version": "4.8.2",
+        "model_name": "opus-mt-en-zh",
+        "model_sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+        "tokenizer_sha256": "44f925b60e82566eedbed8fc79262f468a04031bb7c4cec3681a5a62d984d85f",
+        "inference_seconds": 0.08665885200002776,
+        "numeric_review": {
+          "policy": "arabic-decimal-presence-v1",
+          "source_numbers": [
+            "5",
+            "50"
+          ],
+          "target_numbers": [
+            "5",
+            "50"
+          ],
+          "unmatched_source_numbers": [],
+          "unexpected_target_numbers": [],
+          "requires_review": false
+        }
+      }
+    },
+    {
+      "sample_id": "units",
+      "subject": "physics",
+      "reference_text": "A distance of 1000 metres equals 1 kilometre.",
+      "source_text": "A distance of 1000 metres equals 1 kilometre.",
+      "translated_text": "距离1000米等于1公里。",
+      "reference_sha256": "12c5af5f20a4a0828f96542baa41299b2e04d6b051515f569db84c7a3d9b88f3",
+      "source_sha256": "12c5af5f20a4a0828f96542baa41299b2e04d6b051515f569db84c7a3d9b88f3",
+      "target_sha256": "b5751648e582d8d868c0c94e3a0f812c9c51ce4acadc36771d99086695c84c18",
+      "facts": [
+        {
+          "name": "distance",
+          "kind": "term",
+          "source_matches": [
+            "distance"
+          ],
+          "target_matches": [
+            "距离"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        },
+        {
+          "name": "thousand",
+          "kind": "quantity",
+          "source_matches": [
+            "1000"
+          ],
+          "target_matches": [
+            "1000"
+          ],
+          "source_presence": true,
+          "target_presence": true
+        }
+      ],
+      "reference_to_source_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [
+          "1000",
+          "1"
+        ],
+        "target_numbers": [
+          "1000",
+          "1"
+        ],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "source_to_target_numbers": {
+        "policy": "arabic-decimal-presence-v1",
+        "source_numbers": [
+          "1000",
+          "1"
+        ],
+        "target_numbers": [
+          "1000",
+          "1"
+        ],
+        "unmatched_source_numbers": [],
+        "unexpected_target_numbers": [],
+        "requires_review": false
+      },
+      "translation_result": {
+        "source_language": "en",
+        "target_language": "zh-Hans",
+        "source_text": "A distance of 1000 metres equals 1 kilometre.",
+        "source_sha256": "12c5af5f20a4a0828f96542baa41299b2e04d6b051515f569db84c7a3d9b88f3",
+        "translated_text": "距离1000米等于1公里。",
+        "chunks": [
+          {
+            "source_text": "A distance of 1000 metres equals 1 kilometre.",
+            "translated_text": "距离1000米等于1公里。"
+          }
+        ],
+        "engine": "ctranslate2-marian",
+        "engine_version": "4.8.2",
+        "model_name": "opus-mt-en-zh",
+        "model_sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+        "tokenizer_sha256": "44f925b60e82566eedbed8fc79262f468a04031bb7c4cec3681a5a62d984d85f",
+        "inference_seconds": 0.09049841400008063,
+        "numeric_review": {
+          "policy": "arabic-decimal-presence-v1",
+          "source_numbers": [
+            "1000",
+            "1"
+          ],
+          "target_numbers": [
+            "1000",
+            "1"
+          ],
+          "unmatched_source_numbers": [],
+          "unexpected_target_numbers": [],
+          "requires_review": false
+        }
+      }
+    }
+  ]
+}

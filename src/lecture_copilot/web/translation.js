@@ -11,7 +11,7 @@
     generation++; controller?.abort(); controller = null; busy = false;
     source = snapshot ? structuredClone(snapshot) : null; result = null;
     $("translation-output").hidden = true; $("translation-text").textContent = "";
-    $("translation-info").textContent = "";
+    $("translation-info").textContent = ""; $("translation-quality").textContent = "";
     $("translation-status").textContent = !config ? "正在检查本地翻译服务…"
       : !config.translation_available ? "本地翻译服务未配置。"
       : source?.language !== "en" ? "目前支持完整英文转录转为简体中文。"
@@ -35,6 +35,7 @@
       result = data;
       $("translation-text").textContent = data.translated_text;
       $("translation-info").textContent = `${data.engine} · ${data.model_name} · 简体中文`;
+      $("translation-quality").textContent = window.LectureTranslationClient.numericWarning(data);
       $("translation-output").hidden = false;
       $("translation-status").textContent = "中文翻译完成，请对照原始转录核查。";
     } catch (error) {

@@ -139,6 +139,7 @@
               $("live-translation-text").textContent = translated.translated_text;
               $("live-translation-info").textContent = revision.kind === "final" ? "完整录音 · 中文译文"
                 : `暂定窗口 · 字幕采样 ${revision.window.start_seconds.toFixed(1)}–${revision.window.end_seconds.toFixed(1)} 秒 · 中文译文`;
+              $("live-translation-quality").textContent = window.LectureTranslationClient.numericWarning(translated);
               $("live-translation-output").hidden = false;
             },
             onState: state => {
@@ -212,7 +213,7 @@
   }
   function clearLiveTranslation() {
     $("live-translation-output").hidden = true;
-    for (const id of ["live-translation-source", "live-translation-text", "live-translation-info"]) $(id).textContent = "";
+    for (const id of ["live-translation-source", "live-translation-text", "live-translation-info", "live-translation-quality"]) $(id).textContent = "";
   }
   $("live-enabled").addEventListener("change", () => {
     if (!$("live-enabled").checked) $("live-translation-enabled").checked = false;

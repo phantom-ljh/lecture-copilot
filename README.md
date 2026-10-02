@@ -77,6 +77,9 @@ exports. See [translation setup and boundaries](docs/translation_contract.md).
 M7B adds opt-in automatic translation of periodic English captions, latest-source
 scheduling, final-transcript priority and combined raw/translated history. See
 [automatic translation](docs/live_translation.md).
+M7C adds advisory numeric review to both translation panels and an offline annotated
+term/quantity presence harness with preserved real-model smoke evidence. See
+[quality checks and limitations](docs/translation_quality.md).
 Low-latency streaming, guarded correction and rolling summaries remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.
