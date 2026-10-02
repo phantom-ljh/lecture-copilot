@@ -38,6 +38,7 @@ def server(tmp_path_factory):
         ],
         env={
             **os.environ,
+            "LECTURE_COPILOT_SESSION_DATABASE_PATH": str(tmp_path_factory.mktemp("sessions") / "sessions.sqlite3"),
             "LECTURE_COPILOT_COURSE_DATABASE_PATH": str(
                 tmp_path_factory.mktemp("courses") / "courses.sqlite3"
             ),
@@ -1047,6 +1048,7 @@ def test_bilingual_latest_queue_final_priority_history_export_and_mobile(page):
     final["chunks"][0]["translated_text"] = final["translated_text"]
     page.evaluate("data => window.releaseTranslation(3, data)", final)
     playwright.expect(page.locator("#live-translation-info")).to_have_text("完整录音 · 中文译文")
+    playwright.expect(page.locator("#session-capture-info")).to_contain_text("含中文译文")
     playwright.expect(page.locator("#live-translation-cancel")).to_be_hidden()
     playwright.expect(page.locator("#translate-button")).to_be_enabled()
     with page.expect_download() as downloaded:

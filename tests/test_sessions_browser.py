@@ -1,0 +1,222 @@
+"""Real archive API flows with explicitly synthetic ASR/translation input."""
+
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+if os.environ.get("RUN_BROWSER_TESTS") != "1":
+    pytest.skip("Enable RUN_BROWSER_TESTS=1 for browser tests", allow_module_level=True)
+
+from test_notes_browser import prepare_notes_ui, source_data
+from test_ui_browser import page as browser_page
+from test_ui_browser import playwright
+from test_ui_browser import server as browser_server
+
+from lecture_copilot.translation.models import TranslationResult, text_hash
+
+page = browser_page
+server = browser_server
+
+
+def save_current(page, title="Archive roundtrip"):
+    page.locator("#session-title").fill(title)
+    page.locator("#session-save").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("已保存")
+    playwright.expect(page.locator("#session-download")).to_be_enabled()
+
+
+def export(page):
+    with page.expect_download() as download:
+        page.locator("#session-download").click()
+    return json.loads(Path(download.value.path()).read_text())
+
+
+def test_save_reload_restore_continue_export_rename_delete(page):
+    prepare_notes_ui(page)
+    page.locator("#notes-button").click()
+    playwright.expect(page.locator("#notes-output")).to_be_visible()
+    save_current(page)
+    first = export(page)
+    assert first["bundle"]["source_transcript"]["raw_text"] == source_data()["raw_text"]
+    assert first["bundle"]["notes"]["highlights"][1]["text"] == source_data()["segments"][1]["text"]
+    page.reload()
+    playwright.expect(page.locator("#session-list option")).not_to_have_count(1)
+    page.locator("#session-list").select_option(first["session_id"])
+    page.locator("#session-open").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("存档已打开")
+    assert export(page) == first
+    page.locator("#session-restore").click()
+    playwright.expect(page.locator("#transcript-output")).to_be_visible()
+    playwright.expect(page.locator("#notes-output")).to_be_visible()
+    assert page.locator("#transcript-text").text_content() == source_data()["raw_text"]
+    assert page.locator("#audio-player").get_attribute("src") is None
+    playwright.expect(page.locator("#transcript-language")).to_be_disabled()
+    playwright.expect(page.locator("#audio-details")).to_contain_text("不包含音频")
+    page.locator(".note-card button").first.click()
+    playwright.expect(page.locator("#notes-status")).to_contain_text("无法定位回放")
+    page.locator("#notes-button").click()
+    playwright.expect(page.locator("#notes-status")).to_contain_text("原文摘录完成")
+    page.locator("#session-rename-title").fill("Renamed archive")
+    page.locator("#session-rename").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("已改名")
+    second = export(page)
+    assert second["version"] == 2 and second["bundle"] == first["bundle"]
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.locator("#session-delete").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("已删除")
+    assert page.locator("#transcript-text").text_content() == source_data()["raw_text"]
+    page.locator("#record-clear").click()
+    playwright.expect(page.locator("#record-start")).to_be_enabled()
+
+
+def test_translation_is_saved_and_restored_without_inference(page):
+    prepare_notes_ui(page)
+    source = source_data()["raw_text"]
+    result = TranslationResult(
+        source_text=source,
+        source_sha256=text_hash(source),
+        translated_text="测试译文 $2,000。",
+        chunks=[{"source_text": source, "translated_text": "测试译文 $2,000。"}],
+        engine_version="fixture",
+        model_sha256="b" * 64,
+        tokenizer_sha256="c" * 64,
+        inference_seconds=0.1,
+    ).model_dump(mode="json")
+    # Publish the same final translation event as the manual/automatic panels.
+    page.evaluate(
+        "data => window.dispatchEvent(new CustomEvent('translation-snapshot', {detail:data}))",
+        result,
+    )
+    save_current(page, "Translation archive")
+    saved = export(page)
+    assert saved["bundle"]["translation"] == result
+    page.locator("#record-clear").click()
+    page.locator("#session-restore").click()
+    playwright.expect(page.locator("#translation-output")).to_be_visible()
+    assert page.locator("#translation-text").text_content() == result["translated_text"]
+
+
+def test_restore_never_replaces_current_audio_and_html_is_inert_mobile(page):
+    prepare_notes_ui(page)
+    save_current(page, '<img src=x onerror="window.injected=1">' + "长" * 100)
+    page.locator("#session-restore").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("清除当前录音")
+    assert page.locator("#audio-player").get_attribute("src").startswith("blob:")
+    page.locator("#session-preview details").first.locator("summary").click()
+    assert page.locator("#session-preview img").count() == 0
+    assert page.evaluate("window.injected") is None
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_lost_save_response_retries_same_id_without_duplicate(page):
+    prepare_notes_ui(page)
+    ids = []
+
+    def lost(route):
+        if route.request.method != "POST":
+            return route.continue_()
+        ids.append(route.request.post_data_json["session_id"])
+        response = route.fetch()
+        if len(ids) == 1:
+            route.abort("failed")
+        else:
+            route.fulfill(response=response)
+
+    page.route("**/sessions", lost)
+    page.locator("#session-title").fill("Lost save retry")
+    page.locator("#session-save").click()
+    playwright.expect(page.locator("#session-save")).to_be_enabled()
+    save_current(page, "Lost save retry")
+    assert len(ids) == 2 and ids[0] == ids[1]
+    response = page.request.get(
+        page.url.rstrip("/") + "/api/v1/sessions", params={"q": "Lost save retry"}
+    ).json()
+    assert response["total"] == 1
+
+
+def test_stale_rename_and_delete_fail_without_destroying_saved_content(page):
+    prepare_notes_ui(page)
+    save_current(page, "Conflict test")
+    saved = export(page)
+    url = page.url.rstrip("/") + f"/api/v1/sessions/{saved['session_id']}"
+    assert page.request.patch(url, data={"title": "Other tab", "expected_version": 1}).status == 200
+    page.locator("#session-rename-title").fill("Stale title")
+    page.locator("#session-rename").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("版本已变化")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.locator("#session-delete").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("版本已变化")
+    assert page.request.get(url).json()["title"] == "Other tab"
+
+
+def test_cancelled_open_cannot_restore_late_result(page):
+    prepare_notes_ui(page)
+    save_current(page, "Late open")
+    saved = export(page)
+    page.locator("#session-list").select_option(saved["session_id"])
+    page.evaluate("""() => {
+      const original=window.fetch;
+      window.fetch=(url, options) => String(url).includes('/sessions/') && !options.method
+        ? new Promise(resolve => {window.lateArchive=resolve;}) : original(url, options);
+    }""")
+    page.locator("#session-open").click()
+    page.wait_for_function("!!window.lateArchive")
+    page.locator("#session-cancel").click()
+    corrupted = {**saved, "title": "LATE RESULT"}
+    page.evaluate("data => window.lateArchive({ok:true,status:200,json:async()=>data})", corrupted)
+    playwright.expect(page.locator("#session-preview-title")).not_to_have_text("LATE RESULT")
+    playwright.expect(page.locator("#session-status")).to_contain_text("已停止等待")
+
+
+def test_cancelled_timer_cannot_cancel_a_new_open(page):
+    prepare_notes_ui(page)
+    save_current(page, "Timer ownership")
+    saved = export(page)
+    page.locator("#session-list").select_option(saved["session_id"])
+    page.clock.install()
+    page.evaluate("""() => {
+      const original=window.fetch; window.pendingArchive=[];
+      window.fetch=(url, options) => String(url).includes('/sessions/') && !options.method
+        ? new Promise(resolve => window.pendingArchive.push(resolve)) : original(url, options);
+    }""")
+    page.locator("#session-open").click()
+    page.wait_for_function("window.pendingArchive.length === 1")
+    page.clock.fast_forward(10000)
+    page.locator("#session-cancel").click()
+    page.locator("#session-open").click()
+    page.wait_for_function("window.pendingArchive.length === 2")
+    page.clock.fast_forward(5100)  # Only the cancelled operation's deadline has passed.
+    playwright.expect(page.locator("#session-cancel")).to_be_visible()
+    page.evaluate(
+        "data => window.pendingArchive[1]({ok:true,status:200,json:async()=>data})", saved
+    )
+    playwright.expect(page.locator("#session-status")).to_contain_text("存档已打开")
+    page.evaluate(
+        "data => window.pendingArchive[0]({ok:true,status:200,json:async()=>data})",
+        {**saved, "title": "OLD"},
+    )
+    playwright.expect(page.locator("#session-preview-title")).not_to_have_text("OLD")
+
+
+@pytest.mark.parametrize("tamper", ["raw", "segment", "notes"])
+def test_tampered_load_is_not_restored_or_exported(page, tamper):
+    prepare_notes_ui(page)
+    page.locator("#notes-button").click()
+    playwright.expect(page.locator("#notes-output")).to_be_visible()
+    save_current(page, "Tamper test " + tamper)
+    saved = export(page)
+    page.locator("#session-list").select_option(saved["session_id"])
+    if tamper == "raw":
+        saved["bundle"]["source_transcript"]["raw_text"] = "invented"
+    if tamper == "segment":
+        saved["bundle"]["source_transcript"]["segments"][0]["end_seconds"] = 9000
+    if tamper == "notes":
+        saved["bundle"]["notes"]["highlights"][0]["text"] = "invented"
+    page.route("**/sessions/" + saved["session_id"], lambda r: r.fulfill(json=saved))
+    page.locator("#session-open").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("校验失败")
+    assert export(page)["bundle"]["source_transcript"]["raw_text"] == source_data()["raw_text"]
+    assert export(page)["bundle"]["notes"]["highlights"][0]["text"] != "invented"

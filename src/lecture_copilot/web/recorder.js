@@ -13,21 +13,22 @@
     $("audio-status").textContent = text; $("audio-status").classList.toggle("error", error);
   }
   function controls() {
-    $("record-start").disabled = !supported || ["requesting", "recording", "stopping", "ready"].includes(phase);
+    $("record-clear").textContent = phase === "restored" ? "清除当前文字" : "清除录音";
+    $("record-start").disabled = !supported || ["requesting", "recording", "stopping", "ready", "restored"].includes(phase);
     $("record-stop").disabled = !["requesting", "recording"].includes(phase);
     $("record-stop").textContent = phase === "requesting" ? "取消等待" : "停止录音";
-    $("record-clear").disabled = transcribing || ["requesting", "recording", "stopping"].includes(phase) || !objectURL;
+    $("record-clear").disabled = transcribing || ["requesting", "recording", "stopping"].includes(phase) || (!objectURL && !transcript && phase !== "restored");
     transcriptionControls();
   }
   function transcriptionControls() {
     $("transcribe-button").disabled = transcribing || !recordingBlob || !asrConfig?.asr_available;
     const capturing = ["requesting", "recording", "stopping"].includes(phase);
-    $("transcript-language").disabled = transcribing || capturing;
+    $("transcript-language").disabled = transcribing || capturing || phase === "restored";
     $("live-enabled").disabled = transcribing || capturing || phase === "ready" || !asrConfig?.asr_available || !window.AudioWorkletNode;
     $("live-translation-enabled").disabled = transcribing || capturing || phase === "ready"
       || !$("live-enabled").checked || !asrConfig?.translation_available;
     $("transcribe-cancel").hidden = !transcribing;
-    $("record-clear").disabled = transcribing || capturing || !objectURL;
+    $("record-clear").disabled = transcribing || capturing || (!objectURL && !transcript && phase !== "restored");
   }
   function invalidateTranscript() {
     transcriptionGeneration++; transcriptionController?.abort(); transcript = null;
@@ -36,9 +37,9 @@
     $("transcript-segments").replaceChildren();
   }
   function showCourse() {
-    const snapshot = ["recording", "stopping", "ready"].includes(phase) ? captureCourse : currentCourse;
+    const snapshot = ["recording", "stopping", "ready", "restored"].includes(phase) ? captureCourse : currentCourse;
     $("audio-course").textContent = snapshot
-      ? `${["recording", "stopping", "ready"].includes(phase) ? "本段关联" : "当前课程"}：${snapshot.course_name} · 版本 ${snapshot.course_version}`
+      ? `${["recording", "stopping", "ready", "restored"].includes(phase) ? "本段关联" : "当前课程"}：${snapshot.course_name} · 版本 ${snapshot.course_version}`
       : "未关联课程；也可以独立录音。";
   }
   window.addEventListener("course-snapshot", (event) => {
@@ -49,6 +50,7 @@
     stream?.getTracks().forEach((track) => { track.onended = null; track.stop(); }); stream = null;
   }
   function clearOutput() {
+    for (const id of ["audio-player", "audio-download", "audio-metadata"]) $(id).hidden = false;
     liveTranslation?.cancel(); liveTranslation = null;
     window.dispatchEvent(new CustomEvent("live-translation-state", {detail: false}));
     $("live-translation-panel").hidden = true; clearLiveTranslation(); $("live-translation-download").disabled = true;
@@ -135,6 +137,7 @@
             },
             onResult: (translated, revision) => {
               if (current !== generation) return;
+              if (revision.kind === "final") window.dispatchEvent(new CustomEvent("translation-snapshot", {detail: translated}));
               $("live-translation-source").textContent = translated.source_text;
               $("live-translation-text").textContent = translated.translated_text;
               $("live-translation-info").textContent = revision.kind === "final" ? "完整录音 · 中文译文"
@@ -189,7 +192,7 @@
     else stop();
   });
   $("record-clear").addEventListener("click", () => {
-    if (phase !== "ready" || transcribing) return;
+    if (!["ready", "restored"].includes(phase) || transcribing) return;
     clearOutput(); captureCourse = null; phase = "idle"; $("audio-clock").textContent = "00:00";
     controls(); showCourse(); message("录音已清除，可以重新录制。");
   });
@@ -214,6 +217,18 @@
     });
     $("transcript-output").hidden = false; $("asr-status").textContent = "原始转录完成，请对照录音核查。";
   }
+  window.LectureRecorder = {restore(result) {
+    if (!["idle", "error"].includes(phase) || transcribing) return false;
+    clearOutput(); phase = "restored"; captureCourse = result.course;
+    $("transcript-language").value = ["en", "zh"].includes(result.language) ? result.language : "auto";
+    renderTranscript(structuredClone(result));
+    $("audio-output").hidden = false;
+    for (const id of ["audio-player", "audio-download", "audio-metadata"]) $(id).hidden = true;
+    $("audio-details").textContent = "已恢复存档文字。存档不包含音频，无法回放或重新识别。";
+    $("asr-status").textContent = "已恢复完整转录，可继续翻译和生成摘录。";
+    message("已打开课堂存档。清除当前内容后可重新录音。");
+    controls(); showCourse(); return true;
+  }};
   function clearLiveTranslation() {
     $("live-translation-output").hidden = true;
     for (const id of ["live-translation-source", "live-translation-text", "live-translation-info", "live-translation-quality"]) $(id).textContent = "";

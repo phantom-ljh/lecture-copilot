@@ -1,0 +1,171 @@
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  let config = null, source = null, translation = null, notes = null, selected = null;
+  let busy = false, controller = null, generation = 0, offset = 0, total = 0;
+  let pending = null, savedKey = null;
+  const status = text => { $("session-status").textContent = text; };
+  function candidate() {
+    if (!source) return null;
+    return {title: $("session-title").value.trim(), bundle: {schema_version: "1",
+      source_transcript: source,
+      translation: $("session-include-translation").checked ? translation : null,
+      notes: $("session-include-notes").checked ? notes : null}};
+  }
+  function controls() {
+    const draft = candidate();
+    $("session-save").disabled = busy || !config || !draft?.title || JSON.stringify(draft) === savedKey;
+    $("session-include-translation").disabled = !translation;
+    $("session-include-notes").disabled = !notes;
+    $("session-open").disabled = busy || !config || !$("session-list").value;
+    for (const id of ["session-restore", "session-download", "session-rename", "session-delete"]) $(id).disabled = busy || !selected;
+    $("session-search-button").disabled = busy || !config;
+    $("session-query").disabled = busy; $("session-list").disabled = busy;
+    $("session-prev").disabled = busy || !config || offset === 0;
+    $("session-next").disabled = busy || !config || offset + 20 >= total;
+    $("session-cancel").hidden = !busy;
+    $("session-capture-info").textContent = source
+      ? `当前完整转录：${source.duration_seconds.toFixed(1)} 秒${translation ? " · 含中文译文" : ""}${notes ? " · 含原文摘录" : ""}`
+      : "等待完整录音转录；暂定字幕不会自动存档。";
+  }
+  window.addEventListener("transcript-snapshot", e => {
+    source = e.detail ? structuredClone(e.detail) : null; translation = null; notes = null;
+    if (source && !$("session-title").value.trim()) $("session-title").value = `${source.course?.course_name || "课堂记录"} ${new Date().toLocaleString()}`.slice(0, 200);
+    controls();
+  });
+  window.addEventListener("translation-snapshot", e => { translation = e.detail ? structuredClone(e.detail) : null; controls(); });
+  window.addEventListener("notes-snapshot", e => { notes = e.detail ? structuredClone(e.detail) : null; controls(); });
+  for (const id of ["session-title", "session-include-translation", "session-include-notes", "session-list"]) $(id).addEventListener("input", controls);
+  async function request(path, options, signal) {
+    const response = await fetch(config.sessions_url + path, {...options, signal, cache: "no-store"});
+    if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+    if (!response.ok) throw new Error({404: "存档或关联课程已不存在，请刷新列表。", 409: "版本已变化或存档标识冲突，请重新打开。课件关联过期时，可取消保存摘录后重试。", 413: "存档空间或内容超过上限，请导出并清理旧存档。", 422: "存档与来源校验失败，未保存；请重新生成对应结果。", 500: "存档完整性校验失败，未打开内容。", 503: "本地存档暂不可用，请稍后重试。"}[response.status] || "存档请求失败，请重试。");
+    if (response.status === 204) return null;
+    const data = await response.json();
+    if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+    return data;
+  }
+  async function validate(record, id, signal) {
+    const s = record?.bundle?.source_transcript;
+    if (record?.session_id !== id || !Number.isInteger(record.version) || record.version < 1
+      || typeof record.title !== "string" || record.bundle.schema_version !== "1"
+      || !s || !Array.isArray(s.segments) || s.raw_text !== s.segments.map(v => v.text).join("")
+      || !Number.isFinite(s.duration_seconds) || s.duration_seconds <= 0 || s.duration_seconds > 300
+      || !/^[a-f0-9]{64}$/.test(s.source?.sha256)) throw new Error("存档来源校验失败。");
+    let previous = 0;
+    if (s.segments.length > 5000 || typeof s.raw_text !== "string" || Array.from(s.raw_text).length > 200000
+      || typeof s.source.filename !== "string" || !Number.isInteger(s.source.size_bytes)
+      || s.source.size_bytes <= 0 || s.source.size_bytes > 16 * 1024 * 1024
+      || s.corrected_text != null || s.segments.some(segment => {
+        const invalid = typeof segment.text !== "string" || Array.from(segment.text).length > 10000
+          || !Number.isFinite(segment.start_seconds) || !Number.isFinite(segment.end_seconds)
+          || segment.start_seconds < previous || segment.end_seconds < segment.start_seconds
+          || segment.end_seconds > s.duration_seconds + 1;
+        previous = segment.start_seconds; return invalid;
+      })) throw new Error("存档原始片段校验失败。");
+    if (record.bundle.translation && s.language !== "en") throw new Error("存档译文语言校验失败。");
+    if (record.bundle.translation) await window.LectureTranslationClient.validate(record.bundle.translation, s.raw_text, signal);
+    const n = record.bundle.notes;
+    if (n) await window.LectureNotesClient.validate(n, {transcript:s, request_id:n.request_id,
+      time_range:n.time_range, max_highlights:12, link_course:!!n.course_links}, signal);
+    return record;
+  }
+  async function run(action) {
+    if (busy || !config) return;
+    const owner = new AbortController(), current = ++generation;
+    controller = owner; busy = true; controls();
+    const timer = setTimeout(() => { if (current === generation) cancel("存档等待超时。写入可能已完成；保存可安全重试，改名或删除请先刷新。"); }, 15000);
+    try { await action(owner.signal, () => current === generation); }
+    catch (error) { if (current === generation) status(error.message || "存档操作失败。"); }
+    finally { clearTimeout(timer); if (current === generation) { busy = false; controller = null; controls(); } }
+  }
+  function cancel(message) {
+    generation++; controller?.abort(); controller = null; busy = false; controls(); status(message);
+  }
+  async function list(signal, current) {
+    const q = $("session-query").value.trim();
+    const data = await request(`?q=${encodeURIComponent(q)}&limit=20&offset=${offset}`, {}, signal);
+    if (!current()) return;
+    if (!Array.isArray(data.items) || !Number.isInteger(data.total)) throw new Error("存档列表校验失败。");
+    total = data.total;
+    $("session-list").replaceChildren(new Option("选择课堂存档…", ""));
+    for (const item of data.items) $("session-list").append(new Option(`${item.title} · ${item.course_name || "未关联课程"} · ${new Date(item.updated_at).toLocaleString()}`, item.session_id));
+    $("session-page").textContent = total ? `共 ${total} 条 · 第 ${Math.floor(offset / 20) + 1} 页` : "没有符合条件的存档。";
+  }
+  function show(record) {
+    selected = record;
+    $("session-preview").hidden = false;
+    $("session-preview-title").textContent = record.title;
+    $("session-rename-title").value = record.title;
+    const b = record.bundle;
+    $("session-preview-info").textContent = `版本 ${record.version} · ${b.source_transcript.course?.course_name || "未关联课程"} · ${b.source_transcript.duration_seconds.toFixed(1)} 秒 · 保存于 ${new Date(record.created_at).toLocaleString()}。音频未保存在此存档中。`;
+    $("session-preview-source").textContent = b.source_transcript.raw_text;
+    $("session-preview-translation").textContent = b.translation?.translated_text || "未保存译文。";
+    $("session-preview-notes").textContent = b.notes ? b.notes.highlights.map(h => `${h.start_seconds.toFixed(1)}–${h.end_seconds.toFixed(1)} 秒：${h.text}`).join("\n\n") : "未保存摘录。";
+    controls();
+  }
+  $("session-save").addEventListener("click", () => {
+    const draft = candidate(); if (!draft?.title) return;
+    const key = JSON.stringify(draft);
+    if (pending?.key !== key) pending = {key, payload: {...draft, session_id: crypto.randomUUID()}};
+    const attempt = structuredClone(pending);
+    void run(async (signal, current) => {
+      status("正在保存完整课堂记录…");
+      const data = await validate(await request("", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(attempt.payload)}, signal), attempt.payload.session_id, signal);
+      if (!current()) return;
+      savedKey = key; show(data); status("课堂存档已保存。刷新后可重新打开；音频请单独下载。");
+      offset = 0; await list(signal, current);
+    });
+  });
+  $("session-search-form").addEventListener("submit", event => { event.preventDefault(); offset = 0; void run(list); });
+  $("session-prev").addEventListener("click", () => { offset = Math.max(0, offset - 20); void run(list); });
+  $("session-next").addEventListener("click", () => { offset += 20; void run(list); });
+  $("session-open").addEventListener("click", () => {
+    const id = $("session-list").value;
+    void run(async (signal, current) => {
+      const data = await validate(await request(`/${id}`, {}, signal), id, signal);
+      if (current()) { show(data); status("存档已打开。可导出，或恢复到工作区继续处理。"); }
+    });
+  });
+  $("session-restore").addEventListener("click", () => {
+    if (!selected || busy) return;
+    const bundle = structuredClone(selected.bundle);
+    if (!window.LectureRecorder.restore(bundle.source_transcript)) {
+      status("请先停止录音或转录，并下载、清除当前录音，再恢复存档。"); return;
+    }
+    window.LectureTranslation.restore(bundle.translation); window.LectureNotes.restore(bundle.notes);
+    $("session-title").value = selected.title;
+    status("已恢复到工作区，可继续翻译、摘录。再次保存会建立新存档；原存档保留。"); controls();
+  });
+  $("session-download").addEventListener("click", () => {
+    if (!selected) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(selected, null, 2)], {type:"application/json"}));
+    const a = document.createElement("a"); a.href = url; a.download = `lecture-session-${selected.session_id}.json`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  $("session-rename").addEventListener("click", () => {
+    if (!selected) return;
+    const id = selected.session_id, title = $("session-rename-title").value.trim(), version = selected.version;
+    if (!title) { status("请填写存档名称。"); return; }
+    void run(async (signal, current) => {
+      const data = await validate(await request(`/${id}`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({title, expected_version:version})}, signal), id, signal);
+      if (current()) { show(data); status("存档已改名，正文保持原样。"); await list(signal, current); }
+    });
+  });
+  $("session-delete").addEventListener("click", () => {
+    if (!selected || !confirm(`删除“${selected.title}”？此操作无法在应用内撤销，请先导出需要保留的内容。`)) return;
+    const id = selected.session_id, version = selected.version;
+    void run(async (signal, current) => {
+      await request(`/${id}?expected_version=${version}`, {method:"DELETE"}, signal);
+      if (current()) { if (pending?.payload.session_id === id) { pending = null; savedKey = null; } selected = null; $("session-preview").hidden = true; status("存档已删除；工作区当前文字仍保留。"); offset = 0; await list(signal, current); }
+    });
+  });
+  $("session-cancel").addEventListener("click", () => cancel("已停止等待。写入可能已完成；保存可安全重试，改名或删除请先刷新。"));
+  window.addEventListener("pagehide", () => { generation++; controller?.abort(); });
+  fetch("/ui/config", {cache:"no-store", signal:AbortSignal.timeout(10000)}).then(r => { if (!r.ok) throw new Error(); return r.json(); })
+    .then(value => {
+      if (typeof value.sessions_url !== "string" || new URL(value.sessions_url, location.href).origin !== location.origin) throw new Error();
+      config = value; controls(); void run(list);
+    }).catch(() => { status("存档服务配置不可用，请刷新重试。"); controls(); });
+  controls();
+})();

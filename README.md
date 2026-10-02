@@ -94,6 +94,10 @@ label matches, not semantic verification or automatic transcript correction.
 M7F reduces repeated excerpt-selection and course-linking work, with deterministic
 output comparisons, shared browser/server Unicode matching fixtures and
 [reproducible synthetic timings](benchmarks/notes_efficiency.json).
+M7G adds explicit local classroom archives: save completed transcripts with optional
+translation/excerpts, search/reopen after refresh, restore into the workspace, export,
+rename and delete with version checks. Audio remains a separate download.
+See [archive behavior and storage limits](docs/session_archives.md).
 Low-latency streaming, guarded correction and rolling summaries remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.

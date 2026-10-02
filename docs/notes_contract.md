@@ -21,7 +21,8 @@ windows are not stitched or treated as a complete lecture. Changing range/count,
 cancelling, replacing or clearing the transcript, changing language, and navigation
 invalidate pending results and exports. Ignored-abort/late responses cannot restore
 old excerpts. The wait is capped at 10 seconds; cancellation stops client waiting.
-Audio and exports remain in page memory; download them before refreshing.
+Audio remains in page memory; download it before refreshing. Completed transcript
+and excerpt snapshots can now be saved explicitly through [classroom archives](session_archives.md).
 
 ## API and provenance contract
 

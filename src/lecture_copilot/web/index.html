@@ -15,6 +15,7 @@
   <script src="/assets/notes-client.js" defer></script>
   <script src="/assets/notes.js" defer></script>
   <script src="/assets/recorder.js" defer></script>
+  <script src="/assets/sessions.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳转到课程工作台</a>
@@ -55,6 +56,33 @@
           <p id="notes-status" role="status" aria-live="polite">等待完整录音转录。</p>
           <div id="notes-output" hidden><p id="notes-info"></p><div id="notes-warnings" class="results-footnote"></div><div id="notes-list"></div><button id="notes-download" type="button" class="secondary">下载摘录与原文 JSON</button></div>
         </section></section>
+      </div>
+    </section>
+    <section class="panel session-panel" aria-labelledby="sessions-title">
+      <h2 id="sessions-title">课堂存档 · 保存与继续</h2>
+      <p>显式保存完整转录、当前译文和摘录到本地服务，刷新后可重新打开。音频与暂定字幕历史请单独下载。存档保留 ASR 原文与来源，内容仍需核查。</p>
+      <p id="session-capture-info"></p>
+      <div class="transcription-controls">
+        <label for="session-title">新存档名称<input id="session-title" maxlength="200" placeholder="例如：管理会计 · 成本分析"></label>
+        <label class="candidate-option"><input id="session-include-translation" type="checkbox" checked disabled> 包含当前中文译文</label>
+        <label class="candidate-option"><input id="session-include-notes" type="checkbox" checked disabled> 包含当前原文摘录与依据</label>
+        <button id="session-save" type="button" class="primary" disabled>保存课堂存档</button>
+      </div>
+      <form id="session-search-form" class="transcription-controls">
+        <label for="session-query">按存档名或课程名查找<input id="session-query" maxlength="200" type="search" placeholder="输入名称片段"></label>
+        <button id="session-search-button" type="submit" class="secondary" disabled>查找 / 刷新</button>
+      </form>
+      <label for="session-list">已保存课堂<select id="session-list"><option value="">选择课堂存档…</option></select></label>
+      <div class="form-actions"><button id="session-open" type="button" class="secondary" disabled>打开存档</button><button id="session-prev" type="button" class="text-button" disabled>上一页</button><button id="session-next" type="button" class="text-button" disabled>下一页</button><span id="session-page"></span></div>
+      <p id="session-status" role="status" aria-live="polite"></p><button id="session-cancel" type="button" class="text-button" hidden>停止存档等待</button>
+      <div id="session-preview" hidden>
+        <h3 id="session-preview-title"></h3><p id="session-preview-info"></p>
+        <details><summary>完整 ASR 原文</summary><pre id="session-preview-source"></pre></details>
+        <details><summary>已保存译文</summary><pre id="session-preview-translation"></pre></details>
+        <details><summary>已保存摘录</summary><pre id="session-preview-notes"></pre></details>
+        <div class="form-actions"><button id="session-restore" type="button" class="primary" disabled>恢复到工作区</button><button id="session-download" type="button" class="secondary" disabled>导出完整存档 JSON</button></div>
+        <label for="session-rename-title">修改当前存档名称<input id="session-rename-title" maxlength="200"></label>
+        <div class="form-actions"><button id="session-rename" type="button" class="secondary" disabled>改名</button><button id="session-delete" type="button" class="text-button" disabled>删除当前存档</button></div>
       </div>
     </section>
     <div class="workspace-grid">
