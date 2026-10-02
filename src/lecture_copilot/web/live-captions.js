@@ -116,7 +116,7 @@
         this.history.revisions.push(revision);
         if (task.kind === "preview") this.lastPreviewEnd = task.window.end_seconds;
         if (task.kind === "final") {
-          this.options.onFinal(result); this.options.onStatus("完整录音转录完成。暂定字幕历史可单独下载，请对照录音核查。");
+          this.options.onFinal(result, revision); this.options.onStatus("完整录音转录完成。暂定字幕历史可单独下载，请对照录音核查。");
         } else if (!this.finalTask && this.capturing) {
           this.options.onPreview(result, revision); this.options.onStatus("暂定字幕已更新；仅显示最近最多 30 秒的文字，早期原始字幕保留在下载历史中。");
         }
@@ -124,7 +124,7 @@
         if (!this.active) return;
         const reason = controller.signal.aborted ? "转录等待超时（服务器可能继续处理）" : error instanceof TypeError ? "无法连接转录服务" : error.message;
         if (task.kind === "preview") this.previewFailed(`${reason}；预览已暂停，停止后仍会尝试完整转录。`);
-        else this.options.onStatus(`${reason}。最终转录未完成，请用「生成原始文字」重试；录音仍可下载。`);
+        else { this.options.onFinalFailed?.(); this.options.onStatus(`${reason}。最终转录未完成，请用「生成原始文字」重试；录音仍可下载。`); }
       } finally {
         clearTimeout(timer); this.busy = false; this.controller = null;
         if (this.active) {

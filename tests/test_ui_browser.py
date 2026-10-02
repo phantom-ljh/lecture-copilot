@@ -128,7 +128,7 @@ def test_real_upload_review_search_export_and_invalidation(page) -> None:
     playwright.expect(page.locator("#result-list")).to_contain_text("待确认")
     page.locator("#search").fill("asset")
     playwright.expect(page.locator(".result-card")).to_have_count(1)
-    page.locator("summary").click()
+    page.locator("#result-list summary").click()
     playwright.expect(page.locator("blockquote")).to_contain_text("Depreciation: allocation")
     page.locator("#search").fill("")
     assert page.locator("#result-list img").count() == 0
@@ -891,7 +891,7 @@ def test_translation_manual_safe_render_export_failure_retry_and_invalidation(pa
         "**/translation/translate", lambda r: r.fulfill(status=504, json={"detail": "timeout"})
     )
     page.locator("#translate-button").click()
-    playwright.expect(page.locator("#translation-status")).to_contain_text("失败")
+    playwright.expect(page.locator("#translation-status")).to_contain_text("超时")
     playwright.expect(page.locator("#translation-output")).to_be_hidden()
     playwright.expect(page.locator("#translate-button")).to_be_enabled()
     assert page.locator("#transcript-text").inner_text() == " Asset cost. "
@@ -942,3 +942,179 @@ def test_translation_long_text_wraps_on_mobile(page):
     playwright.expect(page.locator("#translation-output")).to_be_visible()
     assert page.locator("#translation-text").inner_text() == data["translated_text"]
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
+def prepare_bilingual_ui(page, enabled=True):
+    def configuration(route):
+        route.fulfill(json={**route.fetch().json(), "asr_available": True,
+                            "translation_available": True})
+    page.route("**/ui/config", configuration)
+    page.reload()
+    playwright.expect(page.locator("#live-enabled")).to_be_enabled()
+    playwright.expect(page.locator("#live-translation-enabled")).to_be_disabled()
+    page.locator("#live-enabled").check()
+    playwright.expect(page.locator("#live-translation-enabled")).to_be_enabled()
+    if enabled:
+        page.locator("#live-translation-enabled").check()
+    page.clock.install()
+    install_held_caption_requests(page)
+    page.evaluate("""() => {
+      const Original = window.AudioContext;
+      window.AudioContext = class extends Original {
+        createMediaStreamSource() {return {connect() {}, disconnect() {}};}
+      };
+      window.AudioWorkletNode = class {
+        constructor() {this.port = {close() {}}; window.controlledPCM = this.port;}
+        connect() {} disconnect() {}
+      };
+      window.feedPCM = seconds => {
+        for (let i = 0; i < seconds; i++) window.controlledPCM.onmessage({data: new Int16Array(16000).buffer});
+      };
+      const originalFetch = window.fetch.bind(window); window.translationRequests = [];
+      window.fetch = (url, options) => String(url).endsWith('/translation/translate')
+        ? new Promise(resolve => {
+          window.translationRequests.push({text: JSON.parse(options.body).text, resolve});
+          document.querySelector('#live-translation-status').dataset.requests = window.translationRequests.length;
+        }) : originalFetch(url, options);
+      window.releaseTranslation = (index, data, status = 200) => window.translationRequests[index].resolve(
+        new Response(JSON.stringify(data), {status}));
+    }""")
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#live-status")).to_contain_text("周期字幕已开启")
+    playwright.expect(page.locator("#live-translation-enabled")).to_be_disabled()
+
+
+def bilingual_preview(page, text):
+    previous = page.evaluate("window.captionRequests.length")
+    page.evaluate("window.feedPCM(8)")
+    page.clock.fast_forward(8000)
+    playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", str(previous + 1))
+    page.evaluate("([index, text]) => window.releaseCaption(index, text)", [previous, text])
+    playwright.expect(page.locator("#live-text")).to_have_text(text)
+
+
+def finish_bilingual_asr(page, text="COMPLETE RAW"):
+    previous = page.evaluate("window.captionRequests.length")
+    page.locator("#record-stop").click()
+    playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", str(previous + 1))
+    page.evaluate("([index, text]) => window.releaseCaption(index, text)", [previous, text])
+    playwright.expect(page.locator("#transcript-text")).to_have_text(text)
+
+
+def test_auto_translation_opt_in_is_required(page):
+    prepare_bilingual_ui(page, enabled=False)
+    bilingual_preview(page, "English only")
+    finish_bilingual_asr(page)
+    assert page.evaluate("window.translationRequests.length") == 0
+    playwright.expect(page.locator("#live-translation-panel")).to_be_hidden()
+    playwright.expect(page.locator("#translate-button")).to_be_enabled()
+
+
+def test_bilingual_latest_queue_final_priority_history_export_and_mobile(page):
+    prepare_bilingual_ui(page)
+    for text in ["raw one", "raw two", "raw three"]:
+        bilingual_preview(page, text)
+    assert page.evaluate("window.translationRequests.length") == 1
+    page.evaluate("data => window.releaseTranslation(0, data)", translation_response("raw one"))
+    playwright.expect(page.locator("#live-translation-status")).to_have_attribute("data-requests", "2")
+    assert page.evaluate("window.translationRequests[1].text") == "raw three"
+    playwright.expect(page.locator("#live-translation-output")).to_be_hidden()
+    page.evaluate("data => window.releaseTranslation(1, data)", translation_response("raw three"))
+    playwright.expect(page.locator("#live-translation-output")).to_be_visible()
+    assert page.locator("#live-translation-source").text_content() == "raw three"
+    assert page.locator("#live-translation-panel img").count() == 0
+    for text in ["raw four", "raw five"]:
+        bilingual_preview(page, text)
+    playwright.expect(page.locator("#live-translation-output")).to_be_hidden()
+    finish_bilingual_asr(page)
+    playwright.expect(page.locator("#translate-button")).to_be_disabled()
+    page.evaluate("data => window.releaseTranslation(2, data)", translation_response("raw four"))
+    playwright.expect(page.locator("#live-translation-status")).to_have_attribute("data-requests", "4")
+    assert page.evaluate("window.translationRequests[3].text") == "COMPLETE RAW"
+    assert page.locator("#live-translation-text").inner_text() == ""
+    final = translation_response("COMPLETE RAW")
+    final["translated_text"] = "完整译文" * 100 + "unbroken" * 100
+    final["chunks"][0]["translated_text"] = final["translated_text"]
+    page.evaluate("data => window.releaseTranslation(3, data)", final)
+    playwright.expect(page.locator("#live-translation-info")).to_have_text("完整录音 · 中文译文")
+    playwright.expect(page.locator("#live-translation-cancel")).to_be_hidden()
+    playwright.expect(page.locator("#translate-button")).to_be_enabled()
+    with page.expect_download() as downloaded:
+        page.locator("#live-translation-download").click()
+    bundle = json.loads(Path(downloaded.value.path()).read_text())
+    assert bundle["caption_history"]["schema_version"] == "2"
+    revisions = bundle["caption_history"]["revisions"]
+    entries = bundle["translation_history"]["entries"]
+    assert len(revisions) == len(entries) == 6
+    assert [entry["status"] for entry in entries] == [
+        "succeeded", "skipped", "succeeded", "succeeded", "skipped", "succeeded"
+    ]
+    assert entries[1]["reason"] == "superseded" and entries[4]["reason"] == "recording-ended"
+    for entry in entries:
+        revision = revisions[entry["source_revision_sequence"] - 1]
+        assert revision["result"]["corrected_text"] is None
+        if entry["translation"]:
+            assert entry["translation"]["source_text"] == revision["result"]["raw_text"]
+    assert revisions[-1]["kind"] == "final" and revisions[-1]["window"] is None
+    assert entries[-1]["translation"]["translated_text"] == final["translated_text"]
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
+def test_auto_translation_failure_pauses_while_english_continues_and_manual_retry_works(page):
+    prepare_bilingual_ui(page)
+    bilingual_preview(page, "first raw")
+    page.evaluate("window.releaseTranslation(0, {}, 503)")
+    playwright.expect(page.locator("#live-translation-status")).to_contain_text("自动翻译已暂停")
+    bilingual_preview(page, "second raw")
+    finish_bilingual_asr(page)
+    assert page.evaluate("window.translationRequests.length") == 1
+    playwright.expect(page.locator("#translate-button")).to_be_enabled()
+    page.locator("#translate-button").click()
+    page.wait_for_function("window.translationRequests.length === 2")
+    page.evaluate("data => window.releaseTranslation(1, data)", translation_response("COMPLETE RAW"))
+    playwright.expect(page.locator("#translation-output")).to_be_visible()
+    assert page.locator("#transcript-text").inner_text() == "COMPLETE RAW"
+    assert page.locator("#live-text").inner_text() == "second raw"
+
+
+@pytest.mark.parametrize("button", ["live-translation-cancel", "live-cancel"])
+def test_cancel_bilingual_late_response_cannot_touch_next_recording(page, button):
+    prepare_bilingual_ui(page)
+    bilingual_preview(page, "OLD recording")
+    page.locator(f"#{button}").click()
+    if button == "live-translation-cancel":
+        finish_bilingual_asr(page)
+    else:
+        page.locator("#record-stop").click()
+        playwright.expect(page.locator("#record-clear")).to_be_enabled()
+    page.locator("#record-clear").click()
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#live-status")).to_contain_text("周期字幕已开启")
+    bilingual_preview(page, "NEW recording")
+    page.wait_for_function("window.translationRequests.length === 2")
+    page.evaluate("data => window.releaseTranslation(0, data)", translation_response("OLD recording"))
+    page.wait_for_timeout(100)
+    playwright.expect(page.locator("#live-translation-cancel")).to_be_visible()
+    playwright.expect(page.locator("#live-translation-output")).to_be_hidden()
+    page.evaluate("data => window.releaseTranslation(1, data)", translation_response("NEW recording"))
+    playwright.expect(page.locator("#live-translation-output")).to_be_visible()
+    assert page.locator("#live-translation-source").text_content() == "NEW recording"
+    with page.expect_download() as downloaded:
+        page.locator("#live-translation-download").click()
+    bundle = json.loads(Path(downloaded.value.path()).read_text())
+    assert len(bundle["translation_history"]["entries"]) == 1
+    assert bundle["translation_history"]["entries"][0]["translation"]["source_text"] == "NEW recording"
+
+
+def test_final_asr_failure_cancels_auto_translation_and_preserves_audio(page):
+    prepare_bilingual_ui(page)
+    bilingual_preview(page, "PREVIEW")
+    page.locator("#record-stop").click()
+    playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "2")
+    page.evaluate("window.releaseCaption(1, 'failed', 503)")
+    playwright.expect(page.locator("#live-translation-status")).to_contain_text("完整录音转录未完成")
+    page.evaluate("data => window.releaseTranslation(0, data)", translation_response("PREVIEW"))
+    playwright.expect(page.locator("#live-translation-output")).to_be_hidden()
+    playwright.expect(page.locator("#transcribe-button")).to_be_enabled()
+    assert page.locator("#audio-download").get_attribute("href").startswith("blob:")

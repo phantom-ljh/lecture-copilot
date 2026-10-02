@@ -1,9 +1,9 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
-  let config = null, source = null, result = null, controller = null, generation = 0, busy = false;
+  let config = null, source = null, result = null, controller = null, generation = 0, busy = false, autoBusy = false;
   function controls() {
-    $("translate-button").disabled = busy || !config?.translation_available || !source
+    $("translate-button").disabled = busy || autoBusy || !config?.translation_available || !source
       || source.language !== "en" || !source.raw_text?.trim() || source.raw_text.length > 6000;
     $("translate-cancel").hidden = !busy;
   }
@@ -19,6 +19,7 @@
       : !source.raw_text.trim() ? "原文没有可翻译内容。" : "可点击生成中文译文。";
     controls();
   }
+  window.addEventListener("live-translation-state", event => { autoBusy = event.detail; controls(); });
   window.addEventListener("transcript-snapshot", event => reset(event.detail));
   window.addEventListener("pagehide", () => reset(null));
   $("translate-button").addEventListener("click", async () => {
@@ -29,23 +30,8 @@
     $("translation-status").textContent = "正在本地翻译，请稍候…";
     const timer = setTimeout(() => owner.abort(), (config.translation_timeout_seconds + 10) * 1000);
     try {
-      const response = await fetch(config.translate_url, {
-        method: "POST", headers: {"Content-Type": "application/json"}, signal: owner.signal,
-        body: JSON.stringify({text: snapshot.raw_text, source_language: "en", target_language: "zh-Hans"})
-      });
-      const data = await response.json();
+      const data = await window.LectureTranslationClient.request(config, snapshot.raw_text, owner.signal);
       if (current !== generation) return;
-      if (!response.ok) throw new Error("翻译服务失败，请重试或检查本地模型。");
-      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(snapshot.raw_text));
-      if (current !== generation) return;
-      const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
-      if (data.source_text !== snapshot.raw_text || data.source_sha256 !== hash
-          || data.source_language !== "en" || data.target_language !== "zh-Hans"
-          || typeof data.translated_text !== "string" || !data.translated_text.trim()
-          || !Array.isArray(data.chunks) || data.chunks.map(c => c.source_text).join("") !== snapshot.raw_text
-          || data.chunks.filter(c => c.translated_text).map(c => c.translated_text).join("\n") !== data.translated_text) {
-        throw new Error("译文与原文校验失败，请重试。");
-      }
       result = data;
       $("translation-text").textContent = data.translated_text;
       $("translation-info").textContent = `${data.engine} · ${data.model_name} · 简体中文`;
@@ -73,7 +59,7 @@
   fetch("/ui/config", {cache: "no-store"}).then(response => {
     if (!response.ok) throw new Error("configuration unavailable");
     return response.json();
-  }).then(value => { config = value; reset(source); }).catch(() => {
+  }).then(value => { config = window.LectureTranslationClient.validateConfig(value); reset(source); }).catch(() => {
     $("translation-status").textContent = "无法检查翻译服务，请刷新重试。"; controls();
   });
 })();

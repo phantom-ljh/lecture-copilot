@@ -51,7 +51,8 @@ fields or course-derived substitutions. The API translates supplied text; it doe
 not authenticate that text's origin in an audio recording or a saved course.
 
 In the workspace, completed English ASR results can be translated by an explicit
-button. Provisional rolling captions are not automatically translated in M7A.
+button. M7B adds a separate opt-in for [automatic periodic translation](live_translation.md),
+with serial scheduling and original/translated revision history.
 A separate JSON download includes `schema_version: "1"`, the complete original
 `source_transcript` (audio/ASR/course provenance unchanged), and `translation`.
 The client checks exact source text, its hash, language pair and chunk reconstruction

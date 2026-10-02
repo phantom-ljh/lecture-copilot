@@ -74,6 +74,9 @@ and exports schema-2 raw history. This limits repeated audio work as a recording
 M7A adds explicit offline English-to-simplified-Chinese translation of completed
 transcripts, separate original/translated output and provenance-preserving JSON
 exports. See [translation setup and boundaries](docs/translation_contract.md).
-Low-latency streaming, correction and automatic provisional translation remain pending.
+M7B adds opt-in automatic translation of periodic English captions, latest-source
+scheduling, final-transcript priority and combined raw/translated history. See
+[automatic translation](docs/live_translation.md).
+Low-latency streaming, guarded correction and rolling summaries remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.
