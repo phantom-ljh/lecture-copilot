@@ -12,7 +12,7 @@
     const response = await fetch(config.notes_url, {method: "POST", signal,
       headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
     checkAbort();
-    if (!response.ok) throw new Error(response.status === 422 ? "转录或时间范围无效，请核查后重试。" : "摘录服务失败，请重试。");
+    if (!response.ok) throw new Error({422: "转录或时间范围无效，请核查后重试。", 409: "录音绑定的课程版本已变化，请取消课件关联，或重新打开课程后录音。", 404: "录音绑定的课程不存在。", 413: "课件关联超过处理上限，请取消课件关联后重试。"}[response.status] || "摘录服务失败，请重试。");
     const data = await response.json(), source = payload.transcript, range = payload.time_range;
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source.raw_text));
     checkAbort();
@@ -45,6 +45,47 @@
     if (!source.raw_text.trim()) warnings.push("no_speech");
     else if (!eligible.size) warnings.push("no_segments_in_range");
     if (JSON.stringify(data.warnings) !== JSON.stringify(warnings)) throw new Error("摘录来源提示校验失败。");
+    const links = data.course_links;
+    if (!payload.link_course && links != null) throw new Error("未请求的课件依据，校验失败。");
+    if (payload.link_course) {
+      const binding = source.course;
+      const validLocator = l => l && ["page_number", "slide_number"].every(k => l[k] == null || Number.isInteger(l[k]) && l[k] > 0)
+        && Array.isArray(l.section_path) && l.section_path.every(v => typeof v === "string");
+      const normalize = text => text.normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim();
+      const cjk = c => /[\u3400-\u9fff]/u.test(c);
+      const matches = (label, text) => {
+        const phrase = normalize(label), speech = normalize(text);
+        const points = Array.from(phrase);
+        if (points.length < 2 || points.length > 120) return false;
+        const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const left = !cjk(points[0]) && /[\p{L}\p{N}]/u.test(points[0]) ? "(?<![\\p{L}\\p{N}_])" : "";
+        const right = !cjk(points.at(-1)) && /[\p{L}\p{N}]/u.test(points.at(-1)) ? "(?![\\p{L}\\p{N}_])" : "";
+        return new RegExp(left + escaped + right, "u").test(speech);
+      };
+      if (!links || links.method !== "exact-label-v1" || !binding
+        || JSON.stringify(links.course) !== JSON.stringify(binding)
+        || !Array.isArray(links.sources) || !Array.isArray(links.segments)
+        || links.segments.length !== data.highlights.length
+        || new Set(links.sources.map(s => s.source?.id)).size !== links.sources.length
+        || links.sources.some(s => typeof s.source?.filename !== "string" || !/^[0-9a-f]{64}$/.test(s.source?.sha256))
+        || links.segments.some((g, i) => {
+          const h = data.highlights[i];
+          return g.segment_index !== h.segment_index || !Number.isInteger(g.omitted_matches) || g.omitted_matches < 0
+            || !Array.isArray(g.matches) || g.matches.length > 3
+            || new Set(g.matches.map(e => `${e.category}:${e.item_index}`)).size !== g.matches.length
+            || g.matches.some(e => !["topics", "glossary", "acronyms", "formulas"].includes(e.category)
+              || !["confirmed", "extracted"].includes(e.status) || !Number.isInteger(e.item_index) || e.item_index < 0
+              || e.status !== (["glossary", "acronyms"].includes(e.category) ? "confirmed" : "extracted")
+              || typeof e.label !== "string" || !matches(e.label, h.text)
+              || [e.value, e.original_label, e.original_value].some(v => typeof v !== "string")
+              || !Array.isArray(e.evidence) || !e.evidence.length
+              || e.evidence.some(ref => !links.sources.some(s => s.source.id === ref.source_document_id)
+                || typeof ref.quote !== "string" || !Number.isInteger(ref.start_char) || ref.start_char < 0
+                || !Number.isInteger(ref.end_char) || ref.end_char - ref.start_char !== Array.from(ref.quote).length
+                || !validLocator(ref.locator) || !Array.isArray(ref.additional_locators)
+                || ref.additional_locators.some(l => !validLocator(l))));
+        })) throw new Error("课件关联来源校验失败。");
+    }
     return data;
   }
   window.LectureNotesClient = {request};

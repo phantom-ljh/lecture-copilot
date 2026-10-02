@@ -48,6 +48,7 @@
               <label for="notes-mode">摘录范围<select id="notes-mode"><option value="full">完整录音重点摘录</option><option value="range">我错过了某个时段</option></select></label>
               <label for="notes-count">最多摘录片段<select id="notes-count"><option value="3">3 个</option><option value="6" selected>6 个</option><option value="12">12 个</option></select></label>
               <div id="notes-range" class="notes-range" hidden><label for="notes-start">开始（秒）<input id="notes-start" type="number" min="0" max="300" step="any" value="0" required disabled></label><label for="notes-end">结束（秒）<input id="notes-end" type="number" min="0" max="300" step="any" required disabled></label></div>
+              <label class="candidate-option"><input id="notes-course" type="checkbox" disabled> 关联录音开始时的课件依据</label>
               <button id="notes-button" type="submit" class="primary" disabled>生成原文摘录</button><button id="notes-cancel" type="button" class="text-button" hidden>取消摘录等待</button>
             </div>
           </form>

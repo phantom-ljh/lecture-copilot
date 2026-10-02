@@ -88,6 +88,9 @@ M7D adds complete-recording excerpts and time-range catch-up, quoting original A
 segments with verified source indices/timestamps, original-audio seek and combined
 source/excerpt exports. It supplies no generated course facts and does not certify
 ASR accuracy or important-point coverage. See [the excerpt contract](docs/notes_contract.md).
+M7E optionally links excerpts to confirmed course labels and extracted headings/formulas,
+with saved source quotes/locations and captured course-version checks. These are literal
+label matches, not semantic verification or automatic transcript correction.
 Low-latency streaming, guarded correction and rolling summaries remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.

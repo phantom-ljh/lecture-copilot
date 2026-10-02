@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from lecture_copilot.asr.models import AudioSource, CourseBinding, TranscriptionResult
+from lecture_copilot.notes.course_links import CourseLinks
 
 
 class TimeRange(BaseModel):
@@ -24,9 +25,12 @@ class NotesRequest(BaseModel):
     transcript: TranscriptionResult
     time_range: TimeRange | None = None
     max_highlights: int = Field(default=6, ge=1, le=12, strict=True)
+    link_course: bool = Field(default=False, strict=True)
 
     @model_validator(mode="after")
     def within_audio(self):
+        if self.link_course and self.transcript.course is None:
+            raise ValueError("course linkage requires a captured course snapshot")
         if self.time_range and self.time_range.end_seconds > self.transcript.duration_seconds:
             raise ValueError("requested range exceeds decoded audio duration")
         # Match the ASR worker's complete-output budget, including audit metadata.
@@ -73,3 +77,4 @@ class NotesResult(BaseModel):
     omitted_segment_count: int = Field(ge=0, le=5000)
     highlights: list[Highlight] = Field(max_length=12)
     warnings: list[WarningCode]
+    course_links: CourseLinks | None = None
