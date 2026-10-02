@@ -6,6 +6,7 @@ from fastapi import APIRouter
 from fastapi.responses import FileResponse
 
 from lecture_copilot.config import settings
+from lecture_copilot.translation.service import translation_available
 
 router = APIRouter(include_in_schema=False)
 WEB_DIRECTORY = Path(__file__).resolve().parents[1] / "web"
@@ -37,6 +38,9 @@ def workspace_config() -> dict:
         and importlib.util.find_spec("faster_whisper")
     )
     return {
+        "translate_url": f"{settings.api_prefix}/translation/translate",
+        "translation_available": translation_available(settings.translation_model_path),
+        "translation_timeout_seconds": settings.translation_timeout_seconds,
         "transcribe_url": f"{settings.api_prefix}/audio/transcribe",
         "asr_available": asr_available,
         "asr_timeout_seconds": settings.asr_timeout_seconds,

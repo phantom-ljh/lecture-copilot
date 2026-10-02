@@ -34,6 +34,10 @@ smoke = [
 asr = [
   "faster-whisper>=1.2.1,<2",
 ]
+translation = [
+  "ctranslate2>=4.4,<5",
+  "sentencepiece>=0.2,<0.3",
+]
 ui = [
   "playwright==1.58.0",
 ]

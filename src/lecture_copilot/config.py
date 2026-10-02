@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     asr_model_path: Path | None = None
     asr_reuse_worker: bool = True
     asr_timeout_seconds: int = Field(default=180, ge=10, le=600)
+    translation_model_path: Path | None = None
+    translation_timeout_seconds: int = Field(default=60, ge=10, le=180)
     max_upload_mb: int = 100
     parse_max_upload_mb: int = Field(default=20, ge=1, le=100)
     parse_max_files: int = Field(default=4, ge=1, le=20)

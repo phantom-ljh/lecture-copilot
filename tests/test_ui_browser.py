@@ -809,3 +809,123 @@ def test_suspended_caption_audio_stops_preview_without_losing_recording(page):
     assert page.evaluate("window.captionRequests[0].name.endsWith('.webm')")
     page.evaluate("window.releaseCaption(0, 'final after interruption')")
     playwright.expect(page.locator("#transcript-text")).to_have_text("final after interruption")
+
+
+def prepare_translation_ui(page):
+    def config(route):
+        route.fulfill(
+            json={**route.fetch().json(), "asr_available": True, "translation_available": True}
+        )
+
+    page.route("**/ui/config", config)
+    page.reload()
+    # Complete through the actual recorder render path, using a deterministic ASR response.
+    page.route(
+        "**/audio/transcribe",
+        lambda route: route.fulfill(
+            json={
+                "engine": "fixture",
+                "model_name": "fixture",
+                "language": "en",
+                "duration_seconds": 1,
+                "inference_seconds": 0.1,
+                "source": {"sha256": "a" * 64},
+                "course": {"course_version": 3},
+                "raw_text": " Asset cost. ",
+                "corrected_text": None,
+                "segments": [{"start_seconds": 0, "end_seconds": 1, "text": " Asset cost. "}],
+            }
+        ),
+    )
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#audio-clock")).not_to_have_text("00:00")
+    page.locator("#record-stop").click()
+    playwright.expect(page.locator("#transcribe-button")).to_be_enabled()
+    page.locator("#transcribe-button").click()
+    playwright.expect(page.locator("#translate-button")).to_be_enabled()
+
+
+def translation_response(text=" Asset cost. "):
+    import hashlib
+
+    translated = '<img src=x onerror="window.injected=1">资产成本。'
+    return {
+        "source_text": text,
+        "source_sha256": hashlib.sha256(text.encode()).hexdigest(),
+        "source_language": "en",
+        "target_language": "zh-Hans",
+        "translated_text": translated,
+        "chunks": [{"source_text": text, "translated_text": translated}],
+        "engine": "fixture",
+        "model_name": "fixture",
+    }
+
+
+def test_translation_manual_safe_render_export_failure_retry_and_invalidation(page):
+    requests = []
+
+    def translate(route):
+        requests.append(route.request.post_data_json)
+        route.fulfill(json=translation_response())
+
+    page.route("**/translation/translate", translate)
+    prepare_translation_ui(page)
+    assert requests == []
+    page.locator("#translate-button").click()
+    playwright.expect(page.locator("#translation-output")).to_be_visible()
+    assert requests == [
+        {"text": " Asset cost. ", "source_language": "en", "target_language": "zh-Hans"}
+    ]
+    assert page.locator("#transcript-text").inner_text() == " Asset cost. "
+    assert page.locator("#translation-output img").count() == 0
+    assert page.evaluate("window.injected") is None
+    with page.expect_download() as downloaded:
+        page.locator("#translation-download").click()
+    exported = json.loads(Path(downloaded.value.path()).read_text())
+    assert exported["source_transcript"]["source"]["sha256"] == "a" * 64
+    assert exported["source_transcript"]["course"]["course_version"] == 3
+    assert exported["source_transcript"]["corrected_text"] is None
+    assert exported["translation"]["source_text"] == exported["source_transcript"]["raw_text"]
+    page.unroute("**/translation/translate", translate)
+    page.route(
+        "**/translation/translate", lambda r: r.fulfill(status=504, json={"detail": "timeout"})
+    )
+    page.locator("#translate-button").click()
+    playwright.expect(page.locator("#translation-status")).to_contain_text("失败")
+    playwright.expect(page.locator("#translation-output")).to_be_hidden()
+    playwright.expect(page.locator("#translate-button")).to_be_enabled()
+    assert page.locator("#transcript-text").inner_text() == " Asset cost. "
+    page.unroute("**/translation/translate")
+    page.route("**/translation/translate", lambda r: r.fulfill(json=translation_response("wrong")))
+    page.locator("#translate-button").click()
+    playwright.expect(page.locator("#translation-status")).to_contain_text("校验失败")
+    page.locator("#transcript-language").select_option("zh")
+    playwright.expect(page.locator("#translation-output")).to_be_hidden()
+    playwright.expect(page.locator("#translate-button")).to_be_disabled()
+
+
+@pytest.mark.parametrize("action", ["cancel", "clear", "language"])
+def test_translation_ignores_late_response_after_invalidating_action(page, action):
+    prepare_translation_ui(page)
+    page.evaluate(
+        """data => {
+      const original = window.fetch.bind(window);
+      window.fetch = (url, options) => String(url).endsWith('/translation/translate')
+        ? new Promise(resolve => { window.releaseTranslation = () => resolve(new Response(
+          JSON.stringify(data), {status: 200})); }) : original(url, options);
+    }""",
+        translation_response(),
+    )
+    page.locator("#translate-button").click()
+    playwright.expect(page.locator("#translate-cancel")).to_be_visible()
+    if action == "cancel":
+        page.locator("#translate-cancel").click()
+        assert page.locator("#transcript-text").inner_text() == " Asset cost. "
+    elif action == "clear":
+        page.locator("#record-clear").click()
+    else:
+        page.locator("#transcript-language").select_option("auto")
+    page.evaluate("window.releaseTranslation()")
+    page.wait_for_timeout(100)
+    playwright.expect(page.locator("#translation-output")).to_be_hidden()
+    assert page.locator("#translation-text").inner_text() == ""

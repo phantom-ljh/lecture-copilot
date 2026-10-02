@@ -60,7 +60,11 @@ Evaluate multiple engines on public Indian-English data and real consenting samp
 Fast provisional transcript plus accurate background re-decode and guarded correction.
 
 ## M7 — Live intelligence
-Chinese translation, current-topic detection, rolling summaries and “what did I miss?” queries.
+- M7A complete: explicit local English-to-simplified-Chinese translation of completed
+  ASR text, bounded isolated inference, exact input/chunk fingerprints, separate
+  source/translation exports and safe cancellation/invalidation.
+- Automatic provisional translation, current-topic detection, rolling summaries and
+  “what did I miss?” queries remain pending.
 
 ## M8 — Multimodal alignment
 Current slide/screen understanding, equation/diagram references, source-linked notes.

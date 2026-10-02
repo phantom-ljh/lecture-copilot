@@ -17,6 +17,7 @@ def test_workspace_assets_security_and_current_config(monkeypatch) -> None:
         assert client.get("/assets/workspace.css").status_code == 200
         assert client.get("/assets/workspace.js").status_code == 200
         assert client.get("/assets/recorder.js").status_code == 200
+        assert client.get("/assets/translation.js").status_code == 200
         assert client.get("/assets/live-captions.js").status_code == 200
         assert client.get("/assets/pcm-window.js").status_code == 200
         assert client.get("/assets/pcm-capture.js").status_code == 200
@@ -27,6 +28,9 @@ def test_workspace_assets_security_and_current_config(monkeypatch) -> None:
         assert config["max_file_bytes"] == 7 * 1024 * 1024
         assert config["parse_url"] == f"{settings.api_prefix}/ingestion/parse"
         assert set(config) == {
+            "translate_url",
+            "translation_available",
+            "translation_timeout_seconds",
             "transcribe_url",
             "asr_available",
             "asr_timeout_seconds",
