@@ -50,6 +50,9 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   timeout/crash recovery, application lifecycle cleanup and a one-shot escape hatch.
 - M4E complete: bounded 30-second rolling PCM previews, explicit window offsets/coverage
   gaps, schema-2 raw history and pause-on-context-interruption fallback.
+- M4F complete: one bounded word-alignment retry for native timestamp-duration
+  overruns, retained rejected raw evidence and visible recovery disclosure. Other
+  failure classes and the exact earlier short browser failure remain under investigation.
 - Low-latency streaming, durable audio/transcript sessions
   and measured latency/accuracy remain pending.
 

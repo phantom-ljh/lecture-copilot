@@ -30,6 +30,24 @@ class TranscriptSegment(BaseModel):
         return self
 
 
+class TimestampRecovery(BaseModel):
+    reason: Literal["segment_exceeds_duration"] = "segment_exceeds_duration"
+    selected_method: Literal["word_alignment"] = "word_alignment"
+    original_segments: list[TranscriptSegment] = Field(min_length=1, max_length=5000)
+    original_raw_text: str = Field(max_length=200000)
+
+    @model_validator(mode="after")
+    def preserve_original(self):
+        if self.original_raw_text != "".join(s.text for s in self.original_segments):
+            raise ValueError("original raw text must preserve segment text exactly")
+        if any(
+            a.start_seconds > b.start_seconds
+            for a, b in zip(self.original_segments, self.original_segments[1:])
+        ):
+            raise ValueError("original segment starts must be ordered")
+        return self
+
+
 class TranscriptionResult(BaseModel):
     source: AudioSource
     engine: str
@@ -45,9 +63,18 @@ class TranscriptionResult(BaseModel):
     raw_text: str = Field(max_length=200000)
     corrected_text: None = None
     course: CourseBinding | None = None
+    timestamp_recovery: TimestampRecovery | None = None
 
     @model_validator(mode="after")
     def validate_transcript(self):
+        if self.timestamp_recovery is not None:
+            if not any(
+                s.end_seconds > self.duration_seconds + 1
+                for s in self.timestamp_recovery.original_segments
+            ):
+                raise ValueError("timestamp recovery requires an original duration overrun")
+            if not self.segments or not self.raw_text.strip():
+                raise ValueError("timestamp recovery cannot discard all detected speech")
         if self.raw_text != "".join(segment.text for segment in self.segments):
             raise ValueError("raw text must preserve segment text exactly")
         previous = 0.0

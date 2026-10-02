@@ -154,7 +154,7 @@
           onStatus: text => { $("live-status").textContent = text; $("live-download").disabled = !live?.history.revisions.length; },
           onPreview: (result, revision) => {
             $("live-text").textContent = result.raw_text || "本次未检测到语音。";
-            $("live-info").textContent = `暂定 · 字幕采样 ${revision.window.start_seconds.toFixed(1)}–${revision.window.end_seconds.toFixed(1)} 秒 · ${result.engine} · ${result.model_name}`;
+            $("live-info").textContent = `暂定 · 字幕采样 ${revision.window.start_seconds.toFixed(1)}–${revision.window.end_seconds.toFixed(1)} 秒 · ${result.engine} · ${result.model_name}` + recoveryNotice(result);
             if (live.history.revisions.some(item => item.gap_before)) {
               $("live-gap-note").textContent = "部分采样区间未被预览覆盖，缺口已标注在原始历史中；请核查停止后的完整转录。";
             }
@@ -199,11 +199,14 @@
     const link = document.createElement("a"); link.href = url; link.download = "recording-info.json";
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
+  function recoveryNotice(result) {
+    return result.timestamp_recovery ? " · 时间戳越界后已重解码，文字可能变化；首次原始结果保留在 JSON 导出中，请对照录音核查。" : "";
+  }
   function renderTranscript(result) {
     transcript = result;
     window.dispatchEvent(new CustomEvent("transcript-snapshot", {detail: result}));
     $("transcript-text").textContent = result.raw_text || "未检测到可转录的语音。";
-    $("transcript-info").textContent = `${result.engine} · ${result.model_name} · ${result.language} · ${result.duration_seconds.toFixed(1)} 秒音频 · 推理 ${result.inference_seconds.toFixed(1)} 秒`;
+    $("transcript-info").textContent = `${result.engine} · ${result.model_name} · ${result.language} · ${result.duration_seconds.toFixed(1)} 秒音频 · 推理 ${result.inference_seconds.toFixed(1)} 秒` + recoveryNotice(result);
     $("transcript-segments").replaceChildren();
     result.segments.forEach(segment => {
       const row = document.createElement("p"); row.textContent = `${segment.start_seconds.toFixed(1)}–${segment.end_seconds.toFixed(1)} 秒：${segment.text}`;

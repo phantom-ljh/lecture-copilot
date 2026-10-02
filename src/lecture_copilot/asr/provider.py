@@ -6,7 +6,12 @@ from pathlib import Path
 from typing import Protocol
 
 from lecture_copilot.asr.audio import ASRUnavailable, AudioError
-from lecture_copilot.asr.models import AudioSource, TranscriptionResult, TranscriptSegment
+from lecture_copilot.asr.models import (
+    AudioSource,
+    TimestampRecovery,
+    TranscriptionResult,
+    TranscriptSegment,
+)
 
 
 class ASRProvider(Protocol):
@@ -62,6 +67,25 @@ class FasterWhisperProvider:
             TranscriptSegment(start_seconds=item.start, end_seconds=item.end, text=item.text)
             for item in segments
         ]
+        recovery = None
+        if any(item.end_seconds > duration + 1 for item in result):
+            # Preserve the rejected native decode before one bounded alignment retry.
+            # Do not clamp timestamps or retry malformed/reordered segment output.
+            recovery = TimestampRecovery(
+                original_segments=result, original_raw_text="".join(item.text for item in result)
+            )
+            segments, info = self.model.transcribe(
+                samples,
+                language=info.language,
+                beam_size=5,
+                vad_filter=True,
+                condition_on_previous_text=False,
+                word_timestamps=True,
+            )
+            result = [
+                TranscriptSegment(start_seconds=item.start, end_seconds=item.end, text=item.text)
+                for item in segments
+            ]
         return TranscriptionResult(
             source=source,
             engine="faster-whisper",
@@ -73,4 +97,5 @@ class FasterWhisperProvider:
             inference_seconds=time.perf_counter() - started,
             segments=result,
             raw_text="".join(item.text for item in result),
+            timestamp_recovery=recovery,
         )
