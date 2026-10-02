@@ -929,3 +929,16 @@ def test_translation_ignores_late_response_after_invalidating_action(page, actio
     page.wait_for_timeout(100)
     playwright.expect(page.locator("#translation-output")).to_be_hidden()
     assert page.locator("#translation-text").inner_text() == ""
+
+
+def test_translation_long_text_wraps_on_mobile(page):
+    prepare_translation_ui(page)
+    data = translation_response()
+    data["translated_text"] = "资产成本。" * 100 + "unbroken" * 100
+    data["chunks"][0]["translated_text"] = data["translated_text"]
+    page.route("**/translation/translate", lambda route: route.fulfill(json=data))
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.locator("#translate-button").click()
+    playwright.expect(page.locator("#translation-output")).to_be_visible()
+    assert page.locator("#translation-text").inner_text() == data["translated_text"]
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
