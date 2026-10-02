@@ -3,6 +3,8 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from lecture_copilot.translation.quality import NumericReview, review_numbers
+
 MAX_TEXT = 6000
 MAX_RESULT_BYTES = 256 * 1024
 
@@ -46,6 +48,7 @@ class TranslationResult(BaseModel):
     model_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     tokenizer_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     inference_seconds: float = Field(ge=0, allow_inf_nan=False)
+    numeric_review: NumericReview | None = None
 
     @model_validator(mode="after")
     def consistent_source_and_translation(self):
@@ -59,6 +62,10 @@ class TranslationResult(BaseModel):
             raise ValueError("translated chunks must reconstruct the output")
         if any(c.source_text.strip() and not c.translated_text.strip() for c in self.chunks):
             raise ValueError("nonempty source has no translation")
+        if self.numeric_review is not None and self.numeric_review != review_numbers(
+            self.source_text, self.translated_text
+        ):
+            raise ValueError("numeric review must match the exact source and target")
         return self
 
 

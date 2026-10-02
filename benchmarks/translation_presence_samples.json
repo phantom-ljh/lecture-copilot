@@ -1,0 +1,278 @@
+[
+  {
+    "sample_id": "depreciation",
+    "subject": "accounting",
+    "reference_text": "Depreciation allocates asset cost. Annual expense is $2,000.",
+    "source_text": "Depreciation allocates asset cost. Annual expense is $2,000.",
+    "translated_text": "折旧分配资产成本，年度费用为2000美元。",
+    "facts": [
+      {
+        "name": "depreciation",
+        "kind": "term",
+        "source_variants": [
+          "Depreciation"
+        ],
+        "target_variants": [
+          "折旧"
+        ]
+      },
+      {
+        "name": "expense",
+        "kind": "term",
+        "source_variants": [
+          "expense"
+        ],
+        "target_variants": [
+          "费用"
+        ]
+      },
+      {
+        "name": "amount",
+        "kind": "quantity",
+        "source_variants": [
+          "$2,000"
+        ],
+        "target_variants": [
+          "2000",
+          "2,000",
+          "两千",
+          "二千",
+          "2 000"
+        ]
+      }
+    ]
+  },
+  {
+    "sample_id": "profit",
+    "subject": "accounting",
+    "reference_text": "Revenue of $10,000 minus expenses of $8,000 equals profit of $2,000.",
+    "source_text": "Revenue of $10,000 minus expenses of $8,000 equals profit of $2,000.",
+    "translated_text": "收入10000美元减去8000美元的费用等于2000美元利润。",
+    "facts": [
+      {
+        "name": "revenue",
+        "kind": "term",
+        "source_variants": [
+          "Revenue"
+        ],
+        "target_variants": [
+          "收入"
+        ]
+      },
+      {
+        "name": "profit",
+        "kind": "term",
+        "source_variants": [
+          "profit"
+        ],
+        "target_variants": [
+          "利润"
+        ]
+      },
+      {
+        "name": "profit-value",
+        "kind": "quantity",
+        "source_variants": [
+          "$2,000"
+        ],
+        "target_variants": [
+          "2000",
+          "2,000",
+          "两千",
+          "2 000"
+        ]
+      }
+    ]
+  },
+  {
+    "sample_id": "variable-cost",
+    "subject": "accounting",
+    "reference_text": "Variable costs increase as production rises.",
+    "source_text": "Variable costs increase as production rises.",
+    "translated_text": "可变成本随产量增加而增加。",
+    "facts": [
+      {
+        "name": "variable-costs",
+        "kind": "term",
+        "source_variants": [
+          "Variable costs"
+        ],
+        "target_variants": [
+          "可变成本",
+          "变动成本"
+        ]
+      }
+    ]
+  },
+  {
+    "sample_id": "frequency",
+    "subject": "physics",
+    "reference_text": "The frequency is 50 Hz and the wavelength is 2 metres.",
+    "source_text": "The frequency is 50 Hz and the wavelength is 2 metres.",
+    "translated_text": "频率为50赫兹，波长为2米。",
+    "facts": [
+      {
+        "name": "frequency",
+        "kind": "term",
+        "source_variants": [
+          "frequency"
+        ],
+        "target_variants": [
+          "频率"
+        ]
+      },
+      {
+        "name": "wavelength",
+        "kind": "term",
+        "source_variants": [
+          "wavelength"
+        ],
+        "target_variants": [
+          "波长"
+        ]
+      },
+      {
+        "name": "frequency-value",
+        "kind": "quantity",
+        "source_variants": [
+          "50"
+        ],
+        "target_variants": [
+          "50",
+          "五十"
+        ]
+      }
+    ]
+  },
+  {
+    "sample_id": "energy",
+    "subject": "physics",
+    "reference_text": "The energy is -2.5 eV; it is not 2.5 eV.",
+    "source_text": "The energy is -2.5 eV; it is not 2.5 eV.",
+    "translated_text": "能量为-2.5电子伏特，而不是2.5电子伏特。",
+    "facts": [
+      {
+        "name": "energy",
+        "kind": "term",
+        "source_variants": [
+          "energy"
+        ],
+        "target_variants": [
+          "能量"
+        ]
+      },
+      {
+        "name": "signed-value",
+        "kind": "quantity",
+        "source_variants": [
+          "-2.5"
+        ],
+        "target_variants": [
+          "-2.5",
+          "负2.5"
+        ]
+      }
+    ]
+  },
+  {
+    "sample_id": "contract",
+    "subject": "law",
+    "reference_text": "A contract requires offer and acceptance.",
+    "source_text": "A contract requires offer and acceptance.",
+    "translated_text": "合同需要要约和承诺。",
+    "facts": [
+      {
+        "name": "contract",
+        "kind": "term",
+        "source_variants": [
+          "contract"
+        ],
+        "target_variants": [
+          "合同",
+          "契约"
+        ]
+      },
+      {
+        "name": "offer",
+        "kind": "term",
+        "source_variants": [
+          "offer"
+        ],
+        "target_variants": [
+          "要约"
+        ]
+      },
+      {
+        "name": "acceptance",
+        "kind": "term",
+        "source_variants": [
+          "acceptance"
+        ],
+        "target_variants": [
+          "承诺"
+        ]
+      }
+    ]
+  },
+  {
+    "sample_id": "rate",
+    "subject": "general",
+    "reference_text": "The interest rate is 5 percent, not 50 percent.",
+    "source_text": "The interest rate is 5 percent, not 50 percent.",
+    "translated_text": "利率为5%，而不是50%。",
+    "facts": [
+      {
+        "name": "interest",
+        "kind": "term",
+        "source_variants": [
+          "interest rate"
+        ],
+        "target_variants": [
+          "利率"
+        ]
+      },
+      {
+        "name": "rate-five",
+        "kind": "quantity",
+        "source_variants": [
+          "5"
+        ],
+        "target_variants": [
+          "5",
+          "五"
+        ]
+      }
+    ]
+  },
+  {
+    "sample_id": "units",
+    "subject": "physics",
+    "reference_text": "A distance of 1000 metres equals 1 kilometre.",
+    "source_text": "A distance of 1000 metres equals 1 kilometre.",
+    "translated_text": "距离1000米等于1千米。",
+    "facts": [
+      {
+        "name": "distance",
+        "kind": "term",
+        "source_variants": [
+          "distance"
+        ],
+        "target_variants": [
+          "距离"
+        ]
+      },
+      {
+        "name": "thousand",
+        "kind": "quantity",
+        "source_variants": [
+          "1000"
+        ],
+        "target_variants": [
+          "1000",
+          "一千",
+          "1千"
+        ]
+      }
+    ]
+  }
+]

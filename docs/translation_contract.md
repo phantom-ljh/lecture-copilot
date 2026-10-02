@@ -116,3 +116,6 @@ completed without page errors. In that synthetic sample, tiny.en misrecognized
 “cost of an asset” as “past half an asset”; translation faithfully received that
 uncorrected ASR text and inherited its error. Both versions remained available for
 review. This explicitly demonstrates the need for audio/source verification.
+
+M7C adds `numeric_review` metadata and source-preserving UI review prompts.
+See [numeric and annotated quality checks](translation_quality.md) for policy and limits.

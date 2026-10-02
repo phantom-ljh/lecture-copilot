@@ -35,5 +35,12 @@
     }
     return data;
   }
-  window.LectureTranslationClient = {request, validateConfig};
+  function numericWarning(data) {
+    const review = data.numeric_review;
+    if (!review) return "数字检查未执行。请对照原文核查金额、数量和单位。";
+    if (!review.requires_review) return "数字写法检查未发现差异，仍需核查语义、金额和单位。";
+    const missing = review.unmatched_source_numbers.join("、"), extra = review.unexpected_target_numbers.join("、");
+    return `请核查数字：${missing ? `原文未直接匹配 ${missing}。` : ""}${extra ? `译文额外出现 ${extra}。` : ""}中文数字或单位换算也可能产生提示；译文未经自动修正。`;
+  }
+  window.LectureTranslationClient = {request, validateConfig, numericWarning};
 })();

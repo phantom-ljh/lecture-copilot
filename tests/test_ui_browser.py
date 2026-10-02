@@ -811,7 +811,7 @@ def test_suspended_caption_audio_stops_preview_without_losing_recording(page):
     playwright.expect(page.locator("#transcript-text")).to_have_text("final after interruption")
 
 
-def prepare_translation_ui(page):
+def prepare_translation_ui(page, text=" Asset cost. "):
     def config(route):
         route.fulfill(
             json={**route.fetch().json(), "asr_available": True, "translation_available": True}
@@ -831,9 +831,9 @@ def prepare_translation_ui(page):
                 "inference_seconds": 0.1,
                 "source": {"sha256": "a" * 64},
                 "course": {"course_version": 3},
-                "raw_text": " Asset cost. ",
+                "raw_text": text,
                 "corrected_text": None,
-                "segments": [{"start_seconds": 0, "end_seconds": 1, "text": " Asset cost. "}],
+                "segments": [{"start_seconds": 0, "end_seconds": 1, "text": text}],
             }
         ),
     )
@@ -1118,3 +1118,39 @@ def test_final_asr_failure_cancels_auto_translation_and_preserves_audio(page):
     playwright.expect(page.locator("#live-translation-output")).to_be_hidden()
     playwright.expect(page.locator("#transcribe-button")).to_be_enabled()
     assert page.locator("#audio-download").get_attribute("href").startswith("blob:")
+
+
+def test_manual_numeric_review_visible_preserves_text_and_export(page):
+    from lecture_copilot.translation.quality import review_numbers
+    text = 'Annual expense is $2,000.'
+    data = translation_response(text)
+    data['numeric_review'] = review_numbers(text, data['translated_text']).model_dump()
+    page.route('**/translation/translate', lambda r: r.fulfill(json=data))
+    prepare_translation_ui(page, text)
+    page.locator('#translate-button').click()
+    playwright.expect(page.locator('#translation-quality')).to_contain_text('2000')
+    playwright.expect(page.locator('#translation-quality')).to_contain_text('请核查数字')
+    assert page.locator('#transcript-text').inner_text() == text
+    assert page.locator('#translation-text').inner_text() == data['translated_text']
+    with page.expect_download() as downloaded:
+        page.locator('#translation-download').click()
+    bundle = json.loads(Path(downloaded.value.path()).read_text())
+    assert bundle['translation']['numeric_review']['unmatched_source_numbers'] == ['2000']
+    assert bundle['source_transcript']['raw_text'] == text
+
+
+def test_automatic_numeric_review_visible_and_retained_in_history(page):
+    from lecture_copilot.translation.quality import review_numbers
+    text = 'Annual expense is $2,000.'
+    prepare_bilingual_ui(page)
+    bilingual_preview(page, text)
+    data = translation_response(text)
+    data['numeric_review'] = review_numbers(text, data['translated_text']).model_dump()
+    page.evaluate('data => window.releaseTranslation(0, data)', data)
+    playwright.expect(page.locator('#live-translation-quality')).to_contain_text('2000')
+    assert page.locator('#live-text').inner_text() == text
+    with page.expect_download() as downloaded:
+        page.locator('#live-translation-download').click()
+    bundle = json.loads(Path(downloaded.value.path()).read_text())
+    review = bundle['translation_history']['entries'][0]['translation']['numeric_review']
+    assert review['requires_review'] and review['unmatched_source_numbers'] == ['2000']

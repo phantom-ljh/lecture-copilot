@@ -1,0 +1,89 @@
+# Numeric review and annotated quality checks — M7C
+
+## Runtime numeric review
+
+Successful translation responses now include additive `numeric_review` metadata.
+Both manual and automatic Chinese panels show the review; downloads retain it with
+exact original ASR/source and translated text. No text or model output is rewritten.
+
+Policy `arabic-decimal-presence-v1` compares multisets of decimal values written with
+0–9 digits after Unicode NFKC normalization. Comma or single-space thousands groups,
+leading zeros, decimal trailing zeros, mathematical minus (−) and signed zero are normalized using
+Decimal, without float rounding. Thus `$2,000`, `2 000` and `２０００．００` can match.
+Signs and repeated occurrences matter: `-2.5` versus `2.5`, `5` versus `50`, and two
+occurrences versus one occurrence require review. Numbers adjacent to Chinese/ASCII
+unit names can be recognized. Embedded identifiers, scientific notation and malformed
+comma grouping are deliberately outside the policy.
+
+Fields: `source_numbers`, `target_numbers`, `unmatched_source_numbers`,
+`unexpected_target_numbers`, `requires_review`, and `policy`. A stored review must
+recompute identically from its exact source and target; mismatched review metadata
+is rejected when validating a saved TranslationResult. The endpoint recomputes review
+rather than trusting a provider's labels.
+
+A warning means numeric surface forms could not be directly matched, not confirmed
+omission or semantic error. Chinese words such as 两千, currency/unit conversion,
+percentages expressed as fractions and equivalent scientific notation can require
+review even when correct. Space-separated three-digit groups are interpreted as
+thousands formatting and could instead be separate values. A number associated with
+the wrong concept, wrong currency/unit, negation or sentence may still match.
+No warning does not certify accuracy; UI wording keeps this limitation visible.
+No ASR word-to-number conversion or automatic glossary correction is performed.
+
+## Offline annotated benchmark
+
+Run without model dependencies, network access or a translation provider:
+
+```bash
+python -m lecture_copilot.translation.benchmark \
+  benchmarks/translation_presence_samples.json --output /tmp/translation-review.json
+```
+
+Input is a JSON list of 1–128 uniquely named samples, at most 4 MiB. Each sample has
+`sample_id`, `subject` (accounting/physics/law/general), human `reference_text`, exact
+observed `source_text`, exact `translated_text`, and 1–16 annotated `facts`. Source
+texts are bounded at 6000 characters, target at 30000. Each fact has a unique name,
+`kind` (term/quantity), and 1–8 approved source/target variants, each 1–128 characters.
+Facts must occur in the human reference via at least one approved source variant.
+Empty observations remain missing checks rather than disappearing from denominators.
+
+An optional complete `translation_result` preserves engine/version, source/model/
+tokenizer hashes, chunks and review. It must match the exact observed source/target.
+No audio provenance is inferred from a caller-supplied text pair. Use the separate
+[ASR WER/CER harness](audio_capture.md) for reference/hypothesis transcript scoring;
+this benchmark does not establish Indian-English accent performance.
+
+Policy `annotated-variant-presence-v1` reports approved source and target variants
+found for each fact, alongside reference→source and source→target numeric reviews.
+It preserves all three input texts and SHA256 fingerprints. Counts are explicitly
+named missing-approved-variant counts, not translation accuracy. Source missing
+and target missing checks remain separate to help triage ASR versus translation.
+ASCII boundaries avoid cost/costs and 5/50/5.0 confusion; CJK variants can occur inside
+larger phrases. NFKC, case and whitespace normalization apply only during matching.
+
+Presence does not establish meaning, context, completeness, amount roles or correct
+negation. Approved variants are incomplete and valid unseen paraphrases can be flagged.
+A quantity written in a different valid format can require another reviewed variant.
+The supplied corpus is eight author-created sentences / 19 annotated facts across
+accounting, physics, law and general topics. It is a functional smoke corpus, not a
+representative dataset, a teacher accent benchmark or a model leaderboard. The
+provided Chinese texts are test references, not claimed engine outputs.
+
+The CLI returns JSON or writes `--output`. Schema/size/duplicate/annotation errors exit
+2 and omit private input values from stderr. Review flags do not change the CLI exit
+status to failure: they require human interpretation. Output contains exact submitted
+texts, so keep private reports in an appropriate private location.
+
+## Recorded model smoke
+
+`benchmarks/translation_model_smoke.json` preserves a real offline run of the eight
+English samples through the configured OPUS-MT CTranslate2 model. Model.bin SHA256
+is `f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9`, engine 4.8.2.
+The report was rescored after explicitly accepting valid `2 000` amount formatting.
+All 19 English annotated facts were present; two target facts lacked their approved
+professional variants: expense produced 支出 instead of 费用; legal acceptance produced
+接受 instead of 承诺. Decimal values matched after thousands-spacing normalization.
+These are review candidates, not adjudicated semantic error rates. This corpus did
+not reproduce the longer lecture's earlier amount omission and does not refute it.
+ASR robustness, longer texts, numeric roles and independent human evaluation remain
+necessary before claiming production translation quality.

@@ -16,6 +16,7 @@ from lecture_copilot.translation.models import (
     TranslationTimeout,
     TranslationUnavailable,
 )
+from lecture_copilot.translation.quality import review_numbers
 from lecture_copilot.translation.service import IsolatedTranslationService
 
 
@@ -64,6 +65,7 @@ async def translate_text(
         result = await anyio.to_thread.run_sync(service.translate, request.text, limiter=limiter)
         if result.source_text != request.text:
             raise TranslationFailed()
+        result.numeric_review = review_numbers(result.source_text, result.translated_text)
         return result
     except TranslationUnavailable as exc:
         raise HTTPException(503, "local translation model or package is unavailable") from exc
