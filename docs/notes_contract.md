@@ -177,6 +177,10 @@ isolation. A synthetic timing comparison checks complete output equality on ever
 sample. See [recorded timings](../benchmarks/notes_efficiency.json).
 These timings cover extraction/linking in one Python process, excluding request
 validation, I/O and ASR, and do not establish lecture accuracy or end-to-end latency.
+The recorded 2000-entry repeated-match cases save about 21–28% of processing time.
+Single-excerpt results are close to baseline; the unmatched case is about 2% slower
+because preparation/ranking still occurs. This is a workload tradeoff, not a claim
+that every request becomes faster. Timing differences vary with the host and run.
 
 To reproduce against a checkout of the recorded baseline commit:
 

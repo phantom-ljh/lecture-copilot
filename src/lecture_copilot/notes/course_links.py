@@ -34,7 +34,10 @@ def normalize(text: str) -> str:
 
 
 def label_pattern(label: str):
-    phrase = normalize(label)
+    return _phrase_pattern(normalize(label))
+
+
+def _phrase_pattern(phrase: str):
     if not 2 <= len(phrase) <= 120:
         return None
     # Word boundaries prevent tax/taxation and CVP/SCVP false matches.
@@ -53,7 +56,10 @@ def link_course(notes, course: SavedCourse) -> CourseLinks:
     if len(entries) > 2000:
         raise ValueError("course entry budget exceeded")
     # Rank once per request; filtering this stable order preserves every tie.
-    prepared = [(entry, normalize(entry.label), label_pattern(entry.label)) for entry in entries]
+    prepared = []
+    for entry in entries:
+        phrase = normalize(entry.label)
+        prepared.append((entry, phrase, _phrase_pattern(phrase)))
     prepared.sort(key=lambda item: (item[0].status != "confirmed", -len(item[1])))
     serialized_sizes = {}  # Request-local only; private evidence is not cached across requests.
     groups = []

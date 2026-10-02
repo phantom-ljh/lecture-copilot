@@ -8,33 +8,45 @@
   "scope": "Synthetic in-process extraction/linking; excludes API validation, I/O and ASR. Not an accuracy benchmark.",
   "cases": {
     "5000_segments_dense": {
-      "before_median_ms": 24.842,
-      "after_median_ms": 23.687,
-      "speedup": 1.049,
+      "before_median_ms": 23.917,
+      "after_median_ms": 22.655,
+      "speedup": 1.056,
       "identical_output": true
     },
     "5000_segments_sparse": {
-      "before_median_ms": 26.231,
-      "after_median_ms": 25.523,
-      "speedup": 1.028,
+      "before_median_ms": 26.317,
+      "after_median_ms": 25.174,
+      "speedup": 1.045,
       "identical_output": true
     },
     "12_excerpts_20_matching_entries_20_char_quotes": {
-      "before_median_ms": 1.328,
-      "after_median_ms": 1.006,
-      "speedup": 1.32,
+      "before_median_ms": 1.383,
+      "after_median_ms": 1.008,
+      "speedup": 1.371,
       "identical_output": true
     },
     "12_excerpts_2000_matching_entries_20_char_quotes": {
-      "before_median_ms": 18.115,
-      "after_median_ms": 14.737,
-      "speedup": 1.229,
+      "before_median_ms": 18.1,
+      "after_median_ms": 14.257,
+      "speedup": 1.27,
       "identical_output": true
     },
     "12_excerpts_2000_matching_entries_30000_char_quotes": {
-      "before_median_ms": 20.069,
-      "after_median_ms": 14.376,
-      "speedup": 1.396,
+      "before_median_ms": 21.381,
+      "after_median_ms": 15.325,
+      "speedup": 1.395,
+      "identical_output": true
+    },
+    "1_excerpts_2000_entries_matching": {
+      "before_median_ms": 7.903,
+      "after_median_ms": 7.797,
+      "speedup": 1.014,
+      "identical_output": true
+    },
+    "12_excerpts_2000_entries_unmatched": {
+      "before_median_ms": 16.915,
+      "after_median_ms": 17.31,
+      "speedup": 0.977,
       "identical_output": true
     }
   }

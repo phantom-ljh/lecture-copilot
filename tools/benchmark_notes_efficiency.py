@@ -95,6 +95,18 @@ def main():
             lambda course=course: old_links.link_course(notes, course), lambda course=course: link_course(notes, course),
             args.repeats,
         )
+    course = saved_course(2000, 20)
+    for count, matched in ((1, True), (12, False)):
+        transcript = speech(count)
+        if not matched:
+            for segment in transcript.segments:
+                segment.text = " No related lecture speech."
+            transcript.raw_text = "".join(s.text for s in transcript.segments)
+        notes = ExtractiveNotesService().extract(NotesRequest(transcript=transcript, max_highlights=12))
+        cases[f"{count}_excerpts_2000_entries_{'matching' if matched else 'unmatched'}"] = compare(
+            lambda notes=notes: old_links.link_course(notes, course),
+            lambda notes=notes: link_course(notes, course), args.repeats,
+        )
     args.output.write_text(json.dumps({"baseline_ref": args.baseline_ref,
         "python": platform.python_version(), "platform": platform.platform(),
         "repeats": args.repeats, "clock": "perf_counter", "statistic": "median",
