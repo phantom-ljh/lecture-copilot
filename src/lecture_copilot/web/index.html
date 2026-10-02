@@ -12,6 +12,8 @@
   <script src="/assets/translation-client.js" defer></script>
   <script src="/assets/live-translation.js" defer></script>
   <script src="/assets/translation.js" defer></script>
+  <script src="/assets/notes-client.js" defer></script>
+  <script src="/assets/notes.js" defer></script>
   <script src="/assets/recorder.js" defer></script>
 </head>
 <body>
@@ -38,7 +40,20 @@
       <p id="asr-status" role="status" aria-live="polite">正在检查转录服务…</p>
       <div id="audio-output" hidden><audio id="audio-player" controls preload="metadata" aria-label="录音回放"></audio><p id="audio-details"></p><div class="form-actions"><a id="audio-download" class="secondary">下载音频</a><button id="audio-metadata" type="button" class="secondary">下载录音信息</button></div>
         <div class="transcription-controls"><button id="transcribe-button" type="button" class="primary" disabled>生成原始文字</button><button id="transcribe-cancel" type="button" class="text-button" hidden>取消等待</button></div>
-        <section id="transcript-output" aria-labelledby="transcript-title" hidden><h3 id="transcript-title">原始转录</h3><p id="transcript-info"></p><pre id="transcript-text"></pre><div id="transcript-segments"></div><button id="transcript-download" type="button" class="secondary">下载转录 JSON</button><p class="results-footnote">这是 ASR 的原始输出，可能有误识别。课程术语未自动修正文字；这是完整录音的整段转录；暂定字幕历史单独保留。</p><section id="translation-panel" aria-labelledby="translation-title"><h3 id="translation-title">中文翻译</h3><div class="transcription-controls"><button id="translate-button" type="button" class="primary" disabled>翻译为中文</button><button id="translate-cancel" type="button" class="text-button" hidden>取消翻译等待</button></div><p id="translation-status" role="status">正在检查本地翻译服务…</p><div id="translation-output" hidden><pre id="translation-text"></pre><p id="translation-info"></p><p id="translation-quality" class="results-footnote"></p><button id="translation-download" type="button" class="secondary">下载原文与译文 JSON</button></div><p class="results-footnote">点击后才会提交完整英文转录进行本地翻译（最多 6000 字符）。译文可能有误，请对照原文；不会自动修正原始转录。取消等待不会立即终止服务器任务，任务受超时限制。</p></section></section>
+        <section id="transcript-output" aria-labelledby="transcript-title" hidden><h3 id="transcript-title">原始转录</h3><p id="transcript-info"></p><pre id="transcript-text"></pre><div id="transcript-segments"></div><button id="transcript-download" type="button" class="secondary">下载转录 JSON</button><p class="results-footnote">这是 ASR 的原始输出，可能有误识别。课程术语未自动修正文字；这是完整录音的整段转录；暂定字幕历史单独保留。</p><section id="translation-panel" aria-labelledby="translation-title"><h3 id="translation-title">中文翻译</h3><div class="transcription-controls"><button id="translate-button" type="button" class="primary" disabled>翻译为中文</button><button id="translate-cancel" type="button" class="text-button" hidden>取消翻译等待</button></div><p id="translation-status" role="status">正在检查本地翻译服务…</p><div id="translation-output" hidden><pre id="translation-text"></pre><p id="translation-info"></p><p id="translation-quality" class="results-footnote"></p><button id="translation-download" type="button" class="secondary">下载原文与译文 JSON</button></div><p class="results-footnote">点击后才会提交完整英文转录进行本地翻译（最多 6000 字符）。译文可能有误，请对照原文；不会自动修正原始转录。取消等待不会立即终止服务器任务，任务受超时限制。</p></section><section id="notes-panel" aria-labelledby="notes-title">
+          <h3 id="notes-title">课堂原文摘录 · 按时间补听</h3>
+          <p class="results-footnote">仅选择完整转录中的原始片段，不生成新结论。ASR 原文可能有误，摘录不保证涵盖所有重点；请保留完整转录和录音。</p>
+          <form id="notes-form">
+            <div class="transcription-controls">
+              <label for="notes-mode">摘录范围<select id="notes-mode"><option value="full">完整录音重点摘录</option><option value="range">我错过了某个时段</option></select></label>
+              <label for="notes-count">最多摘录片段<select id="notes-count"><option value="3">3 个</option><option value="6" selected>6 个</option><option value="12">12 个</option></select></label>
+              <div id="notes-range" class="notes-range" hidden><label for="notes-start">开始（秒）<input id="notes-start" type="number" min="0" max="300" step="any" value="0" required disabled></label><label for="notes-end">结束（秒）<input id="notes-end" type="number" min="0" max="300" step="any" required disabled></label></div>
+              <button id="notes-button" type="submit" class="primary" disabled>生成原文摘录</button><button id="notes-cancel" type="button" class="text-button" hidden>取消摘录等待</button>
+            </div>
+          </form>
+          <p id="notes-status" role="status" aria-live="polite">等待完整录音转录。</p>
+          <div id="notes-output" hidden><p id="notes-info"></p><div id="notes-warnings" class="results-footnote"></div><div id="notes-list"></div><button id="notes-download" type="button" class="secondary">下载摘录与原文 JSON</button></div>
+        </section></section>
       </div>
     </section>
     <div class="workspace-grid">

@@ -70,8 +70,10 @@ Fast provisional transcript plus accurate background re-decode and guarded corre
   complete-transcript priority, source-bound bilingual histories and failure/cancel isolation.
 - M7C complete: advisory numeric-value review, annotated source/target term and
   quantity presence checks, exact saved evidence and a reproducible local-model smoke corpus.
-- Current-topic detection, rolling summaries and
-  “what did I miss?” queries remain pending.
+- M7D complete: source-preserving complete-recording excerpts, bounded time-range
+  catch-up, exact timestamp/text verification, audio seek and source-bound JSON export.
+- Current-topic detection, abstractive/rolling summaries and live catch-up
+  across provisional windows remain pending.
 
 ## M8 — Multimodal alignment
 Current slide/screen understanding, equation/diagram references, source-linked notes.

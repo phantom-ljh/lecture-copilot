@@ -38,6 +38,7 @@ def workspace_config() -> dict:
         and importlib.util.find_spec("faster_whisper")
     )
     return {
+        "notes_url": f"{settings.api_prefix}/notes/extract",
         "translate_url": f"{settings.api_prefix}/translation/translate",
         "translation_available": translation_available(settings.translation_model_path),
         "translation_timeout_seconds": settings.translation_timeout_seconds,

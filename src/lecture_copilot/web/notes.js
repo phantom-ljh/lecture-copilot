@@ -1,0 +1,97 @@
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  let config = null, source = null, result = null, generation = 0, controller = null, busy = false;
+  const warnings = {
+    asr_unverified: "摘录来自 ASR 原始输出，可能包含误识别；请对照录音核查。",
+    extractive_selection: "按时段和词频选择原始片段，未生成新结论；摘录不保证覆盖所有重点。",
+    range_boundary_segments: "部分片段跨出所选时段，原始文字和时间戳完整保留。",
+    timestamp_recovery: "来源转录曾因时间戳越界重解码，首次原始结果保留在导出中。",
+    no_speech: "完整转录未检测到语音。",
+    no_segments_in_range: "所选时段没有可摘录的转录片段；不代表录音中没有声音。"
+  };
+  function controls() {
+    $("notes-button").disabled = busy || !config || !source;
+    $("notes-cancel").hidden = !busy;
+    const ranged = $("notes-mode").value === "range";
+    $("notes-range").hidden = !ranged;
+    $("notes-start").disabled = !ranged;
+    $("notes-end").disabled = !ranged;
+  }
+  function invalidate(message) {
+    generation++; controller?.abort(); controller = null; busy = false; result = null;
+    $("notes-output").hidden = true; $("notes-list").replaceChildren();
+    $("notes-warnings").replaceChildren(); $("notes-status").textContent = message; controls();
+  }
+  window.addEventListener("transcript-snapshot", event => {
+    source = event.detail ? structuredClone(event.detail) : null;
+    $("notes-start").value = "0";
+    $("notes-end").value = source ? String(source.duration_seconds) : "";
+    $("notes-start").max = $("notes-end").max = source ? String(source.duration_seconds) : "300";
+    invalidate(source ? "可生成完整录音摘录，或选择时间段补听。" : "等待完整录音转录。摘录不会拼接暂定字幕。");
+  });
+  ["notes-mode", "notes-start", "notes-end", "notes-count"].forEach(id => {
+    $(id).addEventListener("input", () => invalidate("选择已改变，请重新生成摘录。"));
+  });
+  $("notes-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if ($("notes-button").disabled) return;
+    const snapshot = structuredClone(source), ranged = $("notes-mode").value === "range";
+    const start = ranged ? Number($("notes-start").value) : 0;
+    const end = ranged ? Number($("notes-end").value) : snapshot.duration_seconds;
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= end || end > snapshot.duration_seconds) {
+      invalidate("时间范围无效：起点须早于终点，且不能超过完整录音时长。"); return;
+    }
+    invalidate("正在选择可核查的原始片段…");
+    const current = generation, owner = new AbortController(); controller = owner; busy = true; controls();
+    const payload = {request_id: crypto.randomUUID(), transcript: snapshot,
+      time_range: {start_seconds: start, end_seconds: end}, max_highlights: Number($("notes-count").value)};
+    const timer = setTimeout(() => {
+      if (current === generation) invalidate("摘录等待超时，可重试；原文保留。");
+    }, 10000);
+    try {
+      const data = await window.LectureNotesClient.request(config, payload, owner.signal);
+      if (current !== generation) return;
+      result = data;
+      $("notes-info").textContent = `${start.toFixed(1)}–${end.toFixed(1)} 秒 · ${data.eligible_segment_count} 个可选片段 · 已摘录 ${data.highlights.length} 个 · 未摘录 ${data.omitted_segment_count} 个`;
+      for (const code of data.warnings) { const p = document.createElement("p"); p.textContent = warnings[code]; $("notes-warnings").append(p); }
+      for (const h of data.highlights) {
+        const card = document.createElement("article"); card.className = "note-card";
+        const time = document.createElement("p"); time.className = "note-time";
+        time.textContent = `${h.start_seconds.toFixed(1)}–${h.end_seconds.toFixed(1)} 秒 · 原始片段 ${h.segment_index + 1}${h.crosses_requested_boundary ? " · 跨出所选时段" : ""}`;
+        const quote = document.createElement("blockquote"); quote.textContent = h.text;
+        const seek = document.createElement("button"); seek.type = "button"; seek.className = "secondary"; seek.textContent = "定位回放";
+        seek.addEventListener("click", () => {
+          const player = $("audio-player");
+          if (current !== generation || !player.getAttribute("src") || player.readyState < 1 || Number.isNaN(player.duration)) {
+            $("notes-status").textContent = "当前录音尚未就绪，无法定位回放。"; return;
+          }
+          player.currentTime = Math.min(h.start_seconds, player.duration);
+          player.play().catch(() => { if (current === generation) $("notes-status").textContent = "已定位，请使用播放器开始回放。"; });
+        });
+        card.append(time, quote, seek); $("notes-list").append(card);
+      }
+      $("notes-output").hidden = false; $("notes-status").textContent = "原文摘录完成，请结合完整转录与录音核查。";
+    } catch (error) {
+      if (current === generation) $("notes-status").textContent = owner.signal.aborted ? "摘录等待超时，可重试；原文保留。" : error.message || "摘录失败，请重试。";
+    } finally {
+      clearTimeout(timer);
+      if (current === generation) { busy = false; controller = null; controls(); }
+    }
+  });
+  $("notes-cancel").addEventListener("click", () => invalidate("已取消摘录等待，原始转录保留。"));
+  $("notes-download").addEventListener("click", () => {
+    if (!source || !result) return;
+    const bundle = {schema_version: "1", source_transcript: source, notes: result};
+    const url = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], {type: "application/json"}));
+    const link = document.createElement("a"); link.href = url; link.download = "lecture-excerpts.json";
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  window.addEventListener("pagehide", () => { source = null; invalidate("等待完整录音转录。"); });
+  fetch("/ui/config", {cache: "no-store"}).then(r => { if (!r.ok) throw new Error(); return r.json(); })
+    .then(value => {
+      if (typeof value.notes_url !== "string" || new URL(value.notes_url, location.href).origin !== location.origin) throw new Error();
+      config = value; controls();
+    }).catch(() => { $("notes-status").textContent = "摘录服务配置不可用，请刷新重试。"; controls(); });
+  controls();
+})();

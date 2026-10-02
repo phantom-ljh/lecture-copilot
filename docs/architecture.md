@@ -17,6 +17,11 @@ Pluggable live and accurate recognition engines. Raw output remains immutable; c
 ### 5. Intelligence
 Translation, rolling summaries, topic tracking, uncertainty handling, and source alignment.
 
+The current source-preserving notes adapter implements a replaceable `NotesExtractor`
+interface. It selects complete native ASR segments; API/client provenance checks
+reject altered quotes or metadata. It does not implement generative summarization
+or use course context as a replacement for uncertain speech.
+
 ### 6. UI/API
 Course creation, file upload, context build status, live session view, and review tools.
 

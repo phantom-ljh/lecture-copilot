@@ -98,3 +98,15 @@ separately from provisional text. Raw preview/final history can be downloaded.
 Cancelling captions leaves microphone recording active until stopped; failures
 preserve playback/download and manual retry. See [periodic captions](live_captions.md)
 for ordering, privacy and performance limits.
+
+## Complete-recording excerpts and catch-up
+
+After a manual/final full transcription, **课堂原文摘录 · 按时间补听** selects up to
+3/6/12 original segments. Choose **我错过了某个时段** to supply start/end seconds.
+Overlapping boundary segments retain their full original text and timestamps with
+a notice. **定位回放** seeks the page's original recording; **下载摘录与原文 JSON**
+retains the complete ASR source, course snapshot and any timestamp-recovery audit.
+The panel verifies every quote before display. It does not paraphrase or infer
+course knowledge, and selected excerpts can still contain ASR mistakes or omit
+important statements. Range/source changes and cancellation discard stale results.
+See [the source-preserving excerpt contract](notes_contract.md).
