@@ -339,3 +339,128 @@ def test_api_course_binding_requires_current_snapshot(tmp_path):
     finally:
         app.dependency_overrides.pop(get_transcription_service)
         app.dependency_overrides.pop(get_course_repository)
+
+
+@pytest.mark.parametrize(
+    "initial,retry,succeeds,calls",
+    [
+        ([(0, 1.4, " original")], [(0, 0.25, " aligned")], True, 2),
+        ([(0, 1.4, " original")], [(0, 1.4, " still invalid")], False, 2),
+        ([(0, 1.4, " original")], [], False, 2),
+        ([(0.2, 1.4, " first"), (0, 0.1, " unordered")], [], False, 1),
+        ([(0, float("nan"), " invalid")], [], False, 1),
+        ([(0, 1.25, " tolerated")], [], True, 1),
+    ],
+)
+def test_timestamp_recovery_is_bounded_and_preserves_native_attempt(
+    tmp_path, monkeypatch, initial, retry, succeeds, calls
+):
+    from pydantic import ValidationError
+
+    for name in ("model.bin", "config.json", "tokenizer.json"):
+        (tmp_path / name).write_bytes(b"")
+    options = []
+
+    class Model:
+        supported_languages = ("en",)
+
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def transcribe(self, samples, **kwargs):
+            options.append(kwargs)
+            data = initial if len(options) == 1 else retry
+            return iter(
+                SimpleNamespace(start=a, end=b, text=t) for a, b, t in data
+            ), SimpleNamespace(language="en")
+
+    monkeypatch.setattr("lecture_copilot.asr.provider.version", lambda _: "test")
+    monkeypatch.setitem(sys.modules, "faster_whisper", SimpleNamespace(WhisperModel=Model))
+    audio = tmp_path / "audio.wav"
+    with wave.open(str(audio), "wb") as h:
+        h.setnchannels(1)
+        h.setsampwidth(2)
+        h.setframerate(16000)
+        h.writeframes(b"\0\0" * 4000)
+    source, _ = inspect_audio(audio.name, audio.read_bytes())
+    provider = FasterWhisperProvider(tmp_path)
+    if succeeds:
+        result = provider.transcribe(audio, source, 0.25, "auto")
+        if calls == 2:
+            assert result.raw_text == " aligned"
+            assert result.timestamp_recovery.original_raw_text == " original"
+            assert result.timestamp_recovery.original_segments[0].end_seconds == 1.4
+            assert result.segments[0].end_seconds == 0.25
+            assert options[1]["word_timestamps"] is True
+            assert options[1]["language"] == "en"
+            assert TranscriptionResult.model_validate_json(result.model_dump_json()) == result
+            payload = result.model_dump()
+            payload["timestamp_recovery"]["original_raw_text"] = "tampered"
+            with pytest.raises(ValidationError, match="original raw text"):
+                TranscriptionResult.model_validate(payload)
+            payload = result.model_dump()
+            payload["timestamp_recovery"]["original_segments"][0]["end_seconds"] = 0.25
+            with pytest.raises(ValidationError, match="requires an original duration overrun"):
+                TranscriptionResult.model_validate(payload)
+        else:
+            assert result.timestamp_recovery is None
+        assert result.corrected_text is None
+    else:
+        with pytest.raises(ValidationError):
+            provider.transcribe(audio, source, 0.25, "auto")
+    assert len(options) == calls
+
+
+@pytest.mark.skipif(
+    not os.environ.get("LECTURE_COPILOT_ASR_SMOKE_MODEL"), reason="Optional local model smoke test"
+)
+def test_actual_model_repeated_short_speech_recovery(tmp_path):
+    from lecture_copilot.asr.warm_service import WarmTranscriptionService
+
+    phrase = tmp_path / "phrase.wav"
+    loop = tmp_path / "loop.wav"
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "flite=text='Depreciation means allocation of asset cost.'",
+            "-ar",
+            "16000",
+            "-ac",
+            "1",
+            str(phrase),
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-loglevel",
+            "error",
+            "-stream_loop",
+            "-1",
+            "-i",
+            str(phrase),
+            "-t",
+            "8",
+            str(loop),
+        ],
+        check=True,
+    )
+    model = Path(os.environ["LECTURE_COPILOT_ASR_SMOKE_MODEL"])
+    one_shot = IsolatedTranscriptionService(model).transcribe(loop.name, loop.read_bytes(), "en")
+    assert one_shot.raw_text.strip() and one_shot.corrected_text is None
+    assert all(s.end_seconds <= one_shot.duration_seconds + 1 for s in one_shot.segments)
+    service = WarmTranscriptionService(model)
+    try:
+        warm = service.transcribe(loop.name, loop.read_bytes(), "en")
+        assert warm.raw_text.strip() and warm.corrected_text is None
+        assert all(s.end_seconds <= warm.duration_seconds + 1 for s in warm.segments)
+    finally:
+        service.close()

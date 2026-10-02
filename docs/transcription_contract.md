@@ -41,6 +41,23 @@ preserved. Segment times must be finite and ordered, with end >= start and no
 end more than one second past decoded duration (model timestamp tolerance).
 Empty output is valid for no detected speech and is displayed explicitly.
 
+When an otherwise structurally valid native decode exceeds the end-time tolerance,
+the adapter retries once with faster-whisper's word alignment (`word_timestamps=True`).
+The selected decode still passes every existing duration/order/text check; no
+timestamp is clamped. Invalid structures/ordering are not retried. An invalid or
+empty retry fails with 502 rather than discarding the original detected speech.
+Both decodes share the existing worker timeout and output-byte budget. Normal
+decodes do not perform alignment or additional inference.
+
+Successful recovery adds `timestamp_recovery`: the reason, selected method,
+`original_segments` and exact `original_raw_text` from the rejected first decode.
+The selected native decode remains in `segments`/`raw_text`; `corrected_text` remains
+null. Alignment can change words, so preview/final displays disclose the retry and
+ask the user to check the recording. Transcript, caption-history and bilingual
+JSON exports retain this evidence. The rejected attempt is not a valid transcript
+and is not independently translated. Failed requests retain the existing original
+recording/manual-retry behavior; rejected worker transcripts are not persisted.
+
 Errors: 413 upload size; 422 invalid audio/unsupported model language; 503 missing
 model/package/FFmpeg; 504 decode/inference timeout; 502 worker or invalid output.
 Responses request no caching. Audio and results are temporary, with no database
@@ -99,3 +116,23 @@ Next: low-latency streaming, durable transcript sessions, course-grounded
 correction with separate raw/corrected fields, translation and broader benchmarks.
 
 Adapter reference: [official faster-whisper implementation](https://github.com/SYSTRAN/faster-whisper/blob/master/faster_whisper/transcribe.py).
+
+## Timestamp recovery evidence
+
+The 2026-10-02 local probe used faster-whisper 1.2.1, CTranslate2 4.8.2 and CPU
+int8 tiny.en. An 8-second loop of FFmpeg flite's synthetic sentence
+“Depreciation means allocation of asset cost.” reproduced a duration overrun.
+The [saved adapter outputs](../benchmarks/asr_timestamp_recovery_smoke.json) include
+two accepted initial decodes followed by a rejected 9.98-second end timestamp and
+the selected alignment decode ending at 7.90 seconds. Native words and timestamps
+varied across repeated runs; the fixture does not guarantee a retry on every run.
+
+Deterministic provider doubles verify one retry only, exact rejected-attempt
+retention, detected-language reuse, unchanged tolerance, malformed/order rejection,
+failed/empty retry rejection and audit validation. The opt-in repeated-speech native
+test checks valid nonempty outputs through both isolated and warm services, without
+assuming identical native decodes. Chromium verifies the disclosure and unchanged
+recovery evidence in JSON export. Synthetic probes establish pipeline behavior,
+not accuracy, accent superiority or that all short-recording failures are fixed.
+The earlier short continuous-speech browser failure is not yet reproduced exactly;
+16–19-second continuous WebM cuts passed in this investigation.

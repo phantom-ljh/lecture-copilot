@@ -138,6 +138,12 @@ original audio. This limitation is not corrected by the ring buffer; neither raw
 text nor timestamps are silently adjusted. Duration-bound regression coverage is
 retained, and representative real speech/engine benchmarking remains necessary.
 
+M4F now permits one word-alignment retry for this class of duration overrun while
+preserving the first rejected text/timestamps in each recovered result and its
+history export. Preview/final labels disclose native re-decoding and possible word
+changes. Both attempts share the worker timeout; invalid retries still fail safely.
+See [recovery contract and measured synthetic evidence](transcription_contract.md#timestamp-recovery-evidence).
+
 Browser references: [AudioWorklet processing](https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletProcessor/process),
 [AudioWorklet setup](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_AudioWorklet).
 

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "purpose": "Synthetic functional smoke only; not an accuracy or accent benchmark. Native decode varies across runs.",
+  "fixture": {
+    "voice": "ffmpeg flite default",
+    "text": "Depreciation means allocation of asset cost.",
+    "construction": "mono 16000 Hz pcm_s16le; loop phrase and truncate to 8 seconds"
+  },
+  "results": [
+    {
+      "source": {
+        "filename": "loop-8.wav",
+        "size_bytes": 256078,
+        "sha256": "dd92cf9ac52733ad0cd88f8b514e24ac049ca43d74954575c3026355cbf657d8"
+      },
+      "engine": "faster-whisper",
+      "model_name": "tiny.en",
+      "language": "en",
+      "engine_version": "1.2.1",
+      "model_sha256": "1a5afae06a4db91c975c9a9d78be5cc110ee4ea022ad57d55492e4550e936b2a",
+      "sample_rate": 16000,
+      "channels": 1,
+      "duration_seconds": 8.0,
+      "inference_seconds": 1.7910382689997277,
+      "segments": [
+        {
+          "start_seconds": 0.0,
+          "end_seconds": 3.0,
+          "text": " The pre-ceation means allocation of asset cost."
+        },
+        {
+          "start_seconds": 3.0,
+          "end_seconds": 7.0,
+          "text": " The pre-ceation means allocation of asset cost."
+        },
+        {
+          "start_seconds": 7.0,
+          "end_seconds": 9.0,
+          "text": " The pre-ceation is..."
+        }
+      ],
+      "raw_text": " The pre-ceation means allocation of asset cost. The pre-ceation means allocation of asset cost. The pre-ceation is...",
+      "corrected_text": null,
+      "course": null,
+      "timestamp_recovery": null
+    },
+    {
+      "source": {
+        "filename": "loop-8.wav",
+        "size_bytes": 256078,
+        "sha256": "dd92cf9ac52733ad0cd88f8b514e24ac049ca43d74954575c3026355cbf657d8"
+      },
+      "engine": "faster-whisper",
+      "model_name": "tiny.en",
+      "language": "en",
+      "engine_version": "1.2.1",
+      "model_sha256": "1a5afae06a4db91c975c9a9d78be5cc110ee4ea022ad57d55492e4550e936b2a",
+      "sample_rate": 16000,
+      "channels": 1,
+      "duration_seconds": 8.0,
+      "inference_seconds": 1.872062668000126,
+      "segments": [
+        {
+          "start_seconds": 0.0,
+          "end_seconds": 8.02,
+          "text": " Depreciation means allocation of asset cost. Depreciation means allocation of asset cost. Depreciation."
+        }
+      ],
+      "raw_text": " Depreciation means allocation of asset cost. Depreciation means allocation of asset cost. Depreciation.",
+      "corrected_text": null,
+      "course": null,
+      "timestamp_recovery": null
+    },
+    {
+      "source": {
+        "filename": "loop-8.wav",
+        "size_bytes": 256078,
+        "sha256": "dd92cf9ac52733ad0cd88f8b514e24ac049ca43d74954575c3026355cbf657d8"
+      },
+      "engine": "faster-whisper",
+      "model_name": "tiny.en",
+      "language": "en",
+      "engine_version": "1.2.1",
+      "model_sha256": "1a5afae06a4db91c975c9a9d78be5cc110ee4ea022ad57d55492e4550e936b2a",
+      "sample_rate": 16000,
+      "channels": 1,
+      "duration_seconds": 8.0,
+      "inference_seconds": 3.8626149680003437,
+      "segments": [
+        {
+          "start_seconds": 0.0,
+          "end_seconds": 7.9,
+          "text": " Appreciation means allocation of asset cost, depreciation means allocation of asset cost, depreciation."
+        }
+      ],
+      "raw_text": " Appreciation means allocation of asset cost, depreciation means allocation of asset cost, depreciation.",
+      "corrected_text": null,
+      "course": null,
+      "timestamp_recovery": {
+        "reason": "segment_exceeds_duration",
+        "selected_method": "word_alignment",
+        "original_segments": [
+          {
+            "start_seconds": 0.0,
+            "end_seconds": 9.98,
+            "text": " Depreciation means allocation of asset cost. Depreciation means allocation of asset cost. Depreciate it"
+          }
+        ],
+        "original_raw_text": " Depreciation means allocation of asset cost. Depreciation means allocation of asset cost. Depreciate it"
+      }
+    }
+  ]
+}

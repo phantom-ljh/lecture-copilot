@@ -487,6 +487,14 @@ def test_transcription_upload_raw_output_export_and_retry(page):
                 "inference_seconds": 0.1,
                 "raw_text": '<img src=x onerror="window.injected=1">',
                 "corrected_text": None,
+                "timestamp_recovery": {
+                    "reason": "segment_exceeds_duration",
+                    "selected_method": "word_alignment",
+                    "original_raw_text": " rejected native text",
+                    "original_segments": [
+                        {"start_seconds": 0, "end_seconds": 2.5, "text": " rejected native text"}
+                    ],
+                },
                 "segments": [
                     {
                         "start_seconds": 0.0,
@@ -502,6 +510,7 @@ def test_transcription_upload_raw_output_export_and_retry(page):
     assert uploaded == []  # Recording does not implicitly upload.
     page.locator("#transcribe-button").click()
     playwright.expect(page.locator("#transcript-output")).to_be_visible()
+    playwright.expect(page.locator("#transcript-info")).to_contain_text("时间戳越界后已重解码")
     assert b"\x1aE\xdf\xa3" in uploaded[0]
     assert page.locator("#transcript-output img").count() == 0
     with page.expect_download() as downloaded:
@@ -509,6 +518,7 @@ def test_transcription_upload_raw_output_export_and_retry(page):
     exported = json.loads(Path(downloaded.value.path()).read_text())
     assert exported["corrected_text"] is None
     assert exported["raw_text"].startswith("<img")
+    assert exported["timestamp_recovery"]["original_raw_text"] == " rejected native text"
     page.locator("#transcript-language").select_option("auto")
     playwright.expect(page.locator("#transcript-output")).to_be_hidden()
     page.unroute("**/audio/transcribe", transcribe)
