@@ -61,7 +61,9 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
 - M4I complete: explicit serial classroom ASR queue, immutable per-chunk/source/language
   evidence, persisted-prefix continuation, shared model capacity, bounded raw reading,
   sample-offset classroom timestamps and per-chunk audio seeking.
-- Whole-class export, boundary re-decoding/semantic stitching, stitched playback,
+- M4J complete: bounded whole-class raw JSON/TXT exports from one validated read
+  snapshot, explicit missing/empty chunks, original provenance and cancellation.
+- Boundary re-decoding/semantic stitching, stitched playback,
   long-class translation/notes, real-device endurance, low-latency streaming and
   representative measured latency/accuracy remain pending.
 
