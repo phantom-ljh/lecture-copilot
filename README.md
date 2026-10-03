@@ -119,7 +119,10 @@ reading with classroom sample-offset timestamps and original-audio seek. See
 [the classroom transcription contract](docs/classroom_transcription.md).
 M4K adds source-bound per-chunk English-to-Chinese translation, explicit resume and
 bilingual JSON/TXT exports. See [the classroom translation contract](docs/classroom_translation.md).
-Boundary re-decoding/semantic stitching, long-class notes,
+M4L adds durable per-chunk original excerpts and whole-class JSON/TXT review exports
+through the API, including source verification and resumable progress. See
+[the classroom notes contract](docs/classroom_notes.md). Classroom excerpt UI,
+boundary re-decoding/semantic stitching,
 real-device endurance, low-latency streaming, guarded correction and rolling summaries
 remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
