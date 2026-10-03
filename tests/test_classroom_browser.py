@@ -254,3 +254,21 @@ def test_wrong_upload_receipt_keeps_local_pcm_for_retry(page):
     page.locator("#classroom-retry").click()
     page.wait_for_function("() => window.testCapture.phase === 'done'")
     assert page.evaluate("window.testCapture.saved.state") == "interrupted"
+
+
+def test_classroom_mobile_long_title_and_audio_controls_do_not_overflow(page):
+    identifier = str(uuid4())
+    title = "A" * 120
+    page.request.post(page.url.rstrip("/") + "/api/v1/captures",
+                      data={"capture_id": identifier, "title": title})
+    page.request.put(page.url.rstrip("/") + f"/api/v1/captures/{identifier}/chunks/0",
+                     data=wav(), headers={"Content-Type": "audio/wav"})
+    page.set_viewport_size({"width": 360, "height": 800})
+    page.locator("#classroom-refresh").click()
+    page.wait_for_function("id => !!document.querySelector(`#classroom-saved option[value='${id}']`)", arg=identifier)
+    page.locator("#classroom-saved").select_option(identifier)
+    page.locator("#classroom-open").click()
+    playwright.expect(page.locator("#classroom-summary")).to_contain_text(title)
+    page.locator("#classroom-chunks button").click()
+    playwright.expect(page.locator("#classroom-audio-output")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
