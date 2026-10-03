@@ -32,7 +32,8 @@ ownership within this page; separate tabs/devices are not coordinated.
   even when the main thread cannot promptly process messages. A normal partial stop
   tail is also retained. There is no unbounded full-lecture Blob in browser memory.
 - Cancelled startup releases any microphone granted later. Context/device interruption
-  stops capture. Page departure releases microphone/graph resources; a best-effort
+  stops capture. Processor failure immediately releases resources and marks the
+  unconfirmed worklet buffer unavailable. Page departure releases microphone/graph resources; a best-effort
   unload warning is not a persistence guarantee.
 
 ## Persistence and recovery

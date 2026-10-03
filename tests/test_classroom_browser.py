@@ -272,3 +272,14 @@ def test_classroom_mobile_long_title_and_audio_controls_do_not_overflow(page):
     page.locator("#classroom-chunks button").click()
     playwright.expect(page.locator("#classroom-audio-output")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
+def test_worklet_failure_releases_microphone_and_preserves_confirmed_prefix(page):
+    start(page); inject(page)
+    page.wait_for_function("() => window.testCapture.saved.chunk_count === 1")
+    page.evaluate("() => { window.capturedStream = window.testCapture.stream; window.testCapture.node.dispatchEvent(new Event('processorerror')); }")
+    page.wait_for_function("() => window.testCapture.phase === 'done'")
+    assert page.evaluate("window.capturedStream.getTracks().every(track => track.readyState === 'ended')")
+    assert page.evaluate("window.testCapture.saved.state") == "interrupted"
+    assert page.evaluate("window.testCapture.saved.chunk_count") == 1
+    playwright.expect(page.locator("#classroom-status")).to_contain_text("未确认缓冲可能丢失")
