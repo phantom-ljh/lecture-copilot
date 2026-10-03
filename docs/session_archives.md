@@ -22,9 +22,10 @@ Restoration makes the usual translation and excerpt controls available; saving
 further results creates a new archive. Rename changes only the archive title.
 
 Audio bytes, provisional caption history and provisional translation history are
-not included. Download them separately before refresh. Restored archives explicitly
-show that audio is unavailable until the original file is explicitly reattached;
-retranscription stays disabled for restored archives. Source audio filename/size/SHA256, model metadata, captured
+not included in archive JSON. Original audio can now be explicitly saved as a
+separate local attachment (M4G below), or downloaded separately. Restoring an archive
+automatically loads a saved attachment and verifies its bytes; without an attachment,
+the user can reattach the original file manually. Retranscription stays disabled. Source audio filename/size/SHA256, model metadata, captured
 course version, original timestamps, and timestamp-recovery audit output remain in
 the saved transcript. ASR errors, translation errors and incomplete excerpt coverage
 remain possible; archive validation does not certify meaning or recording accuracy.
@@ -164,9 +165,10 @@ Renaming is allowed; editing or transcoding changes the bytes and is rejected.
 The hash identifies the bytes described by the archive, not the authenticity of
 an imported archive or the accuracy of its transcript.
 
-Matching audio enables playback and existing excerpt seek controls. It remains
-local to the page: no upload, archive mutation, automatic transcription, or durable
-audio storage occurs. Reloading requires selecting the file again. Browser codec
+Matching audio enables playback and existing excerpt seek controls. Selecting the
+file remains local to the page: selection alone does not upload, mutate the archive,
+or transcribe audio. Without the separate explicit M4G save action, reloading
+requires selecting the file again. Browser codec
 support is still required; a matching but undecodable file produces an explicit
 playback error and remains downloadable.
 
@@ -174,3 +176,54 @@ A failed selection leaves the previously verified playback source intact. New
 selections, clearing the workspace and page exit invalidate pending verification;
 stale results cannot reattach audio. Replaced/cleared object URLs are revoked.
 Clearing the workspace discards both restored text and the temporary attachment.
+
+
+## Durable original-audio attachments — M4G
+
+After saving/opening a classroom archive, **保存原音频到此存档** explicitly uploads
+its matching current recording or verified page-local attachment to the local
+service. Selection, transcription and ordinary JSON save do not automatically save
+audio. The server checks exact original size and SHA-256 against the immutable
+transcript, and selects WAV/WebM/Ogg/MP4 media type from container headers rather
+than trusting the upload name/type. Renamed originals are accepted. This does not
+re-run ASR, verify imported authorship, or certify browser decoder support.
+
+Audio is stored as a private BLOB in an additive `session_audio` table in the same
+SQLite database. Each archive has at most one immutable original attachment.
+Maximum file size is 16 MiB; total live attachment data is 512 MiB, independently
+of the existing 128 MiB text quota. Quota accounting uses actual BLOB lengths inside
+an immediate transaction. Different archive copies require separate explicit
+attachment saves and count separately; there is no cross-archive deduplication.
+
+| Operation | Contract |
+| --- | --- |
+| `GET /sessions/{id}/audio/info` | `{session_id, source, stored, media_type}`; verifies record and attachment metadata, not the full byte hash |
+| `POST /sessions/{id}/audio` | Multipart `file` and positive `expected_version`; reads at most 16 MiB + 1 and closes the upload; verifies bytes before commit |
+| `GET /sessions/{id}/audio` | Full bounded bytes; validates checksum/container before response; known audio media type, safe generated download filename, `nosniff` and `no-store` |
+
+Multipart parsing/spooling precedes the bounded file read; this is not a transport
+body limit. A new attachment requires the current archive version. Identical
+committed retries return the existing attachment, even after later title changes
+or at capacity. Altered bytes are rejected, and corrupt attachments are never
+silently repaired/replaced. Adding audio does not change the archive JSON/version.
+
+**恢复到工作区** restores text first, then reads saved audio if present. The browser
+checks returned metadata, bounds streamed bytes to the expected original size,
+and verifies SHA-256 before assigning a playback object URL. **检查音频状态** and
+**读取已保存音频** support retry/reconciliation. Audio-read failure leaves restored
+text usable. Cancel, clear, newer file selection and changed workspace ownership
+prevent delayed reads or hash results from attaching audio. A cancelled upload may
+already have committed; retry the same bytes or check attachment status.
+
+Deleting the archive removes its attachment in the same SQLite transaction through
+a foreign-key cascade, releasing live quota. A racing or delayed upload cannot
+resurrect the deleted archive. There is no separate attachment deletion action.
+SQLite may retain allocated database space for reuse; quota measures live data,
+not physical file size. Already loaded browser copies remain until workspace clear
+or page close. JSON exports/imports still contain no audio: preserve/download the
+original file separately for portable backup. Imported copies do not inherit local
+attachments automatically. Existing schema-1 exports remain compatible.
+
+This milestone persists completed, explicitly saved clips; recording and complete
+ASR still have a 5-minute limit. Continuous full-lecture capture, unsaved recording
+recovery and long-session stitching remain future work.

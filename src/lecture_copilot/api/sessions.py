@@ -10,6 +10,7 @@ from lecture_copilot.api.courses import current_course
 from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.config import settings
 from lecture_copilot.notes.course_links import link_course
+from lecture_copilot.sessions.audio import MAX_AUDIO_BYTES, SessionAudioInfo
 from lecture_copilot.sessions.importing import MAX_IMPORT_BYTES, ImportTooLarge, parse_import
 from lecture_copilot.sessions.models import RenameSession, SavedSession, SaveSession, SessionPage
 from lecture_copilot.sessions.repository import (
@@ -98,6 +99,46 @@ def list_sessions(
 @router.get("/{session_id}", response_model=SavedSession)
 def load_session(session_id: UUID, repository: Repository):
     return storage(lambda: repository.load(session_id))
+
+
+@router.get("/{session_id}/audio/info", response_model=SessionAudioInfo)
+def session_audio_info(session_id: UUID, repository: Repository):
+    return storage(lambda: repository.audio_info(session_id))
+
+
+@router.post("/{session_id}/audio", response_model=SessionAudioInfo)
+def save_session_audio(
+    session_id: UUID,
+    repository: Repository,
+    file: Annotated[UploadFile, File()],
+    expected_version: Annotated[int, Form(ge=1)],
+):
+    def operation():
+        try:
+            data = file.file.read(MAX_AUDIO_BYTES + 1)
+            if len(data) > MAX_AUDIO_BYTES:
+                raise HTTPException(413, "audio attachment exceeds 16 MiB")
+            return repository.save_audio(session_id, expected_version, data)
+        finally:
+            file.file.close()
+
+    return storage(operation)
+
+
+@router.get("/{session_id}/audio")
+def load_session_audio(session_id: UUID, repository: Repository):
+    info, data = storage(lambda: repository.load_audio(session_id))
+    extension = {"audio/wav": "wav", "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a"}[
+        info.media_type
+    ]
+    return Response(
+        content=data,
+        media_type=info.media_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="lecture-audio-{session_id}.{extension}"',
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.patch("/{session_id}", response_model=SavedSession)

@@ -53,8 +53,10 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
 - M4F complete: one bounded word-alignment retry for native timestamp-duration
   overruns, retained rejected raw evidence and visible recovery disclosure. Other
   failure classes and the exact earlier short browser failure remain under investigation.
-- Low-latency streaming, durable audio/transcript sessions
-  and measured latency/accuracy remain pending.
+- M4G complete: optional original-audio attachments for completed classroom archives,
+  source/hash validation, transactional quotas/deletion and verified replay after refresh.
+- Low-latency streaming, continuous full-lecture capture/recovery/stitching
+  and representative measured latency/accuracy remain pending.
 
 ## M5 — Indian-English ASR evaluation
 Evaluate multiple engines on public Indian-English data and real consenting samples; compare WER, terminology accuracy, latency and robustness.
