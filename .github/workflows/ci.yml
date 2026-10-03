@@ -58,4 +58,4 @@ jobs:
       - name: Browser flow tests
         env:
           RUN_BROWSER_TESTS: "1"
-        run: pytest tests/test_ui_browser.py tests/test_notes_browser.py tests/test_sessions_browser.py tests/test_transcript_browser.py tests/test_classroom_browser.py -q
+        run: pytest tests/test_ui_browser.py tests/test_notes_browser.py tests/test_sessions_browser.py tests/test_transcript_browser.py tests/test_classroom_browser.py tests/test_classroom_transcripts_browser.py -q

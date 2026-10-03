@@ -113,7 +113,16 @@ M4H adds a separate opt-in classroom recorder with independent 30-second PCM WAV
 segments, a two-hour sample ceiling, sequential durable uploads, bounded backpressure,
 partial-tail preservation and verified segment playback/recovery after refresh.
 See [classroom capture behavior and limits](docs/classroom_capture.md).
-Full-lecture transcription/stitching, real-device endurance validation, low-latency
-streaming, guarded correction and rolling summaries remain pending.
+M4I adds explicit serial recognition of closed classroom captures, immutable source-bound
+per-chunk raw results, restart/refresh recovery, missing-only continuation and bounded
+reading with classroom sample-offset timestamps and original-audio seek. See
+[the classroom transcription contract](docs/classroom_transcription.md).
+Boundary re-decoding/semantic stitching, long-class translation/notes,
+real-device endurance, low-latency streaming, guarded correction and rolling summaries
+remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.
+
+Whole-class raw transcript exports are available in the classroom transcription panel
+as JSON evidence or UTF-8 TXT, with explicit missing/empty chunks and interrupted state.
+They contain saved text only, without new model calls; see [the contract](docs/classroom_transcription.md).

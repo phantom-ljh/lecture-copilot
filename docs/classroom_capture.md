@@ -1,8 +1,8 @@
 # M4H — durable classroom PCM capture
 
 The independent **整堂课录制** panel explicitly starts automatic uploads to the local
-service. It does not invoke ASR, translation or notes, and is not a completed
-transcript archive. The original five-minute recorder and its model-dependent
+service. Capture itself does not invoke ASR, translation or notes, and is not a completed
+transcript archive. M4I adds an explicit [post-stop chunk recognition queue](classroom_transcription.md). The original five-minute recorder and its model-dependent
 features remain available. The two recorders exclude each other from microphone
 ownership within this page; separate tabs/devices are not coordinated.
 
@@ -70,8 +70,9 @@ silently spliced onto the prior sample timeline.
 
 Replay checks response size/type and SHA-256 before offering the audio. The manifest
 export includes sequence/sample metadata and hashes, not audio; download WAVs separately
-for a backup. Manifest import, stitched playback, automatic transcription queues,
-course binding and full-lecture transcript generation remain future work. Deleting
+for a backup. Manifest import, stitched playback, automatic recognition during capture,
+course binding and whole-class transcript export remain future work. The explicit
+post-stop M4I queue preserves separate raw results for all saved chunks. Deleting
 a stored capture does not invalidate audio already downloaded elsewhere.
 
 ## Evidence and limits
