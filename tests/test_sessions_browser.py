@@ -370,3 +370,122 @@ def test_import_rejects_returned_content_that_differs_from_file(page):
     page.locator("#session-import").click()
     playwright.expect(page.locator("#session-status")).to_contain_text("与文件不一致")
     assert export(page) == original
+
+
+def restore_playable_archive(page, content=None):
+    import hashlib
+    import io
+    import wave
+    from uuid import uuid4
+
+    from lecture_copilot.notes.models import NotesRequest
+    from lecture_copilot.notes.service import ExtractiveNotesService
+
+    if content is None:
+        output = io.BytesIO()
+        with wave.open(output, "wb") as audio:
+            audio.setnchannels(1)
+            audio.setsampwidth(2)
+            audio.setframerate(8000)
+            audio.writeframes(b"\0\0" * 8000 * 30)
+        content = output.getvalue()
+    source = source_data()
+    source["source"].update(size_bytes=len(content), sha256=hashlib.sha256(content).hexdigest())
+    notes = ExtractiveNotesService().extract(NotesRequest(transcript=source))
+    identifier = str(uuid4())
+    response = page.request.post(
+        page.url.rstrip("/") + "/api/v1/sessions",
+        data={
+            "session_id": identifier,
+            "title": "Audio attachment " + identifier,
+            "bundle": {
+                "schema_version": "1",
+                "source_transcript": source,
+                "notes": notes.model_dump(mode="json"),
+            },
+        },
+    )
+    assert response.status == 200
+    page.reload()
+    playwright.expect(page.locator(f'#session-list option[value="{identifier}"]')).to_have_count(1)
+    page.locator("#session-list").select_option(identifier)
+    page.locator("#session-open").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("存档已打开")
+    page.locator("#session-restore").click()
+    playwright.expect(page.locator("#audio-attach-panel")).to_be_visible()
+    return content, response.json()
+
+
+def attach_audio(page, content):
+    page.locator("#audio-attach-file").set_input_files(
+        {"name": "renamed.wav", "mimeType": "audio/wav", "buffer": content}
+    )
+
+
+def test_verified_audio_restores_seek_without_changing_archive_or_upload(page):
+    content, saved = restore_playable_archive(page)
+    uploads = []
+    page.on("request", lambda r: uploads.append(r.url) if r.method == "POST" else None)
+    page.set_viewport_size({"width": 390, "height": 844})
+    attach_audio(page, content)
+    playwright.expect(page.locator("#audio-attach-status")).to_contain_text("校验通过")
+    page.wait_for_function("document.getElementById('audio-player').readyState >= 1")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator(".note-card button").nth(1).click()
+    page.wait_for_function("document.getElementById('audio-player').currentTime >= 5")
+    playwright.expect(page.locator("#transcribe-button")).to_be_disabled()
+    assert not uploads
+    assert export(page) == saved
+    url = page.locator("#audio-player").get_attribute("src")
+    for wrong in [b"short", bytes([content[0] ^ 1]) + content[1:]]:
+        attach_audio(page, wrong)
+        playwright.expect(page.locator("#audio-attach-status")).to_contain_text("不符")
+        assert page.locator("#audio-player").get_attribute("src") == url
+    page.evaluate("""() => {
+        window.revoked = [];
+        const revoke = URL.revokeObjectURL.bind(URL);
+        URL.revokeObjectURL = url => { window.revoked.push(url); revoke(url); };
+    }""")
+    attach_audio(page, content)
+    playwright.expect(page.locator("#audio-attach-status")).to_contain_text("校验通过")
+    assert url in page.evaluate("window.revoked")
+    second = page.locator("#audio-player").get_attribute("src")
+    page.locator("#record-clear").click()
+    assert second in page.evaluate("window.revoked")
+    assert page.locator("#audio-player").get_attribute("src") is None
+    playwright.expect(page.locator("#audio-attach-panel")).to_be_hidden()
+
+
+@pytest.mark.parametrize("action", ["clear", "replace", "pagehide"])
+def test_late_audio_hash_cannot_attach_to_changed_workspace(page, action):
+    content, _ = restore_playable_archive(page)
+    page.evaluate("""() => {
+        const digest = crypto.subtle.digest.bind(crypto.subtle);
+        crypto.subtle.digest = async (...args) => {
+            const result = await digest(...args);
+            await new Promise(resolve => { window.finishHash = resolve; });
+            return result;
+        };
+    }""")
+    attach_audio(page, content)
+    page.wait_for_function("typeof window.finishHash === 'function'")
+    if action == "clear":
+        page.locator("#record-clear").click()
+    elif action == "replace":
+        attach_audio(page, b"wrong")
+        playwright.expect(page.locator("#audio-attach-status")).to_contain_text("不符")
+    else:
+        page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+    page.evaluate("window.finishHash()")
+    page.evaluate("() => new Promise(resolve => setTimeout(resolve, 100))")
+    assert page.locator("#audio-player").get_attribute("src") is None
+    if action == "replace":
+        playwright.expect(page.locator("#audio-attach-status")).to_contain_text("不符")
+
+
+def test_matching_but_undecodable_audio_reports_playback_failure(page):
+    content, saved = restore_playable_archive(page, b"not a playable audio file")
+    attach_audio(page, content)
+    playwright.expect(page.locator("#audio-attach-status")).to_contain_text("无法解码")
+    assert export(page) == saved
+    playwright.expect(page.locator("#audio-download")).to_be_visible()

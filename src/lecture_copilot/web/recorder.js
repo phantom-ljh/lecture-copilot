@@ -8,12 +8,13 @@
   let currentCourse = null, captureCourse = null, metadata = null, objectURL = null;
   let recordingBlob = null, asrConfig = null, transcribing = false, transcript = null;
   let transcriptionGeneration = 0, transcriptionController = null, live = null, liveTranslation = null;
+  let attachmentGeneration = 0;
   const supported = window.isSecureContext && navigator.mediaDevices?.getUserMedia && window.MediaRecorder;
   function message(text, error = false) {
     $("audio-status").textContent = text; $("audio-status").classList.toggle("error", error);
   }
   function controls() {
-    $("record-clear").textContent = phase === "restored" ? "清除当前文字" : "清除录音";
+    $("record-clear").textContent = phase === "restored" ? "清除当前内容" : "清除录音";
     $("record-start").disabled = !supported || ["requesting", "recording", "stopping", "ready", "restored"].includes(phase);
     $("record-stop").disabled = !["requesting", "recording"].includes(phase);
     $("record-stop").textContent = phase === "requesting" ? "取消等待" : "停止录音";
@@ -50,6 +51,10 @@
     stream?.getTracks().forEach((track) => { track.onended = null; track.stop(); }); stream = null;
   }
   function clearOutput() {
+    attachmentGeneration++;
+    $("audio-attach-panel").hidden = true; $("audio-attach-file").value = "";
+    $("audio-attach-status").textContent = "";
+    $("audio-player").onerror = null;
     for (const id of ["audio-player", "audio-download", "audio-metadata"]) $(id).hidden = false;
     liveTranslation?.cancel(); liveTranslation = null;
     window.dispatchEvent(new CustomEvent("live-translation-state", {detail: false}));
@@ -224,11 +229,50 @@
     renderTranscript(structuredClone(result));
     $("audio-output").hidden = false;
     for (const id of ["audio-player", "audio-download", "audio-metadata"]) $(id).hidden = true;
-    $("audio-details").textContent = "已恢复存档文字。存档不包含音频，无法回放或重新识别。";
+    $("audio-details").textContent = "已恢复存档文字。存档不包含音频；可选择原音频，校验后恢复回放。";
+    $("audio-attach-panel").hidden = false;
     $("asr-status").textContent = "已恢复完整转录，可继续翻译和生成摘录。";
     message("已打开课堂存档。清除当前内容后可重新录音。");
     controls(); showCourse(); return true;
   }};
+  $("audio-attach-file").addEventListener("change", async () => {
+    const current = ++attachmentGeneration;
+    const file = $("audio-attach-file").files[0];
+    $("audio-attach-file").value = "";
+    if (phase !== "restored" || !transcript || !file) return;
+    const source = transcript.source;
+    const active = () => current === attachmentGeneration && phase === "restored";
+    const status = text => { if (active()) $("audio-attach-status").textContent = text; };
+    try {
+      if (!file.size || file.size > MAX_BYTES || file.size !== source.size_bytes) {
+        throw new Error("文件大小与存档原音频不符，请选择原始下载文件。已有回放保持不变。");
+      }
+      if (!crypto.subtle) throw new Error("浏览器无法校验音频，请使用 HTTPS 或本机 localhost。");
+      status("正在本地校验音频 SHA-256…");
+      const buffer = await file.arrayBuffer();
+      if (!active()) return;
+      const digest = await crypto.subtle.digest("SHA-256", buffer);
+      if (!active()) return;
+      const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      if (hash !== source.sha256) throw new Error("音频内容与存档不符，请选择未经编辑或转码的原文件。已有回放保持不变。");
+      const player = $("audio-player"), previous = objectURL;
+      objectURL = URL.createObjectURL(file);
+      const attachedURL = objectURL;
+      player.pause(); player.src = objectURL; player.hidden = false;
+      player.onerror = () => {
+        if (phase === "restored" && objectURL === attachedURL) {
+          $("audio-attach-status").textContent = "音频身份校验通过，但浏览器无法解码或播放此格式。请下载后使用兼容的播放器。";
+        }
+      };
+      $("audio-download").href = objectURL; $("audio-download").download = source.filename;
+      $("audio-download").hidden = false;
+      if (previous) URL.revokeObjectURL(previous);
+      $("audio-details").textContent = "已关联经 SHA-256 校验的原音频，可回放和定位摘录。";
+      status("校验通过。音频仅在本页用于回放，不上传、不写入存档，也不重新识别。刷新后需重新选择。");
+    } catch (error) {
+      status(error instanceof Error ? error.message : "音频读取或校验失败，请重新选择原文件。");
+    }
+  });
   function clearLiveTranslation() {
     $("live-translation-output").hidden = true;
     for (const id of ["live-translation-source", "live-translation-text", "live-translation-info", "live-translation-quality"]) $(id).textContent = "";
