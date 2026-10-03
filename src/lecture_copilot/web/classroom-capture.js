@@ -70,7 +70,8 @@
           else if (event.data.type === "backpressure") void this.stop("interrupted", "上传未及时确认，已停止采集。请保持页面打开并重试保存。");
           else if (event.data.type === "limit") void this.stop("completed", "已达到两小时采样上限。");
         };
-        this.node.onprocessorerror = () => void this.stop("interrupted", "音频采集器失败，未确认缓冲可能丢失。", false);
+        this.processorFailure = () => void this.stop("interrupted", "音频采集器失败，未确认缓冲可能丢失。", false);
+        this.node.addEventListener("processorerror", this.processorFailure);
         this.source = this.context.createMediaStreamSource(stream);
         this.source.connect(this.node); this.node.connect(this.context.destination);
         await Promise.race([this.context.resume(), new Promise((_, reject) => {
@@ -96,7 +97,7 @@
       clearTimeout(this.moduleTimer); clearTimeout(this.resumeTimer);
       this.stream?.getTracks().forEach(track => { track.onended = null; track.stop(); }); this.stream = null;
       if (this.context) this.context.onstatechange = null;
-      if (this.node) { this.node.port.onmessage = null; this.node.onprocessorerror = null; }
+      if (this.node) { this.node.port.onmessage = null; this.node.removeEventListener("processorerror", this.processorFailure); }
       this.source?.disconnect(); this.node?.disconnect(); this.source = null; this.node = null;
       const context = this.context; this.context = null;
       if (context) void context.close().catch(() => {});
