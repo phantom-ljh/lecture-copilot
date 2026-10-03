@@ -249,7 +249,8 @@ def test_export_rejects_mismatched_receipt_and_does_not_replace_current_text(pag
     def wrong(route):
         response = route.fetch(); payload = response.json()
         payload['transcripts'][0]['result']['raw_text'] = 'invention'
-        route.fulfill(response=response, json=payload)
+        headers = dict(response.headers); headers.pop('content-length', None)
+        route.fulfill(status=response.status, headers=headers, json=payload)
     page.route(f'**/captures/{identifier}/transcripts/export?*', wrong)
     page.locator('#classroom-export-json').click()
     playwright.expect(page.locator('#classroom-export-status')).to_contain_text('原文不完整')
