@@ -429,10 +429,10 @@ def test_verified_audio_restores_seek_without_changing_archive_or_upload(page):
     page.set_viewport_size({"width": 390, "height": 844})
     attach_audio(page, content)
     playwright.expect(page.locator("#audio-attach-status")).to_contain_text("校验通过")
-    page.wait_for_function("document.getElementById('audio-player').readyState >= 1")
+    page.wait_for_function("() => document.getElementById('audio-player').readyState >= 1")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator(".note-card button").nth(1).click()
-    page.wait_for_function("document.getElementById('audio-player').currentTime >= 5")
+    page.wait_for_function("() => document.getElementById('audio-player').currentTime >= 5")
     playwright.expect(page.locator("#transcribe-button")).to_be_disabled()
     assert not uploads
     assert export(page) == saved
@@ -468,7 +468,7 @@ def test_late_audio_hash_cannot_attach_to_changed_workspace(page, action):
         };
     }""")
     attach_audio(page, content)
-    page.wait_for_function("typeof window.finishHash === 'function'")
+    page.wait_for_function("() => typeof window.finishHash === 'function'")
     if action == "clear":
         page.locator("#record-clear").click()
     elif action == "replace":

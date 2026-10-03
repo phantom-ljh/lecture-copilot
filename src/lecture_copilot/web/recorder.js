@@ -35,7 +35,6 @@
     transcriptionGeneration++; transcriptionController?.abort(); transcript = null;
     window.dispatchEvent(new CustomEvent("transcript-snapshot", {detail: null}));
     $("transcript-output").hidden = true; $("transcript-text").textContent = "";
-    $("transcript-segments").replaceChildren();
   }
   function showCourse() {
     const snapshot = ["recording", "stopping", "ready", "restored"].includes(phase) ? captureCourse : currentCourse;
@@ -215,11 +214,6 @@
     window.dispatchEvent(new CustomEvent("transcript-snapshot", {detail: result}));
     $("transcript-text").textContent = result.raw_text || "未检测到可转录的语音。";
     $("transcript-info").textContent = `${result.engine} · ${result.model_name} · ${result.language} · ${result.duration_seconds.toFixed(1)} 秒音频 · 推理 ${result.inference_seconds.toFixed(1)} 秒` + recoveryNotice(result);
-    $("transcript-segments").replaceChildren();
-    result.segments.forEach(segment => {
-      const row = document.createElement("p"); row.textContent = `${segment.start_seconds.toFixed(1)}–${segment.end_seconds.toFixed(1)} 秒：${segment.text}`;
-      $("transcript-segments").append(row);
-    });
     $("transcript-output").hidden = false; $("asr-status").textContent = "原始转录完成，请对照录音核查。";
   }
   window.LectureRecorder = {restore(result) {
