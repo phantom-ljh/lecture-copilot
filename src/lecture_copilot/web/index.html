@@ -68,6 +68,14 @@
         <label class="candidate-option"><input id="session-include-notes" type="checkbox" checked disabled> 包含当前原文摘录与依据</label>
         <button id="session-save" type="button" class="primary" disabled>保存课堂存档</button>
       </div>
+      <details class="session-import-panel">
+        <summary>导入已导出的课堂存档 JSON</summary>
+        <p>选择“导出完整存档 JSON”生成的文件（最多 12 MiB）。导入建立新副本，使用新的编号和保存时间。原始转录、译文和摘录会重新校验；音频仍需单独保存。</p>
+        <label for="session-import-file">存档文件<input id="session-import-file" type="file" accept=".json,application/json" disabled></label>
+        <label class="candidate-option"><input id="session-import-omit-links" type="checkbox" disabled> 导入时移除课件关联，保留原文、译文和摘录</label>
+        <p id="session-import-info">尚未选择存档文件。</p>
+        <button id="session-import" type="button" class="secondary" disabled>导入为新存档</button>
+      </details>
       <form id="session-search-form" class="transcription-controls">
         <label for="session-query">按存档名或课程名查找<input id="session-query" maxlength="200" type="search" placeholder="输入名称片段"></label>
         <button id="session-search-button" type="submit" class="secondary" disabled>查找 / 刷新</button>

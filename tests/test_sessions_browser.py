@@ -220,3 +220,153 @@ def test_tampered_load_is_not_restored_or_exported(page, tamper):
     playwright.expect(page.locator("#session-status")).to_contain_text("校验失败")
     assert export(page)["bundle"]["source_transcript"]["raw_text"] == source_data()["raw_text"]
     assert export(page)["bundle"]["notes"]["highlights"][0]["text"] != "invented"
+
+
+def import_file(page, content, filename="backup.json"):
+    page.locator(".session-import-panel > summary").click()
+    page.locator("#session-import-file").set_input_files(
+        {
+            "name": filename,
+            "mimeType": "application/json",
+            "buffer": content,
+        }
+    )
+
+
+def test_export_import_new_copy_and_restore_deleted_archive(page):
+    prepare_notes_ui(page)
+    page.locator("#notes-button").click()
+    playwright.expect(page.locator("#notes-output")).to_be_visible()
+    save_current(page, "Import roundtrip")
+    original = export(page)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.once("dialog", lambda d: d.accept())
+    page.locator("#session-delete").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("已删除")
+    import_file(page, json.dumps(original).encode())
+    playwright.expect(page.locator("#session-import")).to_be_enabled()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#session-import").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("已导入新存档")
+    imported = export(page)
+    assert imported["session_id"] != original["session_id"]
+    assert imported["bundle"] == original["bundle"]
+    playwright.expect(page.locator("#session-import")).to_be_disabled()
+    page.locator("#record-clear").click()
+    page.locator("#session-restore").click()
+    playwright.expect(page.locator("#notes-output")).to_be_visible()
+    assert (
+        page.locator("#transcript-text").text_content()
+        == original["bundle"]["source_transcript"]["raw_text"]
+    )
+
+
+@pytest.mark.parametrize("content", [b"{broken", b"\xffinvalid", b"{}"])
+def test_invalid_import_never_replaces_current_archive(page, content):
+    prepare_notes_ui(page)
+    save_current(page, "Keep existing archive")
+    original = export(page)
+    import_file(page, content)
+    playwright.expect(page.locator("#session-status")).to_contain_text("存档")
+    playwright.expect(page.locator("#session-import")).to_be_disabled()
+    assert export(page) == original
+
+
+def test_import_lost_response_reuses_creation_id(page):
+    prepare_notes_ui(page)
+    save_current(page, "Import lost response")
+    original = export(page)
+    import_file(page, json.dumps(original).encode())
+    playwright.expect(page.locator("#session-import")).to_be_enabled()
+    requests = []
+
+    def lost(route):
+        requests.append(route.request.post_data_buffer)
+        response = route.fetch()
+        if len(requests) == 1:
+            route.abort("failed")
+        else:
+            route.fulfill(response=response)
+
+    page.route("**/sessions/import", lost)
+    page.locator("#session-import").click()
+    playwright.expect(page.locator("#session-import")).to_be_enabled()
+    page.locator("#session-import").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("已导入新存档")
+    import re
+
+    ids = [re.search(rb'name="session_id"\r\n\r\n([^\r]+)', body).group(1) for body in requests]
+    assert len(ids) == 2 and ids[0] == ids[1]
+    result = page.request.get(
+        page.url.rstrip("/") + "/api/v1/sessions", params={"q": "Import lost response"}
+    ).json()
+    assert result["total"] == 2  # Original and exactly one imported copy.
+
+
+def test_server_rejects_unknown_fields_without_silent_data_loss(page):
+    prepare_notes_ui(page)
+    save_current(page, "Unknown schema field")
+    original = export(page)
+    original["bundle"]["source_transcript"]["future_annotation"] = "PRIVATE unsupported meaning"
+    import_file(page, json.dumps(original).encode())
+    playwright.expect(page.locator("#session-import")).to_be_enabled()
+    page.locator("#session-import").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("校验失败")
+    assert "future_annotation" not in export(page)["bundle"]["source_transcript"]
+
+
+def test_import_stale_course_links_require_explicit_removal(page):
+    from test_notes_browser import attach_course
+
+    prepare_notes_ui(page)
+    _, course_id = attach_course(page)
+    page.locator("#notes-course").check()
+    page.locator("#notes-button").click()
+    playwright.expect(page.locator("#notes-output")).to_be_visible()
+    save_current(page, "Historical import")
+    original = export(page)
+    assert (
+        page.request.patch(
+            page.url.rstrip("/") + f"/api/v1/courses/{course_id}/reviews",
+            data={
+                "expected_version": 2,
+                "category": "glossary",
+                "item_index": 0,
+                "label": "Changed",
+                "value": "New review",
+            },
+        ).status
+        == 200
+    )
+    import_file(page, json.dumps(original).encode())
+    playwright.expect(page.locator("#session-import")).to_be_enabled()
+    page.locator("#session-import").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("版本已变化")
+    page.locator("#session-import-omit-links").check()
+    page.locator("#session-import").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("课件关联已按选择移除")
+    imported = export(page)
+    expected = original["bundle"]
+    expected["notes"]["course_links"] = None
+    assert imported["bundle"] == expected
+
+
+def test_import_rejects_returned_content_that_differs_from_file(page):
+    prepare_notes_ui(page)
+    save_current(page, "Import response integrity")
+    original = export(page)
+    import_file(page, json.dumps(original).encode())
+    playwright.expect(page.locator("#session-import")).to_be_enabled()
+
+    def corrupt(route):
+        response = route.fetch()
+        data = response.json()
+        source = data["bundle"]["source_transcript"]
+        source["segments"][0]["text"] = " invented replacement"
+        source["raw_text"] = "".join(s["text"] for s in source["segments"])
+        route.fulfill(json=data)
+
+    page.route("**/sessions/import", corrupt)
+    page.locator("#session-import").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("与文件不一致")
+    assert export(page) == original

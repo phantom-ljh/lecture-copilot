@@ -3,7 +3,8 @@
   const $ = id => document.getElementById(id);
   let config = null, source = null, translation = null, notes = null, selected = null;
   let busy = false, controller = null, generation = 0, offset = 0, total = 0;
-  let pending = null, savedKey = null;
+  let pending = null, savedKey = null, importCandidate = null;
+  const MAX_IMPORT_BYTES = 12 * 1024 * 1024;
   const status = text => { $("session-status").textContent = text; };
   function candidate() {
     if (!source) return null;
@@ -14,6 +15,9 @@
   }
   function controls() {
     const draft = candidate();
+    $("session-import-file").disabled = busy || !config;
+    $("session-import-omit-links").disabled = busy || !config;
+    $("session-import").disabled = busy || !config || !importCandidate || importCandidate.saved;
     $("session-save").disabled = busy || !config || !draft?.title || JSON.stringify(draft) === savedKey;
     $("session-include-translation").disabled = !translation;
     $("session-include-notes").disabled = !notes;
@@ -39,7 +43,7 @@
   async function request(path, options, signal) {
     const response = await fetch(config.sessions_url + path, {...options, signal, cache: "no-store"});
     if (signal.aborted) throw new DOMException("Aborted", "AbortError");
-    if (!response.ok) throw new Error({404: "存档或关联课程已不存在，请刷新列表。", 409: "版本已变化或存档标识冲突，请重新打开。课件关联过期时，可取消保存摘录后重试。", 413: "存档空间或内容超过上限，请导出并清理旧存档。", 422: "存档与来源校验失败，未保存；请重新生成对应结果。", 500: "存档完整性校验失败，未打开内容。", 503: "本地存档暂不可用，请稍后重试。"}[response.status] || "存档请求失败，请重试。");
+    if (!response.ok) throw new Error({404: "存档或关联课程已不存在。导入旧备份时，可明确选择移除课件关联后重试。", 409: "版本已变化或存档标识冲突，请重新打开。课件关联过期时，保存可取消包含摘录；导入可选择移除课件关联。", 413: "存档空间或内容超过上限，请导出并清理旧存档。", 422: "存档与来源校验失败，未保存；请重新生成对应结果。", 500: "存档完整性校验失败，未打开内容。", 503: "本地存档暂不可用，请稍后重试。"}[response.status] || "存档请求失败，请重试。");
     if (response.status === 204) return null;
     const data = await response.json();
     if (signal.aborted) throw new DOMException("Aborted", "AbortError");
@@ -115,6 +119,55 @@
       if (!current()) return;
       savedKey = key; show(data); status("课堂存档已保存。刷新后可重新打开；音频请单独下载。");
       offset = 0; await list(signal, current);
+    });
+  });
+  $("session-import-file").addEventListener("change", () => {
+    const file = $("session-import-file").files[0];
+    importCandidate = null; $("session-import-info").textContent = "尚未选择有效存档。";
+    if (!file) { controls(); return; }
+    if (!file.size || file.size > MAX_IMPORT_BYTES) { status("请选择非空、最多 12 MiB 的 JSON 存档文件。"); controls(); return; }
+    void run(async (signal, current) => {
+      const bytes = await file.arrayBuffer();
+      if (!current()) return;
+      let archive;
+      try { archive = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(bytes)); }
+      catch { throw new Error("文件不是有效的 UTF-8 JSON 存档。"); }
+      if (typeof archive?.session_id !== "string" || !/^[0-9a-f-]{36}$/i.test(archive.session_id)
+        || typeof archive.created_at !== "string" || !Number.isFinite(Date.parse(archive.created_at))
+        || typeof archive.updated_at !== "string" || !Number.isFinite(Date.parse(archive.updated_at))) throw new Error("请选择完整课堂存档 JSON；普通转录或摘录导出不能作为存档导入。");
+      const preview = structuredClone(archive);
+      if ($("session-import-omit-links").checked && preview.bundle?.notes) preview.bundle.notes.course_links = null;
+      await validate(preview, archive.session_id, signal);
+      if (!current()) return;
+      importCandidate = {file, archive, requestId:crypto.randomUUID(), saved:false};
+      $("session-import-info").textContent = `${archive.title} · 原存档版本 ${archive.version} · ${archive.bundle.source_transcript.duration_seconds.toFixed(1)} 秒 · 原保存时间 ${new Date(archive.created_at).toLocaleString()}`;
+      status("文件初步校验完成。点击导入后将上传到本地服务，再次核查来源并保存新副本。");
+    });
+  });
+  $("session-import-omit-links").addEventListener("change", () => {
+    if (importCandidate) { importCandidate.requestId = crypto.randomUUID(); importCandidate.saved = false; }
+    controls();
+  });
+  function preserves(expected, actual) {
+    if (Array.isArray(expected)) return Array.isArray(actual) && expected.length === actual.length && expected.every((v, i) => preserves(v, actual[i]));
+    if (expected !== null && typeof expected === "object") return actual !== null && typeof actual === "object" && Object.keys(expected).every(k => Object.hasOwn(actual, k) && preserves(expected[k], actual[k]));
+    return expected === actual;
+  }
+  $("session-import").addEventListener("click", () => {
+    if (!importCandidate || importCandidate.saved || busy) return;
+    const attempt = importCandidate, omit = $("session-import-omit-links").checked;
+    void run(async (signal, current) => {
+      const body = new FormData(); body.append("file", attempt.file); body.append("session_id", attempt.requestId);
+      body.append("omit_course_links", String(omit));
+      status("正在验证并导入课堂存档…");
+      const data = await validate(await request("/import", {method:"POST", body}, signal), attempt.requestId, signal);
+      if (!current()) return;
+      const expected = structuredClone(attempt.archive.bundle);
+      if (omit && expected.notes) expected.notes.course_links = null;
+      if (data.title !== attempt.archive.title || !preserves(expected, data.bundle)) throw new Error("导入返回内容与文件不一致，未打开结果。保存可能已完成，请核查本地存档。");
+      attempt.saved = true; show(data); offset = 0;
+      status(omit ? "已导入新存档，课件关联已按选择移除；原文件未改变。" : "已导入新存档；原文件和已有存档保留。可恢复到工作区继续处理。");
+      await list(signal, current);
     });
   });
   $("session-search-form").addEventListener("submit", event => { event.preventDefault(); offset = 0; void run(list); });
