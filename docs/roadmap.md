@@ -81,6 +81,8 @@ Fast provisional transcript plus accurate background re-decode and guarded corre
   versioned rename/delete; original audio and provisional histories remain separate.
 - M7H complete: exported JSON archive import as a new copy, strict bounded parsing,
   source/evidence checks, safe retries and explicit course-link removal fallback.
+- M7I complete: local original-audio reattachment, exact byte/hash verification,
+  restored excerpt seeking and stale-selection cleanup; audio remains separately stored.
 - Current-topic detection, abstractive/rolling summaries and live catch-up
   across provisional windows remain pending.
 

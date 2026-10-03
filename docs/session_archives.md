@@ -23,8 +23,8 @@ further results creates a new archive. Rename changes only the archive title.
 
 Audio bytes, provisional caption history and provisional translation history are
 not included. Download them separately before refresh. Restored archives explicitly
-show that audio is unavailable; playback and retranscription cannot use another
-recording by accident. Source audio filename/size/SHA256, model metadata, captured
+show that audio is unavailable until the original file is explicitly reattached;
+retranscription stays disabled for restored archives. Source audio filename/size/SHA256, model metadata, captured
 course version, original timestamps, and timestamp-recovery audit output remain in
 the saved transcript. ASR errors, translation errors and incomplete excerpt coverage
 remain possible; archive validation does not certify meaning or recording accuracy.
@@ -153,3 +153,24 @@ The browser checks returned content against the selected file before opening the
 new copy (allowing schema defaults and the explicitly chosen link removal). Neither
 shape validation nor source consistency establishes file authorship, authentic ASR
 output or factual accuracy; imported archives remain user-supplied material.
+
+
+## Verified audio reattachment — M7I
+
+After restoring an archive, **重新关联原音频** accepts the separately downloaded
+original file. The browser checks its exact byte length (maximum 16 MiB) and
+SHA-256 against the saved transcript before replacing the playback source.
+Renaming is allowed; editing or transcoding changes the bytes and is rejected.
+The hash identifies the bytes described by the archive, not the authenticity of
+an imported archive or the accuracy of its transcript.
+
+Matching audio enables playback and existing excerpt seek controls. It remains
+local to the page: no upload, archive mutation, automatic transcription, or durable
+audio storage occurs. Reloading requires selecting the file again. Browser codec
+support is still required; a matching but undecodable file produces an explicit
+playback error and remains downloadable.
+
+A failed selection leaves the previously verified playback source intact. New
+selections, clearing the workspace and page exit invalidate pending verification;
+stale results cannot reattach audio. Replaced/cleared object URLs are revoked.
+Clearing the workspace discards both restored text and the temporary attachment.
