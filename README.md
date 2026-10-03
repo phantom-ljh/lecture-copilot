@@ -117,7 +117,9 @@ M4I adds explicit serial recognition of closed classroom captures, immutable sou
 per-chunk raw results, restart/refresh recovery, missing-only continuation and bounded
 reading with classroom sample-offset timestamps and original-audio seek. See
 [the classroom transcription contract](docs/classroom_transcription.md).
-Boundary re-decoding/semantic stitching, long-class translation/notes,
+M4K adds source-bound per-chunk English-to-Chinese translation, explicit resume and
+bilingual JSON/TXT exports. See [the classroom translation contract](docs/classroom_translation.md).
+Boundary re-decoding/semantic stitching, long-class notes,
 real-device endurance, low-latency streaming, guarded correction and rolling summaries
 remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.

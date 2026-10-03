@@ -77,8 +77,9 @@ original evidence remains downloadable.
 
 Each chunk can export its raw JSON evidence and offset metadata. Whole-class export
 is also available as JSON or UTF-8 TXT, for closed or interrupted recordings, without
-calling a model. Cross-chunk re-decoding, stitched playback, long-class translation,
-notes and semantic merging remain pending.
+calling a model. Cross-chunk re-decoding, stitched playback, notes and semantic merging remain pending. Source-bound classroom
+English-to-Chinese translation and bilingual exports are described in
+[classroom translation](classroom_translation.md).
 
 ## Whole-class export
 

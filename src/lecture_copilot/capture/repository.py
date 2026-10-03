@@ -27,6 +27,7 @@ from lecture_copilot.capture.transcripts import (
     TranscriptStatus,
     validate_result,
 )
+from lecture_copilot.capture.translation_store import TranslationStore
 from lecture_copilot.sessions.repository import (
     SessionConflict,
     SessionCorrupt,
@@ -51,7 +52,7 @@ def wav_samples(data: bytes) -> int:
     return (len(data) - 44) // 2
 
 
-class SQLiteCaptureRepository:
+class SQLiteCaptureRepository(TranslationStore):
     def __init__(self, path: Path):
         self.path = path
 
@@ -75,6 +76,12 @@ class SQLiteCaptureRepository:
             PRIMARY KEY(capture_id,sequence,language),
             FOREIGN KEY(capture_id,sequence) REFERENCES capture_chunks(capture_id,sequence)
                 ON DELETE CASCADE)""")
+        connection.execute("""CREATE TABLE IF NOT EXISTS capture_translations (
+            capture_id TEXT NOT NULL, sequence INTEGER NOT NULL, language TEXT NOT NULL,
+            created_at TEXT NOT NULL, source_sha256 TEXT NOT NULL, result_sha256 TEXT NOT NULL,
+            data BLOB NOT NULL, PRIMARY KEY(capture_id,sequence,language),
+            FOREIGN KEY(capture_id,sequence,language)
+                REFERENCES capture_transcripts(capture_id,sequence,language) ON DELETE CASCADE)""")
         return connection
 
     @staticmethod

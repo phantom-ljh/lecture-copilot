@@ -2,9 +2,11 @@
 import threading
 
 from lecture_copilot.api.transcription import get_transcription_service
+from lecture_copilot.api.translation import get_translation_service
 from lecture_copilot.asr.audio import inspect_audio
 from lecture_copilot.asr.models import TranscriptionResult, TranscriptSegment
 from lecture_copilot.main import app
+from lecture_copilot.translation.models import TranslationResult, text_hash
 
 calls = []
 lock = threading.Lock()
@@ -36,3 +38,27 @@ app.dependency_overrides[get_transcription_service] = lambda: service
 def test_calls():
     with lock:
         return list(calls)
+
+
+translation_calls = []
+
+
+class SyntheticTranslator:
+    def translate(self, text):
+        with lock:
+            translation_calls.append(text)
+        parts = [text[i:i + 400] for i in range(0, len(text), 400)]
+        return TranslationResult(source_text=text, source_sha256=text_hash(text),
+            translated_text='\n'.join('测试中文译文 7' for _ in parts),
+            chunks=[{'source_text': part, 'translated_text': '测试中文译文 7'} for part in parts],
+            engine_version='synthetic-browser-fixture', model_sha256='a' * 64,
+            tokenizer_sha256='b' * 64, inference_seconds=0)
+
+
+app.dependency_overrides[get_translation_service] = lambda: SyntheticTranslator()
+
+
+@app.get('/test-translation-calls')
+def test_translation_calls():
+    with lock:
+        return list(translation_calls)
