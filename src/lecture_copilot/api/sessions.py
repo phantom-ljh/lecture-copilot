@@ -1,15 +1,16 @@
 import sqlite3
 from collections.abc import Callable
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
 from lecture_copilot.api.courses import Repository as CourseRepository
 from lecture_copilot.api.courses import current_course
 from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.config import settings
 from lecture_copilot.notes.course_links import link_course
+from lecture_copilot.sessions.importing import MAX_IMPORT_BYTES, ImportTooLarge, parse_import
 from lecture_copilot.sessions.models import RenameSession, SavedSession, SaveSession, SessionPage
 from lecture_copilot.sessions.repository import (
     SessionConflict,
@@ -48,16 +49,40 @@ def storage(operation: Callable):
         raise HTTPException(422, "session failed source validation") from exc
 
 
+def verify_course_references(bundle, courses):
+    if bundle.notes and bundle.notes.course_links:
+        binding = bundle.source_transcript.course
+        course = current_course(binding.course_id, binding.course_version, courses)
+        if bundle.notes.course_links != link_course(bundle.notes, course):
+            raise ValueError("course evidence mismatch")
+
+
 @router.post("", response_model=SavedSession)
 def save_session(request: SaveSession, repository: Repository, courses: CourseRepository):
-    def verify(bundle):
-        if bundle.notes and bundle.notes.course_links:
-            binding = bundle.source_transcript.course
-            course = current_course(binding.course_id, binding.course_version, courses)
-            if bundle.notes.course_links != link_course(bundle.notes, course):
-                raise ValueError("course evidence mismatch")
+    return storage(
+        lambda: repository.save(request, lambda bundle: verify_course_references(bundle, courses))
+    )
 
-    return storage(lambda: repository.save(request, verify))
+
+@router.post("/import", response_model=SavedSession)
+def import_session(
+    repository: Repository,
+    courses: CourseRepository,
+    file: Annotated[UploadFile, File()],
+    session_id: Annotated[UUID, Form()],
+    omit_course_links: Annotated[Literal["true", "false"], Form()] = "false",
+):
+    def operation():
+        try:
+            data = file.file.read(MAX_IMPORT_BYTES + 1)
+            request = parse_import(data, session_id, omit_course_links == "true")
+        except ImportTooLarge as exc:
+            raise HTTPException(413, "archive file exceeds 12 MiB") from exc
+        finally:
+            file.file.close()
+        return repository.save(request, lambda bundle: verify_course_references(bundle, courses))
+
+    return storage(operation)
 
 
 @router.get("", response_model=SessionPage)

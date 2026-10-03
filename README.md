@@ -98,6 +98,8 @@ M7G adds explicit local classroom archives: save completed transcripts with opti
 translation/excerpts, search/reopen after refresh, restore into the workspace, export,
 rename and delete with version checks. Audio remains a separate download.
 See [archive behavior and storage limits](docs/session_archives.md).
+M7H adds bounded JSON archive import as a new copy, with strict field/source checks,
+safe retries and explicit removal of unavailable historical course references.
 Low-latency streaming, guarded correction and rolling summaries remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.

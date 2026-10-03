@@ -110,3 +110,46 @@ without inference, rename/delete conflicts, protecting current audio, safe HTML 
 mobile wrapping, lost-save retries, cancelled late reads, timer ownership, and
 rejection of tampered loaded text/segments/excerpts. Existing recording, translation
 and excerpt browser flows remain in CI.
+
+## Import exported archives — M7H
+
+Expand **导入已导出的课堂存档 JSON**, select a file, inspect its title/version/date,
+and click **导入为新存档**. File selection performs a local preliminary check; upload
+and persistent storage happen only after clicking import. The accepted format is
+the complete `SavedSession` JSON from **导出完整存档 JSON**, including its `bundle`.
+Standalone transcript, excerpt and bilingual-history exports are different formats.
+
+An import creates a new UUID, version 1 and current creation/update timestamps. The
+source archive's identity, rename history/version and archive timestamps are shown
+from the selected file but are not transplanted onto the new record. Keep the original
+file if that metadata matters. Its title and original transcript/translation/excerpt
+content are retained. Existing local records are never overwritten, so an explicitly
+imported backup can restore content whose original archive was deleted.
+
+The same import attempt retains its new UUID across network failure or timeout.
+Retry returns the already committed copy. Choosing a file again or changing the
+course-link removal option starts a new copy/attempt; imports across reloads are not
+globally deduplicated. A delayed retry of a deleted imported copy still returns 409.
+
+`POST /sessions/import` accepts multipart fields `file`, `session_id` (the new UUID),
+and optional `omit_course_links` (`"true"` or `"false"`, default false). File reads and
+JSON decoding are capped at 12 MiB, accommodating indented exports within existing
+bundle/domain budgets. Multipart upload parsing/spooling occurs before that file
+read; this is not a transport-body limit. Files must be valid UTF-8 (optional BOM),
+with no duplicate JSON members, nonfinite constants, unknown fields at any model
+level, or unsupported schema versions. Invalid, overdeep or mismatched content
+returns a sanitized 422; overlarge files return 413. Temporary uploads are closed.
+Archive timestamps must carry an offset and be chronologically ordered.
+
+Imports repeat the usual source, translation, excerpt, quota and course-evidence
+checks. If a referenced course is missing or has changed, the user can explicitly
+select **导入时移除课件关联，保留原文、译文和摘录**. Only `notes.course_links` is then
+removed; the original transcript's course binding and all original speech remain.
+There is no silent fallback or automatic relinking to a newer course. Malformed
+archive structures and unknown fields are rejected even with removal selected.
+Previously committed identical import retries remain valid after later course edits.
+
+The browser checks returned content against the selected file before opening the
+new copy (allowing schema defaults and the explicitly chosen link removal). Neither
+shape validation nor source consistency establishes file authorship, authentic ASR
+output or factual accuracy; imported archives remain user-supplied material.
