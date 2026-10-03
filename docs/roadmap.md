@@ -55,8 +55,11 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   failure classes and the exact earlier short browser failure remain under investigation.
 - M4G complete: optional original-audio attachments for completed classroom archives,
   source/hash validation, transactional quotas/deletion and verified replay after refresh.
-- Low-latency streaming, continuous full-lecture capture/recovery/stitching
-  and representative measured latency/accuracy remain pending.
+- M4H complete: independent classroom PCM capture, 30-second durable WAV segments,
+  two-hour sample ceiling, bounded worklet/upload buffering, flush/stop receipts,
+  interrupted-prefix recovery and verified per-segment replay/download after refresh.
+- Full-lecture ASR queues/transcript stitching, stitched playback, real-device endurance,
+  low-latency streaming and representative measured latency/accuracy remain pending.
 
 ## M5 — Indian-English ASR evaluation
 Evaluate multiple engines on public Indian-English data and real consenting samples; compare WER, terminology accuracy, latency and robustness.

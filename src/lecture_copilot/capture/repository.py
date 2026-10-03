@@ -1,0 +1,227 @@
+"""Serialized append/close/delete, byte-identical retries and bounded PCM WAV storage."""
+
+import hashlib
+import sqlite3
+import struct
+from datetime import UTC, datetime
+from pathlib import Path
+from uuid import UUID
+
+from lecture_copilot.capture.models import (
+    MAX_CHUNK_BYTES,
+    MAX_SAMPLES,
+    RATE,
+    CaptureChunk,
+    CaptureDetail,
+    CaptureSummary,
+    CloseCapture,
+    CreateCapture,
+)
+from lecture_copilot.sessions.repository import (
+    SessionConflict,
+    SessionCorrupt,
+    SessionNotFound,
+    SessionQuota,
+)
+
+MAX_CAPTURE_BYTES = 512 * 1024 * 1024
+MAX_CAPTURES = 1000
+
+
+def wav_samples(data: bytes) -> int:
+    """Accept only the canonical PCM header our worklet emits; no opaque codec fragments."""
+    if not 44 < len(data) <= MAX_CHUNK_BYTES or len(data) % 2:
+        raise ValueError("WAV size")
+    expected = struct.pack(
+        "<4sI4s4sIHHIIHH4sI", b"RIFF", len(data) - 8, b"WAVE", b"fmt ", 16,
+        1, 1, RATE, RATE * 2, 2, 16, b"data", len(data) - 44,
+    )
+    if data[:44] != expected:
+        raise ValueError("WAV format")
+    return (len(data) - 44) // 2
+
+
+class SQLiteCaptureRepository:
+    def __init__(self, path: Path):
+        self.path = path
+
+    def _connect(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        connection = sqlite3.connect(self.path, timeout=10)
+        self.path.chmod(0o600)
+        connection.execute("PRAGMA secure_delete=ON")
+        connection.execute("PRAGMA foreign_keys=ON")
+        connection.execute("""CREATE TABLE IF NOT EXISTS captures (
+            id TEXT PRIMARY KEY, title TEXT NOT NULL, state TEXT NOT NULL,
+            created_at TEXT NOT NULL, ended_at TEXT)""")
+        connection.execute("""CREATE TABLE IF NOT EXISTS capture_chunks (
+            capture_id TEXT NOT NULL REFERENCES captures(id) ON DELETE CASCADE,
+            sequence INTEGER NOT NULL, start_sample INTEGER NOT NULL, sample_count INTEGER NOT NULL,
+            sha256 TEXT NOT NULL, data BLOB NOT NULL, PRIMARY KEY(capture_id, sequence))""")
+        connection.execute("CREATE TABLE IF NOT EXISTS capture_tombstones (id TEXT PRIMARY KEY)")
+        return connection
+
+    @staticmethod
+    def _detail(connection, capture_id):
+        row = connection.execute(
+            "SELECT title,state,created_at,ended_at FROM captures WHERE id=?", (str(capture_id),)
+        ).fetchone()
+        if row is None:
+            raise SessionNotFound
+        rows = connection.execute(
+            "SELECT sequence,start_sample,sample_count,length(data),sha256 FROM capture_chunks "
+            "WHERE capture_id=? ORDER BY sequence LIMIT 241", (str(capture_id),)
+        ).fetchall()
+        try:
+            chunks = []
+            total = 0
+            for sequence, start, count, size, sha in rows:
+                if sequence != len(chunks) or start != total or size != 44 + count * 2:
+                    raise ValueError("chunk timeline")
+                chunks.append(CaptureChunk(sequence=sequence, start_sample=start,
+                                           sample_count=count, size_bytes=size, sha256=sha))
+                total += count
+            if (row[1] == "open") != (row[3] is None):
+                raise ValueError("state/timestamp")
+            return CaptureDetail(capture_id=capture_id, title=row[0], state=row[1],
+                                 created_at=row[2], ended_at=row[3], chunk_count=len(chunks),
+                                 total_samples=total, chunks=chunks)
+        except (TypeError, ValueError) as exc:
+            raise SessionCorrupt from exc
+
+    def create(self, request: CreateCapture):
+        connection = self._connect()
+        try:
+            with connection:
+                connection.execute("BEGIN IMMEDIATE")
+                identifier = str(request.capture_id)
+                if connection.execute("SELECT 1 FROM captures WHERE id=?", (identifier,)).fetchone():
+                    saved = self._detail(connection, request.capture_id)
+                    if saved.title != request.title:
+                        raise SessionConflict
+                    return saved
+                if connection.execute(
+                    "SELECT 1 FROM capture_tombstones WHERE id=?", (identifier,)
+                ).fetchone():
+                    raise SessionConflict
+                if connection.execute("SELECT count(*) FROM captures").fetchone()[0] >= MAX_CAPTURES:
+                    raise SessionQuota
+                connection.execute("INSERT INTO captures VALUES (?,?,'open',?,NULL)",
+                                   (identifier, request.title, datetime.now(UTC).isoformat()))
+                return self._detail(connection, request.capture_id)
+        finally:
+            connection.close()
+
+    def load(self, capture_id: UUID):
+        connection = self._connect()
+        try:
+            with connection:
+                connection.execute("BEGIN")
+                return self._detail(connection, capture_id)
+        finally:
+            connection.close()
+
+    def list(self, offset=0, limit=20):
+        connection = self._connect()
+        try:
+            with connection:
+                connection.execute("BEGIN")
+                ids = connection.execute(
+                    "SELECT id FROM captures ORDER BY created_at DESC,id LIMIT ? OFFSET ?",
+                    (limit, offset),
+                ).fetchall()
+                return [CaptureSummary(**self._detail(connection, UUID(row[0])).model_dump())
+                        for row in ids]
+        finally:
+            connection.close()
+
+    def append(self, capture_id: UUID, sequence: int, data: bytes):
+        count = wav_samples(data)
+        if not 0 <= sequence < 240:
+            raise ValueError("sequence")
+        sha = hashlib.sha256(data).hexdigest()
+        connection = self._connect()
+        try:
+            with connection:
+                connection.execute("BEGIN IMMEDIATE")
+                saved = self._detail(connection, capture_id)
+                previous = connection.execute(
+                    "SELECT data FROM capture_chunks WHERE capture_id=? AND sequence=?",
+                    (str(capture_id), sequence),
+                ).fetchone()
+                if previous:
+                    try:
+                        if hashlib.sha256(previous[0]).hexdigest() != saved.chunks[sequence].sha256:
+                            raise ValueError("checksum")
+                    except (TypeError, ValueError) as exc:
+                        raise SessionCorrupt from exc
+                    if previous[0] != data:
+                        raise SessionConflict
+                    return saved  # Lost acknowledgement retries remain safe even after close.
+                if saved.state != "open" or sequence != saved.chunk_count:
+                    raise SessionConflict
+                if saved.total_samples + count > MAX_SAMPLES:
+                    raise SessionQuota
+                used = connection.execute(
+                    "SELECT coalesce(sum(length(data)),0) FROM capture_chunks"
+                ).fetchone()[0]
+                if used + len(data) > MAX_CAPTURE_BYTES:
+                    raise SessionQuota
+                connection.execute("INSERT INTO capture_chunks VALUES (?,?,?,?,?,?)",
+                                   (str(capture_id), sequence, saved.total_samples, count, sha, data))
+                return self._detail(connection, capture_id)
+        finally:
+            connection.close()
+
+    def close(self, capture_id: UUID, request: CloseCapture):
+        connection = self._connect()
+        try:
+            with connection:
+                connection.execute("BEGIN IMMEDIATE")
+                saved = self._detail(connection, capture_id)
+                if saved.chunk_count != request.expected_chunks:
+                    raise SessionConflict
+                if saved.state != "open":
+                    if saved.state != request.state:
+                        raise SessionConflict
+                    return saved
+                connection.execute("UPDATE captures SET state=?,ended_at=? WHERE id=?",
+                                   (request.state, datetime.now(UTC).isoformat(), str(capture_id)))
+                return self._detail(connection, capture_id)
+        finally:
+            connection.close()
+
+    def audio(self, capture_id: UUID, sequence: int):
+        connection = self._connect()
+        try:
+            with connection:
+                connection.execute("BEGIN")
+                detail = self._detail(connection, capture_id)
+                if not 0 <= sequence < detail.chunk_count:
+                    raise SessionNotFound
+                data = connection.execute(
+                    "SELECT data FROM capture_chunks WHERE capture_id=? AND sequence=?",
+                    (str(capture_id), sequence),
+                ).fetchone()[0]
+                try:
+                    if (hashlib.sha256(data).hexdigest() != detail.chunks[sequence].sha256
+                            or wav_samples(data) != detail.chunks[sequence].sample_count):
+                        raise ValueError("checksum")
+                except (TypeError, ValueError) as exc:
+                    raise SessionCorrupt from exc
+                return data
+        finally:
+            connection.close()
+
+    def delete(self, capture_id: UUID, expected_chunks: int):
+        connection = self._connect()
+        try:
+            with connection:
+                connection.execute("BEGIN IMMEDIATE")
+                saved = self._detail(connection, capture_id)
+                if saved.chunk_count != expected_chunks:
+                    raise SessionConflict
+                connection.execute("DELETE FROM captures WHERE id=?", (str(capture_id),))
+                connection.execute("INSERT INTO capture_tombstones VALUES (?)", (str(capture_id),))
+        finally:
+            connection.close()

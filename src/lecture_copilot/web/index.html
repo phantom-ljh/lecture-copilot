@@ -19,6 +19,8 @@
   <script src="/assets/recorder.js" defer></script>
   <script src="/assets/session-audio-client.js" defer></script>
   <script src="/assets/sessions.js" defer></script>
+  <script src="/assets/classroom-capture.js" defer></script>
+  <script src="/assets/classroom.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳转到课程工作台</a>
@@ -33,6 +35,20 @@
     <header class="topbar"><span>课程准备 / Course preparation</span><span class="version">基础提取版</span></header>
     <section class="intro"><p class="eyebrow">先了解课程，再走进课堂</p><h1>把课件变成你的课程地图。</h1><p>上传讲义、幻灯片或笔记，整理章节、术语和缩写。每条结果都能追溯到原文。</p></section>
     <section class="panel saved-library" aria-label="已保存课程"><label for="saved-courses">已保存课程（最近 100 门）</label><select id="saved-courses"><option value="">选择课程…</option></select><button type="button" class="secondary" id="load-button" disabled>打开课程</button><button type="button" class="text-button" id="refresh-courses">刷新列表</button></section>
+    <section class="panel audio-panel classroom-panel" aria-labelledby="classroom-heading">
+      <p class="eyebrow">整堂课录制 · 分段保存版</p><h2 id="classroom-heading">边录边保存，保留已采集的声音。</h2>
+      <p>点击开始后自动上传至本地服务，每 30 秒保存一个独立 WAV 音频段，最多两小时采样音频。刷新后可恢复已保存片段；未保存尾部无法恢复。此入口暂不生成字幕、翻译或整堂课转录。</p>
+      <label for="classroom-title">录制名称<input id="classroom-title" maxlength="120" placeholder="例如：第 3 次课"></label>
+      <div class="form-actions"><button id="classroom-start" class="primary" type="button" disabled>开始整堂课录制（自动保存）</button><button id="classroom-stop" class="secondary" type="button" disabled>停止并保存</button><button id="classroom-retry" class="secondary" type="button" hidden>重试保存待确认片段</button><button id="classroom-discard" class="text-button" type="button" hidden>结束本页等待</button></div>
+      <div id="classroom-pending" class="form-actions" aria-label="待确认音频下载"></div>
+      <p id="classroom-status" role="status" aria-live="polite">待开始。请保持页面打开；系统休眠或麦克风中断会停止采集。</p>
+      <label for="classroom-saved">已保存课堂录制<select id="classroom-saved"></select></label>
+      <div class="form-actions"><button id="classroom-open" class="secondary" type="button" disabled>打开录制</button><button id="classroom-refresh" class="text-button" type="button" disabled>刷新录制列表</button><button id="classroom-prev" class="secondary" type="button" disabled>上一页录制</button><button id="classroom-next" class="secondary" type="button" disabled>下一页录制</button></div>
+      <p id="classroom-library-status" role="status" aria-live="polite"></p>
+      <section id="classroom-detail" hidden><h3>已保存音频段</h3><p id="classroom-summary"></p><p id="classroom-recovery-note" class="results-footnote"></p><div id="classroom-chunks" class="form-actions"></div>
+      <div id="classroom-audio-output" hidden><audio id="classroom-player" controls preload="metadata" aria-label="课堂音频段回放"></audio><a id="classroom-audio-download" class="secondary">下载此段 WAV</a></div>
+      <div class="form-actions"><button id="classroom-close" type="button" class="secondary" disabled>将未结束录制标记为中断</button><button id="classroom-manifest" type="button" class="secondary" disabled>下载分段清单</button><button id="classroom-delete" type="button" class="text-button" disabled>删除整堂录制及音频</button></div><p class="results-footnote">清单仅包含片段顺序、采样位置和校验值；备份需逐段下载音频。时间位置按采样数计算，不代表课堂墙钟时间。此录制暂不关联课程资料。</p></section>
+    </section>
     <section class="panel audio-panel" aria-labelledby="audio-title">
       <div class="results-heading"><div><p class="eyebrow">课堂音频 · 录音测试版</p><h2 id="audio-title">录下声音，准备转录。</h2><p>音频保留在当前页面，可回放和下载。刷新后清空。默认点击生成文字后才上传。开启周期字幕后，录音期间会自动上传到本地服务，停止后自动生成完整转录。</p></div><span id="audio-clock" class="audio-clock" aria-label="录音时长">00:00</span></div>
       <p id="audio-course">未关联课程；也可以独立录音。</p>

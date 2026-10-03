@@ -29,6 +29,8 @@ def test_workspace_assets_security_and_current_config(monkeypatch) -> None:
         assert client.get("/assets/live-captions.js").status_code == 200
         assert client.get("/assets/pcm-window.js").status_code == 200
         assert client.get("/assets/pcm-capture.js").status_code == 200
+        for asset in ("classroom.js", "classroom-capture.js", "classroom-worklet.js"):
+            assert client.get(f"/assets/{asset}").status_code == 200
         assert "media-src 'self' blob:" in response.headers["content-security-policy"]
         assert "microphone=(self)" in response.headers["permissions-policy"]
         config = client.get("/ui/config").json()
@@ -39,6 +41,7 @@ def test_workspace_assets_security_and_current_config(monkeypatch) -> None:
         assert set(config) == {
             "notes_url",
             "sessions_url",
+            "captures_url",
             "translate_url",
             "translation_available",
             "translation_timeout_seconds",

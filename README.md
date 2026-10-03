@@ -109,7 +109,11 @@ M7K adds playback-position highlighting and optional page following, with explic
 gap/overlap behavior that preserves original ASR timestamps.
 M4G adds explicitly saved, byte-verified original-audio attachments for completed
 archives, automatic verified playback after refresh and transactional quota/deletion.
-Continuous full-lecture capture/recovery, low-latency streaming, guarded correction
-and rolling summaries remain pending.
+M4H adds a separate opt-in classroom recorder with independent 30-second PCM WAV
+segments, a two-hour sample ceiling, sequential durable uploads, bounded backpressure,
+partial-tail preservation and verified segment playback/recovery after refresh.
+See [classroom capture behavior and limits](docs/classroom_capture.md).
+Full-lecture transcription/stitching, real-device endurance validation, low-latency
+streaming, guarded correction and rolling summaries remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.

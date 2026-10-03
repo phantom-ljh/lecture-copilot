@@ -44,3 +44,13 @@ select:focus-visible,textarea:focus-visible{outline:3px solid #bd8540;outline-of
 
 .transcript-segment.is-current { background: var(--accent-soft); border-left: 3px solid var(--accent); padding-left: 12px; }
 #transcript-playback-status { margin-block: 12px; font-size: 12px; overflow-wrap: anywhere; }
+
+.classroom-panel { min-width: 0; }
+.classroom-panel > label { display: block; font-size: 12px; font-weight: 600; margin-top: 16px; }
+.classroom-panel select { display: block; width: 100%; max-width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: white; font: inherit; }
+.classroom-panel p { overflow-wrap: anywhere; }
+.classroom-panel .form-actions > button, .classroom-panel .form-actions > a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.classroom-panel a.secondary { display: inline-block; text-decoration: none; }
+#classroom-detail { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+#classroom-detail p { margin-top: 10px; }
+#classroom-player { display: block; width: 100%; margin-block: 15px; }

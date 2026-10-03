@@ -4,6 +4,7 @@ import anyio
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from lecture_copilot.api.capture import router as capture_router
 from lecture_copilot.api.context import router as context_router
 from lecture_copilot.api.courses import router as courses_router
 from lecture_copilot.api.health import router as health_router
@@ -49,5 +50,6 @@ app.include_router(transcription_router, prefix=settings.api_prefix)
 app.include_router(translation_router, prefix=settings.api_prefix)
 app.include_router(notes_router, prefix=settings.api_prefix)
 app.include_router(sessions_router, prefix=settings.api_prefix)
+app.include_router(capture_router, prefix=settings.api_prefix)
 app.include_router(ui_router)
 app.mount("/assets", StaticFiles(directory=WEB_DIRECTORY), name="assets")
