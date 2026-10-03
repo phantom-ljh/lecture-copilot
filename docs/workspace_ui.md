@@ -110,3 +110,29 @@ The panel verifies every quote before display. It does not paraphrase or infer
 course knowledge, and selected excerpts can still contain ASR mistakes or omit
 important statements. Range/source changes and cancellation discard stale results.
 See [the source-preserving excerpt contract](notes_contract.md).
+
+
+## Complete-transcript navigation — M7J
+
+**查找原文 · 定位回听** searches the completed transcript's individual original
+segments locally. Search trims surrounding query whitespace, uses JavaScript
+lowercase matching, and treats the remaining input as one literal substring.
+It does not use regex, semantic matching, Unicode normalization, or cross-segment
+matching. The query field is limited to 200 characters. Empty search shows all
+segments, including their original order and 1-based source indices.
+
+The list renders at most 50 segment rows per page. A lowercase search index is
+built once per completed-transcript snapshot; paging renders only the requested
+slice. Filtering resets to page one. No original text, timestamps, translation,
+excerpts, saved archive, or complete JSON export is changed by navigation. The
+full raw-text block remains available above the filtered list. These bounds reduce
+segment DOM creation; they are not a measured latency benchmark.
+
+Timestamp buttons support keyboard activation and seek the current audio before
+requesting playback. Browser playback denial leaves a manual-player instruction;
+missing/unready audio and seek failures have explicit messages. Restored archives
+require verified original-audio reattachment first. Time targets are clamped to the
+browser's reported duration; original timestamps and ASR uncertainty remain intact.
+New transcripts and workspace clear reset search, paging, and playback messages.
+Late playback failures cannot overwrite state after a new seek, transcript change,
+or audio replacement. No network request or model inference is needed for search.
