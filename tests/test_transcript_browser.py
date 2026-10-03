@@ -168,3 +168,126 @@ def test_playback_rejection_and_seek_exception_are_actionable(page):
     })""")
     page.locator(".transcript-segment button").first.click()
     playwright.expect(page.locator("#transcript-seek-status")).to_contain_text("暂时无法定位")
+
+
+def move_playhead(page, seconds):
+    page.evaluate(
+        "seconds => { const audio = document.getElementById('audio-player'); audio.pause(); audio.currentTime = seconds; }",
+        seconds,
+    )
+    page.wait_for_function(
+        "seconds => Math.abs(document.getElementById('audio-player').currentTime - seconds) < 0.02",
+        arg=seconds,
+    )
+
+
+def test_playback_highlights_original_segment_without_changing_archive(page):
+    content, saved = restore_playable_archive(page)
+    playwright.expect(page.locator("#transcript-follow")).to_be_disabled()
+    attach_audio(page, content)
+    playwright.expect(page.locator("#transcript-follow")).to_be_enabled()
+    playwright.expect(page.locator("#transcript-follow")).not_to_be_checked()
+    move_playhead(page, 7)
+    playwright.expect(page.locator(".is-current button")).to_contain_text("片段 2")
+    playwright.expect(page.locator(".is-current button")).to_have_attribute("aria-current", "time")
+    assert export(page) == saved
+    move_playhead(page, 18)
+    playwright.expect(page.locator(".is-current")).to_have_count(0)
+    playwright.expect(page.locator("#transcript-playback-status")).to_contain_text(
+        "不代表录音没有声音"
+    )
+    move_playhead(page, 1)
+    playwright.expect(page.locator(".is-current button")).to_contain_text("片段 1")
+
+
+def test_follow_is_opt_in_and_manual_paging_disables_it(page):
+    source = [
+        {"start_seconds": i * 0.2, "end_seconds": (i + 1) * 0.2, "text": f" Segment {i + 1}."}
+        for i in range(120)
+    ]
+    content, _ = restore_playable_archive(page, transcript_segments=source)
+    attach_audio(page, content)
+    playwright.expect(page.locator("#transcript-follow")).to_be_enabled()
+    move_playhead(page, 20.1)
+    playwright.expect(page.locator("#transcript-playback-status")).to_contain_text("不在当前页")
+    playwright.expect(page.locator("#transcript-search-info")).to_contain_text("第 1 / 3 页")
+    page.locator("#transcript-follow").check()
+    playwright.expect(page.locator("#transcript-search-info")).to_contain_text("第 3 / 3 页")
+    playwright.expect(page.locator(".is-current button")).to_contain_text("片段 101")
+    assert page.locator(".transcript-segment").count() == 20
+    page.locator("#transcript-prev").click()
+    playwright.expect(page.locator("#transcript-follow")).not_to_be_checked()
+    move_playhead(page, 1)
+    playwright.expect(page.locator("#transcript-search-info")).to_contain_text("第 2 / 3 页")
+    page.locator("#transcript-follow").check()
+    playwright.expect(page.locator("#transcript-search-info")).to_contain_text("第 1 / 3 页")
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_follow_respects_search_and_reports_excluded_segment(page):
+    content, _ = restore_playable_archive(page)
+    attach_audio(page, content)
+    playwright.expect(page.locator("#transcript-follow")).to_be_enabled()
+    move_playhead(page, 7)
+    page.locator("#transcript-follow").check()
+    page.locator("#transcript-search").fill("depreciation")
+    playwright.expect(page.locator(".is-current")).to_have_count(0)
+    playwright.expect(page.locator("#transcript-playback-status")).to_contain_text(
+        "未包含在搜索结果"
+    )
+    assert page.locator("#transcript-search").input_value() == "depreciation"
+    playwright.expect(page.locator("#transcript-follow")).to_be_checked()
+    page.locator("#transcript-search-clear").click()
+    playwright.expect(page.locator(".is-current button")).to_contain_text("片段 2")
+
+
+def test_overlapping_timestamps_resume_covering_segment_after_shorter_one_ends(page):
+    source = [
+        {"start_seconds": 0, "end_seconds": 12, "text": " Long overlapping source."},
+        {"start_seconds": 2, "end_seconds": 4, "text": " Earlier tie."},
+        {"start_seconds": 2, "end_seconds": 6, "text": " Later tie."},
+        {"start_seconds": 6, "end_seconds": 6, "text": " Zero-length source."},
+    ]
+    content, _ = restore_playable_archive(page, transcript_segments=source)
+    attach_audio(page, content)
+    playwright.expect(page.locator("#transcript-follow")).to_be_enabled()
+    move_playhead(page, 3)
+    playwright.expect(page.locator(".is-current button")).to_contain_text("片段 3")
+    move_playhead(page, 6)
+    playwright.expect(page.locator(".is-current button")).to_contain_text("片段 1")
+    move_playhead(page, 12)
+    playwright.expect(page.locator(".is-current")).to_have_count(0)
+
+
+def test_follow_resets_on_audio_replacement_and_workspace_clear(page):
+    content, _ = restore_playable_archive(page)
+    attach_audio(page, content)
+    playwright.expect(page.locator("#transcript-follow")).to_be_enabled()
+    page.locator("#transcript-follow").check()
+    move_playhead(page, 7)
+    attach_audio(page, content)
+    playwright.expect(page.locator("#transcript-follow")).not_to_be_checked()
+    page.locator("#record-clear").click()
+    playwright.expect(page.locator("#transcript-follow")).to_be_disabled()
+    playwright.expect(page.locator(".is-current")).to_have_count(0)
+    restore_source(page, [" New source."])
+    playwright.expect(page.locator("#transcript-follow")).not_to_be_checked()
+    playwright.expect(page.locator("#transcript-follow")).to_be_disabled()
+
+
+def test_auto_page_change_preserves_keyboard_focus_by_turning_follow_off(page):
+    source = [
+        {"start_seconds": i * 0.2, "end_seconds": (i + 1) * 0.2, "text": f" Segment {i + 1}."}
+        for i in range(120)
+    ]
+    content, _ = restore_playable_archive(page, transcript_segments=source)
+    attach_audio(page, content)
+    playwright.expect(page.locator("#transcript-follow")).to_be_enabled()
+    page.locator("#transcript-follow").check()
+    button = page.locator(".transcript-segment button").first
+    button.focus()
+    move_playhead(page, 20.1)
+    playwright.expect(page.locator("#transcript-follow")).not_to_be_checked()
+    playwright.expect(page.locator("#transcript-search-info")).to_contain_text("第 1 / 3 页")
+    playwright.expect(button).to_be_focused()

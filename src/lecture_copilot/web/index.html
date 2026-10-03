@@ -14,6 +14,7 @@
   <script src="/assets/translation.js" defer></script>
   <script src="/assets/notes-client.js" defer></script>
   <script src="/assets/notes.js" defer></script>
+  <script src="/assets/transcript-timeline.js" defer></script>
   <script src="/assets/transcript-view.js" defer></script>
   <script src="/assets/recorder.js" defer></script>
   <script src="/assets/sessions.js" defer></script>
@@ -46,6 +47,7 @@
         <section id="transcript-output" aria-labelledby="transcript-title" hidden><h3 id="transcript-title">原始转录</h3><p id="transcript-info"></p><pre id="transcript-text"></pre><section class="transcript-browser" aria-labelledby="transcript-browser-title"><h4 id="transcript-browser-title">查找原文 · 定位回听</h4>
           <div class="transcription-controls"><label for="transcript-search">搜索原始片段<input id="transcript-search" type="search" maxlength="200" placeholder="输入术语或原文短语" aria-describedby="transcript-search-help" disabled></label><button id="transcript-search-clear" type="button" class="text-button" disabled>清除搜索</button></div>
           <p id="transcript-search-help" class="results-footnote">逐片段匹配完整输入，忽略大小写；不跨片段搜索，不进行语义推断。每页最多 50 个片段。筛选不影响完整原文、翻译、摘录或导出。</p>
+          <label class="candidate-option"><input id="transcript-follow" type="checkbox" disabled> 跟随回放自动翻页</label><p class="results-footnote">按 ASR 原始时间戳提示对应片段；时间戳可能不准确。重叠时显示起点较晚的片段，同起点取后一个。手动翻页会关闭跟随。</p><p id="transcript-playback-status" role="status"></p>
           <p id="transcript-search-info" role="status"></p><div id="transcript-segments"></div>
           <div class="form-actions"><button id="transcript-prev" type="button" class="secondary" disabled>上一页片段</button><button id="transcript-next" type="button" class="secondary" disabled>下一页片段</button></div>
           <p id="transcript-seek-status" role="status"></p></section><button id="transcript-download" type="button" class="secondary">下载转录 JSON</button><p class="results-footnote">这是 ASR 的原始输出，可能有误识别。课程术语未自动修正文字；这是完整录音的整段转录；暂定字幕历史单独保留。</p><section id="translation-panel" aria-labelledby="translation-title"><h3 id="translation-title">中文翻译</h3><div class="transcription-controls"><button id="translate-button" type="button" class="primary" disabled>翻译为中文</button><button id="translate-cancel" type="button" class="text-button" hidden>取消翻译等待</button></div><p id="translation-status" role="status">正在检查本地翻译服务…</p><div id="translation-output" hidden><pre id="translation-text"></pre><p id="translation-info"></p><p id="translation-quality" class="results-footnote"></p><button id="translation-download" type="button" class="secondary">下载原文与译文 JSON</button></div><p class="results-footnote">点击后才会提交完整英文转录进行本地翻译（最多 6000 字符）。译文可能有误，请对照原文；不会自动修正原始转录。取消等待不会立即终止服务器任务，任务受超时限制。</p></section><section id="notes-panel" aria-labelledby="notes-title">

@@ -136,3 +136,31 @@ browser's reported duration; original timestamps and ASR uncertainty remain inta
 New transcripts and workspace clear reset search, paging, and playback messages.
 Late playback failures cannot overwrite state after a new seek, transcript change,
 or audio replacement. No network request or model inference is needed for search.
+
+
+## Playback position and optional page following — M7K
+
+The transcript list highlights the original segment whose ASR interval contains
+the player's current time, with `aria-current="time"` on its timestamp button.
+The selection uses half-open intervals `[start, end)`; zero-duration segments remain
+searchable but have no active playback interval. If intervals overlap, the segment
+with the latest start wins, with the later original index breaking equal-start ties.
+When that segment ends, an earlier interval still covering the time resumes. Gaps
+are explicitly described as missing transcript coverage, not silence or absent speech.
+This is ASR timestamp correspondence, not verified word-level audio alignment.
+
+**跟随回放自动翻页** is off by default and requires ready, playable audio.
+When enabled, it moves only between the 50-row pages containing the current segment
+within the existing search results. Excluded segments are reported without changing
+the query. It does not scroll the document or move keyboard focus. Manual previous/
+next paging switches following off. A pending automatic page change also switches
+following off if a segment button has keyboard focus, preserving that focus.
+Audio replacement, loss of ready playback,
+workspace clear and transcript replacement also reset following.
+
+Interval lookup is built once per transcript snapshot from at most 5,000 segments.
+A boundary sweep produces disjoint covered spans, and each player update uses binary
+search plus cached filtered positions. Only page changes rebuild segment rows;
+ordinary time updates change the current row/message. Original text, timestamps and
+saved archive contents remain untouched. This is a bounded rendering approach,
+not a measured accuracy or latency claim.

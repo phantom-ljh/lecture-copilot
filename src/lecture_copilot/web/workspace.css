@@ -41,3 +41,6 @@ select:focus-visible,textarea:focus-visible{outline:3px solid #bd8540;outline-of
 .transcript-segment { padding: 12px 0; border-bottom: 1px solid var(--line); min-width: 0; }
 .transcript-segment button { max-width: 100%; text-align: left; white-space: normal; }
 .transcript-segment p { margin-top: 8px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.transcript-segment.is-current { background: var(--accent-soft); border-left: 3px solid var(--accent); padding-left: 12px; }
+#transcript-playback-status { margin-block: 12px; font-size: 12px; overflow-wrap: anywhere; }

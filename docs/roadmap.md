@@ -85,6 +85,8 @@ Fast provisional transcript plus accurate background re-decode and guarded corre
   restored excerpt seeking and stale-selection cleanup; audio remains separately stored.
 - M7J complete: local complete-transcript segment search, 50-row pagination,
   stable source indices and timestamp playback with stale-error isolation.
+- M7K complete: playback-position highlighting, opt-in filtered page following,
+  deterministic overlap/gap handling and indexed timestamp lookup.
 - Current-topic detection, abstractive/rolling summaries and live catch-up
   across provisional windows remain pending.
 

@@ -104,6 +104,8 @@ M7I adds local original-audio reattachment with exact size/SHA-256 verification,
 restoring playback and excerpt seeking without uploading or changing saved text.
 M7J adds local literal search over completed transcript segments, bounded pagination
 and timestamp playback without changing full-text exports or saved results.
+M7K adds playback-position highlighting and optional page following, with explicit
+gap/overlap behavior that preserves original ASR timestamps.
 Low-latency streaming, guarded correction and rolling summaries remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.
