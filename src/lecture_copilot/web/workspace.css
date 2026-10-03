@@ -59,3 +59,8 @@ select:focus-visible,textarea:focus-visible{outline:3px solid #bd8540;outline-of
 #classroom-transcription-panel p { margin-top: 10px; }
 #classroom-transcription-panel > label { display: block; margin-top: 12px; }
 #classroom-raw-text { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; background: var(--accent-soft); padding: 15px; border-radius: 8px; }
+
+#classroom-transcription-panel .transcription-controls > button { flex-shrink: 0; max-width: 100%; }
+@media (max-width: 650px) {
+  #classroom-transcription-panel .transcription-controls { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
