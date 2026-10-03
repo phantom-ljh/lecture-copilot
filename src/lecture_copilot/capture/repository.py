@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID
 
+from lecture_copilot.asr.models import TranscriptionResult
 from lecture_copilot.capture.models import (
     MAX_CHUNK_BYTES,
     MAX_SAMPLES,
@@ -16,6 +17,15 @@ from lecture_copilot.capture.models import (
     CaptureSummary,
     CloseCapture,
     CreateCapture,
+)
+from lecture_copilot.capture.transcripts import (
+    MAX_RESULT_BYTES,
+    MAX_TRANSCRIPT_STORAGE_BYTES,
+    ChunkTranscript,
+    Language,
+    TranscriptIndex,
+    TranscriptStatus,
+    validate_result,
 )
 from lecture_copilot.sessions.repository import (
     SessionConflict,
@@ -59,6 +69,12 @@ class SQLiteCaptureRepository:
             sequence INTEGER NOT NULL, start_sample INTEGER NOT NULL, sample_count INTEGER NOT NULL,
             sha256 TEXT NOT NULL, data BLOB NOT NULL, PRIMARY KEY(capture_id, sequence))""")
         connection.execute("CREATE TABLE IF NOT EXISTS capture_tombstones (id TEXT PRIMARY KEY)")
+        connection.execute("""CREATE TABLE IF NOT EXISTS capture_transcripts (
+            capture_id TEXT NOT NULL, sequence INTEGER NOT NULL, language TEXT NOT NULL,
+            created_at TEXT NOT NULL, data BLOB NOT NULL, result_sha256 TEXT NOT NULL,
+            PRIMARY KEY(capture_id,sequence,language),
+            FOREIGN KEY(capture_id,sequence) REFERENCES capture_chunks(capture_id,sequence)
+                ON DELETE CASCADE)""")
         return connection
 
     @staticmethod
@@ -223,5 +239,120 @@ class SQLiteCaptureRepository:
                     raise SessionConflict
                 connection.execute("DELETE FROM captures WHERE id=?", (str(capture_id),))
                 connection.execute("INSERT INTO capture_tombstones VALUES (?)", (str(capture_id),))
+        finally:
+            connection.close()
+
+
+    def _transcript(self, connection, capture_id, sequence, language, saved=None):
+        saved = saved or self._detail(connection, capture_id)
+        if not 0 <= sequence < saved.chunk_count:
+            raise SessionNotFound
+        row = connection.execute(
+            "SELECT created_at,CASE WHEN length(data) BETWEEN 1 AND ? THEN data ELSE NULL END,"
+            "result_sha256,length(data) FROM capture_transcripts "
+            "WHERE capture_id=? AND sequence=? AND language=?",
+            (MAX_RESULT_BYTES, str(capture_id), sequence, language),
+        ).fetchone()
+        if row is None:
+            return None
+        try:
+            if not 0 < row[3] <= MAX_RESULT_BYTES or hashlib.sha256(row[1]).hexdigest() != row[2]:
+                raise ValueError("ASR record checksum or size")
+            result = TranscriptionResult.model_validate_json(row[1])
+            chunk = saved.chunks[sequence]
+            validate_result(result, capture_id, chunk, language)
+            return ChunkTranscript(capture_id=capture_id, sequence=sequence,
+                                   requested_language=language, start_sample=chunk.start_sample,
+                                   sample_count=chunk.sample_count, created_at=row[0],
+                                   result_sha256=row[2], result=result)
+        except (ValueError, TypeError) as exc:
+            raise SessionCorrupt from exc
+
+    def transcript(self, capture_id: UUID, sequence: int, language: Language):
+        connection = self._connect()
+        try:
+            with connection:
+                connection.execute("BEGIN")
+                return self._transcript(connection, capture_id, sequence, language)
+        finally:
+            connection.close()
+
+    def export_transcripts(self, capture_id: UUID, language: Language, format: str):
+        """Bounded, validated read snapshot; never return a partially checked export."""
+        from lecture_copilot.capture.exporting import TranscriptExport
+
+        if language not in ("en", "zh", "auto") or format not in ("json", "txt"):
+            raise ValueError("export language or format")
+        connection = self._connect()
+        try:
+            with connection:
+                connection.execute("BEGIN")
+                saved = self._detail(connection, capture_id)
+                if saved.state == "open":
+                    raise SessionConflict
+                export = TranscriptExport(saved, language, format)
+                for chunk in saved.chunks:
+                    export.append(self._transcript(
+                        connection, capture_id, chunk.sequence, language, saved))
+                return export.finish()
+        finally:
+            connection.close()
+
+    def transcript_index(self, capture_id: UUID, language: Language):
+        connection = self._connect()
+        try:
+            with connection:
+                connection.execute("BEGIN")
+                saved = self._detail(connection, capture_id)
+                rows = connection.execute(
+                    "SELECT sequence,result_sha256,length(data) FROM capture_transcripts "
+                    "WHERE capture_id=? AND language=? ORDER BY sequence LIMIT 241",
+                    (str(capture_id), language),
+                ).fetchall()
+                try:
+                    statuses = []
+                    for sequence, sha, size in rows:
+                        if not 0 <= sequence < saved.chunk_count or not 0 < size <= MAX_RESULT_BYTES:
+                            raise ValueError("ASR record index")
+                        statuses.append(TranscriptStatus(sequence=sequence, result_sha256=sha,
+                                                         source_sha256=saved.chunks[sequence].sha256))
+                    return TranscriptIndex(capture_id=capture_id, language=language,
+                                           chunk_count=saved.chunk_count, completed=statuses)
+                except (TypeError, ValueError) as exc:
+                    raise SessionCorrupt from exc
+        finally:
+            connection.close()
+
+    def save_transcript(self, capture_id: UUID, sequence: int, language: Language,
+                        result: TranscriptionResult):
+        if language not in ("en", "zh", "auto"):
+            raise ValueError("language")
+        # Revalidate constructed or provider-mutated instances before persistence.
+        result = TranscriptionResult.model_validate_json(result.model_dump_json())
+        data = result.model_dump_json().encode("utf-8")
+        if len(data) > MAX_RESULT_BYTES:
+            raise SessionQuota
+        connection = self._connect()
+        try:
+            with connection:
+                connection.execute("BEGIN IMMEDIATE")
+                saved = self._detail(connection, capture_id)
+                if not 0 <= sequence < saved.chunk_count:
+                    raise SessionNotFound
+                if saved.state == "open":
+                    raise SessionConflict
+                validate_result(result, capture_id, saved.chunks[sequence], language)
+                previous = self._transcript(connection, capture_id, sequence, language)
+                if previous:
+                    return previous  # First committed evidence is immutable, even across workers.
+                used = connection.execute(
+                    "SELECT coalesce(sum(length(data)),0) FROM capture_transcripts"
+                ).fetchone()[0]
+                if used + len(data) > MAX_TRANSCRIPT_STORAGE_BYTES:
+                    raise SessionQuota
+                connection.execute("INSERT INTO capture_transcripts VALUES (?,?,?,?,?,?)",
+                                   (str(capture_id), sequence, language,
+                                    datetime.now(UTC).isoformat(), data, hashlib.sha256(data).hexdigest()))
+                return self._transcript(connection, capture_id, sequence, language)
         finally:
             connection.close()

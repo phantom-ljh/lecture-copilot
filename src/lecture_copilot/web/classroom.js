@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const $ = id => document.getElementById(id);
-  let url = null, capture = null, selected = null, busy = false, generation = 0, offset = 0;
+  let url = null, capture = null, selected = null, busy = false, transcriptionBusy = false, generation = 0, offset = 0;
   let controller = null, audioURL = null, pendingURLs = [];
   const supported = window.isSecureContext && navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode;
   const active = () => capture && capture.phase !== "done";
@@ -16,18 +16,19 @@
     if (audioURL) URL.revokeObjectURL(audioURL); audioURL = null;
   }
   function controls() {
-    $("classroom-start").disabled = !url || !supported || !!active() || busy || window.LectureRecorder?.microphoneBusy();
+    $("classroom-start").disabled = !url || !supported || !!active() || busy || transcriptionBusy || window.LectureRecorder?.microphoneBusy();
     $("classroom-title").disabled = !!active();
     $("classroom-stop").disabled = !active() || !["starting", "recording"].includes(capture.phase);
     $("classroom-stop").textContent = capture?.phase === "starting" ? "取消启动" : "停止并保存";
     $("classroom-retry").hidden = !active() || !capture.failed;
     $("classroom-retry").disabled = !!capture?.pumping;
     $("classroom-discard").hidden = capture?.phase !== "pending";
-    for (const id of ["classroom-refresh", "classroom-open", "classroom-prev", "classroom-next"]) $(id).disabled = busy || !!active() || !url;
+    for (const id of ["classroom-refresh", "classroom-open", "classroom-prev", "classroom-next"]) $(id).disabled = busy || transcriptionBusy || !!active() || !url;
     $("classroom-prev").disabled ||= offset === 0;
-    $("classroom-close").disabled = busy || !!active() || selected?.state !== "open";
-    $("classroom-delete").disabled = busy || !!active() || !selected;
+    $("classroom-close").disabled = busy || transcriptionBusy || !!active() || selected?.state !== "open";
+    $("classroom-delete").disabled = busy || transcriptionBusy || !!active() || !selected;
     $("classroom-manifest").disabled = busy || !selected;
+    window.dispatchEvent(new CustomEvent("classroom-workspace-busy", {detail: busy || !!active()}));
   }
   function show(record) {
     selected = record; clearAudio();
@@ -42,6 +43,7 @@
       button.textContent = `第 ${chunk.sequence + 1} 段 · ${duration(chunk.start_sample)} 起 · ${duration(chunk.sample_count)}`;
       button.disabled = busy || !!active(); button.addEventListener("click", () => void play(chunk)); list.append(button);
     }
+    window.dispatchEvent(new CustomEvent("classroom-snapshot", {detail: record}));
     controls();
   }
   function changed(value) {
@@ -63,7 +65,7 @@
     controls();
   }
   async function run(action) {
-    if (busy || active()) return;
+    if (busy || transcriptionBusy || active()) return;
     busy = true; const current = ++generation; const owner = new AbortController(); controller = owner; controls();
     $("classroom-chunks").querySelectorAll("button").forEach(button => { button.disabled = true; });
     const timer = setTimeout(() => owner.abort(), 15000);
@@ -96,7 +98,7 @@
       $("classroom-library-status").textContent = `第 ${Math.floor(offset / 20) + 1} 页，共显示 ${records.length} 堂录制。`;
     });
   }
-  async function play(chunk) {
+  async function play(chunk, seconds = 0) {
     await run(async (signal, current) => {
       clearAudio();
       const source = {size_bytes: chunk.size_bytes, sha256: chunk.sha256, filename: "segment.wav"};
@@ -109,12 +111,14 @@
       audioURL = URL.createObjectURL(blob); $("classroom-player").src = audioURL;
       $("classroom-audio-download").href = audioURL; $("classroom-audio-download").download = `classroom-${selected.capture_id}-${chunk.sequence}.wav`;
       $("classroom-audio-output").hidden = false;
+      if (Number.isFinite(seconds) && seconds >= 0 && seconds <= chunk.sample_count / 16000) $("classroom-player").currentTime = seconds;
       $("classroom-library-status").textContent = `第 ${chunk.sequence + 1} 段已通过字节数和 SHA-256 校验，可以回放或下载。`;
     });
   }
   $("classroom-start").addEventListener("click", () => {
-    if (!url || active() || busy || !supported || !window.LectureRecorder.claimClassroom()) return;
+    if (!url || active() || busy || transcriptionBusy || !supported || !window.LectureRecorder.claimClassroom()) return;
     clearAudio(); $("classroom-detail").hidden = true; selected = null;
+    window.dispatchEvent(new CustomEvent("classroom-snapshot", {detail: null}));
     const title = $("classroom-title").value.trim() || `课堂录制 ${new Date().toLocaleString()}`;
     capture = new window.LectureClassroomCapture(url, title, changed); void capture.start(); controls();
   });
@@ -143,7 +147,7 @@
     if (!selected || !confirm(`删除“${selected.title}”及全部已保存音频段？无法撤销。`)) return;
     void run(async (signal, current) => {
       await request(`/${selected.capture_id}?expected_chunks=${selected.chunk_count}`, signal, {method: "DELETE"});
-      if (current === generation && !signal.aborted) { selected = null; clearAudio(); $("classroom-detail").hidden = true; $("classroom-library-status").textContent = "录制和音频段已删除，请刷新列表。"; }
+      if (current === generation && !signal.aborted) { selected = null; clearAudio(); $("classroom-detail").hidden = true; window.dispatchEvent(new CustomEvent("classroom-snapshot", {detail: null})); $("classroom-library-status").textContent = "录制和音频段已删除，请刷新列表。"; }
     });
   });
   $("classroom-manifest").addEventListener("click", () => {
@@ -152,11 +156,19 @@
     const link = document.createElement("a"); link.href = object; link.download = `classroom-${selected.capture_id}.json`;
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(object), 1000);
   });
+  window.addEventListener("classroom-transcription-state", event => { transcriptionBusy = !!event.detail; controls(); });
+  window.addEventListener("classroom-play-request", event => {
+    const detail = event.detail;
+    if (detail?.capture_id !== selected?.capture_id || !Number.isInteger(detail.sequence)
+      || !Number.isFinite(detail.seconds) || detail.seconds < 0) return;
+    const chunk = selected.chunks[detail.sequence];
+    if (chunk && detail.seconds <= chunk.sample_count / 16000) void play(chunk, detail.seconds);
+  });
   window.addEventListener("recorder-state", controls);
   window.addEventListener("beforeunload", event => { if (active()) { event.preventDefault(); event.returnValue = ""; } });
   window.addEventListener("pagehide", () => {
     generation++; controller?.abort(); controller = null; busy = false;
-    capture?.abandon(); capture = null; selected = null; clearPending(); clearAudio();
+    capture?.abandon(); capture = null; selected = null; transcriptionBusy = false; window.dispatchEvent(new CustomEvent("classroom-snapshot", {detail: null})); clearPending(); clearAudio();
     $("classroom-detail").hidden = true;
     $("classroom-status").textContent = "页面已离开；此前录制未确认结束，请从列表核查已保存片段。";
     window.LectureRecorder?.releaseClassroom(); controls();

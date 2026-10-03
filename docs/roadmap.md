@@ -58,8 +58,12 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
 - M4H complete: independent classroom PCM capture, 30-second durable WAV segments,
   two-hour sample ceiling, bounded worklet/upload buffering, flush/stop receipts,
   interrupted-prefix recovery and verified per-segment replay/download after refresh.
-- Full-lecture ASR queues/transcript stitching, stitched playback, real-device endurance,
-  low-latency streaming and representative measured latency/accuracy remain pending.
+- M4I complete: explicit serial classroom ASR queue, immutable per-chunk/source/language
+  evidence, persisted-prefix continuation, shared model capacity, bounded raw reading,
+  sample-offset classroom timestamps and per-chunk audio seeking.
+- Whole-class export, boundary re-decoding/semantic stitching, stitched playback,
+  long-class translation/notes, real-device endurance, low-latency streaming and
+  representative measured latency/accuracy remain pending.
 
 ## M5 — Indian-English ASR evaluation
 Evaluate multiple engines on public Indian-English data and real consenting samples; compare WER, terminology accuracy, latency and robustness.
