@@ -94,3 +94,9 @@ API references: [MediaRecorder stop event](https://developer.mozilla.org/en-US/d
 [final dataavailable chunks](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/dataavailable_event).
 
 M4B connects batch transcription separately; see [the transcription contract](transcription_contract.md).
+
+## Separate classroom recorder
+
+The five-minute limits above apply to the original transcription recorder. M4H adds
+a separate automatically saved PCM classroom recorder; see [its capture and recovery
+contract](classroom_capture.md). It currently supplies audio segments, not transcripts.

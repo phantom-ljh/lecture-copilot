@@ -16,7 +16,11 @@
   async function download(config, record, info, signal) {
     validate(info, record);
     if (!info.stored) throw new Error("此存档尚未保存原音频。");
-    const response = await fetch(`${config.sessions_url}/${record.session_id}/audio`, {
+    return downloadSource(`${config.sessions_url}/${record.session_id}/audio`,
+      record.bundle.source_transcript.source, info.media_type, signal);
+  }
+  async function downloadSource(url, source, mediaType, signal) {
+    const response = await fetch(url, {
       signal, cache: "no-store", redirect: "error"
     });
     if (signal.aborted) {
@@ -28,10 +32,10 @@
       throw new Error(response.status === 404 ? "存档音频已不存在，请刷新状态。"
         : "存档音频读取失败，请检查本地存储后重试。");
     }
-    const expected = record.bundle.source_transcript.source.size_bytes;
+    const expected = source.size_bytes;
     const length = response.headers.get("Content-Length");
     if (expected <= 0 || expected > 16 * 1024 * 1024
-      || response.headers.get("Content-Type")?.split(";")[0] !== info.media_type
+      || response.headers.get("Content-Type")?.split(";")[0] !== mediaType
       || (length !== null && (!/^\d+$/.test(length) || Number(length) !== expected)) || !response.body) {
       await response.body?.cancel();
       throw new Error("音频附件大小或格式校验失败。");
@@ -52,7 +56,7 @@
       reader.releaseLock();
     }
     if (bytes !== expected) throw new Error("音频附件不完整，请重新读取。");
-    return new Blob(chunks, {type: info.media_type});
+    return new Blob(chunks, {type: mediaType});
   }
-  return {validate, download};
+  return {validate, download, downloadSource};
 });

@@ -1,0 +1,63 @@
+"use strict";
+const assert = require("node:assert/strict"), fs = require("node:fs"), vm = require("node:vm");
+let Processor;
+const messages = [];
+class Base { constructor() { this.port = {postMessage: message => messages.push(message)}; } }
+vm.runInNewContext(fs.readFileSync("src/lecture_copilot/web/classroom-worklet.js", "utf8"), {
+  AudioWorkletProcessor: Base, sampleRate: 16000, Int16Array, Math,
+  registerProcessor: (name, Type) => { assert.equal(name, "classroom-pcm"); Processor = Type; }
+});
+let passed = 0;
+function test(name, fn) { messages.length = 0; fn(); passed++; console.log(name); }
+test("exact segment boundary preserves every sample and stereo mixing", () => {
+  const processor = new Processor();
+  const a = new Float32Array(480017), b = new Float32Array(a.length);
+  for (let i = 0; i < a.length; i++) { a[i] = i % 2 ? -0.5 : 1; b[i] = i % 2 ? 0.5 : 1; }
+  processor.process([[a, b]]);
+  assert.equal(messages.length, 1);
+  assert.equal(new Int16Array(messages[0].buffer).length, 480000);
+  assert.equal(new Int16Array(messages[0].buffer)[0], 32767);
+  assert.equal(new Int16Array(messages[0].buffer)[1], 0);
+  processor.port.onmessage({data: "stop"});
+  assert.deepEqual(messages.map(message => message.type), ["samples", "samples", "stopped"]);
+  assert.equal(new Int16Array(messages[1].buffer).length, 17);
+  assert.equal(new Int16Array(messages[1].buffer)[0], 32767);
+  processor.process([[a]]); assert.equal(messages.length, 3);
+});
+test("empty capture emits only stop acknowledgement", () => {
+  const processor = new Processor(); processor.process([[]]); processor.port.onmessage({data: "stop"});
+  assert.deepEqual(messages.map(message => message.type), ["stopped"]);
+});
+test("negative clipping, partial tail and repeated stop never duplicate PCM", () => {
+  const processor = new Processor(); processor.process([[new Float32Array([-2, -1, 0, 1, 2])]]);
+  processor.port.onmessage({data: "stop"}); processor.port.onmessage({data: "stop"});
+  assert.deepEqual(Array.from(new Int16Array(messages[0].buffer)), [-32768, -32768, 0, 32767, 32767]);
+  assert.deepEqual(messages.map(message => message.type), ["samples", "stopped", "stopped"]);
+});
+test("two hour sample ceiling drops no in-limit samples or adds later input", () => {
+  const processor = new Processor();
+  processor.total = 16000 * 7200 - 3;
+  processor.process([[new Float32Array([1, 1, 1, 1, 1])]]);
+  assert.equal(processor.total, 16000 * 7200);
+  assert.equal(new Int16Array(messages[0].buffer).length, 3);
+  assert.equal(messages[1].type, "limit");
+  processor.process([[new Float32Array([1])]]); assert.equal(messages.length, 2);
+});
+test("worklet itself caps queued segments when the main thread cannot acknowledge", () => {
+  const processor = new Processor(); const input = new Float32Array(480000);
+  for (let i = 0; i < 6; i++) processor.process([[input]]);
+  assert.equal(messages.filter(message => message.type === "samples").length, 3);
+  assert.equal(messages.at(-1).type, "backpressure");
+  assert.equal(processor.total, 3 * 480000);
+  processor.port.onmessage({data: "saved"}); processor.process([[input]]);
+  assert.equal(processor.total, 3 * 480000); // A stopped capture never silently resumes.
+});
+test("acknowledgements replenish bounded credits during ordinary capture", () => {
+  const processor = new Processor(); const input = new Float32Array(480000);
+  for (let i = 0; i < 5; i++) {
+    processor.process([[input]]); processor.port.onmessage({data: "saved"});
+  }
+  assert.equal(messages.length, 5); assert.equal(processor.stopped, false);
+  assert.equal(processor.credits, 3);
+});
+console.log(`${passed} classroom worklet checks passed`);

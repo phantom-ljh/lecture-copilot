@@ -9,18 +9,19 @@
   let recordingBlob = null, asrConfig = null, transcribing = false, transcript = null;
   let transcriptionGeneration = 0, transcriptionController = null, live = null, liveTranslation = null;
   let attachmentGeneration = 0;
-  let playbackBlob = null;
+  let playbackBlob = null, classroomOwner = false;
   const supported = window.isSecureContext && navigator.mediaDevices?.getUserMedia && window.MediaRecorder;
   function message(text, error = false) {
     $("audio-status").textContent = text; $("audio-status").classList.toggle("error", error);
   }
   function controls() {
     $("record-clear").textContent = phase === "restored" ? "清除当前内容" : "清除录音";
-    $("record-start").disabled = !supported || ["requesting", "recording", "stopping", "ready", "restored"].includes(phase);
+    $("record-start").disabled = classroomOwner || !supported || ["requesting", "recording", "stopping", "ready", "restored"].includes(phase);
     $("record-stop").disabled = !["requesting", "recording"].includes(phase);
     $("record-stop").textContent = phase === "requesting" ? "取消等待" : "停止录音";
     $("record-clear").disabled = transcribing || ["requesting", "recording", "stopping"].includes(phase) || (!objectURL && !transcript && phase !== "restored");
     transcriptionControls();
+    window.dispatchEvent(new Event("recorder-state"));
   }
   function transcriptionControls() {
     $("transcribe-button").disabled = transcribing || !recordingBlob || !asrConfig?.asr_available;
@@ -82,7 +83,7 @@
     catch { fail("停止录音失败，已释放麦克风。请重新测试。"); }
   }
   $("record-start").addEventListener("click", async () => {
-    if (!supported || !["idle", "error"].includes(phase)) return;
+    if (classroomOwner || !supported || !["idle", "error"].includes(phase)) return;
     clearOutput(); phase = "requesting"; const current = ++generation; controls();
     message("正在请求麦克风权限，可取消等待。");
     let acquired = null;
@@ -218,7 +219,14 @@
     $("transcript-info").textContent = `${result.engine} · ${result.model_name} · ${result.language} · ${result.duration_seconds.toFixed(1)} 秒音频 · 推理 ${result.inference_seconds.toFixed(1)} 秒` + recoveryNotice(result);
     $("transcript-output").hidden = false; $("asr-status").textContent = "原始转录完成，请对照录音核查。";
   }
-  window.LectureRecorder = {restore(result) {
+  window.LectureRecorder = {
+    microphoneBusy() { return ["requesting", "recording", "stopping"].includes(phase); },
+    claimClassroom() {
+      if (classroomOwner || this.microphoneBusy()) return false;
+      classroomOwner = true; controls(); return true;
+    },
+    releaseClassroom() { classroomOwner = false; controls(); },
+    restore(result) {
     if (!["idle", "error"].includes(phase) || transcribing) return false;
     clearOutput(); phase = "restored"; captureCourse = result.course;
     $("transcript-language").value = ["en", "zh"].includes(result.language) ? result.language : "auto";
