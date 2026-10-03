@@ -35,7 +35,10 @@ claims are inferred from a compressed container.
 
 A completed recording must be cleared before starting another, avoiding accidental
 overwrite. Object URLs are revoked on clear/navigation. Refresh or navigation loses
-undownloaded audio; the local course database does not save recordings. Browser
+audio that has not been downloaded or explicitly saved as a classroom attachment.
+The course database itself does not save recordings; optional matching original
+audio is saved with classroom archives in the separate session database. See
+[durable attachments](session_archives.md#durable-original-audio-attachments--m4g). Browser
 permission settings are not revoked by releasing a track.
 
 Microphone access requires a secure context (HTTPS or local loopback). The UI adds

@@ -81,7 +81,8 @@ extraction phrases remain in the original result category and JSON pack. Course 
 The recording panel works independently of course uploads. Start requests microphone
 permission, stop finalizes local audio, and download exports the file or descriptive
 metadata. A saved course is snapshotted at capture start. Completed audio must be
-cleared before another recording. Refresh discards undownloaded audio. See
+cleared before another recording. Refresh discards audio unless it was downloaded or explicitly saved as a classroom
+archive attachment. See
 [the audio capture guide](audio_capture.md) for limits and offline scoring.
 
 With the local ASR model configured, **生成原始文字** explicitly uploads the completed
@@ -131,7 +132,8 @@ segment DOM creation; they are not a measured latency benchmark.
 Timestamp buttons support keyboard activation and seek the current audio before
 requesting playback. Browser playback denial leaves a manual-player instruction;
 missing/unready audio and seek failures have explicit messages. Restored archives
-require verified original-audio reattachment first. Time targets are clamped to the
+require verified original audio, loaded automatically from a saved attachment
+or manually reattached. Time targets are clamped to the
 browser's reported duration; original timestamps and ASR uncertainty remain intact.
 New transcripts and workspace clear reset search, paging, and playback messages.
 Late playback failures cannot overwrite state after a new seek, transcript change,
@@ -164,3 +166,15 @@ search plus cached filtered positions. Only page changes rebuild segment rows;
 ordinary time updates change the current row/message. Original text, timestamps and
 saved archive contents remain untouched. This is a bounded rendering approach,
 not a measured accuracy or latency claim.
+
+
+## Persist original audio with completed archives — M4G
+
+Save the completed transcript first, then explicitly choose **保存原音频到此存档**
+to persist its exact matching recording or page-local attachment. The upload is
+independent of archive JSON save; the audio panel explains file/global limits and
+backup behavior. A restored archive automatically checks for and verifies its saved
+original audio. Manual attachment still works for archives without stored audio.
+Failed reads preserve the restored text and offer state checking/read retry.
+Deleting an archive also deletes its server-side audio; a loaded page-local copy
+remains until clearing the workspace. See [the attachment contract](session_archives.md).

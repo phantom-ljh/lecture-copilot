@@ -4,6 +4,7 @@
   let config = null, source = null, translation = null, notes = null, selected = null;
   let busy = false, controller = null, generation = 0, offset = 0, total = 0;
   let pending = null, savedKey = null, importCandidate = null;
+  let audioInfo = null;
   const MAX_IMPORT_BYTES = 12 * 1024 * 1024;
   const status = text => { $("session-status").textContent = text; };
   function candidate() {
@@ -23,6 +24,12 @@
     $("session-include-notes").disabled = !notes;
     $("session-open").disabled = busy || !config || !$("session-list").value;
     for (const id of ["session-restore", "session-download", "session-rename", "session-delete"]) $(id).disabled = busy || !selected;
+    const audioSource = selected?.bundle.source_transcript.source;
+    $("session-audio-save").disabled = busy || !config || !selected || audioInfo?.stored
+      || !window.LectureRecorder.audioFor(audioSource);
+    $("session-audio-refresh").disabled = busy || !config || !selected;
+    $("session-audio-load").disabled = busy || !config || !audioInfo?.stored
+      || !window.LectureRecorder.canAttachStoredAudio(audioSource);
     $("session-search-button").disabled = busy || !config;
     $("session-query").disabled = busy; $("session-list").disabled = busy;
     $("session-prev").disabled = busy || !config || offset === 0;
@@ -39,6 +46,7 @@
   });
   window.addEventListener("translation-snapshot", e => { translation = e.detail ? structuredClone(e.detail) : null; controls(); });
   window.addEventListener("notes-snapshot", e => { notes = e.detail ? structuredClone(e.detail) : null; controls(); });
+  window.addEventListener("audio-availability", controls);
   for (const id of ["session-title", "session-include-translation", "session-include-notes", "session-list"]) $(id).addEventListener("input", controls);
   async function request(path, options, signal) {
     const response = await fetch(config.sessions_url + path, {...options, signal, cache: "no-store"});
@@ -98,11 +106,13 @@
   }
   function show(record) {
     selected = record;
+    audioInfo = null;
+    $("session-audio-info").textContent = "原音频独立保存，JSON 导出不包含音频。可检查附件状态。";
     $("session-preview").hidden = false;
     $("session-preview-title").textContent = record.title;
     $("session-rename-title").value = record.title;
     const b = record.bundle;
-    $("session-preview-info").textContent = `版本 ${record.version} · ${b.source_transcript.course?.course_name || "未关联课程"} · ${b.source_transcript.duration_seconds.toFixed(1)} 秒 · 保存于 ${new Date(record.created_at).toLocaleString()}。音频未保存在此存档中。`;
+    $("session-preview-info").textContent = `版本 ${record.version} · ${b.source_transcript.course?.course_name || "未关联课程"} · ${b.source_transcript.duration_seconds.toFixed(1)} 秒 · 保存于 ${new Date(record.created_at).toLocaleString()}。原音频为可选的独立附件。`;
     $("session-preview-source").textContent = b.source_transcript.raw_text;
     $("session-preview-translation").textContent = b.translation?.translated_text || "未保存译文。";
     $("session-preview-notes").textContent = b.notes ? b.notes.highlights.map(h => `${h.start_seconds.toFixed(1)}–${h.end_seconds.toFixed(1)} 秒：${h.text}`).join("\n\n") : "未保存摘录。";
@@ -117,7 +127,7 @@
       status("正在保存完整课堂记录…");
       const data = await validate(await request("", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(attempt.payload)}, signal), attempt.payload.session_id, signal);
       if (!current()) return;
-      savedKey = key; show(data); status("课堂存档已保存。刷新后可重新打开；音频请单独下载。");
+      savedKey = key; show(data); status("课堂存档已保存。需要音频时，请明确点击保存原音频；也可单独下载备份。");
       offset = 0; await list(signal, current);
     });
   });
@@ -189,6 +199,58 @@
     window.LectureTranslation.restore(bundle.translation); window.LectureNotes.restore(bundle.notes);
     $("session-title").value = selected.title;
     status("已恢复到工作区，可继续翻译、摘录。再次保存会建立新存档；原存档保留。"); controls();
+    const record = structuredClone(selected), token = window.LectureRecorder.attachmentToken();
+    void run(async (signal, current) => {
+      const info = await checkAudio(record, signal, current);
+      if (!current()) return;
+      if (info.stored) {
+        const attached = await loadAudio(record, info, token, signal, current);
+        if (current()) status(attached ? "已恢复到工作区，原音频已校验并恢复回放。" : "文字已恢复；工作区或音频选择已变化，未关联迟到的音频。");
+      } else status("已恢复到工作区。此存档未保存音频，可手动关联原文件。");
+    });
+  });
+  async function checkAudio(record, signal, current) {
+    const info = window.LectureSessionAudioClient.validate(await request(`/${record.session_id}/audio/info`, {}, signal), record);
+    if (current() && selected?.session_id === record.session_id) {
+      audioInfo = info;
+      $("session-audio-info").textContent = info.stored
+        ? `原音频已保存 · ${(info.source.size_bytes / 1024).toFixed(1)} KB · ${info.media_type}。恢复时会重新核对 SHA-256。`
+        : "此存档未保存音频。先录制或关联原音频，再明确点击保存原音频。";
+    }
+    return info;
+  }
+  async function loadAudio(record, info, token, signal, current) {
+    const blob = await window.LectureSessionAudioClient.download(config, record, info, signal);
+    if (!current()) return false;
+    return window.LectureRecorder.attachStoredAudio(blob, record.bundle.source_transcript.source, token, signal);
+  }
+  $("session-audio-refresh").addEventListener("click", () => {
+    if (!selected) return;
+    const record = structuredClone(selected);
+    void run(async (signal, current) => { await checkAudio(record, signal, current); if (current()) status("音频附件状态已刷新。"); });
+  });
+  $("session-audio-save").addEventListener("click", () => {
+    if (!selected) return;
+    const record = structuredClone(selected), blob = window.LectureRecorder.audioFor(record.bundle.source_transcript.source);
+    if (!blob) return;
+    void run(async (signal, current) => {
+      const body = new FormData(); body.append("file", blob, "original-audio.bin"); body.append("expected_version", String(record.version));
+      status("正在上传并校验原音频，保存到本地服务…");
+      const info = window.LectureSessionAudioClient.validate(await request(`/${record.session_id}/audio`, {method:"POST", body}, signal), record);
+      if (!info.stored) throw new Error("音频保存状态校验失败，请检查附件状态。");
+      if (current()) {
+        audioInfo = info; $("session-audio-info").textContent = "原音频已保存。刷新后恢复存档即可回放；JSON 备份仍需单独保留音频文件。";
+        status("原音频已校验并保存；存档正文与版本保持不变。");
+      }
+    });
+  });
+  $("session-audio-load").addEventListener("click", () => {
+    if (!selected || !audioInfo?.stored) return;
+    const record = structuredClone(selected), info = structuredClone(audioInfo), token = window.LectureRecorder.attachmentToken();
+    void run(async (signal, current) => {
+      const attached = await loadAudio(record, info, token, signal, current);
+      if (current()) status(attached ? "原音频已校验并恢复回放。" : "工作区或音频选择已变化，未关联迟到的音频。");
+    });
   });
   $("session-download").addEventListener("click", () => {
     if (!selected) return;
@@ -206,7 +268,7 @@
     });
   });
   $("session-delete").addEventListener("click", () => {
-    if (!selected || !confirm(`删除“${selected.title}”？此操作无法在应用内撤销，请先导出需要保留的内容。`)) return;
+    if (!selected || !confirm(`删除“${selected.title}”及其已保存的原音频？此操作无法在应用内撤销，请先导出文字并单独下载需要保留的音频。`)) return;
     const id = selected.session_id, version = selected.version;
     void run(async (signal, current) => {
       await request(`/${id}?expected_version=${version}`, {method:"DELETE"}, signal);

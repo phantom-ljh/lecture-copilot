@@ -17,6 +17,7 @@
   <script src="/assets/transcript-timeline.js" defer></script>
   <script src="/assets/transcript-view.js" defer></script>
   <script src="/assets/recorder.js" defer></script>
+  <script src="/assets/session-audio-client.js" defer></script>
   <script src="/assets/sessions.js" defer></script>
 </head>
 <body>
@@ -94,6 +95,7 @@
       <p id="session-status" role="status" aria-live="polite"></p><button id="session-cancel" type="button" class="text-button" hidden>停止存档等待</button>
       <div id="session-preview" hidden>
         <h3 id="session-preview-title"></h3><p id="session-preview-info"></p>
+        <section aria-labelledby="session-audio-title"><h4 id="session-audio-title">存档原音频 · 独立附件</h4><p id="session-audio-info" role="status"></p><p class="results-footnote">点击保存后才上传到本地服务。单文件最多 16 MiB，音频附件总计最多 512 MiB；删除存档会一起删除附件。JSON 导出不含音频，请单独下载备份。</p><div class="form-actions"><button id="session-audio-save" type="button" class="secondary" disabled>保存原音频到此存档</button><button id="session-audio-refresh" type="button" class="text-button" disabled>检查音频状态</button><button id="session-audio-load" type="button" class="secondary" disabled>读取已保存音频</button></div></section>
         <details><summary>完整 ASR 原文</summary><pre id="session-preview-source"></pre></details>
         <details><summary>已保存译文</summary><pre id="session-preview-translation"></pre></details>
         <details><summary>已保存摘录</summary><pre id="session-preview-notes"></pre></details>

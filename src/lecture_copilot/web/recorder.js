@@ -9,6 +9,7 @@
   let recordingBlob = null, asrConfig = null, transcribing = false, transcript = null;
   let transcriptionGeneration = 0, transcriptionController = null, live = null, liveTranslation = null;
   let attachmentGeneration = 0;
+  let playbackBlob = null;
   const supported = window.isSecureContext && navigator.mediaDevices?.getUserMedia && window.MediaRecorder;
   function message(text, error = false) {
     $("audio-status").textContent = text; $("audio-status").classList.toggle("error", error);
@@ -51,6 +52,7 @@
   }
   function clearOutput() {
     attachmentGeneration++;
+    playbackBlob = null;
     $("audio-attach-panel").hidden = true; $("audio-attach-file").value = "";
     $("audio-attach-status").textContent = "";
     $("audio-player").onerror = null;
@@ -223,19 +225,40 @@
     renderTranscript(structuredClone(result));
     $("audio-output").hidden = false;
     for (const id of ["audio-player", "audio-download", "audio-metadata"]) $(id).hidden = true;
-    $("audio-details").textContent = "已恢复存档文字。存档不包含音频；可选择原音频，校验后恢复回放。";
+    $("audio-details").textContent = "已恢复存档文字。JSON 存档不包含音频；可读取独立附件，或选择原文件校验后回放。";
     $("audio-attach-panel").hidden = false;
     $("asr-status").textContent = "已恢复完整转录，可继续翻译和生成摘录。";
     message("已打开课堂存档。清除当前内容后可重新录音。");
     controls(); showCourse(); return true;
+  }, audioFor(source) {
+    return sameAudio(source) ? recordingBlob || playbackBlob : null;
+  }, canAttachStoredAudio(source) {
+    return phase === "restored" && sameAudio(source);
+  }, attachmentToken() { return attachmentGeneration;
+  }, async attachStoredAudio(file, source, token, signal) {
+    if (signal?.aborted || token !== attachmentGeneration || phase !== "restored" || !sameAudio(source)) return false;
+    return attachAudio(file, ++attachmentGeneration, true, signal);
   }};
+  function sameAudio(source) {
+    return !!source && !!transcript && source.sha256 === transcript.source.sha256
+      && source.size_bytes === transcript.source.size_bytes;
+  }
   $("audio-attach-file").addEventListener("change", async () => {
     const current = ++attachmentGeneration;
     const file = $("audio-attach-file").files[0];
     $("audio-attach-file").value = "";
     if (phase !== "restored" || !transcript || !file) return;
+    await attachAudio(file, current);
+  });
+  async function attachAudio(file, current, stored = false, signal = null) {
     const source = transcript.source;
-    const active = () => current === attachmentGeneration && phase === "restored";
+    const active = () => current === attachmentGeneration && phase === "restored" && !signal?.aborted;
+    const abandoned = () => {
+      if (signal?.aborted && current === attachmentGeneration && phase === "restored") {
+        $("audio-attach-status").textContent = "音频校验已取消，未关联新音频。";
+      }
+      return false;
+    };
     const status = text => { if (active()) $("audio-attach-status").textContent = text; };
     try {
       if (!file.size || file.size > MAX_BYTES || file.size !== source.size_bytes) {
@@ -244,9 +267,9 @@
       if (!crypto.subtle) throw new Error("浏览器无法校验音频，请使用 HTTPS 或本机 localhost。");
       status("正在本地校验音频 SHA-256…");
       const buffer = await file.arrayBuffer();
-      if (!active()) return;
+      if (!active()) return abandoned();
       const digest = await crypto.subtle.digest("SHA-256", buffer);
-      if (!active()) return;
+      if (!active()) return abandoned();
       const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
       if (hash !== source.sha256) throw new Error("音频内容与存档不符，请选择未经编辑或转码的原文件。已有回放保持不变。");
       const player = $("audio-player"), previous = objectURL;
@@ -260,13 +283,20 @@
       };
       $("audio-download").href = objectURL; $("audio-download").download = source.filename;
       $("audio-download").hidden = false;
+      playbackBlob = file;
       if (previous) URL.revokeObjectURL(previous);
       $("audio-details").textContent = "已关联经 SHA-256 校验的原音频，可回放和定位摘录。";
-      status("校验通过。音频仅在本页用于回放，不上传、不写入存档，也不重新识别。刷新后需重新选择。");
+      status(stored ? "已恢复保存的原音频，校验通过。可回放和定位摘录；原始文字保持不变。"
+        : "校验通过。本次选择仅用于本页回放；需要持久保留时，可在课堂存档中明确保存原音频。");
+      window.dispatchEvent(new Event("audio-availability"));
+      return true;
     } catch (error) {
+      if (!active()) return abandoned();
       status(error instanceof Error ? error.message : "音频读取或校验失败，请重新选择原文件。");
+      if (stored && active()) throw error;
+      return false;
     }
-  });
+  }
   function clearLiveTranslation() {
     $("live-translation-output").hidden = true;
     for (const id of ["live-translation-source", "live-translation-text", "live-translation-info", "live-translation-quality"]) $(id).textContent = "";

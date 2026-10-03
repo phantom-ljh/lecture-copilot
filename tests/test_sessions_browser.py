@@ -492,3 +492,217 @@ def test_matching_but_undecodable_audio_reports_playback_failure(page):
     playwright.expect(page.locator("#audio-attach-status")).to_contain_text("无法解码")
     assert export(page) == saved
     playwright.expect(page.locator("#audio-download")).to_be_visible()
+
+
+def persist_audio(page, content):
+    attach_audio(page, content)
+    playwright.expect(page.locator("#session-audio-save")).to_be_enabled()
+    page.locator("#session-audio-save").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("原音频已校验并保存")
+    playwright.expect(page.locator("#session-audio-save")).to_be_disabled()
+
+
+def reopen_archive(page, identifier):
+    page.reload()
+    playwright.expect(page.locator(f'#session-list option[value="{identifier}"]')).to_have_count(1)
+    page.locator("#session-list").select_option(identifier)
+    page.locator("#session-open").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("存档已打开")
+
+
+def test_persisted_audio_survives_reload_auto_restores_seek_and_delete(page):
+    content, saved = restore_playable_archive(page)
+    posts = []
+    page.on("request", lambda r: posts.append(r.url) if r.method == "POST" else None)
+    attach_audio(page, content)
+    playwright.expect(page.locator("#session-audio-save")).to_be_enabled()
+    assert posts == []  # File selection alone stays local.
+    page.locator("#session-audio-save").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("原音频已校验并保存")
+    assert len(posts) == 1 and posts[0].endswith("/audio")
+    assert export(page) == saved
+    reopen_archive(page, saved["session_id"])
+    page.locator("#session-restore").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("原音频已校验并恢复回放")
+    page.wait_for_function("() => document.getElementById('audio-player').readyState >= 1")
+    page.locator(".note-card button").nth(1).click()
+    page.wait_for_function("() => document.getElementById('audio-player').currentTime >= 5")
+    playwright.expect(page.locator("#transcribe-button")).to_be_disabled()
+    assert export(page) == saved
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    messages = []
+    page.once("dialog", lambda dialog: (messages.append(dialog.message), dialog.accept()))
+    page.locator("#session-delete").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("已删除")
+    assert "原音频" in messages[0]
+    assert (
+        page.request.get(
+            page.url.rstrip("/") + f"/api/v1/sessions/{saved['session_id']}/audio"
+        ).status
+        == 404
+    )
+    # An already loaded page-local copy is still available until workspace clear.
+    assert page.locator("#audio-player").get_attribute("src").startswith("blob:")
+
+
+def test_audio_lost_upload_response_retries_without_duplicates_or_text_changes(page):
+    content, saved = restore_playable_archive(page)
+    attach_audio(page, content)
+    playwright.expect(page.locator("#session-audio-save")).to_be_enabled()
+    attempts = []
+
+    def lost(route):
+        attempts.append(route.request.method)
+        response = route.fetch()
+        if len(attempts) == 1:
+            route.abort("failed")
+        else:
+            route.fulfill(response=response)
+
+    page.route(f"**/sessions/{saved['session_id']}/audio", lost)
+    page.locator("#session-audio-save").click()
+    playwright.expect(page.locator("#session-audio-save")).to_be_enabled()
+    page.locator("#session-audio-save").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("原音频已校验并保存")
+    assert attempts == ["POST", "POST"]
+    assert export(page) == saved
+
+
+@pytest.mark.parametrize("action", ["clear", "cancel", "manual_attachment"])
+def test_late_persisted_audio_response_cannot_replace_changed_workspace(page, action):
+    content, saved = restore_playable_archive(page)
+    persist_audio(page, content)
+    page.locator("#record-clear").click()
+    page.add_init_script("""(() => {
+        const real = window.fetch;
+        window.fetch = async (url, options) => {
+            const response = await real(url, options);
+            if (String(url).endsWith('/audio') && (!options || options.method !== 'POST')) {
+                await new Promise(resolve => { window.releaseAudio = resolve; });
+            }
+            return response;
+        };
+    })();""")
+    reopen_archive(page, saved["session_id"])
+    page.locator("#session-restore").click()
+    page.wait_for_function("() => typeof window.releaseAudio === 'function'")
+    manual = None
+    if action == "clear":
+        page.locator("#record-clear").click()
+    elif action == "cancel":
+        page.locator("#session-cancel").click()
+    else:
+        attach_audio(page, content)
+        playwright.expect(page.locator("#audio-attach-status")).to_contain_text("校验通过")
+        manual = page.locator("#audio-player").get_attribute("src")
+    page.evaluate("window.releaseAudio()")
+    if action == "manual_attachment":
+        playwright.expect(page.locator("#session-status")).to_contain_text("未关联迟到")
+        assert page.locator("#audio-player").get_attribute("src") == manual
+    else:
+        playwright.expect(page.locator("#session-restore")).to_be_enabled()
+        assert page.locator("#audio-player").get_attribute("src") is None
+
+
+def test_cancelling_during_saved_audio_hash_does_not_attach_late_result(page):
+    content, saved = restore_playable_archive(page)
+    persist_audio(page, content)
+    page.locator("#record-clear").click()
+    reopen_archive(page, saved["session_id"])
+    page.evaluate("size => { window.audioHashSize = size; }", len(content))
+    page.evaluate("""() => {
+        const digest = crypto.subtle.digest.bind(crypto.subtle);
+        crypto.subtle.digest = async (algorithm, bytes) => {
+            const result = await digest(algorithm, bytes);
+            if (bytes.byteLength === window.audioHashSize) await new Promise(resolve => { window.releaseAudioHash = resolve; });
+            return result;
+        };
+    }""")
+    page.locator("#session-restore").click()
+    page.wait_for_function("() => typeof window.releaseAudioHash === 'function'")
+    page.locator("#session-cancel").click()
+    page.evaluate("window.releaseAudioHash()")
+    playwright.expect(page.locator("#audio-attach-status")).to_contain_text("已取消")
+    assert page.locator("#audio-player").get_attribute("src") is None
+
+
+@pytest.mark.parametrize("tamper", ["bytes", "length", "metadata"])
+def test_invalid_saved_audio_response_never_becomes_playback_source(page, tamper):
+    content, saved = restore_playable_archive(page)
+    persist_audio(page, content)
+    page.locator("#record-clear").click()
+
+    def corrupt(route):
+        if tamper == "metadata":
+            response = route.fetch()
+            data = response.json()
+            data["source"]["sha256"] = "d" * 64
+            route.fulfill(json=data)
+        else:
+            wrong = content[:-1] + b"1" if tamper == "bytes" else content[:-1]
+            route.fulfill(body=wrong, content_type="audio/wav")
+
+    suffix = "/audio/info" if tamper == "metadata" else "/audio"
+    page.route(f"**/sessions/{saved['session_id']}{suffix}", corrupt)
+    page.locator("#session-restore").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text(
+        "校验失败" if tamper != "bytes" else "不符"
+    )
+    assert page.locator("#audio-player").get_attribute("src") is None
+    assert export(page) == saved
+
+
+def test_json_import_does_not_duplicate_persisted_audio_attachment(page):
+    content, saved = restore_playable_archive(page)
+    persist_audio(page, content)
+    import_file(page, json.dumps(saved).encode())
+    playwright.expect(page.locator("#session-import")).to_be_enabled()
+    page.locator("#session-import").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("已导入新存档")
+    copied = export(page)
+    info = page.request.get(
+        page.url.rstrip("/") + f"/api/v1/sessions/{copied['session_id']}/audio/info"
+    ).json()
+    assert not info["stored"] and copied["bundle"] == saved["bundle"]
+
+
+def test_current_recording_can_save_its_exact_original_audio(page):
+    import hashlib
+
+    page.route(
+        "**/ui/config", lambda r: r.fulfill(json={**r.fetch().json(), "asr_available": True})
+    )
+    page.reload()
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#audio-clock")).not_to_have_text("00:00")
+    page.locator("#record-stop").click()
+    playwright.expect(page.locator("#transcribe-button")).to_be_enabled()
+    with page.expect_download() as download:
+        page.locator("#audio-download").click()
+    content = Path(download.value.path()).read_bytes()
+    source = source_data()
+    source["source"] = {
+        "filename": download.value.suggested_filename,
+        "size_bytes": len(content),
+        "sha256": hashlib.sha256(content).hexdigest(),
+    }
+    source["segments"] = [
+        {"start_seconds": 0, "end_seconds": 1, "text": " Synthetic captured original."}
+    ]
+    source["raw_text"] = source["segments"][0]["text"]
+    page.route("**/audio/transcribe", lambda r: r.fulfill(json=source))
+    page.locator("#transcribe-button").click()
+    playwright.expect(page.locator("#transcript-output")).to_be_visible()
+    save_current(page, "Original captured audio")
+    saved = export(page)
+    page.locator("#session-audio-save").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("原音频已校验并保存")
+    result = page.request.get(
+        page.url.rstrip("/") + f"/api/v1/sessions/{saved['session_id']}/audio"
+    )
+    assert result.status == 200 and result.body() == content
+    reopen_archive(page, saved["session_id"])
+    page.locator("#session-restore").click()
+    playwright.expect(page.locator("#session-status")).to_contain_text("原音频已校验并恢复回放")
+    page.wait_for_function("() => document.getElementById('audio-player').readyState >= 1")

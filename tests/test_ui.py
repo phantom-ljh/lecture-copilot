@@ -23,6 +23,7 @@ def test_workspace_assets_security_and_current_config(monkeypatch) -> None:
         assert client.get("/assets/translation-client.js").status_code == 200
         assert client.get("/assets/notes.js").status_code == 200
         assert client.get("/assets/sessions.js").status_code == 200
+        assert client.get("/assets/session-audio-client.js").status_code == 200
         assert client.get("/assets/notes-client.js").status_code == 200
         assert client.get("/assets/live-translation.js").status_code == 200
         assert client.get("/assets/live-captions.js").status_code == 200

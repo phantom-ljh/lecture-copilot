@@ -96,7 +96,8 @@ output comparisons, shared browser/server Unicode matching fixtures and
 [reproducible synthetic timings](benchmarks/notes_efficiency.json).
 M7G adds explicit local classroom archives: save completed transcripts with optional
 translation/excerpts, search/reopen after refresh, restore into the workspace, export,
-rename and delete with version checks. Audio remains a separate download.
+rename and delete with version checks. Optional original-audio attachments can
+be explicitly saved to the local service; JSON backups still need separate audio.
 See [archive behavior and storage limits](docs/session_archives.md).
 M7H adds bounded JSON archive import as a new copy, with strict field/source checks,
 safe retries and explicit removal of unavailable historical course references.
@@ -106,6 +107,9 @@ M7J adds local literal search over completed transcript segments, bounded pagina
 and timestamp playback without changing full-text exports or saved results.
 M7K adds playback-position highlighting and optional page following, with explicit
 gap/overlap behavior that preserves original ASR timestamps.
-Low-latency streaming, guarded correction and rolling summaries remain pending.
+M4G adds explicitly saved, byte-verified original-audio attachments for completed
+archives, automatic verified playback after refresh and transactional quota/deletion.
+Continuous full-lecture capture/recovery, low-latency streaming, guarded correction
+and rolling summaries remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.
