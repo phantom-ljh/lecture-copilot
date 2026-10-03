@@ -4,6 +4,7 @@ from uuid import UUID
 import anyio
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 
+from lecture_copilot.api.notes import get_notes_service
 from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.api.sessions import storage
 from lecture_copilot.api.transcription import get_transcription_service, limiter
@@ -18,6 +19,13 @@ from lecture_copilot.capture.models import (
     CloseCapture,
     CreateCapture,
 )
+from lecture_copilot.capture.notes import (
+    ChunkNotes,
+    ExtractChunk,
+    NotesFailed,
+    NotesIndex,
+    extract_chunk,
+)
 from lecture_copilot.capture.repository import SQLiteCaptureRepository
 from lecture_copilot.capture.transcription import transcribe_chunk
 from lecture_copilot.capture.transcripts import (
@@ -29,6 +37,7 @@ from lecture_copilot.capture.transcripts import (
 from lecture_copilot.capture.translation_service import translate_chunk
 from lecture_copilot.capture.translations import ChunkTranslation, TranslateChunk, TranslationIndex
 from lecture_copilot.config import settings
+from lecture_copilot.notes.service import NotesExtractor
 from lecture_copilot.translation.models import (
     TranslationFailed,
     TranslationTimeout,
@@ -197,4 +206,39 @@ def export_capture_translations(capture_id: UUID, repository: Repository,
     return Response(data, media_type='application/json' if format == 'json' else 'text/plain',
                     headers={'Content-Disposition':
                              f'attachment; filename="classroom-bilingual-{capture_id}-{language}.{format}"',
+                             'X-Content-Type-Options': 'nosniff'})
+
+
+@router.get('/{capture_id}/notes', response_model=NotesIndex)
+def capture_notes_index(capture_id: UUID, repository: Repository, language: Language = 'en'):
+    return storage(lambda: repository.notes_index(capture_id, language))
+
+
+@router.get('/{capture_id}/chunks/{sequence}/notes', response_model=ChunkNotes)
+def load_capture_notes(capture_id: UUID, sequence: Sequence, repository: Repository,
+                       language: Language = 'en'):
+    result = storage(lambda: repository.notes(capture_id, sequence, language))
+    if result is None:
+        raise HTTPException(404, 'audio segment has no saved notes for this source collection')
+    return result
+
+
+@router.post('/{capture_id}/chunks/{sequence}/notes', response_model=ChunkNotes)
+def generate_capture_notes(capture_id: UUID, sequence: Sequence, payload: ExtractChunk,
+                           repository: Repository,
+                           service: Annotated[NotesExtractor, Depends(get_notes_service)]):
+    try:
+        return storage(lambda: extract_chunk(repository, service, capture_id, sequence,
+                                             payload.language, payload.source_transcript_sha256))
+    except NotesFailed as exc:
+        raise HTTPException(502, 'notes failed source verification; original transcript unchanged') from exc
+
+
+@router.get('/{capture_id}/notes/export')
+def export_capture_notes(capture_id: UUID, repository: Repository,
+                         language: Language = 'en', format: Literal['json', 'txt'] = 'json'):
+    data = storage(lambda: repository.export_notes(capture_id, language, format))
+    return Response(data, media_type='application/json' if format == 'json' else 'text/plain',
+                    headers={'Content-Disposition':
+                             f'attachment; filename="classroom-notes-{capture_id}-{language}.{format}"',
                              'X-Content-Type-Options': 'nosniff'})
