@@ -372,7 +372,7 @@ def test_import_rejects_returned_content_that_differs_from_file(page):
     assert export(page) == original
 
 
-def restore_playable_archive(page, content=None):
+def restore_playable_archive(page, content=None, transcript_segments=None):
     import hashlib
     import io
     import wave
@@ -390,6 +390,9 @@ def restore_playable_archive(page, content=None):
             audio.writeframes(b"\0\0" * 8000 * 30)
         content = output.getvalue()
     source = source_data()
+    if transcript_segments is not None:
+        source["segments"] = transcript_segments
+        source["raw_text"] = "".join(segment["text"] for segment in transcript_segments)
     source["source"].update(size_bytes=len(content), sha256=hashlib.sha256(content).hexdigest())
     notes = ExtractiveNotesService().extract(NotesRequest(transcript=source))
     identifier = str(uuid4())
