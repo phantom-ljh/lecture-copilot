@@ -150,8 +150,11 @@ class SQLiteCaptureRepository:
                     (str(capture_id), sequence),
                 ).fetchone()
                 if previous:
-                    if hashlib.sha256(previous[0]).hexdigest() != saved.chunks[sequence].sha256:
-                        raise SessionCorrupt
+                    try:
+                        if hashlib.sha256(previous[0]).hexdigest() != saved.chunks[sequence].sha256:
+                            raise ValueError("checksum")
+                    except (TypeError, ValueError) as exc:
+                        raise SessionCorrupt from exc
                     if previous[0] != data:
                         raise SessionConflict
                     return saved  # Lost acknowledgement retries remain safe even after close.
@@ -204,7 +207,7 @@ class SQLiteCaptureRepository:
                     if (hashlib.sha256(data).hexdigest() != detail.chunks[sequence].sha256
                             or wav_samples(data) != detail.chunks[sequence].sample_count):
                         raise ValueError("checksum")
-                except ValueError as exc:
+                except (TypeError, ValueError) as exc:
                     raise SessionCorrupt from exc
                 return data
         finally:

@@ -119,7 +119,7 @@
       if (!this.failed) await this.pump();
     }
     async pump() {
-      if (this.pumping || this.failed || !this.saved || this.phase === "done") return;
+      if (this.abandoned || this.pumping || this.failed || !this.saved || this.phase === "done") return;
       this.pumping = true;
       try {
         while (this.queue.length) {
@@ -149,12 +149,13 @@
       } finally { this.pumping = false; if (this.failed) this.notify(); }
     }
     async retry() {
-      if (this.pumping) return;
-      this.failed = false; this.error = "";
+      if (this.abandoned || this.pumping || this.retrying) return;
+      this.retrying = true; this.failed = false; this.error = ""; this.notify();
       try {
         if (!this.saved) this.saved = await this.json("", {capture_id: this.id, title: this.title});
         await this.pump();
       } catch (error) { this.failed = true; this.error = error.message; this.notify(); }
+      finally { this.retrying = false; if (this.phase !== "done") this.notify(); }
     }
     abandon() {
       this.abandoned = true; this.cancelled = true; this.generation++; this.release();

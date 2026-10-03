@@ -237,3 +237,14 @@ def test_append_delete_race_never_leaves_orphaned_audio(repository):
         repository.load(record.capture_id)
     with sqlite3.connect(repository.path) as connection:
         assert connection.execute("SELECT count(*) FROM capture_chunks").fetchone()[0] == 0
+
+
+def test_wrong_sqlite_blob_type_is_a_private_integrity_failure(repository):
+    record = create(repository)
+    repository.append(record.capture_id, 0, wav())
+    with sqlite3.connect(repository.path) as connection:
+        connection.execute("UPDATE capture_chunks SET data=?", ("x" * len(wav()),))
+    with pytest.raises(SessionCorrupt):
+        repository.audio(record.capture_id, 0)
+    with pytest.raises(SessionCorrupt):
+        repository.append(record.capture_id, 0, wav())
