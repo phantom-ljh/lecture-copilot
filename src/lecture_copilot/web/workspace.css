@@ -64,3 +64,7 @@ select:focus-visible,textarea:focus-visible{outline:3px solid #bd8540;outline-of
 @media (max-width: 650px) {
   #classroom-transcription-panel .transcription-controls { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
+
+#classroom-translation-panel { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 18px; }
+#classroom-translation-panel > label { display: block; margin-top: 12px; }
+#classroom-translation-output pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; background: var(--accent-soft); padding: 15px; border-radius: 8px; }

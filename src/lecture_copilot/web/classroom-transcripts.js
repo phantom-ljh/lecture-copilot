@@ -3,10 +3,10 @@
   const $ = id => document.getElementById(id), client = window.LectureClassroomTranscriptClient;
   let config = null, record = null, index = null, queue = null, generation = 0, controller = null;
   let workspaceBusy = false, reading = false, sequence = 0, segmentPage = 0, current = null;
-  let exportController = null;
+  let exportController = null, translationBusy = false;
   const language = () => $("classroom-language").value;
   function controls() {
-    const active = !!queue?.active || !!exportController;
+    const active = !!queue?.active || !!exportController || translationBusy;
     $("classroom-transcribe").disabled = !record?.chunk_count || record.state === "open" || !config?.asr_available || workspaceBusy || reading || active || !index;
     $("classroom-language").disabled = active;
     $("classroom-transcribe-cancel").hidden = !queue?.active;
@@ -103,9 +103,10 @@
     if (record) { rebuildChoices(); if (config) void refresh(); }
     controls();
   });
+  window.addEventListener("classroom-translation-state", event => { translationBusy = !!event.detail; controls(); });
   window.addEventListener("classroom-workspace-busy", event => { workspaceBusy = !!event.detail; controls(); });
   $("classroom-transcribe").addEventListener("click", () => {
-    if (!record || !config || queue?.active || workspaceBusy || reading || !index || record.state === "open") return;
+    if (!record || !config || queue?.active || translationBusy || workspaceBusy || reading || !index || record.state === "open") return;
     invalidate();
     const owner = new client.Queue(config, record, language(), value => {
       if (queue !== value) return;
@@ -122,7 +123,7 @@
   $("classroom-language").addEventListener("change", () => { stopQueue(); index = null; void refresh(); });
   $("classroom-transcript-refresh").addEventListener("click", () => void refresh());
   async function exportClass(format) {
-    if (!record || !config || record.state === "open" || queue?.active || exportController || workspaceBusy || reading) return;
+    if (!record || !config || record.state === "open" || queue?.active || translationBusy || exportController || workspaceBusy || reading) return;
     const snapshot = structuredClone(record), selectedLanguage = language(), token = generation;
     const owner = new AbortController(); exportController = owner; controls();
     const timer = setTimeout(() => owner.abort(), 60000);

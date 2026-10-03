@@ -23,6 +23,8 @@
   <script src="/assets/classroom.js" defer></script>
   <script src="/assets/classroom-transcript-client.js" defer></script>
   <script src="/assets/classroom-transcripts.js" defer></script>
+  <script src="/assets/classroom-translation-client.js" defer></script>
+  <script src="/assets/classroom-translations.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳转到课程工作台</a>
@@ -51,12 +53,20 @@
       <div id="classroom-audio-output" hidden><audio id="classroom-player" controls preload="metadata" aria-label="课堂音频段回放"></audio><a id="classroom-audio-download" class="secondary">下载此段 WAV</a></div>
       <div class="form-actions"><button id="classroom-close" type="button" class="secondary" disabled>将未结束录制标记为中断</button><button id="classroom-manifest" type="button" class="secondary" disabled>下载分段清单</button><button id="classroom-delete" type="button" class="text-button" disabled>删除整堂录制及音频</button></div><p class="results-footnote">清单仅包含片段顺序、采样位置和校验值；备份需逐段下载音频。时间位置按采样数计算，不代表课堂墙钟时间。此录制暂不关联课程资料。</p></section>
       <section id="classroom-transcription-panel" hidden aria-labelledby="classroom-text-heading"><h3 id="classroom-text-heading">整堂课原始文字 · 分段识别</h3>
-      <p>停止录制后明确启动，本地服务会依序识别已保存音频；按所选语言复用已有结果。刷新后需手动继续未完成部分。片段边界可能截断词句，尚未做跨段重解码、纠错、翻译或摘要。</p>
+      <p>停止录制后明确启动，本地服务会依序识别已保存音频；按所选语言复用已有结果。刷新后需手动继续未完成部分。片段边界可能截断词句，尚未做跨段重解码、纠错或摘要。</p>
       <div class="transcription-controls"><label for="classroom-language">识别语言<select id="classroom-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label><button id="classroom-transcribe" class="primary" type="button" disabled>生成／继续整堂课文字</button><button id="classroom-transcribe-cancel" class="text-button" type="button" hidden>停止后续转录</button><button id="classroom-transcript-refresh" class="secondary" type="button" disabled>刷新转录进度</button></div>
       <p id="classroom-text-status" role="status" aria-live="polite"></p><label for="classroom-text-chunk">查看音频段文字<select id="classroom-text-chunk" disabled></select></label>
       <div class="form-actions"><button id="classroom-text-open" type="button" class="secondary" disabled>打开本段原文</button><button id="classroom-text-prev" type="button" class="secondary" disabled>上一段文字</button><button id="classroom-text-next" type="button" class="secondary" disabled>下一段文字</button></div>
       <div class="form-actions"><button id="classroom-export-json" class="secondary" type="button" disabled>下载整堂课原始 JSON</button><button id="classroom-export-txt" class="secondary" type="button" disabled>下载整堂课文字 TXT</button><button id="classroom-export-cancel" class="text-button" type="button" hidden>取消导出等待</button></div><p>汇总已保存的各段原文，明确标注缺失片段；不合并或补全边界词句。JSON 保留完整来源，最多 32 MiB；音频单独下载。</p><p id="classroom-export-status" role="status" aria-live="polite"></p>
       <section id="classroom-transcript-output" hidden><p id="classroom-raw-info"></p><pre id="classroom-raw-text"></pre><div id="classroom-text-segments"></div><p id="classroom-segments-info"></p><div class="form-actions"><button id="classroom-segments-prev" type="button" class="secondary" disabled>上一页原始片段</button><button id="classroom-segments-next" type="button" class="secondary" disabled>下一页原始片段</button><button id="classroom-transcript-download" type="button" class="secondary" disabled>下载本段原始转录 JSON</button></div></section>
+      <section id="classroom-translation-panel" hidden aria-labelledby="classroom-translation-heading"><h3 id="classroom-translation-heading">整堂课中文翻译 · 保存与继续</h3>
+      <p>依序翻译当前识别语言集合中的英语原文，复用已保存译文。空识别结果、非英语和超过 6000 字符的片段会单独标注。每段单独翻译，边界词句未经合并，尚无整堂课摘要。</p>
+      <div class="form-actions"><button id="classroom-translate" class="primary" type="button" disabled>生成／继续整堂课中文</button><button id="classroom-translation-refresh" class="secondary" type="button" disabled>刷新翻译进度</button><button id="classroom-translation-cancel" class="text-button" type="button" hidden>停止翻译或读取等待</button></div>
+      <p id="classroom-translation-status" role="status" aria-live="polite"></p>
+      <label for="classroom-translation-chunk">查看音频段译文<select id="classroom-translation-chunk" disabled></select></label>
+      <div class="form-actions"><button id="classroom-translation-open" class="secondary" type="button" disabled>打开本段双语文字</button><button id="classroom-bilingual-json" class="secondary" type="button" disabled>下载整堂课双语 JSON</button><button id="classroom-bilingual-txt" class="secondary" type="button" disabled>下载整堂课双语 TXT</button></div>
+      <div id="classroom-translation-output" hidden><p id="classroom-bilingual-info"></p><h4>原始转录</h4><pre id="classroom-bilingual-source"></pre><h4>简体中文机器译文</h4><pre id="classroom-bilingual-target"></pre><p id="classroom-bilingual-review"></p><button id="classroom-bilingual-chunk-json" class="secondary" type="button" disabled>下载本段双语 JSON</button></div>
+      <p>译文单独保存，不修改原文；数字提示只检查表面写法。双语 JSON 保留完整来源，最大 32 MiB；音频仍需单独下载。刷新后可继续处理尚未完成的片段。</p></section>
       <p class="results-footnote">课堂时间＝本段采样起点＋原始 ASR 时间戳，可能有识别或时间误差。录制中断后的缺失声音不会补入；各段原文分别保留，尚非经过核查的完整讲稿。停止等待不保证服务端立即取消当前识别。</p></section>
     </section>
     <section class="panel audio-panel" aria-labelledby="audio-title">

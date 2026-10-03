@@ -50,9 +50,9 @@ def server(tmp_path_factory):
             process.kill(); process.wait()
 
 
-def prepare(page, count=3, state="completed", title="Transcript classroom", silence=False):
+def prepare(page, count=3, state="completed", title="Transcript classroom", silence=False, translation=False):
     def configured(route):
-        response = route.fetch(); config = response.json(); config["asr_available"] = True
+        response = route.fetch(); config = response.json(); config["asr_available"] = True; config["translation_available"] = translation
         route.fulfill(response=response, json=config)
     page.route("**/ui/config", configured)
     page.reload()

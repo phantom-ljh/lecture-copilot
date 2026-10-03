@@ -63,8 +63,10 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   sample-offset classroom timestamps and per-chunk audio seeking.
 - M4J complete: bounded whole-class raw JSON/TXT exports from one validated read
   snapshot, explicit missing/empty chunks, original provenance and cancellation.
+- M4K complete: persisted source-bound classroom English-to-Chinese translation,
+  explicit resumable pending-only queue, numeric-review evidence and bilingual exports.
 - Boundary re-decoding/semantic stitching, stitched playback,
-  long-class translation/notes, real-device endurance, low-latency streaming and
+  long-class notes and unsupported-language translation, real-device endurance, low-latency streaming and
   representative measured latency/accuracy remain pending.
 
 ## M5 — Indian-English ASR evaluation

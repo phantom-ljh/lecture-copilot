@@ -7,6 +7,8 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Res
 from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.api.sessions import storage
 from lecture_copilot.api.transcription import get_transcription_service, limiter
+from lecture_copilot.api.translation import get_translation_service
+from lecture_copilot.api.translation import limiter as translation_limiter
 from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, AudioError
 from lecture_copilot.asr.service import IsolatedTranscriptionService
 from lecture_copilot.capture.models import (
@@ -24,7 +26,15 @@ from lecture_copilot.capture.transcripts import (
     TranscribeChunk,
     TranscriptIndex,
 )
+from lecture_copilot.capture.translation_service import translate_chunk
+from lecture_copilot.capture.translations import ChunkTranslation, TranslateChunk, TranslationIndex
 from lecture_copilot.config import settings
+from lecture_copilot.translation.models import (
+    TranslationFailed,
+    TranslationTimeout,
+    TranslationUnavailable,
+)
+from lecture_copilot.translation.service import IsolatedTranslationService
 
 router = APIRouter(prefix="/captures", tags=["classroom capture"], route_class=PrivateRoute)
 
@@ -140,3 +150,51 @@ async def generate_capture_transcript(
         raise HTTPException(504, "audio decoding or ASR exceeded time limit") from exc
     except ASRFailed as exc:
         raise HTTPException(502, "ASR failed; saved original audio is unchanged") from exc
+
+
+@router.get('/{capture_id}/translations', response_model=TranslationIndex)
+def capture_translation_index(capture_id: UUID, repository: Repository, language: Language = 'en'):
+    return storage(lambda: repository.translation_index(capture_id, language))
+
+
+@router.get('/{capture_id}/chunks/{sequence}/translation', response_model=ChunkTranslation)
+def load_capture_translation(capture_id: UUID, sequence: Sequence, repository: Repository,
+                             language: Language = 'en'):
+    result = storage(lambda: repository.translation(capture_id, sequence, language))
+    if result is None:
+        raise HTTPException(404, 'audio segment has no saved translation for this source collection')
+    return result
+
+
+@router.post('/{capture_id}/chunks/{sequence}/translation', response_model=ChunkTranslation)
+async def generate_capture_translation(capture_id: UUID, sequence: Sequence, payload: TranslateChunk,
+    repository: Repository,
+    service: Annotated[IsolatedTranslationService, Depends(get_translation_service)],
+):
+    existing = await anyio.to_thread.run_sync(
+        lambda: storage(lambda: repository.translation(capture_id, sequence, payload.language)))
+    if existing:
+        if existing.source_transcript_sha256 != payload.source_transcript_sha256:
+            raise HTTPException(409, 'source transcript changed')
+        return existing
+    try:
+        async with translation_limiter:
+            return await anyio.to_thread.run_sync(lambda: storage(lambda: translate_chunk(
+                repository, service, capture_id, sequence, payload.language,
+                payload.source_transcript_sha256)))
+    except TranslationUnavailable as exc:
+        raise HTTPException(503, 'local translation model or package unavailable') from exc
+    except TranslationTimeout as exc:
+        raise HTTPException(504, 'translation exceeded time limit') from exc
+    except TranslationFailed as exc:
+        raise HTTPException(502, 'translation failed; original transcript unchanged') from exc
+
+
+@router.get('/{capture_id}/translations/export')
+def export_capture_translations(capture_id: UUID, repository: Repository,
+                                language: Language = 'en', format: Literal['json', 'txt'] = 'json'):
+    data = storage(lambda: repository.export_translations(capture_id, language, format))
+    return Response(data, media_type='application/json' if format == 'json' else 'text/plain',
+                    headers={'Content-Disposition':
+                             f'attachment; filename="classroom-bilingual-{capture_id}-{language}.{format}"',
+                             'X-Content-Type-Options': 'nosniff'})
