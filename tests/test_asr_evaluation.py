@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import runpy
 import subprocess
 import sys
 
@@ -193,10 +194,10 @@ def test_cli_cannot_overwrite_hard_linked_input(tmp_path):
 def test_checked_in_fixture_is_reproducible_and_binds_exact_pcm():
     from pathlib import Path
 
-    from tools.benchmark_asr_fixture import build_fixture
-
+    project = Path(__file__).resolve().parents[1]
+    build_fixture = runpy.run_path(str(project / 'tools' / 'benchmark_asr_fixture.py'))['build_fixture']
     c, runs, clips = build_fixture()
-    root = Path(__file__).resolve().parents[1] / 'benchmarks' / 'asr_evaluation'
+    root = project / 'benchmarks' / 'asr_evaluation'
     assert json.loads((root / 'corpus.json').read_text()) == c.model_dump(mode='json')
     assert json.loads((root / 'runs.json').read_text()) == runs.model_dump(mode='json')
     saved = json.loads((root / 'report.json').read_text())
