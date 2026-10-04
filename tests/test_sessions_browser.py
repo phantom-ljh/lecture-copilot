@@ -163,7 +163,7 @@ def test_cancelled_open_cannot_restore_late_result(page):
         ? new Promise(resolve => {window.lateArchive=resolve;}) : original(url, options);
     }""")
     page.locator("#session-open").click()
-    page.wait_for_function("!!window.lateArchive")
+    page.wait_for_function("() => !!window.lateArchive")
     page.locator("#session-cancel").click()
     corrupted = {**saved, "title": "LATE RESULT"}
     page.evaluate("data => window.lateArchive({ok:true,status:200,json:async()=>data})", corrupted)
@@ -183,11 +183,11 @@ def test_cancelled_timer_cannot_cancel_a_new_open(page):
         ? new Promise(resolve => window.pendingArchive.push(resolve)) : original(url, options);
     }""")
     page.locator("#session-open").click()
-    page.wait_for_function("window.pendingArchive.length === 1")
+    page.wait_for_function("() => window.pendingArchive.length === 1")
     page.clock.fast_forward(10000)
     page.locator("#session-cancel").click()
     page.locator("#session-open").click()
-    page.wait_for_function("window.pendingArchive.length === 2")
+    page.wait_for_function("() => window.pendingArchive.length === 2")
     page.clock.fast_forward(5100)  # Only the cancelled operation's deadline has passed.
     playwright.expect(page.locator("#session-cancel")).to_be_visible()
     page.evaluate(
@@ -706,3 +706,4 @@ def test_current_recording_can_save_its_exact_original_audio(page):
     page.locator("#session-restore").click()
     playwright.expect(page.locator("#session-status")).to_contain_text("原音频已校验并恢复回放")
     page.wait_for_function("() => document.getElementById('audio-player').readyState >= 1")
+

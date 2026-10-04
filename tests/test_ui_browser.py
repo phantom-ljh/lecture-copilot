@@ -405,7 +405,7 @@ def test_permission_denial_and_cancel_release_late_microphone(page):
     playwright.expect(page.locator("#record-stop")).to_have_text("取消等待")
     page.locator("#record-stop").click()
     page.evaluate("window.releasePermission()")
-    page.wait_for_function("window.trackReleased === true")
+    page.wait_for_function("() => window.trackReleased === true")
     playwright.expect(page.locator("#audio-output")).to_be_hidden()
     playwright.expect(page.locator("#record-start")).to_be_enabled()
 
@@ -1083,7 +1083,7 @@ def test_auto_translation_failure_pauses_while_english_continues_and_manual_retr
     assert page.evaluate("window.translationRequests.length") == 1
     playwright.expect(page.locator("#translate-button")).to_be_enabled()
     page.locator("#translate-button").click()
-    page.wait_for_function("window.translationRequests.length === 2")
+    page.wait_for_function("() => window.translationRequests.length === 2")
     page.evaluate("data => window.releaseTranslation(1, data)", translation_response("COMPLETE RAW"))
     playwright.expect(page.locator("#translation-output")).to_be_visible()
     assert page.locator("#transcript-text").inner_text() == "COMPLETE RAW"
@@ -1104,7 +1104,7 @@ def test_cancel_bilingual_late_response_cannot_touch_next_recording(page, button
     page.locator("#record-start").click()
     playwright.expect(page.locator("#live-status")).to_contain_text("周期字幕已开启")
     bilingual_preview(page, "NEW recording")
-    page.wait_for_function("window.translationRequests.length === 2")
+    page.wait_for_function("() => window.translationRequests.length === 2")
     page.evaluate("data => window.releaseTranslation(0, data)", translation_response("OLD recording"))
     page.wait_for_timeout(100)
     playwright.expect(page.locator("#live-translation-cancel")).to_be_visible()
@@ -1166,3 +1166,4 @@ def test_automatic_numeric_review_visible_and_retained_in_history(page):
     bundle = json.loads(Path(downloaded.value.path()).read_text())
     review = bundle['translation_history']['entries'][0]['translation']['numeric_review']
     assert review['requires_review'] and review['unmatched_source_numbers'] == ['2000']
+

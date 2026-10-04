@@ -87,7 +87,7 @@ def test_real_notes_api_html_safe_export_and_recording_seek(page):
       player.addEventListener('seeking', () => window.seekEvents.push(player.currentTime));
     }""")
     page.locator(".note-card button").first.click()
-    page.wait_for_function("window.seekEvents.length > 0")
+    page.wait_for_function("() => window.seekEvents.length > 0")
     assert page.evaluate("window.seekEvents[0]") == 0
     assert page.locator("#transcript-text").text_content() == source_data()["raw_text"]
 
@@ -147,7 +147,7 @@ def test_notes_ignores_late_response_after_invalidation(page, action):
         : original(url, options);
     }""")
     page.locator("#notes-button").click()
-    page.wait_for_function("window.pendingNotes.length === 1")
+    page.wait_for_function("() => window.pendingNotes.length === 1")
     payload = page.evaluate("window.pendingNotes[0].payload")
     if action == "cancel":
         page.locator("#notes-cancel").click()
@@ -194,7 +194,7 @@ def test_notes_timeout_unlocks_controls_even_when_fetch_ignores_abort(page):
         : original(url, options);
     }""")
     page.locator("#notes-button").click()
-    page.wait_for_function("window.pendingNotes.length === 1")
+    page.wait_for_function("() => window.pendingNotes.length === 1")
     payload = page.evaluate("window.pendingNotes[0].payload")
     page.clock.fast_forward(10001)
     playwright.expect(page.locator("#notes-status")).to_contain_text("超时")
@@ -287,3 +287,4 @@ def test_changed_course_version_rejects_links_but_plain_excerpt_remains_availabl
     page.locator("#notes-button").click()
     playwright.expect(page.locator("#notes-output")).to_be_visible()
     assert page.locator(".note-card details").count() == 0
+
