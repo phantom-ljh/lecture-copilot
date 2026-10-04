@@ -85,7 +85,7 @@
     }
   }
   async function exportFile(config, record, language, format, signal, collection = "transcripts") {
-    if (!["transcripts", "translations"].includes(collection) || !["json", "txt"].includes(format) || !["en", "zh", "auto"].includes(language) || record.state === "open") throw new Error("请先结束录制，再导出已保存的文字。");
+    if (!["transcripts", "translations", "notes"].includes(collection) || !["json", "txt"].includes(format) || !["en", "zh", "auto"].includes(language) || record.state === "open") throw new Error("请先结束录制，再导出已保存的文字。");
     const response = await fetch(`${config.captures_url}/${record.capture_id}/${collection}/export?language=${language}&format=${format}`,
       {signal, cache: "no-store", redirect: "error"});
     const limit = 32 * 1024 * 1024, mime = format === "json" ? "application/json" : "text/plain";
@@ -94,7 +94,7 @@
       || (length !== null && (!/^\d+$/.test(length) || Number(length) > limit))) {
       await response.body?.cancel().catch(() => {});
       if (signal.aborted) throw new DOMException("Aborted", "AbortError");
-      throw new Error(response.status === 413 ? (collection === "translations" ? "整堂课导出超过 32 MiB，请打开各段双语文字并下载本段 JSON。" : "整堂课导出超过 32 MiB，请分别下载各段原始 JSON。") : "导出失败，请检查录制状态与本地数据后重试。");
+      throw new Error(response.status === 413 ? (collection === "notes" ? "整堂课导出超过 32 MiB，请分别下载各段摘录 JSON。" : collection === "translations" ? "整堂课导出超过 32 MiB，请打开各段双语文字并下载本段 JSON。" : "整堂课导出超过 32 MiB，请分别下载各段原始 JSON。") : "导出失败，请检查录制状态与本地数据后重试。");
     }
     const reader = response.body.getReader(), blocks = []; let bytes = 0, complete = false;
     try {
@@ -132,3 +132,4 @@
   }
   return {index, result, Queue, exportFile};
 });
+

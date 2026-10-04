@@ -65,8 +65,10 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   snapshot, explicit missing/empty chunks, original provenance and cancellation.
 - M4K complete: persisted source-bound classroom English-to-Chinese translation,
   explicit resumable pending-only queue, numeric-review evidence and bilingual exports.
+- M4L complete: durable source-verified classroom excerpts with serial UI resume,
+  bounded per-chunk review, original-audio seeking and whole-class JSON/TXT exports.
 - Boundary re-decoding/semantic stitching, stitched playback,
-  long-class notes and unsupported-language translation, real-device endurance, low-latency streaming and
+  abstractive long-class notes and unsupported-language translation, real-device endurance, low-latency streaming and
   representative measured latency/accuracy remain pending.
 
 ## M5 — Indian-English ASR evaluation
@@ -108,3 +110,4 @@ Current slide/screen understanding, equation/diagram references, source-linked n
 
 ## M9 — Personalization
 Professor profiles, learned correction dictionaries and evidence-based fine-tuning only when justified.
+

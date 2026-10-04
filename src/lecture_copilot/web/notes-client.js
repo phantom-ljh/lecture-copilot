@@ -1,5 +1,7 @@
 "use strict";
 (() => {
+  // Match Python str.strip: NEL/separators are whitespace; BOM is content.
+  const hasText = text => /[^\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/u.test(text);
   const overlap = (s, range) => s.start_seconds === s.end_seconds
     ? range.start_seconds <= s.start_seconds && s.start_seconds < range.end_seconds
     : s.start_seconds < range.end_seconds && s.end_seconds > range.start_seconds;
@@ -22,7 +24,7 @@
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source.raw_text));
     checkAbort();
     const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
-    const eligible = new Set(source.segments.flatMap((s, i) => s.text.trim() && overlap(s, range) ? [i] : []));
+    const eligible = new Set(source.segments.flatMap((s, i) => hasText(s.text) && overlap(s, range) ? [i] : []));
     let previous = -1;
     if (!data || data.schema_version !== "1" || data.method !== "time-buckets-lexical-v1"
       || data.request_id !== payload.request_id || data.source_text_sha256 !== hash
@@ -47,7 +49,7 @@
     const warnings = ["asr_unverified", "extractive_selection"];
     if (data.highlights.some(h => h.crosses_requested_boundary)) warnings.push("range_boundary_segments");
     if (source.timestamp_recovery) warnings.push("timestamp_recovery");
-    if (!source.raw_text.trim()) warnings.push("no_speech");
+    if (!hasText(source.raw_text)) warnings.push("no_speech");
     else if (!eligible.size) warnings.push("no_segments_in_range");
     if (JSON.stringify(data.warnings) !== JSON.stringify(warnings)) throw new Error("摘录来源提示校验失败。");
     const links = data.course_links;
@@ -98,3 +100,4 @@
   }
   window.LectureNotesClient = {request, validate};
 })();
+
