@@ -134,3 +134,9 @@ Whole-class raw transcript exports are available in the classroom transcription 
 as JSON evidence or UTF-8 TXT, with explicit missing/empty chunks and interrupted state.
 They contain saved text only, without new model calls; see [the contract](docs/classroom_transcription.md).
 
+
+The M5A [multi-run ASR evaluation contract](docs/asr_evaluation.md) now adds
+source-bound corpus/run comparisons, shared-success WER/CER, term retention,
+failure coverage and grouped inference timing. The included
+[synthetic fixture](benchmarks/asr_evaluation/report.json) tests the contract only;
+representative Indian-English model evaluation remains pending.

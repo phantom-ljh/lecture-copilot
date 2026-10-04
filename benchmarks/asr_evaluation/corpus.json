@@ -1,0 +1,59 @@
+{
+  "schema_version": "1",
+  "language": "en",
+  "corpus_id": "synthetic-contract-demo-v1",
+  "evidence_kind": "synthetic",
+  "samples": [
+    {
+      "sample_id": "accounting",
+      "audio_sha256": "2976da01e205a110c9fa41d47659e238a5c6d3c3f3137582f2949853faa201dd",
+      "duration_seconds": 0.1,
+      "reference": "Depreciation reduces the book value.",
+      "accent": "synthetic-not-an-accent",
+      "subject": "accounting",
+      "speaker_id": "no-real-speaker",
+      "provenance": {
+        "dataset": "generated-contract-fixture",
+        "item": "accounting.wav",
+        "permission_note": "Generated PCM and invented text; audio contains no spoken reference."
+      },
+      "terms": [
+        "depreciation",
+        "book value"
+      ]
+    },
+    {
+      "sample_id": "physics",
+      "audio_sha256": "7bd971b0383c4ef2384e731e269c0963f481fd361a45ce436162562f4c94a7f5",
+      "duration_seconds": 0.1,
+      "reference": "The reciprocal lattice has a wave vector.",
+      "accent": "synthetic-not-an-accent",
+      "subject": "physics",
+      "speaker_id": "no-real-speaker",
+      "provenance": {
+        "dataset": "generated-contract-fixture",
+        "item": "physics.wav",
+        "permission_note": "Generated PCM and invented text; audio contains no spoken reference."
+      },
+      "terms": [
+        "reciprocal lattice",
+        "wave vector"
+      ]
+    },
+    {
+      "sample_id": "silence",
+      "audio_sha256": "58d3ac90523c9d249777304e9068f93ae6a3921f5ff77209d5a0dbc7ce9a55e6",
+      "duration_seconds": 0.1,
+      "reference": "",
+      "accent": "synthetic-not-an-accent",
+      "subject": "silence",
+      "speaker_id": "no-real-speaker",
+      "provenance": {
+        "dataset": "generated-contract-fixture",
+        "item": "silence.wav",
+        "permission_note": "Generated PCM and invented text; audio contains no spoken reference."
+      },
+      "terms": []
+    }
+  ]
+}
