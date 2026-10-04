@@ -102,7 +102,9 @@ def test_forged_projection_never_shown_or_exported(page, field):
             value[field] = 'f' * 64
         else:
             value['hits'][0][field] = 'invented' if field == 'text' else 10
-        route.fulfill(response=response, json=value)
+        headers = {key: value for key, value in response.headers.items()
+                   if key.lower() != 'content-length'}
+        route.fulfill(response=response, headers=headers, json=value)
 
     page.route(f'**/captures/{identifier}/transcripts/search', forged)
     page.locator('#classroom-search-submit').click()
