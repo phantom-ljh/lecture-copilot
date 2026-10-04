@@ -174,6 +174,8 @@ def safe_directory(directory):
 
 
 def load_receipts(connection, corpus, files, header, sizes):
+    if connection.execute('SELECT count(*) FROM receipts').fetchone()[0] > len(corpus.samples):
+        raise ValueError('unexpected receipt count')
     used = connection.execute('SELECT coalesce(sum(length(data)),0) FROM receipts').fetchone()[0]
     if used > MAX_STORE_BYTES:
         raise ValueError('receipt collection exceeds budget')
@@ -235,7 +237,11 @@ def collect(corpus, mapping, audio_root, output_directory, plan, service_factory
             with connection:
                 connection.execute('CREATE TABLE IF NOT EXISTS header (id INTEGER PRIMARY KEY CHECK(id=1),data BLOB NOT NULL,sha256 TEXT NOT NULL)')
                 connection.execute('CREATE TABLE IF NOT EXISTS receipts (sequence INTEGER PRIMARY KEY,data BLOB NOT NULL,sha256 TEXT NOT NULL)')
-                rows = connection.execute('SELECT data,sha256 FROM header').fetchall()
+                count, header_bytes = connection.execute(
+                    'SELECT count(*),coalesce(sum(length(data)),0) FROM header').fetchone()
+                if count > 1 or header_bytes > 256 * 1024:
+                    raise ValueError('collection header exceeds budget')
+                rows = connection.execute('SELECT data,sha256 FROM header LIMIT 2').fetchall()
                 if not rows:
                     if connection.execute('SELECT count(*) FROM receipts').fetchone()[0]:
                         raise ValueError('collection header is missing')
