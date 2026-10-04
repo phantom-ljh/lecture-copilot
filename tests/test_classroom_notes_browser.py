@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from test_classroom_transcripts_browser import calls, generate, prepare, reopen
 from test_classroom_transcripts_browser import server as synthetic_server
 from test_ui_browser import page as browser_page
