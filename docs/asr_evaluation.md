@@ -98,7 +98,10 @@ fingerprints can still be sensitive: share them only as intended.
 
 ## Next measurements
 
-M5B remains pending: licensed public Indian-English samples and consented lecture
+The [M5B local collector](asr_collection.md) now produces source-bound run files
+from local PCM audio with durable resume and private original evidence.
+
+M5C remains pending: licensed public Indian-English samples and consented lecture
 samples, independently reviewed references, consistent local engine settings,
 measured runtime and failure evidence. Only after that can we claim comparative
 accuracy or choose an engine for an accent or subject. No real data is implied by

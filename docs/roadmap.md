@@ -77,7 +77,10 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
 - M5A complete: offline source-bound corpus/run contracts, fair shared-sample
   multi-engine WER/CER, grounded terminology recall, coverage/failure counts,
   grouped evidence and measured inference real-time factors with bounded CLI.
-- M5B pending: licensed public Indian-English and consented classroom data,
+- M5B complete: explicit local PCM corpus collection, source/model fingerprints,
+  durable validated receipts, interrupted-prefix resume, isolated inference and
+  original evidence/run/report exports with bounded resources.
+- M5C pending: licensed public Indian-English and consented classroom data,
   human-reviewed references and representative measured engine comparisons.
   Synthetic contract fixtures are not accent accuracy or latency evidence.
 

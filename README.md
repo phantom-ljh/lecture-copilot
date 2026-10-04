@@ -140,3 +140,8 @@ source-bound corpus/run comparisons, shared-success WER/CER, term retention,
 failure coverage and grouped inference timing. The included
 [synthetic fixture](benchmarks/asr_evaluation/report.json) tests the contract only;
 representative Indian-English model evaluation remains pending.
+
+M5B adds the [explicit local ASR corpus collector](docs/asr_collection.md), with
+verified PCM inputs, pinned local model/configuration, committed-prefix resume and
+private original evidence exports. Real Indian-English corpus measurements remain
+pending; synthetic worker tests are not native-model performance evidence.
