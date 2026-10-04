@@ -8,6 +8,7 @@ from pathlib import Path
 from uuid import UUID
 
 from lecture_copilot.asr.models import TranscriptionResult
+from lecture_copilot.capture.bilingual_search import BilingualSearchStore
 from lecture_copilot.capture.models import (
     MAX_CHUNK_BYTES,
     MAX_SAMPLES,
@@ -54,7 +55,7 @@ def wav_samples(data: bytes) -> int:
     return (len(data) - 44) // 2
 
 
-class SQLiteCaptureRepository(TranslationStore, NotesStore, SearchStore):
+class SQLiteCaptureRepository(BilingualSearchStore, TranslationStore, NotesStore, SearchStore):
     def __init__(self, path: Path):
         self.path = path
 

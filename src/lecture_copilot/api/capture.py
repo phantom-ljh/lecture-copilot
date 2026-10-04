@@ -12,6 +12,7 @@ from lecture_copilot.api.translation import get_translation_service
 from lecture_copilot.api.translation import limiter as translation_limiter
 from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, AudioError
 from lecture_copilot.asr.service import IsolatedTranscriptionService
+from lecture_copilot.capture.bilingual_search import BilingualSearchPage
 from lecture_copilot.capture.models import (
     MAX_CHUNK_BYTES,
     CaptureDetail,
@@ -252,3 +253,8 @@ def search_capture_transcripts(capture_id: UUID, request: SearchRequest, reposit
         return storage(lambda: repository.search_transcripts(capture_id, request))
     except ValueError as exc:
         raise HTTPException(422, 'time range exceeds saved audio duration') from exc
+
+
+@router.post("/{capture_id}/translations/search", response_model=BilingualSearchPage)
+def search_capture_translations(capture_id: UUID, request: SearchRequest, repository: Repository):
+    return storage(lambda: repository.search_translations(capture_id, request))

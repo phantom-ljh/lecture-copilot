@@ -147,3 +147,8 @@ private original evidence exports. The [verified comparison command](docs/asr_co
 checks multiple collection receipts and exports a standalone HTML report with
 shared-sample scores, full failure coverage and model/runtime provenance. Real Indian-English corpus measurements remain
 pending; synthetic worker tests are not native-model performance evidence.
+
+The classroom search panel now also searches [saved Chinese translations](docs/classroom_bilingual_search.md),
+with corresponding original speech text, audio-chunk replay, full coverage states
+and source-bound bilingual page export. Translation results are timed by audio
+chunk; translated sentences do not yet have aligned timestamps.

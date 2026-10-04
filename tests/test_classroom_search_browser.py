@@ -111,3 +111,132 @@ def test_forged_projection_never_shown_or_exported(page, field):
     playwright.expect(page.locator('#classroom-search-status')).to_contain_text('校验失败')
     playwright.expect(page.locator('#classroom-search-results .transcript-segment')).to_have_count(0)
     playwright.expect(page.locator('#classroom-search-download')).to_be_disabled()
+
+
+def chinese_find(page, count):
+    playwright.expect(page.locator('#classroom-search-submit')).to_be_enabled()
+    page.locator('#classroom-search-submit').click()
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text(f'匹配 {count} 段译文', timeout=15000)
+    playwright.expect(page.locator('#classroom-search-submit')).to_be_enabled()
+
+
+def test_chinese_search_pagination_bilingual_source_range_audio_export_and_mobile(page):
+    from test_classroom_translations_browser import translate, translated_calls
+    identifier = prepare(page, count=6, translation=True); generate(page, 6); translate(page, 6)
+    before = len(translated_calls(page))
+    page.locator('#classroom-search-mode').select_option('translation')
+    page.locator('#classroom-search-limit').select_option('5')
+    page.locator('#classroom-search-query').fill('测试中文译文')
+    chinese_find(page, 6)
+    playwright.expect(page.locator('#classroom-search-results .transcript-segment')).to_have_count(5)
+    playwright.expect(page.locator('#classroom-search-results')).to_contain_text('原始转录： original')
+    playwright.expect(page.locator('#classroom-search-results')).to_contain_text('尚无句级时间对齐')
+    playwright.expect(page.locator('#classroom-search-results')).to_contain_text('请核查数字')
+    assert page.evaluate('window.injected') is None
+    page.locator('#classroom-search-next').click()
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text('第 2 页')
+    playwright.expect(page.locator('#classroom-search-results .transcript-segment')).to_have_count(1)
+    page.locator('#classroom-search-range').check()
+    page.locator('#classroom-search-start').fill('30')
+    page.locator('#classroom-search-end').fill('30.1')
+    chinese_find(page, 1)
+    playwright.expect(page.locator('#classroom-search-results')).to_contain_text('音频段跨越选择范围')
+    page.locator('#classroom-search-results button').click()
+    playwright.expect(page.locator('#classroom-audio-download')).to_have_attribute('download', f'classroom-{identifier}-1.wav')
+    with page.expect_download() as download:
+        page.locator('#classroom-search-download').click()
+    value = json.loads(Path(download.value.path()).read_text())
+    assert value['kind'] == 'classroom_translation_search' and value['alignment'] == 'whole-audio-chunk-v1'
+    assert value['hits'][0]['sequence'] == 1 and value['hits'][0]['end_seconds'] == 60
+    assert value['hits'][0]['text'] == value['translations'][0]['result']['translated_text']
+    assert value['sources'][0]['result']['raw_text'] == value['translations'][0]['result']['source_text']
+    assert len(translated_calls(page)) == before
+    page.set_viewport_size({'width': 360, 'height': 800})
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+
+
+def test_chinese_missing_pending_and_changed_snapshot_stop_old_pagination(page):
+    identifier = prepare(page, count=7, translation=True); generate(page, 7)
+    base = page.url.rstrip('/') + f'/api/v1/captures/{identifier}'
+
+    def saved(sequence):
+        raw = page.request.get(base + f'/chunks/{sequence}/transcript').json()
+        assert page.request.post(base + f'/chunks/{sequence}/translation', data={
+            'language': 'en', 'source_transcript_sha256': raw['result_sha256']}).ok
+    for sequence in range(6):
+        saved(sequence)
+    page.locator('#classroom-search-mode').select_option('translation')
+    page.locator('#classroom-search-limit').select_option('5')
+    chinese_find(page, 6)
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text('尚未保存译文 1 段')
+    saved(6)
+    page.locator('#classroom-search-next').click()
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text('旧分页已停止')
+    playwright.expect(page.locator('#classroom-search-results .transcript-segment')).to_have_count(0)
+    chinese_find(page, 7)
+    page.locator('#classroom-language').select_option('auto')
+    chinese_find(page, 0)
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text('尚未转录 7 段')
+
+
+def test_switch_search_scope_clears_results_and_restore_works_without_model(page):
+    from test_classroom_transcripts_browser import reopen
+    from test_classroom_translations_browser import translate, translated_calls
+    identifier = prepare(page, count=1, translation=True); generate(page, 1); translate(page, 1)
+    before = len(translated_calls(page))
+    page.locator('#classroom-search-mode').select_option('translation'); chinese_find(page, 1)
+    page.locator('#classroom-search-mode').select_option('original')
+    playwright.expect(page.locator('#classroom-search-results .transcript-segment')).to_have_count(0)
+    playwright.expect(page.locator('#classroom-search-download')).to_be_disabled()
+    page.locator('#classroom-search-query').fill('original'); find(page, 101)
+    page.unroute('**/ui/config'); page.reload(); reopen(page, identifier)
+    page.locator('#classroom-search-mode').select_option('translation'); chinese_find(page, 1)
+    assert len(translated_calls(page)) == before
+
+
+def test_cancelled_chinese_search_late_response_does_not_publish(page):
+    from test_classroom_translations_browser import translate
+    prepare(page, count=1, translation=True); generate(page, 1); translate(page, 1)
+    page.locator('#classroom-search-mode').select_option('translation')
+    page.evaluate('''() => {
+      const original = window.fetch;
+      window.fetch = async (...args) => {
+        const response = await original(...args);
+        if (String(args[0]).endsWith('/translations/search')) {
+          window.chineseSearchReady = true;
+          await new Promise(resolve => {window.releaseChineseSearch = resolve;});
+        }
+        return response;
+      };
+    }''')
+    page.locator('#classroom-search-submit').click(); page.wait_for_function('() => window.chineseSearchReady')
+    for selector in ['#classroom-search-mode', '#classroom-language', '#classroom-delete']:
+        playwright.expect(page.locator(selector)).to_be_disabled()
+    page.locator('#classroom-search-cancel').click(); page.evaluate('() => window.releaseChineseSearch()')
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text('已取消')
+    playwright.expect(page.locator('#classroom-search-results .transcript-segment')).to_have_count(0)
+    playwright.expect(page.locator('#classroom-search-mode')).to_be_enabled()
+    playwright.expect(page.locator('#classroom-search-download')).to_be_disabled()
+
+
+@pytest.mark.parametrize('field', ['text', 'source', 'start_seconds', 'requires_numeric_review'])
+def test_forged_chinese_projection_and_sources_never_shown_or_exported(page, field):
+    from test_classroom_translations_browser import translate
+    identifier = prepare(page, count=1, translation=True); generate(page, 1); translate(page, 1)
+
+    def forged(route):
+        response = route.fetch(); value = response.json()
+        if field == 'source':
+            value['translations'][0]['source_transcript_sha256'] = 'f' * 64
+        else:
+            value['hits'][0][field] = {'text': '<script>window.injected=1</script>',
+                'start_seconds': 10, 'requires_numeric_review': False}[field]
+        headers = {key: value for key, value in response.headers.items() if key.lower() != 'content-length'}
+        route.fulfill(response=response, headers=headers, json=value)
+    page.route(f'**/captures/{identifier}/translations/search', forged)
+    page.locator('#classroom-search-mode').select_option('translation')
+    page.locator('#classroom-search-submit').click()
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text('校验失败')
+    playwright.expect(page.locator('#classroom-search-results .transcript-segment')).to_have_count(0)
+    playwright.expect(page.locator('#classroom-search-download')).to_be_disabled()
+    assert page.evaluate('window.injected') is None
