@@ -7,11 +7,16 @@
   function controls() {
     const blocked = busy() || !config || !record || record.state === "open";
     $("classroom-search-submit").disabled = blocked;
-    for (const id of ["classroom-search-query", "classroom-search-range", "classroom-search-start", "classroom-search-end", "classroom-search-limit"]) $(id).disabled = blocked;
+    for (const id of ["classroom-search-mode", "classroom-search-query", "classroom-search-range", "classroom-search-start", "classroom-search-end", "classroom-search-limit"]) $(id).disabled = blocked;
     $("classroom-search-prev").disabled = blocked || !page || page.request.offset === 0;
     $("classroom-search-next").disabled = blocked || !page || page.request.offset + page.hits.length >= page.total_hits;
     $("classroom-search-download").disabled = blocked || !page;
     $("classroom-search-cancel").hidden = !controller;
+    const translated = $("classroom-search-mode").value === "translation";
+    $("classroom-search-query").placeholder = translated ? "例如 折旧" : "例如 depreciation";
+    $("classroom-search-prev").textContent = translated ? "上一页匹配译文" : "上一页匹配原句";
+    $("classroom-search-next").textContent = translated ? "下一页匹配译文" : "下一页匹配原句";
+    $("classroom-search-download").textContent = translated ? "下载本页双语与来源 JSON" : "下载本页原句与来源 JSON";
   }
   function emit() { window.dispatchEvent(new CustomEvent("classroom-search-state", {detail: !!controller})); }
   function clear() {
@@ -20,13 +25,18 @@
   }
   function render() {
     const list = $("classroom-search-results"); list.replaceChildren();
+    const translated = page.kind === "classroom_translation_search";
     const missing = page.coverage.filter(c => c.state === "missing_transcript").length;
     const empty = page.coverage.filter(c => c.state === "empty").length;
-    $("classroom-search-status").textContent = `匹配 ${page.total_hits} 条原句；本页 ${page.hits.length} 条，第 ${Math.floor(page.request.offset / page.request.limit) + 1} 页。尚未转录 ${missing} 段；空识别 ${empty} 段。${record.state === "interrupted" ? "录制中断，可能缺少未保存声音。" : ""}`;
+    const coverage = translated ? Object.entries(page.coverage.reduce((counts, entry) => {
+      counts[entry.state] = (counts[entry.state] || 0) + 1; return counts;
+    }, {})).map(([state, count]) => `${window.LectureClassroomTranslationClient.labels[state]} ${count} 段`).join("；")
+      : `尚未转录 ${missing} 段；空识别 ${empty} 段`;
+    $("classroom-search-status").textContent = `匹配 ${page.total_hits} ${translated ? "段译文" : "条原句"}；本页 ${page.hits.length} 条，第 ${Math.floor(page.request.offset / page.request.limit) + 1} 页。${coverage}。${record.state === "interrupted" ? "录制中断，可能缺少未保存声音。" : ""}`;
     for (const hit of page.hits) {
       const row = document.createElement("div"), button = document.createElement("button"), text = document.createElement("p"), info = document.createElement("p");
       row.className = "transcript-segment"; button.type = "button"; button.className = "secondary";
-      button.textContent = `课堂 ${hit.start_seconds.toFixed(2)}–${hit.end_seconds.toFixed(2)} 秒 · 回听原句`;
+      button.textContent = `课堂 ${hit.start_seconds.toFixed(2)}–${hit.end_seconds.toFixed(2)} 秒 · ${translated ? "回听音频段" : "回听原句"}`;
       const local = hit.start_seconds - record.chunks[hit.sequence].start_sample / 16000;
       button.disabled = local > record.chunks[hit.sequence].sample_count / 16000;
       const captureId = record.capture_id;
@@ -34,8 +44,14 @@
         detail: {capture_id: captureId, sequence: hit.sequence, seconds: local}
       })));
       text.textContent = hit.text;
-      info.textContent = `音频段 ${hit.sequence + 1} · 原句索引 ${hit.segment_index}。${hit.crosses_requested_boundary ? "原句跨越选择范围，已保留完整原句。" : ""}${hit.timestamp_recovery ? "时间戳经过恢复，请复核定位。" : ""}`;
-      row.append(button, text, info); list.append(row);
+      if (translated) {
+        const source = document.createElement("p"); source.className = "bilingual-search-source";
+        source.textContent = "原始转录：" + page.sources.find(s => s.sequence === hit.sequence).result.raw_text;
+        row.append(source);
+      }
+      info.textContent = translated ? `音频段 ${hit.sequence + 1} · 中文为整段译文，尚无句级时间对齐。${hit.crosses_requested_boundary ? "音频段跨越选择范围，已保留完整双语内容。" : ""}${hit.requires_numeric_review ? "译文数字表面值不同，请核查数字。" : ""}${hit.timestamp_recovery ? "原文时间戳经过恢复，请复核。" : ""}`
+        : `音频段 ${hit.sequence + 1} · 原句索引 ${hit.segment_index}。${hit.crosses_requested_boundary ? "原句跨越选择范围，已保留完整原句。" : ""}${hit.timestamp_recovery ? "时间戳经过恢复，请复核定位。" : ""}`;
+      row.prepend(button, text); row.append(info); list.append(row);
     }
     controls();
   }
@@ -43,7 +59,7 @@
     if (busy() || !config || !record || record.state === "open") return;
     let request;
     if (fresh) {
-      criteria = {language: $("classroom-language").value, query: $("classroom-search-query").value,
+      criteria = {mode: $("classroom-search-mode").value, language: $("classroom-language").value, query: $("classroom-search-query").value,
         time_range: $("classroom-search-range").checked ? {start_seconds: Number($("classroom-search-start").value),
           end_seconds: Number($("classroom-search-end").value)} : null,
         limit: Number($("classroom-search-limit").value)};
@@ -54,13 +70,15 @@
       }
     }
     if (!criteria) return;
-    request = {...criteria, offset, expected_snapshot_sha256: fresh ? null : page?.snapshot_sha256 ?? null};
+    const {mode, ...filters} = criteria;
+    request = {...filters, offset, expected_snapshot_sha256: fresh ? null : page?.snapshot_sha256 ?? null};
     page = null; $("classroom-search-results").replaceChildren();
     const owner = new AbortController(), token = ++generation; controller = owner; controls(); emit();
     const snapshot = structuredClone(record), timer = setTimeout(() => owner.abort(), 60000);
-    $("classroom-search-status").textContent = "正在核查已保存原文…";
+    $("classroom-search-status").textContent = mode === "translation" ? "正在核查已保存双语来源…" : "正在核查已保存原文…";
     try {
-      const result = await client.search(config, snapshot, request, owner.signal);
+      const selectedClient = mode === "translation" ? window.LectureClassroomBilingualSearchClient : client;
+      const result = await selectedClient.search(config, snapshot, request, owner.signal);
       if (controller !== owner || token !== generation || owner.signal.aborted) return;
       page = result; render();
     } catch (error) {
@@ -78,10 +96,10 @@
   $("classroom-search-download").addEventListener("click", () => {
     if (!page || busy()) return;
     const url = URL.createObjectURL(new Blob([JSON.stringify(page)], {type: "application/json"})), link = document.createElement("a");
-    link.href = url; link.download = `classroom-search-${record.capture_id}-${page.request.language}-${page.request.offset}.json`;
+    link.href = url; link.download = `classroom-search-${record.capture_id}-${page.kind}-${page.request.language}-${page.request.offset}.json`;
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
-  for (const id of ["classroom-search-query", "classroom-search-range", "classroom-search-start", "classroom-search-end", "classroom-search-limit"]) {
+  for (const id of ["classroom-search-mode", "classroom-search-query", "classroom-search-range", "classroom-search-start", "classroom-search-end", "classroom-search-limit"]) {
     $(id).addEventListener("change", clear);
   }
   $("classroom-search-query").addEventListener("input", clear);

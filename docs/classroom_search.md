@@ -1,7 +1,7 @@
 # Whole classroom original-text retrieval and time-range catch-up
 
 Open a closed classroom capture, select its ASR language collection, then use
-“整堂课查找原文 · 按时间补听”. No new ASR, translation or model call is made.
+“整堂课查找原文／中文 · 按时间补听”, with the default original-transcript scope. No new ASR, translation or model call is made.
 An empty query browses saved nonblank original segments. A query matches a literal
 substring within one segment; only ASCII A–Z ignore case. Chinese and other
 characters match exactly. Matches are ordered by chunk sequence and original
@@ -65,3 +65,7 @@ previous result. Concurrent classroom mutations are disabled while waiting.
 
 This is literal retrieval of unverified ASR output, not a semantic summary,
 correction, proof of speech accuracy, or stitched continuous playback.
+
+Choose the saved-Chinese scope for [bilingual chunk retrieval](classroom_bilingual_search.md).
+It uses a separate endpoint and explicit whole-chunk alignment; the original
+segment search contract above is unchanged. Switching scope clears the old page.
