@@ -74,7 +74,12 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   representative measured latency/accuracy remain pending.
 
 ## M5 — Indian-English ASR evaluation
-Evaluate multiple engines on public Indian-English data and real consenting samples; compare WER, terminology accuracy, latency and robustness.
+- M5A complete: offline source-bound corpus/run contracts, fair shared-sample
+  multi-engine WER/CER, grounded terminology recall, coverage/failure counts,
+  grouped evidence and measured inference real-time factors with bounded CLI.
+- M5B pending: licensed public Indian-English and consented classroom data,
+  human-reviewed references and representative measured engine comparisons.
+  Synthetic contract fixtures are not accent accuracy or latency evidence.
 
 ## M6 — Dual-ASR + context correction
 Fast provisional transcript plus accurate background re-decode and guarded correction.

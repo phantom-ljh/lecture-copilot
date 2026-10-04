@@ -1,0 +1,540 @@
+{
+  "schema_version": "1",
+  "kind": "asr_corpus_evaluation",
+  "corpus_id": "synthetic-contract-demo-v1",
+  "language": "en",
+  "evidence_kind": "synthetic",
+  "corpus_sha256": "6114392f3a4c68b951e6bdaab37b4ba37a48876ae54fbd917bc84dfa8b365eb6",
+  "normalization": "nfkc-casefold-punctuation-symbols-to-space-v1",
+  "unicode_version": "15.0.0",
+  "scoring_scope": "intersection-of-completed-samples",
+  "common_sample_ids": [
+    "accounting",
+    "silence"
+  ],
+  "excluded_sample_ids": [
+    "physics"
+  ],
+  "complete_comparison": false,
+  "source_manifest": [
+    {
+      "sample_id": "accounting",
+      "audio_sha256": "2976da01e205a110c9fa41d47659e238a5c6d3c3f3137582f2949853faa201dd",
+      "duration_seconds": 0.1,
+      "accent": "synthetic-not-an-accent",
+      "subject": "accounting",
+      "speaker_id": "no-real-speaker",
+      "provenance": {
+        "dataset": "generated-contract-fixture",
+        "item": "accounting.wav",
+        "permission_note": "Generated PCM and invented text; audio contains no spoken reference."
+      }
+    },
+    {
+      "sample_id": "physics",
+      "audio_sha256": "7bd971b0383c4ef2384e731e269c0963f481fd361a45ce436162562f4c94a7f5",
+      "duration_seconds": 0.1,
+      "accent": "synthetic-not-an-accent",
+      "subject": "physics",
+      "speaker_id": "no-real-speaker",
+      "provenance": {
+        "dataset": "generated-contract-fixture",
+        "item": "physics.wav",
+        "permission_note": "Generated PCM and invented text; audio contains no spoken reference."
+      }
+    },
+    {
+      "sample_id": "silence",
+      "audio_sha256": "58d3ac90523c9d249777304e9068f93ae6a3921f5ff77209d5a0dbc7ce9a55e6",
+      "duration_seconds": 0.1,
+      "accent": "synthetic-not-an-accent",
+      "subject": "silence",
+      "speaker_id": "no-real-speaker",
+      "provenance": {
+        "dataset": "generated-contract-fixture",
+        "item": "silence.wav",
+        "permission_note": "Generated PCM and invented text; audio contains no spoken reference."
+      }
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "fixture-1",
+      "engine": "synthetic-fixture",
+      "model_name": "no-model",
+      "engine_version": "1",
+      "model_sha256": null,
+      "configuration_note": "Invented predictions and timings; no ASR ran.",
+      "run_sha256": "5ba0d3c05b0ffa5b3bf2669d489d03b99c3ee8e7f97339c6f1f6477d5ae35a1e",
+      "coverage": {
+        "completed": 3,
+        "failed": 0,
+        "timeout": 0,
+        "total": 3,
+        "completion_rate": 1.0
+      },
+      "outcomes": [
+        {
+          "sample_id": "accounting",
+          "status": "completed"
+        },
+        {
+          "sample_id": "physics",
+          "status": "completed"
+        },
+        {
+          "sample_id": "silence",
+          "status": "completed"
+        }
+      ],
+      "common_samples": [
+        {
+          "sample_id": "accounting",
+          "wer": {
+            "reference_units": 5,
+            "substitutions": 0,
+            "deletions": 1,
+            "insertions": 0,
+            "error_rate": 0.2
+          },
+          "cer": {
+            "reference_units": 31,
+            "substitutions": 0,
+            "deletions": 3,
+            "insertions": 0,
+            "error_rate": 0.0967741935483871
+          },
+          "terms": {
+            "expected": 2,
+            "retained": 2
+          },
+          "inference_seconds": 0.02
+        },
+        {
+          "sample_id": "silence",
+          "wer": {
+            "reference_units": 0,
+            "substitutions": 0,
+            "deletions": 0,
+            "insertions": 0,
+            "error_rate": null
+          },
+          "cer": {
+            "reference_units": 0,
+            "substitutions": 0,
+            "deletions": 0,
+            "insertions": 0,
+            "error_rate": null
+          },
+          "terms": {
+            "expected": 0,
+            "retained": 0
+          },
+          "inference_seconds": 0.02
+        }
+      ],
+      "common_totals": {
+        "sample_count": 2,
+        "wer": {
+          "reference_units": 5,
+          "substitutions": 0,
+          "deletions": 1,
+          "insertions": 0,
+          "error_rate": 0.2
+        },
+        "cer": {
+          "reference_units": 31,
+          "substitutions": 0,
+          "deletions": 3,
+          "insertions": 0,
+          "error_rate": 0.0967741935483871
+        },
+        "terms": {
+          "expected": 2,
+          "retained": 2,
+          "recall": 1.0
+        },
+        "audio_seconds": 0.2,
+        "inference_seconds": 0.04,
+        "real_time_factor": 0.19999999999999998
+      },
+      "groups": {
+        "accent": {
+          "synthetic-not-an-accent": {
+            "corpus_sample_count": 3,
+            "sample_count": 2,
+            "wer": {
+              "reference_units": 5,
+              "substitutions": 0,
+              "deletions": 1,
+              "insertions": 0,
+              "error_rate": 0.2
+            },
+            "cer": {
+              "reference_units": 31,
+              "substitutions": 0,
+              "deletions": 3,
+              "insertions": 0,
+              "error_rate": 0.0967741935483871
+            },
+            "terms": {
+              "expected": 2,
+              "retained": 2,
+              "recall": 1.0
+            },
+            "audio_seconds": 0.2,
+            "inference_seconds": 0.04,
+            "real_time_factor": 0.19999999999999998
+          }
+        },
+        "subject": {
+          "accounting": {
+            "corpus_sample_count": 1,
+            "sample_count": 1,
+            "wer": {
+              "reference_units": 5,
+              "substitutions": 0,
+              "deletions": 1,
+              "insertions": 0,
+              "error_rate": 0.2
+            },
+            "cer": {
+              "reference_units": 31,
+              "substitutions": 0,
+              "deletions": 3,
+              "insertions": 0,
+              "error_rate": 0.0967741935483871
+            },
+            "terms": {
+              "expected": 2,
+              "retained": 2,
+              "recall": 1.0
+            },
+            "audio_seconds": 0.1,
+            "inference_seconds": 0.02,
+            "real_time_factor": 0.19999999999999998
+          },
+          "physics": {
+            "corpus_sample_count": 1,
+            "sample_count": 0,
+            "wer": {
+              "reference_units": 0,
+              "substitutions": 0,
+              "deletions": 0,
+              "insertions": 0,
+              "error_rate": null
+            },
+            "cer": {
+              "reference_units": 0,
+              "substitutions": 0,
+              "deletions": 0,
+              "insertions": 0,
+              "error_rate": null
+            },
+            "terms": {
+              "expected": 0,
+              "retained": 0,
+              "recall": null
+            },
+            "audio_seconds": 0,
+            "inference_seconds": 0,
+            "real_time_factor": null
+          },
+          "silence": {
+            "corpus_sample_count": 1,
+            "sample_count": 1,
+            "wer": {
+              "reference_units": 0,
+              "substitutions": 0,
+              "deletions": 0,
+              "insertions": 0,
+              "error_rate": null
+            },
+            "cer": {
+              "reference_units": 0,
+              "substitutions": 0,
+              "deletions": 0,
+              "insertions": 0,
+              "error_rate": null
+            },
+            "terms": {
+              "expected": 0,
+              "retained": 0,
+              "recall": null
+            },
+            "audio_seconds": 0.1,
+            "inference_seconds": 0.02,
+            "real_time_factor": 0.19999999999999998
+          }
+        },
+        "speaker_id": {
+          "no-real-speaker": {
+            "corpus_sample_count": 3,
+            "sample_count": 2,
+            "wer": {
+              "reference_units": 5,
+              "substitutions": 0,
+              "deletions": 1,
+              "insertions": 0,
+              "error_rate": 0.2
+            },
+            "cer": {
+              "reference_units": 31,
+              "substitutions": 0,
+              "deletions": 3,
+              "insertions": 0,
+              "error_rate": 0.0967741935483871
+            },
+            "terms": {
+              "expected": 2,
+              "retained": 2,
+              "recall": 1.0
+            },
+            "audio_seconds": 0.2,
+            "inference_seconds": 0.04,
+            "real_time_factor": 0.19999999999999998
+          }
+        }
+      }
+    },
+    {
+      "run_id": "fixture-2",
+      "engine": "synthetic-fixture",
+      "model_name": "no-model",
+      "engine_version": "1",
+      "model_sha256": null,
+      "configuration_note": "Invented predictions and timings; no ASR ran.",
+      "run_sha256": "1a9d80687570381d053496c20f137d57d986da2c84db761172de79a2063a7f7f",
+      "coverage": {
+        "completed": 2,
+        "failed": 0,
+        "timeout": 1,
+        "total": 3,
+        "completion_rate": 0.6666666666666666
+      },
+      "outcomes": [
+        {
+          "sample_id": "accounting",
+          "status": "completed"
+        },
+        {
+          "sample_id": "physics",
+          "status": "timeout"
+        },
+        {
+          "sample_id": "silence",
+          "status": "completed"
+        }
+      ],
+      "common_samples": [
+        {
+          "sample_id": "accounting",
+          "wer": {
+            "reference_units": 5,
+            "substitutions": 0,
+            "deletions": 0,
+            "insertions": 0,
+            "error_rate": 0.0
+          },
+          "cer": {
+            "reference_units": 31,
+            "substitutions": 0,
+            "deletions": 0,
+            "insertions": 0,
+            "error_rate": 0.0
+          },
+          "terms": {
+            "expected": 2,
+            "retained": 2
+          },
+          "inference_seconds": 0.02
+        },
+        {
+          "sample_id": "silence",
+          "wer": {
+            "reference_units": 0,
+            "substitutions": 0,
+            "deletions": 0,
+            "insertions": 1,
+            "error_rate": null
+          },
+          "cer": {
+            "reference_units": 0,
+            "substitutions": 0,
+            "deletions": 0,
+            "insertions": 6,
+            "error_rate": null
+          },
+          "terms": {
+            "expected": 0,
+            "retained": 0
+          },
+          "inference_seconds": 0.02
+        }
+      ],
+      "common_totals": {
+        "sample_count": 2,
+        "wer": {
+          "reference_units": 5,
+          "substitutions": 0,
+          "deletions": 0,
+          "insertions": 1,
+          "error_rate": 0.2
+        },
+        "cer": {
+          "reference_units": 31,
+          "substitutions": 0,
+          "deletions": 0,
+          "insertions": 6,
+          "error_rate": 0.1935483870967742
+        },
+        "terms": {
+          "expected": 2,
+          "retained": 2,
+          "recall": 1.0
+        },
+        "audio_seconds": 0.2,
+        "inference_seconds": 0.04,
+        "real_time_factor": 0.19999999999999998
+      },
+      "groups": {
+        "accent": {
+          "synthetic-not-an-accent": {
+            "corpus_sample_count": 3,
+            "sample_count": 2,
+            "wer": {
+              "reference_units": 5,
+              "substitutions": 0,
+              "deletions": 0,
+              "insertions": 1,
+              "error_rate": 0.2
+            },
+            "cer": {
+              "reference_units": 31,
+              "substitutions": 0,
+              "deletions": 0,
+              "insertions": 6,
+              "error_rate": 0.1935483870967742
+            },
+            "terms": {
+              "expected": 2,
+              "retained": 2,
+              "recall": 1.0
+            },
+            "audio_seconds": 0.2,
+            "inference_seconds": 0.04,
+            "real_time_factor": 0.19999999999999998
+          }
+        },
+        "subject": {
+          "accounting": {
+            "corpus_sample_count": 1,
+            "sample_count": 1,
+            "wer": {
+              "reference_units": 5,
+              "substitutions": 0,
+              "deletions": 0,
+              "insertions": 0,
+              "error_rate": 0.0
+            },
+            "cer": {
+              "reference_units": 31,
+              "substitutions": 0,
+              "deletions": 0,
+              "insertions": 0,
+              "error_rate": 0.0
+            },
+            "terms": {
+              "expected": 2,
+              "retained": 2,
+              "recall": 1.0
+            },
+            "audio_seconds": 0.1,
+            "inference_seconds": 0.02,
+            "real_time_factor": 0.19999999999999998
+          },
+          "physics": {
+            "corpus_sample_count": 1,
+            "sample_count": 0,
+            "wer": {
+              "reference_units": 0,
+              "substitutions": 0,
+              "deletions": 0,
+              "insertions": 0,
+              "error_rate": null
+            },
+            "cer": {
+              "reference_units": 0,
+              "substitutions": 0,
+              "deletions": 0,
+              "insertions": 0,
+              "error_rate": null
+            },
+            "terms": {
+              "expected": 0,
+              "retained": 0,
+              "recall": null
+            },
+            "audio_seconds": 0,
+            "inference_seconds": 0,
+            "real_time_factor": null
+          },
+          "silence": {
+            "corpus_sample_count": 1,
+            "sample_count": 1,
+            "wer": {
+              "reference_units": 0,
+              "substitutions": 0,
+              "deletions": 0,
+              "insertions": 1,
+              "error_rate": null
+            },
+            "cer": {
+              "reference_units": 0,
+              "substitutions": 0,
+              "deletions": 0,
+              "insertions": 6,
+              "error_rate": null
+            },
+            "terms": {
+              "expected": 0,
+              "retained": 0,
+              "recall": null
+            },
+            "audio_seconds": 0.1,
+            "inference_seconds": 0.02,
+            "real_time_factor": 0.19999999999999998
+          }
+        },
+        "speaker_id": {
+          "no-real-speaker": {
+            "corpus_sample_count": 3,
+            "sample_count": 2,
+            "wer": {
+              "reference_units": 5,
+              "substitutions": 0,
+              "deletions": 0,
+              "insertions": 1,
+              "error_rate": 0.2
+            },
+            "cer": {
+              "reference_units": 31,
+              "substitutions": 0,
+              "deletions": 0,
+              "insertions": 6,
+              "error_rate": 0.1935483870967742
+            },
+            "terms": {
+              "expected": 2,
+              "retained": 2,
+              "recall": 1.0
+            },
+            "audio_seconds": 0.2,
+            "inference_seconds": 0.04,
+            "real_time_factor": 0.19999999999999998
+          }
+        }
+      }
+    }
+  ]
+}
