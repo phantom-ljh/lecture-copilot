@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from test_classroom_transcripts_browser import calls, generate, prepare, reopen
 from test_classroom_transcripts_browser import server as synthetic_server
 from test_ui_browser import page as browser_page
@@ -108,22 +110,25 @@ def test_missing_empty_and_language_collections(page):
     assert len(calls(page, identifier)) == 2
 
 
-def test_corrupt_source_or_excerpt_is_rejected(page):
+@pytest.mark.parametrize('field', ['text', 'request_id', 'start_seconds'])
+def test_corrupt_source_or_excerpt_is_rejected(page, field):
     identifier = prepare(page, count=1); generate(page, 1); extract(page, 1)
     pattern = f'**/captures/{identifier}/chunks/0/notes?*'
-    for field in ['text', 'request_id', 'start_seconds']:
-        def wrong(route, field=field):
-            response = route.fetch(); value = response.json()
-            if field == 'request_id':
-                value['result'][field] = '00000000-0000-5000-8000-000000000000'
-            else:
-                value['result']['highlights'][0][field] = 'invented statement' if field == 'text' else 9
-            route.fulfill(response=response, json=value)
-        page.route(pattern, wrong)
-        page.locator('#classroom-notes-open').click()
-        playwright.expect(page.locator('#classroom-notes-status')).to_contain_text('校验失败')
-        playwright.expect(page.locator('#classroom-notes-output')).to_be_hidden()
-        page.unroute(pattern)
+
+    def wrong(route):
+        response = route.fetch(); value = response.json()
+        if field == 'request_id':
+            value['result'][field] = '00000000-0000-5000-8000-000000000000'
+        else:
+            value['result']['highlights'][0][field] = 'invented statement' if field == 'text' else 9
+        route.fulfill(response=response, json=value)
+
+    page.route(pattern, wrong)
+    page.locator('#classroom-notes-open').click()
+    playwright.expect(page.locator('#classroom-notes-status')).to_contain_text('校验失败')
+    playwright.expect(page.locator('#classroom-notes-output')).to_be_hidden()
+    playwright.expect(page.locator('#classroom-notes-open')).to_be_enabled()
+    page.unroute(pattern)
     page.locator('#classroom-notes-open').click()
     playwright.expect(page.locator('#classroom-notes-output')).to_be_visible()
 
