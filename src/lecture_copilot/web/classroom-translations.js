@@ -2,11 +2,11 @@
 (() => {
   const $ = id => document.getElementById(id), client = window.LectureClassroomTranslationClient, rawClient = window.LectureClassroomTranscriptClient;
   let config = null, record = null, index = null, queue = null, generation = 0, controller = null, current = null;
-  let reading = false, asrBusy = false, workspaceBusy = false;
+  let reading = false, notesBusy = false, asrBusy = false, workspaceBusy = false;
   const language = () => $("classroom-language").value;
   function emit() { window.dispatchEvent(new CustomEvent("classroom-translation-state", {detail: !!queue?.active || reading})); }
   function controls() {
-    const busy = !!queue?.active || reading || asrBusy || workspaceBusy;
+    const busy = !!queue?.active || reading || asrBusy || notesBusy || workspaceBusy;
     $("classroom-translate").disabled = busy || !record || record.state === "open" || !config?.translation_available || !index?.entries.some(e => e.state === "pending");
     for (const id of ["classroom-translation-refresh", "classroom-translation-open", "classroom-bilingual-json", "classroom-bilingual-txt"]) $(id).disabled = busy || !record || record.state === "open";
     $("classroom-translation-chunk").disabled = busy || !record?.chunk_count;
@@ -32,7 +32,7 @@
     if (record.chunks[Number(previous)]) select.value = previous;
   }
   async function read(action, metadata = false) {
-    if (!config || !record || queue?.active || reading || (!metadata && (asrBusy || workspaceBusy))) return;
+    if (!config || !record || queue?.active || reading || (!metadata && (asrBusy || notesBusy || workspaceBusy))) return;
     const token = generation, owner = new AbortController(); controller = owner; reading = true; controls(); emit();
     const timer = setTimeout(() => owner.abort(), 60000);
     try { await action(owner, token); }
@@ -82,7 +82,7 @@
     });
   }
   $("classroom-translate").addEventListener("click", () => {
-    if (!record || !config?.translation_available || queue?.active || reading || asrBusy || workspaceBusy || record.state === "open") return;
+    if (!record || !config?.translation_available || queue?.active || reading || asrBusy || notesBusy || workspaceBusy || record.state === "open") return;
     $("classroom-translation-output").hidden = true; current = null;
     const owner = new client.Queue(config, record, language(), value => {
       if (queue !== value) return;
@@ -119,6 +119,7 @@
   window.addEventListener("classroom-transcription-state", event => {
     asrBusy = !!event.detail; controls(); if (!asrBusy && config && record && !reading && !queue?.active && !workspaceBusy) void refresh();
   });
+  window.addEventListener("classroom-notes-state", event => { notesBusy = !!event.detail; controls(); });
   window.addEventListener("classroom-workspace-busy", event => { workspaceBusy = !!event.detail; controls(); });
   window.addEventListener("pagehide", () => { reset(); record = null; index = null; });
   (async () => {
@@ -132,3 +133,4 @@
     controls();
   })();
 })();
+

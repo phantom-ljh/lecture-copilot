@@ -1,8 +1,8 @@
-# Durable classroom excerpts (API)
+# Durable classroom excerpts
 
 Closed classroom captures can now keep extractive notes for each saved ASR chunk.
-This milestone is an API foundation; the classroom page does not yet have excerpt
-controls. It requires no translation model or generative model. The replaceable
+The classroom page provides explicit generation/resume, per-chunk reading,
+original-audio seeking and JSON/TXT downloads. It requires no translation model or generative model. The replaceable
 `NotesExtractor` uses the existing `time-buckets-lexical-v1` selector, taking at most
 six complete original segments from each chunk. This is selective quotation, not
 an abstractive summary or a guarantee of knowledge-point coverage. Raw ASR is never
@@ -52,3 +52,35 @@ Deterministic tests cover restart/resume, language isolation, empty results,
 source pinning, semantic and byte corruption, faulty extractors, quotas, concurrent
 writes/deletion, sample offsets, private API errors and bounded exports. Synthetic
 fixtures establish contract behavior, not real lecture summary quality.
+
+
+## Classroom page
+
+After finishing or recovering a classroom capture, generate its raw text, then choose
+**生成／继续整堂课摘录**. The serial queue reloads progress and processes only pending
+chunks for the selected ASR language collection. It never starts ASR or translation.
+Empty recognition can have a completed empty excerpt result; missing transcription
+stays explicitly missing. No model installation is needed for this selector.
+
+Open a saved chunk to inspect up to six verbatim highlights, omitted counts, full
+original text and time-recovery warnings. Playback uses the verified chunk and local
+ASR timestamp; displayed classroom time adds the saved sample offset. Results are
+inserted as plain text, including any markup present in the transcript.
+
+The browser independently checks source bindings, the fixed-profile UUIDv5 request
+identity, original text hash, indices, timestamps, coverage and warnings before
+showing results. JSON exports also validate each chunk and projected classroom time.
+Single-chunk JSON provides a fallback if the bounded whole-class export is too large.
+These files preserve evidence but are not archive-import files.
+
+Cancel stops waiting and subsequent chunks; the in-flight server result may still be
+saved. Refresh progress before continuing. Switching captures/languages or leaving
+the page invalidates old results. While the excerpt queue/read/export is busy, the
+page disables conflicting recording, deletion, language, ASR and translation actions.
+Cancellation does not delete existing results.
+
+Tests use synthetic ASR with real excerpt selection and SQLite persistence. They
+exercise backend/browser evidence parity (including Python Unicode whitespace),
+tampered source/text/timeline rejection, pending-only continuation, cancellation,
+refresh/reopen, missing/empty collections, safe text rendering and mobile layout.
+They do not establish real lecture coverage or recognition quality.
