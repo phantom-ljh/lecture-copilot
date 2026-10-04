@@ -143,5 +143,7 @@ representative Indian-English model evaluation remains pending.
 
 M5B adds the [explicit local ASR corpus collector](docs/asr_collection.md), with
 verified PCM inputs, pinned local model/configuration, committed-prefix resume and
-private original evidence exports. Real Indian-English corpus measurements remain
+private original evidence exports. The [verified comparison command](docs/asr_comparison.md)
+checks multiple collection receipts and exports a standalone HTML report with
+shared-sample scores, full failure coverage and model/runtime provenance. Real Indian-English corpus measurements remain
 pending; synthetic worker tests are not native-model performance evidence.
