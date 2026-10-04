@@ -80,6 +80,8 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
 - M5B complete: explicit local PCM corpus collection, source/model fingerprints,
   durable validated receipts, interrupted-prefix resume, isolated inference and
   original evidence/run/report exports with bounded resources.
+- M5B extension complete: read-only verified multi-collection comparison, common-sample
+  scoring, retained failure/model/runtime evidence and private offline HTML/JSON exports.
 - M5C pending: licensed public Indian-English and consented classroom data,
   human-reviewed references and representative measured engine comparisons.
   Synthetic contract fixtures are not accent accuracy or latency evidence.

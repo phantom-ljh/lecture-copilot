@@ -123,6 +123,6 @@ tests, not measured native-model accuracy, speed or accent robustness.
 
 M5C remains pending: representative licensed public Indian-English and consented
 lecture recordings, human references and measured native-model comparisons. Use
-separate directories for each engine/run and combine their `runs` arrays into one
-M5A `runs.json` to compare shared samples. A real benchmark must document its
+separate directories for each engine/run and the [verified collection comparison](asr_comparison.md)
+command to produce combined runs and an offline HTML report from original receipts. A real benchmark must document its
 sampling, licensing/consent and hardware before drawing engine conclusions.
