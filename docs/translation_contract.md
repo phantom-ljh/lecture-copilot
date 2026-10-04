@@ -64,10 +64,12 @@ Downloads are page-local; navigation loses audio, transcripts and translations.
 ## Resource boundaries and failures
 
 A replaceable `TranslationProvider` interface keeps translation separate from ASR.
-The initial Marian adapter uses CTranslate2 CPU int8 with two threads and local
+The default Marian adapter uses CTranslate2 CPU int8 with two threads and local
 SentencePiece files. No input text or audio is sent to an external translation service.
-Hub access is offline and telemetry is disabled in the isolated worker. Startup
-loads no translation weights and model files are never fetched during requests.
+An opt-in DeepSeek-compatible provider is also available behind the same interface;
+see [remote translation setup and privacy](deepseek_translation.md). Hub access is
+offline and telemetry is disabled in the isolated worker. Startup loads no
+translation weights and model files are never fetched during requests.
 
 Every call uses a fresh subprocess and temporary manifest/result files. The timeout
 (default 60 seconds, `LECTURE_COPILOT_TRANSLATION_TIMEOUT_SECONDS` 10–180) covers
@@ -81,10 +83,13 @@ characters, into at most 64 chunks of at most 400 characters / 180 source tokens
 The `>>cmn_Hans<<` target token and `</s>` are supplied explicitly. Input truncation
 is disabled. Decoding is bounded at 256 tokens per chunk; absence of the end token
 rejects the entire result. Output is bounded at 256 KiB JSON, 30000 translated
-characters, 2000 per chunk. Empty translations of nonempty source, missing chunks,
+characters overall and per chunk. Empty translations of nonempty source, missing chunks,
 source mismatch and malformed results fail rather than returning partial success.
 Long-text chunk boundaries can reduce translation context; translation remains
 fallible and has no measured benchmark-quality claim.
+For the remote provider, the complete source is sent in one request and returned
+as one source chunk; local model/tokenizer fingerprints are absent and the engine
+is recorded as `deepseek-api`.
 
 Errors: 503 missing local files/packages; 504 worker timeout; 502 worker crash,
 incomplete generation or invalid output. Successful, validation-error and handled

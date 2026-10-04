@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -15,6 +16,10 @@ class Settings(BaseSettings):
     asr_timeout_seconds: int = Field(default=180, ge=10, le=600)
     translation_model_path: Path | None = None
     translation_timeout_seconds: int = Field(default=60, ge=10, le=180)
+    translation_engine: Literal["local", "deepseek"] = "local"
+    deepseek_api_key: str | None = None
+    deepseek_base_url: str = "https://api.deepseek.com"
+    deepseek_model: str = "deepseek-chat"
     max_upload_mb: int = 100
     parse_max_upload_mb: int = Field(default=20, ge=1, le=100)
     parse_max_files: int = Field(default=4, ge=1, le=20)

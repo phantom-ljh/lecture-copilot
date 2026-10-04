@@ -41,10 +41,10 @@ from lecture_copilot.config import settings
 from lecture_copilot.notes.service import NotesExtractor
 from lecture_copilot.translation.models import (
     TranslationFailed,
+    TranslationProvider,
     TranslationTimeout,
     TranslationUnavailable,
 )
-from lecture_copilot.translation.service import IsolatedTranslationService
 
 router = APIRouter(prefix="/captures", tags=["classroom capture"], route_class=PrivateRoute)
 
@@ -179,7 +179,7 @@ def load_capture_translation(capture_id: UUID, sequence: Sequence, repository: R
 @router.post('/{capture_id}/chunks/{sequence}/translation', response_model=ChunkTranslation)
 async def generate_capture_translation(capture_id: UUID, sequence: Sequence, payload: TranslateChunk,
     repository: Repository,
-    service: Annotated[IsolatedTranslationService, Depends(get_translation_service)],
+    service: Annotated[TranslationProvider, Depends(get_translation_service)],
 ):
     existing = await anyio.to_thread.run_sync(
         lambda: storage(lambda: repository.translation(capture_id, sequence, payload.language)))

@@ -84,6 +84,11 @@ scheduling, final-transcript priority and combined raw/translated history. See
 M7C adds advisory numeric review to both translation panels and an offline annotated
 term/quantity presence harness with preserved real-model smoke evidence. See
 [quality checks and limitations](docs/translation_quality.md).
+M7L adds an opt-in DeepSeek-compatible translation provider behind the same
+replaceable interface. Local Marian translation remains the default; no transcript
+text is sent to an external service unless the operator sets
+`LECTURE_COPILOT_TRANSLATION_ENGINE=deepseek` and an API key. See
+[remote translation setup and privacy](docs/deepseek_translation.md).
 M7D adds complete-recording excerpts and time-range catch-up, quoting original ASR
 segments with verified source indices/timestamps, original-audio seek and combined
 source/excerpt exports. It supplies no generated course facts and does not certify

@@ -8,12 +8,14 @@ from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.config import settings
 from lecture_copilot.translation.models import (
     TranslationFailed,
+    TranslationProvider,
     TranslationRequest,
     TranslationResult,
     TranslationTimeout,
     TranslationUnavailable,
 )
 from lecture_copilot.translation.quality import review_numbers
+from lecture_copilot.translation.remote import DeepSeekTranslationService
 from lecture_copilot.translation.service import IsolatedTranslationService
 
 router = APIRouter(
@@ -25,7 +27,14 @@ router = APIRouter(
 limiter = anyio.CapacityLimiter(1)
 
 
-def get_translation_service() -> IsolatedTranslationService:
+def get_translation_service() -> TranslationProvider:
+    if settings.translation_engine == "deepseek":
+        return DeepSeekTranslationService(
+            settings.deepseek_api_key,
+            settings.deepseek_base_url,
+            settings.deepseek_model,
+            settings.translation_timeout_seconds,
+        )
     return IsolatedTranslationService(
         settings.translation_model_path, settings.translation_timeout_seconds
     )
@@ -34,7 +43,7 @@ def get_translation_service() -> IsolatedTranslationService:
 @router.post("/translate", response_model=TranslationResult)
 async def translate_text(
     request: TranslationRequest,
-    service: Annotated[IsolatedTranslationService, Depends(get_translation_service)],
+    service: Annotated[TranslationProvider, Depends(get_translation_service)],
 ) -> TranslationResult:
     try:
         result = await anyio.to_thread.run_sync(service.translate, request.text, limiter=limiter)
@@ -43,7 +52,7 @@ async def translate_text(
         result.numeric_review = review_numbers(result.source_text, result.translated_text)
         return result
     except TranslationUnavailable as exc:
-        raise HTTPException(503, "local translation model or package is unavailable") from exc
+        raise HTTPException(503, "translation model or package is unavailable") from exc
     except TranslationTimeout as exc:
         raise HTTPException(504, "translation exceeded time limit") from exc
     except TranslationFailed as exc:

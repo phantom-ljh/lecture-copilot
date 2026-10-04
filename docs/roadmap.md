@@ -87,6 +87,9 @@ Fast provisional transcript plus accurate background re-decode and guarded corre
   complete-transcript priority, source-bound bilingual histories and failure/cancel isolation.
 - M7C complete: advisory numeric-value review, annotated source/target term and
   quantity presence checks, exact saved evidence and a reproducible local-model smoke corpus.
+- M7L complete: opt-in DeepSeek-compatible translation provider behind the same
+  replaceable interface, with isolated workers, exact source checks, explicit
+  privacy disclosure, and no local model fingerprints. Local Marian remains default.
 - M7D complete: source-preserving complete-recording excerpts, bounded time-range
   catch-up, exact timestamp/text verification, audio seek and source-bound JSON export.
 - M7E complete: opt-in excerpt-to-course label links, captured-version validation,

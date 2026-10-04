@@ -6,6 +6,7 @@ from fastapi import APIRouter
 from fastapi.responses import FileResponse
 
 from lecture_copilot.config import settings
+from lecture_copilot.translation.remote import deepseek_translation_available
 from lecture_copilot.translation.service import translation_available
 
 router = APIRouter(include_in_schema=False)
@@ -42,7 +43,8 @@ def workspace_config() -> dict:
         "sessions_url": f"{settings.api_prefix}/sessions",
         "notes_url": f"{settings.api_prefix}/notes/extract",
         "translate_url": f"{settings.api_prefix}/translation/translate",
-        "translation_available": translation_available(settings.translation_model_path),
+        "translation_available": translation_available(settings.translation_model_path)
+        or deepseek_translation_available(),
         "translation_timeout_seconds": settings.translation_timeout_seconds,
         "transcribe_url": f"{settings.api_prefix}/audio/transcribe",
         "asr_available": asr_available,

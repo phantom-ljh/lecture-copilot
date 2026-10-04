@@ -30,8 +30,8 @@ class TranslationRequest(BaseModel):
 
 class TranslationChunk(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    source_text: str = Field(min_length=1, max_length=400)
-    translated_text: str = Field(max_length=2000)
+    source_text: str = Field(min_length=1, max_length=MAX_TEXT)
+    translated_text: str = Field(max_length=30000)
 
 
 class TranslationResult(BaseModel):
@@ -42,11 +42,11 @@ class TranslationResult(BaseModel):
     source_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     translated_text: str = Field(min_length=1, max_length=30000)
     chunks: list[TranslationChunk] = Field(min_length=1, max_length=64)
-    engine: Literal["ctranslate2-marian"] = "ctranslate2-marian"
+    engine: Literal["ctranslate2-marian", "deepseek-api"] = "ctranslate2-marian"
     engine_version: str = Field(min_length=1, max_length=100)
-    model_name: Literal["opus-mt-en-zh"] = "opus-mt-en-zh"
-    model_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
-    tokenizer_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    model_name: str = Field(default="opus-mt-en-zh", min_length=1, max_length=100)
+    model_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+    tokenizer_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     inference_seconds: float = Field(ge=0, allow_inf_nan=False)
     numeric_review: NumericReview | None = None
 
@@ -62,6 +62,14 @@ class TranslationResult(BaseModel):
             raise ValueError("translated chunks must reconstruct the output")
         if any(c.source_text.strip() and not c.translated_text.strip() for c in self.chunks):
             raise ValueError("nonempty source has no translation")
+        if self.engine == "ctranslate2-marian" and (
+            self.model_sha256 is None or self.tokenizer_sha256 is None
+        ):
+            raise ValueError("local translation requires model and tokenizer fingerprints")
+        if self.engine == "deepseek-api" and (
+            self.model_sha256 is not None or self.tokenizer_sha256 is not None
+        ):
+            raise ValueError("remote translation does not use local model fingerprints")
         if self.numeric_review is not None and self.numeric_review != review_numbers(
             self.source_text, self.translated_text
         ):
