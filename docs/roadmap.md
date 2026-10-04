@@ -67,6 +67,8 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   explicit resumable pending-only queue, numeric-review evidence and bilingual exports.
 - M4L complete: durable source-verified classroom excerpts with serial UI resume,
   bounded per-chunk review, original-audio seeking and whole-class JSON/TXT exports.
+- M4M complete: whole-class original-text literal retrieval, snapshot-pinned pages,
+  time-range catch-up, independently checked sources and original-chunk playback.
 - Boundary re-decoding/semantic stitching, stitched playback,
   abstractive long-class notes and unsupported-language translation, real-device endurance, low-latency streaming and
   representative measured latency/accuracy remain pending.

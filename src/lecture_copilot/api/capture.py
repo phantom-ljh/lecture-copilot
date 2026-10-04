@@ -27,6 +27,7 @@ from lecture_copilot.capture.notes import (
     extract_chunk,
 )
 from lecture_copilot.capture.repository import SQLiteCaptureRepository
+from lecture_copilot.capture.search import SearchPage, SearchRequest
 from lecture_copilot.capture.transcription import transcribe_chunk
 from lecture_copilot.capture.transcripts import (
     ChunkTranscript,
@@ -242,3 +243,12 @@ def export_capture_notes(capture_id: UUID, repository: Repository,
                     headers={'Content-Disposition':
                              f'attachment; filename="classroom-notes-{capture_id}-{language}.{format}"',
                              'X-Content-Type-Options': 'nosniff'})
+
+
+
+@router.post('/{capture_id}/transcripts/search', response_model=SearchPage)
+def search_capture_transcripts(capture_id: UUID, request: SearchRequest, repository: Repository):
+    try:
+        return storage(lambda: repository.search_transcripts(capture_id, request))
+    except ValueError as exc:
+        raise HTTPException(422, 'time range exceeds saved audio duration') from exc

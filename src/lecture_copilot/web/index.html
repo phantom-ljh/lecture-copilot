@@ -27,6 +27,8 @@
   <script src="/assets/classroom-translations.js" defer></script>
   <script src="/assets/classroom-notes-client.js" defer></script>
   <script src="/assets/classroom-notes.js" defer></script>
+  <script src="/assets/classroom-search-client.js" defer></script>
+  <script src="/assets/classroom-search.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳转到课程工作台</a>
@@ -61,6 +63,11 @@
       <div class="form-actions"><button id="classroom-text-open" type="button" class="secondary" disabled>打开本段原文</button><button id="classroom-text-prev" type="button" class="secondary" disabled>上一段文字</button><button id="classroom-text-next" type="button" class="secondary" disabled>下一段文字</button></div>
       <div class="form-actions"><button id="classroom-export-json" class="secondary" type="button" disabled>下载整堂课原始 JSON</button><button id="classroom-export-txt" class="secondary" type="button" disabled>下载整堂课文字 TXT</button><button id="classroom-export-cancel" class="text-button" type="button" hidden>取消导出等待</button></div><p>汇总已保存的各段原文，明确标注缺失片段；不合并或补全边界词句。JSON 保留完整来源，最多 32 MiB；音频单独下载。</p><p id="classroom-export-status" role="status" aria-live="polite"></p>
       <section id="classroom-transcript-output" hidden><p id="classroom-raw-info"></p><pre id="classroom-raw-text"></pre><div id="classroom-text-segments"></div><p id="classroom-segments-info"></p><div class="form-actions"><button id="classroom-segments-prev" type="button" class="secondary" disabled>上一页原始片段</button><button id="classroom-segments-next" type="button" class="secondary" disabled>下一页原始片段</button><button id="classroom-transcript-download" type="button" class="secondary" disabled>下载本段原始转录 JSON</button></div></section>
+      <section id="classroom-search-panel" hidden aria-labelledby="classroom-search-heading"><h3 id="classroom-search-heading">整堂课查找原文 · 按时间补听</h3>
+      <p class="results-footnote">在当前识别语言的已保存原句中匹配完整输入，英语字母忽略大小写。留空可浏览原句；勾选时间范围可查看错过的时段。时间按保存音频计算，ASR 原文与时间尚待人工核实。每页最多 25 条。</p>
+      <form id="classroom-search-form"><div class="transcription-controls"><label for="classroom-search-query">查找术语或短语<input id="classroom-search-query" type="search" maxlength="200" placeholder="例如 depreciation" disabled></label><label for="classroom-search-limit">每页原句<select id="classroom-search-limit" disabled><option value="5">5 条</option><option value="10">10 条</option><option value="20" selected>20 条</option><option value="25">25 条</option></select></label><label class="candidate-option"><input id="classroom-search-range" type="checkbox" disabled> 只看选择时段</label><label for="classroom-search-start">开始（秒）<input id="classroom-search-start" type="number" min="0" max="7200" step="any" value="0" required disabled></label><label for="classroom-search-end">结束（秒）<input id="classroom-search-end" type="number" min="0" max="7200" step="any" required disabled></label></div><div class="form-actions"><button id="classroom-search-submit" type="submit" class="primary" disabled>查找／按时间补听</button><button id="classroom-search-cancel" type="button" class="text-button" hidden>取消检索等待</button></div></form>
+      <p id="classroom-search-status" role="status" aria-live="polite"></p><div id="classroom-search-results"></div><div class="form-actions"><button id="classroom-search-prev" type="button" class="secondary" disabled>上一页匹配原句</button><button id="classroom-search-next" type="button" class="secondary" disabled>下一页匹配原句</button><button id="classroom-search-download" type="button" class="secondary" disabled>下载本页原句与来源 JSON</button></div>
+      </section>
       <section id="classroom-notes-panel" hidden aria-labelledby="classroom-notes-heading"><h3 id="classroom-notes-heading">整堂课原文摘录 · 保存与回听</h3>
       <p class="results-footnote">先生成原始文字，再按当前识别语言提取每段最多六条原句。原文不改写；这是选择性摘录，不保证覆盖全部知识点。刷新后可继续，音频单独下载。</p>
       <div class="form-actions"><button id="classroom-extract" class="primary" type="button" disabled>生成／继续整堂课摘录</button><button id="classroom-notes-refresh" class="secondary" type="button" disabled>刷新摘录进度</button><button id="classroom-notes-cancel" class="text-button" type="button" hidden>停止摘录或读取等待</button></div>
