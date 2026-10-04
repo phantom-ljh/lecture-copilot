@@ -19,6 +19,7 @@ from lecture_copilot.capture.models import (
     CreateCapture,
 )
 from lecture_copilot.capture.notes_store import NotesStore
+from lecture_copilot.capture.search import SearchStore
 from lecture_copilot.capture.transcripts import (
     MAX_RESULT_BYTES,
     MAX_TRANSCRIPT_STORAGE_BYTES,
@@ -53,7 +54,7 @@ def wav_samples(data: bytes) -> int:
     return (len(data) - 44) // 2
 
 
-class SQLiteCaptureRepository(TranslationStore, NotesStore):
+class SQLiteCaptureRepository(TranslationStore, NotesStore, SearchStore):
     def __init__(self, path: Path):
         self.path = path
 
@@ -370,3 +371,4 @@ class SQLiteCaptureRepository(TranslationStore, NotesStore):
                 return self._transcript(connection, capture_id, sequence, language)
         finally:
             connection.close()
+

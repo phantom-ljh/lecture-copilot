@@ -122,7 +122,9 @@ bilingual JSON/TXT exports. See [the classroom translation contract](docs/classr
 M4L adds durable per-chunk original excerpts and whole-class JSON/TXT review exports
 through the API and classroom page, including source verification, resumable progress,
 per-chunk original-audio seeking and bounded downloads. See
-[the classroom notes contract](docs/classroom_notes.md). Boundary re-decoding/semantic stitching,
+[the classroom notes contract](docs/classroom_notes.md). M4M adds whole-class literal
+original-text search, snapshot-pinned pagination, time-range catch-up, audio seeking
+and source-verified current-page JSON; see [the search contract](docs/classroom_search.md). Boundary re-decoding/semantic stitching,
 real-device endurance, low-latency streaming, guarded correction and rolling summaries
 remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
