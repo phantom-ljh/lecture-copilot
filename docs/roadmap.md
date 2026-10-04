@@ -72,6 +72,9 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
 - M4N complete: saved Chinese translation literal search and time-range catch-up,
   full original/translation source verification, snapshot-pinned pagination, explicit
   whole-audio-chunk alignment and bilingual page export without new model calls.
+- M4O complete: bounded whole-class original excerpt overview with deterministic
+  time-distributed surface-cue selection, missing/empty coverage, source-checked
+  original playback, time-range review and private overview/source export.
 - Boundary re-decoding/semantic stitching, stitched playback,
   abstractive long-class notes and unsupported-language translation, real-device endurance, low-latency streaming and
   representative measured latency/accuracy remain pending.

@@ -27,6 +27,7 @@ from lecture_copilot.capture.notes import (
     NotesIndex,
     extract_chunk,
 )
+from lecture_copilot.capture.overview import OverviewPage, OverviewRequest
 from lecture_copilot.capture.repository import SQLiteCaptureRepository
 from lecture_copilot.capture.search import SearchPage, SearchRequest
 from lecture_copilot.capture.transcription import transcribe_chunk
@@ -258,3 +259,8 @@ def search_capture_transcripts(capture_id: UUID, request: SearchRequest, reposit
 @router.post("/{capture_id}/translations/search", response_model=BilingualSearchPage)
 def search_capture_translations(capture_id: UUID, request: SearchRequest, repository: Repository):
     return storage(lambda: repository.search_translations(capture_id, request))
+
+
+@router.post("/{capture_id}/overview", response_model=OverviewPage)
+def capture_overview(capture_id: UUID, request: OverviewRequest, repository: Repository):
+    return storage(lambda: repository.overview(capture_id, request))

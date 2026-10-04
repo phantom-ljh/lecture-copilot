@@ -7,16 +7,21 @@
   function controls() {
     const blocked = busy() || !config || !record || record.state === "open";
     $("classroom-search-submit").disabled = blocked;
-    for (const id of ["classroom-search-mode", "classroom-search-query", "classroom-search-range", "classroom-search-start", "classroom-search-end", "classroom-search-limit"]) $(id).disabled = blocked;
-    $("classroom-search-prev").disabled = blocked || !page || page.request.offset === 0;
-    $("classroom-search-next").disabled = blocked || !page || page.request.offset + page.hits.length >= page.total_hits;
+    for (const id of ["classroom-overview-count", "classroom-search-mode", "classroom-search-query", "classroom-search-range", "classroom-search-start", "classroom-search-end", "classroom-search-limit"]) $(id).disabled = blocked;
+    const overview = $("classroom-search-mode").value === "overview";
+    $("classroom-search-query").disabled = blocked || overview;
+    $("classroom-search-submit").textContent = overview ? "生成原句概览" : "查找／按时间补听";
+    $("classroom-search-limit-label").hidden = overview;
+    $("classroom-overview-count-label").hidden = !overview;
+    $("classroom-search-prev").disabled = blocked || !page || overview || page.request.offset === 0;
+    $("classroom-search-next").disabled = blocked || !page || overview || page.request.offset + page.hits.length >= page.total_hits;
     $("classroom-search-download").disabled = blocked || !page;
     $("classroom-search-cancel").hidden = !controller;
     const translated = $("classroom-search-mode").value === "translation";
     $("classroom-search-query").placeholder = translated ? "例如 折旧" : "例如 depreciation";
     $("classroom-search-prev").textContent = translated ? "上一页匹配译文" : "上一页匹配原句";
     $("classroom-search-next").textContent = translated ? "下一页匹配译文" : "下一页匹配原句";
-    $("classroom-search-download").textContent = translated ? "下载本页双语与来源 JSON" : "下载本页原句与来源 JSON";
+    $("classroom-search-download").textContent = overview ? "下载概览原句与来源 JSON" : translated ? "下载本页双语与来源 JSON" : "下载本页原句与来源 JSON";
   }
   function emit() { window.dispatchEvent(new CustomEvent("classroom-search-state", {detail: !!controller})); }
   function clear() {
@@ -25,6 +30,7 @@
   }
   function render() {
     const list = $("classroom-search-results"); list.replaceChildren();
+    const overview = page.kind === "classroom_extractive_overview";
     const translated = page.kind === "classroom_translation_search";
     const missing = page.coverage.filter(c => c.state === "missing_transcript").length;
     const empty = page.coverage.filter(c => c.state === "empty").length;
@@ -32,7 +38,7 @@
       counts[entry.state] = (counts[entry.state] || 0) + 1; return counts;
     }, {})).map(([state, count]) => `${window.LectureClassroomTranslationClient.labels[state]} ${count} 段`).join("；")
       : `尚未转录 ${missing} 段；空识别 ${empty} 段`;
-    $("classroom-search-status").textContent = `匹配 ${page.total_hits} ${translated ? "段译文" : "条原句"}；本页 ${page.hits.length} 条，第 ${Math.floor(page.request.offset / page.request.limit) + 1} 页。${coverage}。${record.state === "interrupted" ? "录制中断，可能缺少未保存声音。" : ""}`;
+    $("classroom-search-status").textContent = overview ? `已选 ${page.hits.length} 条原句；可选 ${page.eligible_segment_count} 条；未入选 ${page.omitted_segment_count} 条。${coverage}。选句依据为时间分布、英语提示词、数字和词数；未入选不代表不重要。${record.state === "interrupted" ? "录制中断，可能缺少未保存声音。" : ""}` : `匹配 ${page.total_hits} ${translated ? "段译文" : "条原句"}；本页 ${page.hits.length} 条，第 ${Math.floor(page.request.offset / page.request.limit) + 1} 页。${coverage}。${record.state === "interrupted" ? "录制中断，可能缺少未保存声音。" : ""}`;
     for (const hit of page.hits) {
       const row = document.createElement("div"), button = document.createElement("button"), text = document.createElement("p"), info = document.createElement("p");
       row.className = "transcript-segment"; button.type = "button"; button.className = "secondary";
@@ -62,7 +68,7 @@
       criteria = {mode: $("classroom-search-mode").value, language: $("classroom-language").value, query: $("classroom-search-query").value,
         time_range: $("classroom-search-range").checked ? {start_seconds: Number($("classroom-search-start").value),
           end_seconds: Number($("classroom-search-end").value)} : null,
-        limit: Number($("classroom-search-limit").value)};
+        limit: Number($("classroom-search-limit").value), max_highlights: Number($("classroom-overview-count").value)};
       if (criteria.time_range && (!Number.isFinite(criteria.time_range.start_seconds) || !Number.isFinite(criteria.time_range.end_seconds)
         || criteria.time_range.start_seconds < 0 || criteria.time_range.start_seconds >= criteria.time_range.end_seconds
         || criteria.time_range.end_seconds > record.total_samples / 16000)) {
@@ -70,15 +76,18 @@
       }
     }
     if (!criteria) return;
-    const {mode, ...filters} = criteria;
+    const {mode, max_highlights, ...filters} = criteria;
     request = {...filters, offset, expected_snapshot_sha256: fresh ? null : page?.snapshot_sha256 ?? null};
+    if (mode === "overview") request = {language: filters.language, time_range: filters.time_range, max_highlights, expected_snapshot_sha256: null};
     page = null; $("classroom-search-results").replaceChildren();
     const owner = new AbortController(), token = ++generation; controller = owner; controls(); emit();
     const snapshot = structuredClone(record), timer = setTimeout(() => owner.abort(), 60000);
     $("classroom-search-status").textContent = mode === "translation" ? "正在核查已保存双语来源…" : "正在核查已保存原文…";
     try {
       const selectedClient = mode === "translation" ? window.LectureClassroomBilingualSearchClient : client;
-      const result = await selectedClient.search(config, snapshot, request, owner.signal);
+      const result = mode === "overview"
+        ? await window.LectureClassroomOverviewClient.overview(config, snapshot, request, owner.signal)
+        : await selectedClient.search(config, snapshot, request, owner.signal);
       if (controller !== owner || token !== generation || owner.signal.aborted) return;
       page = result; render();
     } catch (error) {
@@ -96,10 +105,10 @@
   $("classroom-search-download").addEventListener("click", () => {
     if (!page || busy()) return;
     const url = URL.createObjectURL(new Blob([JSON.stringify(page)], {type: "application/json"})), link = document.createElement("a");
-    link.href = url; link.download = `classroom-search-${record.capture_id}-${page.kind}-${page.request.language}-${page.request.offset}.json`;
+    link.href = url; link.download = `classroom-search-${record.capture_id}-${page.kind}-${page.request.language}-${page.request.offset ?? "overview"}.json`;
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
-  for (const id of ["classroom-search-mode", "classroom-search-query", "classroom-search-range", "classroom-search-start", "classroom-search-end", "classroom-search-limit"]) {
+  for (const id of ["classroom-overview-count", "classroom-search-mode", "classroom-search-query", "classroom-search-range", "classroom-search-start", "classroom-search-end", "classroom-search-limit"]) {
     $(id).addEventListener("change", clear);
   }
   $("classroom-search-query").addEventListener("input", clear);

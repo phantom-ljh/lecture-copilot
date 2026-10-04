@@ -240,3 +240,98 @@ def test_forged_chinese_projection_and_sources_never_shown_or_exported(page, fie
     playwright.expect(page.locator('#classroom-search-results .transcript-segment')).to_have_count(0)
     playwright.expect(page.locator('#classroom-search-download')).to_be_disabled()
     assert page.evaluate('window.injected') is None
+
+
+def overview_find(page, count):
+    playwright.expect(page.locator('#classroom-search-submit')).to_be_enabled()
+    page.locator('#classroom-search-submit').click()
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text(f'已选 {count} 条原句', timeout=15000)
+    playwright.expect(page.locator('#classroom-search-submit')).to_be_enabled()
+
+
+def test_whole_class_overview_source_audio_download_range_and_mobile(page):
+    identifier = prepare(page, count=2); generate(page, 2)
+    page.locator('#classroom-search-mode').select_option('overview')
+    page.locator('#classroom-overview-count').select_option('6')
+    overview_find(page, 6)
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text('可选 202 条')
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text('未入选 196 条')
+    playwright.expect(page.locator('#classroom-search-results .transcript-segment')).to_have_count(6)
+    playwright.expect(page.locator('#classroom-search-next')).to_be_disabled()
+    playwright.expect(page.locator('#classroom-search-query')).to_be_disabled()
+    assert page.evaluate('window.injected') is None
+    page.locator('#classroom-search-results button').first.click()
+    playwright.expect(page.locator('#classroom-audio-download')).to_have_attribute('download', f'classroom-{identifier}-0.wav')
+    with page.expect_download() as download:
+        page.locator('#classroom-search-download').click()
+    value = json.loads(Path(download.value.path()).read_text())
+    assert value['kind'] == 'classroom_extractive_overview' and value['omitted_segment_count'] == 196
+    for hit in value['hits']:
+        source = next(s for s in value['sources'] if s['sequence'] == hit['sequence'])
+        assert hit['text'] == source['result']['segments'][hit['segment_index']]['text']
+    page.locator('#classroom-search-range').check()
+    page.locator('#classroom-search-start').fill('30'); page.locator('#classroom-search-end').fill('30.1')
+    overview_find(page, 1)
+    playwright.expect(page.locator('#classroom-search-results')).to_contain_text('原句跨越选择范围')
+    page.set_viewport_size({'width': 360, 'height': 800})
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+
+
+def test_overview_missing_empty_language_and_restore_without_model(page):
+    from test_classroom_transcripts_browser import reopen
+    identifier = prepare(page, count=2)
+    base = page.url.rstrip('/') + f'/api/v1/captures/{identifier}'
+    assert page.request.post(base + '/chunks/0/transcript', data={'language':'en'}).ok
+    page.locator('#classroom-search-mode').select_option('overview'); overview_find(page, 12)
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text('尚未转录 1 段')
+    page.unroute('**/ui/config'); page.reload(); reopen(page, identifier)
+    page.locator('#classroom-search-mode').select_option('overview'); overview_find(page, 12)
+    page.locator('#classroom-language').select_option('zh'); overview_find(page, 0)
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text('尚未转录 2 段')
+    prepare(page, count=1, silence=True); generate(page, 1)
+    page.locator('#classroom-search-mode').select_option('overview'); overview_find(page, 0)
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text('空识别 1 段')
+
+
+def test_cancel_overview_late_response_and_scope_switch_release_controls(page):
+    prepare(page, count=1); generate(page, 1)
+    page.locator('#classroom-search-mode').select_option('overview')
+    page.evaluate('''() => {
+      const original = window.fetch;
+      window.fetch = async (...args) => {
+        const response = await original(...args);
+        if (String(args[0]).endsWith('/overview')) {
+          window.overviewReady = true;
+          await new Promise(resolve => {window.releaseOverview = resolve;});
+        }
+        return response;
+      };
+    }''')
+    page.locator('#classroom-search-submit').click(); page.wait_for_function('() => window.overviewReady')
+    playwright.expect(page.locator('#classroom-search-mode')).to_be_disabled()
+    page.locator('#classroom-search-cancel').click(); page.evaluate('() => window.releaseOverview()')
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text('已取消')
+    playwright.expect(page.locator('#classroom-search-download')).to_be_disabled()
+    page.locator('#classroom-search-mode').select_option('original')
+    playwright.expect(page.locator('#classroom-search-query')).to_be_enabled()
+    find(page, 101)
+
+
+@pytest.mark.parametrize('field', ['text', 'start_seconds', 'omitted_segment_count'])
+def test_forged_overview_is_never_displayed_or_exported(page, field):
+    identifier = prepare(page, count=1); generate(page, 1)
+
+    def forged(route):
+        response = route.fetch(); value = response.json()
+        if field == 'omitted_segment_count':
+            value[field] += 1
+        else:
+            value['hits'][0][field] = 'invented' if field == 'text' else 10
+        headers = {key: value for key, value in response.headers.items() if key.lower() != 'content-length'}
+        route.fulfill(response=response, headers=headers, json=value)
+    page.route(f'**/captures/{identifier}/overview', forged)
+    page.locator('#classroom-search-mode').select_option('overview')
+    page.locator('#classroom-search-submit').click()
+    playwright.expect(page.locator('#classroom-search-status')).to_contain_text('校验失败')
+    playwright.expect(page.locator('#classroom-search-results .transcript-segment')).to_have_count(0)
+    playwright.expect(page.locator('#classroom-search-download')).to_be_disabled()

@@ -63,9 +63,9 @@
     return page;
   }
   async function fetchPage(config, record, request, signal, endpoint = "transcripts") {
-    if (!["transcripts", "translations"].includes(endpoint)) throw new Error("课堂检索范围无效。");
+    if (!["transcripts", "translations", "overview"].includes(endpoint)) throw new Error("课堂检索范围无效。");
     if (typeof config.captures_url !== "string" || new URL(config.captures_url, location.href).origin !== location.origin) throw new Error("课堂检索配置无效。");
-    const response = await fetch(`${config.captures_url}/${record.capture_id}/${endpoint}/search`, {method: "POST", signal,
+    const response = await fetch(`${config.captures_url}/${record.capture_id}/${endpoint === "overview" ? "overview" : endpoint + "/search"}`, {method: "POST", signal,
       headers: {"Content-Type": "application/json"}, body: JSON.stringify(request), cache: "no-store", redirect: "error"});
     if (!response.ok) throw new Error({409: "文字进度已变化，请重新检索；旧分页已停止。", 413: "检索超过读取容量，请缩小分页；特别大的课堂可分段查看。",
       404: "课堂录制已不存在。", 422: "检索文字或时间范围无效，请检查已保存音频时长。"}[response.status] || "课堂检索失败，请重试。");

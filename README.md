@@ -152,3 +152,8 @@ The classroom search panel now also searches [saved Chinese translations](docs/c
 with corresponding original speech text, audio-chunk replay, full coverage states
 and source-bound bilingual page export. Translation results are timed by audio
 chunk; translated sentences do not yet have aligned timestamps.
+
+Choose [whole-class original excerpt overview](docs/classroom_overview.md) to review
+up to 24 unchanged original sentences distributed across the saved audio timeline,
+with full sources, coverage/omission counts and original-chunk replay. Selection
+uses explicit surface heuristics; it does not generate a rewritten class summary.

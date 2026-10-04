@@ -69,3 +69,6 @@ correction, proof of speech accuracy, or stitched continuous playback.
 Choose the saved-Chinese scope for [bilingual chunk retrieval](classroom_bilingual_search.md).
 It uses a separate endpoint and explicit whole-chunk alignment; the original
 segment search contract above is unchanged. Switching scope clears the old page.
+
+The same panel offers a [whole-class original excerpt overview](classroom_overview.md)
+with a separate bounded request and explicit time-distributed selection policy.
