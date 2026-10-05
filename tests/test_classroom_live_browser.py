@@ -1,7 +1,6 @@
 """Opt-in live processing with synthetic providers and real capture persistence."""
-from test_classroom_browser import inject, start
+from test_classroom_browser import inject, reopen, start
 from test_classroom_summaries_browser import calls, configure
-from test_classroom_transcripts_browser import reopen
 from test_classroom_transcripts_browser import server as synthetic_server
 from test_ui_browser import page as browser_page
 from test_ui_browser import playwright
@@ -44,9 +43,11 @@ def test_live_full_window_then_closed_tail_keeps_original_sources(page):
     inject(page, 1600)
     stop(page)
     playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
-    assert [c['end_sequence'] for c in calls(page, identifier)] == [3, 4]
     record = page.request.get(page.url.rstrip('/') + f'/api/v1/captures/{identifier}').json()
-    assert record['state'] == 'completed' and record['chunk_count'] == 5
+    # The real worklet also flushes its microphone tail after the injected short chunk.
+    assert record['state'] == 'completed' and 5 <= record['chunk_count'] <= 6
+    assert record['chunks'][4]['sample_count'] == 1600
+    assert [c['end_sequence'] for c in calls(page, identifier)] == [3, record['chunk_count'] - 1]
     summary = page.request.get(page.url.rstrip('/') + f'/api/v1/captures/{identifier}/summaries/export?language=en').json()
     assert len(summary['entries']) == 2
     assert summary['entries'][0]['summary']['source']['sources'][0]['audio_sha256'] == record['chunks'][0]['sha256']
