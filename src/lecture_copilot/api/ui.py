@@ -6,6 +6,7 @@ from fastapi import APIRouter
 from fastapi.responses import FileResponse
 
 from lecture_copilot.config import settings
+from lecture_copilot.summaries.provider import summary_available
 from lecture_copilot.translation.service import translation_available
 
 router = APIRouter(include_in_schema=False)
@@ -39,6 +40,8 @@ def workspace_config() -> dict:
     )
     return {
         "captures_url": f"{settings.api_prefix}/captures",
+        "summary_available": summary_available(settings.summary_endpoint, settings.summary_model_name),
+        "summary_timeout_seconds": settings.summary_timeout_seconds,
         "sessions_url": f"{settings.api_prefix}/sessions",
         "notes_url": f"{settings.api_prefix}/notes/extract",
         "translate_url": f"{settings.api_prefix}/translation/translate",

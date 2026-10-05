@@ -134,8 +134,12 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   stable source indices and timestamp playback with stale-error isolation.
 - M7K complete: playback-position highlighting, opt-in filtered page following,
   deterministic overlap/gap handling and indexed timestamp lookup.
-- Current-topic detection, abstractive/rolling summaries and live catch-up
-  across provisional windows remain pending.
+- M7L complete: explicit generated Chinese window summaries over committed classroom text,
+  replaceable loopback chat provider, bounded killable workers, exact source/citation
+  validation, immutable durable receipts, pending-only resume, original replay and export.
+  Synthetic contract/HTTP/UI checks establish no native-model quality improvements.
+- Current-topic detection, cumulative summaries, automatic live summary scheduling and
+  live catch-up across provisional windows remain pending.
 
 ## M8 — Multimodal alignment
 Current slide/screen understanding, equation/diagram references, source-linked notes.

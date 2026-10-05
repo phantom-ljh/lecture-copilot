@@ -1,11 +1,13 @@
 """Browser test host with a clearly synthetic recognition provider; never a shipped API."""
 import threading
 
+from lecture_copilot.api.summaries import get_summary_service
 from lecture_copilot.api.transcription import get_transcription_service
 from lecture_copilot.api.translation import get_translation_service
 from lecture_copilot.asr.audio import inspect_audio
 from lecture_copilot.asr.models import TranscriptionResult, TranscriptSegment
 from lecture_copilot.main import app
+from lecture_copilot.summaries.models import SummaryOutput
 from lecture_copilot.translation.models import TranslationResult, text_hash
 
 calls = []
@@ -62,3 +64,28 @@ app.dependency_overrides[get_translation_service] = lambda: SyntheticTranslator(
 def test_translation_calls():
     with lock:
         return list(translation_calls)
+
+
+summary_calls = []
+
+
+class SyntheticSummary:
+    def summarize(self, source):
+        with lock:
+            summary_calls.append({'capture_id': str(source.capture_id), 'end_sequence': source.end_sequence,
+                                  'input_sha256': source.sha256})
+        return SummaryOutput(input_sha256=source.sha256,
+            draft={'points': [{'text': '测试中文归纳 <img src=x onerror="window.injected=1">',
+                               'citations': [source.segments[0].id, source.segments[-1].id]
+                               if len(source.segments) > 1 else [source.segments[0].id]}]},
+            engine='synthetic-summary-browser', model_name='fixture-not-real-model',
+            request_sha256=source.sha256, inference_seconds=0)
+
+
+app.dependency_overrides[get_summary_service] = lambda: SyntheticSummary()
+
+
+@app.get('/test-summary-calls')
+def test_summary_calls():
+    with lock:
+        return list(summary_calls)

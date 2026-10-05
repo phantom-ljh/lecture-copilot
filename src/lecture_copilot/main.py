@@ -11,6 +11,7 @@ from lecture_copilot.api.health import router as health_router
 from lecture_copilot.api.ingestion import router as ingestion_router
 from lecture_copilot.api.notes import router as notes_router
 from lecture_copilot.api.sessions import router as sessions_router
+from lecture_copilot.api.summaries import router as summaries_router
 from lecture_copilot.api.transcription import router as transcription_router
 from lecture_copilot.api.translation import router as translation_router
 from lecture_copilot.api.ui import WEB_DIRECTORY
@@ -51,5 +52,6 @@ app.include_router(translation_router, prefix=settings.api_prefix)
 app.include_router(notes_router, prefix=settings.api_prefix)
 app.include_router(sessions_router, prefix=settings.api_prefix)
 app.include_router(capture_router, prefix=settings.api_prefix)
+app.include_router(summaries_router, prefix=settings.api_prefix)
 app.include_router(ui_router)
 app.mount("/assets", StaticFiles(directory=WEB_DIRECTORY), name="assets")
