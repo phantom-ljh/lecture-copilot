@@ -69,6 +69,7 @@ def test_legacy_checksum_plan_remains_disabled_and_is_not_rewritten(repository):
     with sqlite3.connect(repository.path) as connection:
         value = json.loads(connection.execute('SELECT data FROM capture_live').fetchone()[0])
         value.pop('translate_chinese')
+        value.pop('summarize_chinese')
         legacy = json.dumps(value).encode()
         checksum = hashlib.sha256(legacy).hexdigest()
         connection.execute('UPDATE capture_live SET data=?,sha256=?', (legacy, checksum))

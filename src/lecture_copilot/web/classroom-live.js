@@ -1,30 +1,41 @@
 "use strict";
 (() => {
   const $ = id => document.getElementById(id), api = window.LectureClassroomLiveClient;
-  let config = null, course = null, pipeline = null, candidate = null, recording = false, latestSha = null, translationSha = null;
+  let config = null, course = null, pipeline = null, candidate = null, recording = false, latestSha = null, translationSha = null, rawKey = null;
   const blockers = new Map();
   function active() { return !!pipeline && pipeline.enabled && !pipeline.failed && (pipeline.running || (!pipeline.closed && pipeline.record.state === "open")); }
   function controls() {
-    const enabled = !!config?.asr_available && !!config?.summary_available;
+    const enabled = !!config?.asr_available;
     $("classroom-live-enabled").disabled = recording || active() || !enabled;
     $("classroom-live-language").disabled = recording || active();
     $("classroom-live-hints").disabled = recording || active() || !course || $("classroom-live-language").value !== "en";
+    $("classroom-live-summarize").disabled = recording || active() || !config?.summary_available;
     $("classroom-live-translate").disabled = recording || active() || !config?.translation_available || $("classroom-live-language").value === "zh";
     $("classroom-live-cancel").hidden = !active() && !pipeline?.running;
     $("classroom-live-retry").hidden = !pipeline?.failed || pipeline.running;
-    $("classroom-live-resume").disabled = recording || active() || !!pipeline?.running || [...blockers.values()].some(Boolean) || !candidate?.live_plan || !enabled || (candidate.live_plan.translate_chinese && !config?.translation_available);
-    $("classroom-live-config").textContent = enabled ? "自动处理需录音前主动开启。识别与摘要使用本地模型；模型慢时会积压，已保存音频仍保留。"
-      : "需先配置本地 ASR 和摘要模型才能开启；已有文字和摘要仍可查看。";
+    $("classroom-live-resume").disabled = recording || active() || !!pipeline?.running || [...blockers.values()].some(Boolean) || !candidate?.live_plan || !enabled || (candidate.live_plan.translate_chinese && !config?.translation_available)
+      || (candidate.live_plan.summarize_chinese !== false && !config?.summary_available);
+    $("classroom-live-config").textContent = enabled ? "自动识别需录音前主动开启；翻译、摘要可分别选择，需对应本地模型。模型慢时会积压，已保存音频仍保留。"
+      : "需先配置本地 ASR 才能开启；已有文字、译文和摘要仍可查看。";
   }
   function changed(value) {
     if (pipeline !== value) return;
     controls(); window.dispatchEvent(new CustomEvent("classroom-live-state", {detail: active()}));
-    $("classroom-live-status").textContent = `${value.record.title} · 固定语言 ${value.language} · 已保存 ${value.record.chunk_count} 段音频，已有 ${value.transcripts} 段文字、${value.summaryCount} 窗摘要。`
+    $("classroom-live-status").textContent = `${value.record.title} · 固定语言 ${value.language} · 已保存 ${value.record.chunk_count} 段音频，已有 ${value.transcripts} 段文字`
+      + (value.record.live_plan.summarize_chinese !== false ? `、${value.summaryCount} 窗摘要。` : "；自动摘要未开启。")
       + (value.record.live_plan.translate_chinese ? ` 已有 ${value.translations} 段译文，${value.translationSkipped} 段原文不适用于翻译。` : "")
       + (value.failed ? ` 自动处理已暂停：${value.error} 录音与音频保存不受模型失败影响。`
         : !value.enabled ? " 已停止自动处理；当前服务端任务可能继续保存，请刷新核查。"
         : value.closed ? ` 自动处理结束。${value.skipped ? `${value.skipped} 窗原文超限，未生成摘要。` : ""}`
-        : value.running ? " 正在依序处理已确认音频…" : " 等待下一段已确认音频；每四段原文生成摘要。");
+        : value.running ? " 正在依序处理已确认音频…" : (value.record.live_plan.summarize_chinese !== false ? " 等待下一段已确认音频；每四段原文生成摘要。" : " 等待下一段已确认音频；自动摘要未开启。"));
+    if (value.latestTranscript) {
+      const receipt = value.latestTranscript, key = `${receipt.sequence}:${receipt.result_sha256}`;
+      if (key !== rawKey) {
+        rawKey = key; $("classroom-live-raw").hidden = false;
+        $("classroom-live-raw-info").textContent = `最新原文 · 第 ${receipt.sequence + 1} 段 · 课堂 ${(receipt.start_sample / 16000).toFixed(2)}–${((receipt.start_sample + receipt.sample_count) / 16000).toFixed(2)} 秒 · 检测语言 ${receipt.result.language}${window.LectureClassroomTranslationClient.eligibility(receipt.result) !== "empty" ? "" : " · 识别未返回可读文字，请核对录音。"}`;
+        $("classroom-live-raw-text").textContent = receipt.result.raw_text;
+      }
+    }
     if (value.latestTranslation && value.latestTranslation.value.translation_sha256 !== translationSha) {
       translationSha = value.latestTranslation.value.translation_sha256;
       const receipt = value.latestTranslation.value;
@@ -57,21 +68,23 @@
     }
   }
   function start(record) {
-    pipeline?.cancel(); latestSha = null; translationSha = null; $("classroom-live-output").hidden = true; $("classroom-live-bilingual").hidden = true;
+    pipeline?.cancel(); latestSha = null; translationSha = null; rawKey = null; $("classroom-live-raw").hidden = true; $("classroom-live-output").hidden = true; $("classroom-live-bilingual").hidden = true;
     pipeline = new api.Pipeline(config, record, changed); void pipeline.pump(); changed(pipeline);
   }
   window.LectureClassroomLive = {
     setup() {
       if (!$("classroom-live-enabled").checked) return null;
-      if (!config?.asr_available || !config.summary_available) throw new Error("本地自动处理模型未配置。");
+      if (!config?.asr_available) throw new Error("本地自动处理模型未配置。");
       const language = $("classroom-live-language").value, use = $("classroom-live-hints").checked;
       if (use && (language !== "en" || !course)) throw new Error("请先打开已确认术语的保存课程，或取消术语提示。");
       const translate = $("classroom-live-translate").checked;
       if (translate && (language === "zh" || !config.translation_available)) throw new Error("请配置本地英译中模型，或取消自动翻译。");
-      const plan = {language, translate_chinese: translate, use_course_hints: use, ...(use ? {course_id: course.course_id, course_version: course.course_version} : {})};
+      const summarize = $("classroom-live-summarize").checked;
+      if (summarize && !config.summary_available) throw new Error("请配置本地摘要模型，或取消自动摘要。");
+      const plan = {language, summarize_chinese: summarize, translate_chinese: translate, use_course_hints: use, ...(use ? {course_id: course.course_id, course_version: course.course_version} : {})};
       return async owner => {
         const prepared = await owner.json(`/${owner.id}/live-plan`, plan);
-        if (!prepared.live_plan || prepared.live_plan.language !== language || prepared.live_plan.translate_chinese !== translate || !!prepared.decoding_hints !== use) throw new Error("自动处理配置回执不一致。");
+        if (!prepared.live_plan || prepared.live_plan.language !== language || prepared.live_plan.summarize_chinese !== summarize || prepared.live_plan.translate_chinese !== translate || !!prepared.decoding_hints !== use) throw new Error("自动处理配置回执不一致。");
         if (!owner.cancelled && !owner.abandoned) start(prepared);
         return prepared;
       };
@@ -95,7 +108,7 @@
   $("classroom-live-cancel").addEventListener("click", () => pipeline?.cancel());
   $("classroom-live-retry").addEventListener("click", () => void pipeline?.retry());
   $("classroom-live-resume").addEventListener("click", () => { if (!$("classroom-live-resume").disabled) start(candidate); });
-  window.addEventListener("pagehide", () => { pipeline?.cancel(); pipeline = null; recording = false; candidate = null; latestSha = null; translationSha = null; controls(); });
+  window.addEventListener("pagehide", () => { pipeline?.cancel(); pipeline = null; recording = false; candidate = null; latestSha = null; translationSha = null; rawKey = null; controls(); });
   (async () => {
     try {
       const response = await fetch("/ui/config", {cache: "no-store", signal: AbortSignal.timeout(10000)}); if (!response.ok) throw new Error();
@@ -104,7 +117,7 @@
         || !Number.isFinite(value.asr_timeout_seconds) || value.asr_timeout_seconds < 10 || value.asr_timeout_seconds > 600
         || !Number.isFinite(value.translation_timeout_seconds) || value.translation_timeout_seconds < 10 || value.translation_timeout_seconds > 300
         || !Number.isFinite(value.summary_timeout_seconds) || value.summary_timeout_seconds < 10 || value.summary_timeout_seconds > 300) throw new Error();
-      config = value;
+      config = value; $("classroom-live-summarize").checked = !!value.summary_available;
     } catch { $("classroom-live-status").textContent = "无法读取自动处理配置，请刷新。"; }
     controls();
   })();

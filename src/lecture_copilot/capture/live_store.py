@@ -21,7 +21,8 @@ class LiveStore:
                 raise ValueError('live plan checksum/size')
             value = json.loads(row[0])
             legacy_keys = {'policy', 'language', 'decoding_hints_sha256'}
-            if not isinstance(value, dict) or set(value) not in (legacy_keys, legacy_keys | {'translate_chinese'}):
+            if not isinstance(value, dict) or set(value) not in (legacy_keys, legacy_keys | {'translate_chinese'},
+                                                          legacy_keys | {'translate_chinese', 'summarize_chinese'}):
                 raise ValueError('live plan schema')
             plan = LivePlan.model_validate(value)
             if (plan.decoding_hints_sha256 != (recipe_sha(hints) if plan.language == 'en' else None)
@@ -31,8 +32,9 @@ class LiveStore:
         except (ValueError, TypeError) as exc:
             raise SessionCorrupt from exc
 
-    def start_live(self, capture_id, language, hints=None, *, translate_chinese=False):
-        plan = LivePlan(language=language, decoding_hints_sha256=recipe_sha(hints), translate_chinese=translate_chinese)
+    def start_live(self, capture_id, language, hints=None, *, translate_chinese=False, summarize_chinese=True):
+        plan = LivePlan(language=language, decoding_hints_sha256=recipe_sha(hints), translate_chinese=translate_chinese,
+                        summarize_chinese=summarize_chinese)
         if hints is not None and language != 'en':
             raise ValueError('English-only hints')
         connection = self._connect()

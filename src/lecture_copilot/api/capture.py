@@ -128,7 +128,7 @@ def start_capture_live(capture_id: UUID, payload: StartLive, repository: Reposit
     if payload.use_course_hints:
         course = current_course(payload.course_id, payload.course_version, courses)
         hints = storage(lambda: build_decoding_hints(course))
-    return storage(lambda: repository.start_live(capture_id, payload.language, hints, translate_chinese=payload.translate_chinese))
+    return storage(lambda: repository.start_live(capture_id, payload.language, hints, translate_chinese=payload.translate_chinese, summarize_chinese=payload.summarize_chinese))
 
 
 @router.post("/{capture_id}/decoding-hints", response_model=CaptureDetail)

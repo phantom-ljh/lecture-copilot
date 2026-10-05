@@ -7,9 +7,10 @@
 })(globalThis, raw => {
   const hash = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
   const ends = (count, open = false) => Array.from({length: open ? Math.floor(count / 4) : Math.ceil(count / 4)}, (_, i) => Math.min((i + 1) * 4, count) - 1);
+  const recordEnds = record => record.state === "open" && record.live_plan?.summarize_chinese === false ? [] : ends(record.chunk_count, record.state === "open");
   const labels = {missing_transcript: "缺少原文", input_too_large: "原文超出摘要限制", pending: "待生成", completed: "已有摘要"};
   function index(record, language, value) {
-    const expected = ends(record.chunk_count, record.state === "open");
+    const expected = recordEnds(record);
     if (value?.capture_id !== record.capture_id || value.language !== language || value.chunk_count !== record.chunk_count
       || value.window_chunks !== 4 || !Array.isArray(value.entries) || value.entries.length !== expected.length) throw new Error("摘要进度来源不一致。");
     value.entries.forEach((entry, i) => {
@@ -21,7 +22,7 @@
   }
   function metadata(record, language, value) {
     const source = value?.source, output = value?.output, first = Math.floor(value?.end_sequence / 4) * 4;
-    if (value?.capture_id !== record.capture_id || value.requested_language !== language || !ends(record.chunk_count, record.state === "open").includes(value.end_sequence)
+    if (value?.capture_id !== record.capture_id || value.requested_language !== language || !recordEnds(record).includes(value.end_sequence)
       || !hash(value.summary_sha256) || source?.policy !== "cited-window-v1" || source.capture_id !== record.capture_id
       || source.requested_language !== language || source.end_sequence !== value.end_sequence
       || !Array.isArray(source.sources) || source.sources.length !== value.end_sequence - first + 1

@@ -92,7 +92,7 @@ async function test(fn) {await fn();passed++;}
      posts++;began();await new Promise(resolve=>{release=resolve;});return Response.json(receipt(0));
    };
    const pipeline=new live.Pipeline(config,record(2),()=>{}),run=pipeline.pump();await ready;
-   pipeline.cancel();release();await run;assert.equal(posts,1);assert.equal(pipeline.transcripts,0);assert.equal(pipeline.running,false);
+   pipeline.cancel();release();await run;assert.equal(posts,1);assert.equal(pipeline.transcripts,0);assert.equal(pipeline.latestTranscript,null);assert.equal(pipeline.running,false);
  });
  await test(()=>{
    const entries=[0,1].map(sequence=>({sequence,state:'pending',source_transcript_sha256:sha,translation_sha256:null}));
@@ -116,7 +116,7 @@ async function test(fn) {await fn();passed++;}
      if(url.includes('/transcript?')){const native=receipt(0);native.result_sha256='f'.repeat(64);return Response.json(native);}
    });
    const pipeline=new live.Pipeline(config,bilingual(1),()=>{});await pipeline.pump();
-   assert.equal(pipeline.failed,true);assert.deepEqual(api.calls,[]);assert.match(pipeline.error,/原文来源不一致/);
+   assert.equal(pipeline.failed,true);assert.deepEqual(api.calls,[]);assert.match(pipeline.error,/已保存自动原文回执不一致/);
  });
  await test(async()=>{
    const api=server();global.fetch=api.fetch;api.setHandler((url,options)=>url.includes('/translation')&&options.method==='POST'?Response.json({}, {status:502}):null);
@@ -141,6 +141,41 @@ async function test(fn) {await fn();passed++;}
    api.skipped.set(0,'unsupported_language');api.skipped.set(1,'empty');
    const pipeline=new live.Pipeline(config,bilingual(),()=>{});await pipeline.pump();
    assert.equal(pipeline.translationSkipped,2);assert.equal(pipeline.failed,false);assert.deepEqual(api.calls,[]);
+ });
+ await test(async()=>{
+   const api=server(), selected=record(2);selected.live_plan.summarize_chinese=false;
+   global.fetch=async(...args)=>{
+     assert.ok(!args[0].includes('/summaries')&&!args[0].includes('/translation'));
+     return api.fetch(...args);
+   };
+   const pipeline=new live.Pipeline(config,selected,()=>{});await pipeline.pump();
+   assert.equal(pipeline.failed,false);assert.deepEqual(api.calls,['asr:0','asr:1']);
+   assert.equal(pipeline.latestTranscript.sequence,1);assert.equal(pipeline.latestTranscript.result.raw_text,'original');
+   const restored=new live.Pipeline(config,selected,()=>{});await restored.pump();
+   assert.equal(api.calls.length,2);assert.equal(restored.latestTranscript.sequence,1);
+   assert.equal(restored.latestTranscript.result_sha256,sha);
+   const summaryStatus={capture_id:id,language:'en',chunk_count:4,window_chunks:4,entries:[]};
+   const four=record(4);four.live_plan.summarize_chinese=false;assert.equal(summaries.index(four,'en',summaryStatus).entries.length,0);
+   assert.throws(()=>summaries.index(four,'en',{...summaryStatus,entries:[{end_sequence:3,state:'missing_transcript',input_sha256:null,summary_sha256:null}]}));
+   const changed=structuredClone(selected);changed.live_plan.summarize_chinese=true;
+   assert.throws(()=>live.checkRecord(selected,changed));
+ });
+ await test(async()=>{
+   const api=server(), selected=bilingual();selected.live_plan.summarize_chinese=false;
+   global.fetch=async(...args)=>{assert.ok(!args[0].includes('/summaries'));return api.fetch(...args);};
+   const pipeline=new live.Pipeline(config,selected,()=>{});await pipeline.pump();
+   assert.equal(pipeline.failed,false);assert.equal(pipeline.latestTranscript.sequence,1);
+   assert.equal(pipeline.latestTranslation.value.sequence,1);
+   assert.deepEqual(api.calls,['asr:0','translate:0','asr:1','translate:1']);
+ });
+ await test(async()=>{
+   const api=server(1),selected=record(1);selected.live_plan.summarize_chinese=false;api.recognized.add(0);global.fetch=api.fetch;
+   api.setHandler(url=>{if(url.includes('/transcript?')){const raw=receipt(0);raw.result_sha256='f'.repeat(64);return Response.json(raw);}});
+   const pipeline=new live.Pipeline(config,selected,()=>{});await pipeline.pump();
+   assert.equal(pipeline.failed,true);assert.equal(pipeline.latestTranscript,null);assert.deepEqual(api.calls,[]);
+   api.setHandler(url=>{if(url.includes('/transcript?')){const raw=receipt(0);raw.result.raw_text='';raw.result.segments=[];return Response.json(raw);}});
+   await pipeline.retry();assert.equal(pipeline.failed,false);assert.equal(pipeline.latestTranscript.result.raw_text,'');
+   assert.deepEqual(api.calls,[]);
  });
  console.log(`${passed} live checks passed`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

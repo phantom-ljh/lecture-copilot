@@ -11,6 +11,7 @@ class LivePlan(BaseModel):
     policy: Literal['committed-live-v1'] = 'committed-live-v1'
     language: Literal['en', 'zh', 'auto'] = 'en'
     translate_chinese: bool = Field(default=False, strict=True)
+    summarize_chinese: bool = Field(default=True, strict=True)
     decoding_hints_sha256: str | None = Field(default=None, pattern=r'^[0-9a-f]{64}$')
 
     @model_validator(mode='after')
@@ -24,6 +25,7 @@ class StartLive(BaseModel):
     model_config = ConfigDict(extra='forbid')
     language: Literal['en', 'zh', 'auto'] = 'en'
     translate_chinese: bool = Field(default=False, strict=True)
+    summarize_chinese: bool = Field(default=True, strict=True)
     use_course_hints: bool = False
     course_id: UUID | None = None
     course_version: int | None = Field(default=None, ge=1, strict=True)

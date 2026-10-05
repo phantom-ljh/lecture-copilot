@@ -188,3 +188,9 @@ M7N adds [opt-in Chinese translation during whole-class recording](docs/classroo
 The immutable capture plan, serial model pipeline, source-verified bilingual display,
 explicit eligibility counts and cached restart reuse existing separate raw/translation
 receipts. Old live plans keep translation off; semantic quality and throughput need real-model evaluation.
+
+M7O makes live summaries optional and adds a source-validated latest native transcript
+view. Recognition needs only local ASR; translation additionally needs its own provider,
+and selected summaries need the loopback chat provider. Immutable saved options govern
+resume, while legacy plans retain their previous summary choice without byte rewrites.
+See [selected providers and native text](docs/classroom_summaries.md#m7o--selected-providers-and-latest-native-text).

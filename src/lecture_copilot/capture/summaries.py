@@ -59,7 +59,8 @@ def window_ends(count, open_capture=False):
 
 
 def build_input(capture, end_sequence, language, transcripts):
-    if capture.state == 'open' and (capture.live_plan is None or capture.live_plan.language != language):
+    if capture.state == 'open' and (capture.live_plan is None or not capture.live_plan.summarize_chinese
+                                    or capture.live_plan.language != language):
         raise SessionConflict
     if end_sequence not in window_ends(capture.chunk_count, capture.state == 'open'):
         raise SessionNotFound
