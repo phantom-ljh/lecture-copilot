@@ -115,6 +115,10 @@ is performed to make a score fit.
 
 ## What has been verified
 
+After a complete collection, the read-only [acceptance report](classroom_acceptance.md)
+can inspect one run's accuracy, complete service costs and serial replay estimate
+without another model call. It reuses authoritative receipt/source verification.
+
 Deterministic tests cover preflight, altered audio/model evidence, complete/failed/
 timeout outcomes, committed-prefix resume, mutation isolation, CLI privacy,
 concurrency and abrupt lock release. Integration tests exercise real FFmpeg plus

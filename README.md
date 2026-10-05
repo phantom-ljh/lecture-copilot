@@ -50,6 +50,11 @@ See [the ingestion contract](docs/ingestion_contract.md) for supported mappings 
 
 ## Run the current local product
 
+The [classroom acceptance guide](docs/classroom_acceptance.md) describes real
+Indian-English sampling and the read-only single-run ASR quality/service timing
+report. It distinguishes measured call costs from simulated backlog; real native
+quality and combined live-pipeline readiness remain pending.
+
 The default product runs locally without paid APIs or subscriptions.
 Use the [free model catalogue and installer](docs/free_models.md) and
 the [local setup guide](docs/local_setup.md) for installation, model directories,

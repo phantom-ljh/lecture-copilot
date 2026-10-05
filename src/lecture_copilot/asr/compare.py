@@ -24,6 +24,7 @@ from lecture_copilot.asr.evaluation import (
     fingerprint,
     read_model,
 )
+from lecture_copilot.asr.timing import processing_timing
 
 OUTPUT_NAMES = {'runs.json', 'report.json', 'comparison.html', 'collection-lock.sqlite3',
                 'collection-lock.sqlite3-journal'}
@@ -59,6 +60,9 @@ def read_collection(path, corpus, mapping, files, sizes):
         evidence = {'run_id': plan.run_id, 'header_sha256': sha,
             'receipt_sha256': hashes, 'plan': plan.model_dump(mode='json'),
             'service_call_seconds_all_outcomes': sum(r.service_call_seconds for r in receipts),
+            'service_calls': [{'sequence': r.sequence, 'sample_id': r.sample_id,
+                               'status': r.status, 'service_call_seconds': r.service_call_seconds}
+                              for r in receipts],
             'failures': [{'sample_id': r.sample_id, 'error_code': r.error_code}
                          for r in receipts if r.status != 'completed']}
         return run, evidence
@@ -94,7 +98,7 @@ def render_html(report):
         summary.append([run['run_id'], run['model_name'], coverage['completed'], coverage['failed'],
                         coverage['timeout'], *metric_cells(run['common_totals'])])
     common = len(report['common_sample_ids']); excluded = len(report['excluded_sample_ids'])
-    body = [f'<h1>ASR comparison: {escape(report["corpus_id"])}</h1>',
+    body = [f'<h1>ASR evidence report: {escape(report["corpus_id"])}</h1>',
         (f'<p>Evidence kind: <strong>{escape(report["evidence_kind"])}</strong>. '
         f'Scored intersection: {common} samples. Excluded from every score: {excluded} samples.</p>'),
         ('<p>WER/CER and terminology recall use weighted counts on the same completed samples. '
@@ -103,6 +107,22 @@ def render_html(report):
         'Hardware, configuration and sample selection affect comparisons; no winner is inferred.</p>'),
         table(['Run', 'Model', 'Completed', 'Failed', 'Timeout', 'Scored', 'WER', 'CER',
                'Term recall', 'Inference RTF'], summary)]
+    body.extend(['<h2>Measured service costs and serial replay estimate</h2>',
+        ('<p>Service time includes decoding, lazy model loading/rebuild and result checking inside each call. '
+        'All outcomes, including failures/timeouts, consume time. First-sample time is not proof of a cold start. '
+        'Percentiles use nearest rank; small corpora are not representative. Provider inference time remains separate. '
+        'The replay is a simulation: clips arrive consecutively in corpus order after their audio duration. '
+        'It excludes translation, summaries, live microphone/upload overhead and contention. '
+        'Low average RTF does not certify live readiness or successful recognition. No pass/fail recommendation is inferred.</p>'),
+        table(['Run', 'Audio seconds', 'All-call service seconds', 'All-call service RTF',
+               'Failed/timeout seconds', 'Service p50', 'Service p95', 'Replay max queue wait', 'Replay final drain'],
+              [[item['run_id'], *[number(item[key]) for key in ('audio_seconds',
+                'service_call_seconds_all_outcomes', 'service_call_real_time_factor_all_outcomes',
+                'failed_or_timeout_service_seconds', 'service_call_seconds_p50_all_outcomes',
+                'service_call_seconds_p95_all_outcomes')],
+                number(item['serial_replay']['max_queue_wait_seconds']),
+                number(item['serial_replay']['drain_seconds_after_last_audio'])]
+               for item in report['processing_timing']])])
     for run, evidence in zip(report['runs'], report['collection_evidence']):
         body.append(f'<h2>{escape(run["run_id"])}</h2><details><summary>Configuration and evidence</summary>')
         body.append('<pre>' + escape(json.dumps(evidence, ensure_ascii=False, indent=2)) + '</pre></details>')
@@ -143,10 +163,10 @@ def prepare_output(directory):
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
 
 
-def compare(corpus, mapping, audio_root, collections, output_directory):
+def compare(corpus, mapping, audio_root, collections, output_directory, *, single_run=False):
     corpus = EvaluationCorpus.model_validate_json(corpus.model_dump_json())
     mapping = AudioFiles.model_validate_json(mapping.model_dump_json())
-    if not 2 <= len(collections) <= 8:
+    if not (len(collections) == 1 if single_run else 2 <= len(collections) <= 8):
         raise ValueError('compare two to eight independent collections')
     files = {item.sample_id: item for item in mapping.files}
     if len(files) != len(mapping.files) or set(files) != {s.sample_id for s in corpus.samples}:
@@ -172,6 +192,8 @@ def compare(corpus, mapping, audio_root, collections, output_directory):
     report = evaluate(corpus, combined)
     report['audio_files_sha256'] = fingerprint(mapping)
     report['collection_evidence'] = evidence
+    report['processing_timing'] = [processing_timing(corpus, run, item)
+                                   for run, item in zip(runs, evidence, strict=True)]
     serialized = json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + '\n'
     html = render_html(report)
     prepare_output(output)
