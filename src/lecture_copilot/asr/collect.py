@@ -36,7 +36,7 @@ from lecture_copilot.asr.evaluation import (
     prediction_from_result,
     read_model,
 )
-from lecture_copilot.asr.models import TranscriptionResult
+from lecture_copilot.asr.models import ASRDecodingHints, TranscriptionResult
 
 MAX_AUDIO_BYTES = 16 * 1024 * 1024
 MAX_RECEIPT_BYTES = 2 * 1024 * 1024
@@ -74,6 +74,7 @@ class CollectionPlan(StrictModel):
     python_version: str = Field(min_length=1, max_length=100)
     platform_system: str = Field(min_length=1, max_length=100)
     platform_machine: str = Field(min_length=1, max_length=100)
+    decoding_hints: ASRDecodingHints | None = None
 
 
 class CollectionHeader(StrictModel):
@@ -134,6 +135,8 @@ def verify_receipt(receipt, corpus, files, plan, sizes):
                 or result.source.filename != PurePosixPath(files[sample.sample_id].path).name
                 or result.source.size_bytes != sizes[sample.sample_id] or result.course is not None):
             raise ValueError('receipt source or model identity differs from pinned plan')
+        if result.decoding_hints != plan.decoding_hints:
+            raise ValueError('receipt decoding hints differ from pinned plan')
         prediction = prediction_from_result(sample, result)
         normalized = normalize(prediction.raw_text)
         if len(normalized.split()) > 2000 or len(normalized.replace(' ', '')) > 2000:
@@ -263,7 +266,11 @@ def collect(corpus, mapping, audio_root, output_directory, plan, service_factory
                     service = service_factory()
                 started = clock(); status, code, result = 'completed', None, None
                 try:
-                    result = service.transcribe(filename, audio, 'en')
+                    if plan.decoding_hints is None:
+                        result = service.transcribe(filename, audio, 'en')
+                    else:
+                        result = service.transcribe(filename, audio, 'en',
+                                                    decoding_hints=plan.decoding_hints)
                     provisional = Receipt(sequence=sequence, sample_id=sample.sample_id,
                         status='completed', service_call_seconds=0.0, result=result)
                     verify_receipt(provisional, corpus, files, plan, sizes)
@@ -312,7 +319,7 @@ def collect(corpus, mapping, audio_root, output_directory, plan, service_factory
                 connection.close()
 
 
-def local_plan(model, run_id, hardware_note, timeout, reuse):
+def local_plan(model, run_id, hardware_note, timeout, reuse, decoding_hints=None):
     model = model.resolve()
     required = ('model.bin', 'config.json', 'tokenizer.json')
     optional = ('preprocessor_config.json', 'vocabulary.json', 'vocabulary.txt')
@@ -338,7 +345,8 @@ def local_plan(model, run_id, hardware_note, timeout, reuse):
         configuration_note=f'assets={assets}; worker={"reuse" if reuse else "one-shot"}; '
             'CPU int8; threads=2; beam=5; VAD; independent chunks; hardware: ' + hardware_note,
         timeout_seconds=timeout, reuse_worker=reuse, python_version=platform.python_version(),
-        platform_system=platform.system(), platform_machine=platform.machine())
+        platform_system=platform.system(), platform_machine=platform.machine(),
+        decoding_hints=decoding_hints)
 
 
 def main():
@@ -351,10 +359,13 @@ def main():
     parser.add_argument('--hardware-note', required=True)
     parser.add_argument('--timeout', type=int, default=180)
     parser.add_argument('--one-shot', action='store_true')
+    parser.add_argument('--decoding-hints', type=Path,
+                        help='explicit private ASRDecodingHints JSON recipe; omitted by default')
     args = parser.parse_args()
     try:
         if args.output_dir.exists():
-            for protected in (args.corpus, args.audio_files):
+            for protected in (args.corpus, args.audio_files,
+                              *([args.decoding_hints] if args.decoding_hints else [])):
                 for name in ('receipts.sqlite3', 'collection-lock.sqlite3', 'runs.json', 'report.json', 'evidence.jsonl'):
                     destination = args.output_dir / name
                     if (destination.resolve() == protected.resolve()
@@ -362,7 +373,9 @@ def main():
                         raise ValueError('output cannot overwrite input manifests')
         corpus = read_model(args.corpus, EvaluationCorpus)
         files = read_model(args.audio_files, AudioFiles)
-        plan = local_plan(args.model, args.run_id, args.hardware_note, args.timeout, not args.one_shot)
+        hints = read_model(args.decoding_hints, ASRDecodingHints) if args.decoding_hints else None
+        plan = local_plan(args.model, args.run_id, args.hardware_note, args.timeout,
+                          not args.one_shot, hints)
         # Lazy imports: ordinary scoring never needs native ASR dependencies.
         from lecture_copilot.asr.service import IsolatedTranscriptionService
         from lecture_copilot.asr.warm_service import WarmTranscriptionService

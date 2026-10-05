@@ -6,8 +6,9 @@ Context-first AI lecture assistant for multilingual, multi-discipline classes an
 
 The intended product learns the course context before listening. Users upload lecture
 slides, notes, tutorials, syllabi and related files to build a Course Context Pack.
-The current workspace extracts and reviews source-linked context; course hints are
-not yet injected into recognition or translation. Improvement in accuracy requires
+The workspace extracts and reviews source-linked context. Experimental, explicitly
+enabled confirmed-term hints now enter English recognition; translation remains
+unprompted. Improvement in accuracy requires
 representative benchmarks, not merely the presence of a context pack.
 
 ## Initial scope
@@ -157,3 +158,9 @@ Choose [whole-class original excerpt overview](docs/classroom_overview.md) to re
 up to 24 unchanged original sentences distributed across the saved audio timeline,
 with full sources, coverage/omission counts and original-chunk replay. Selection
 uses explicit surface heuristics; it does not generate a rewritten class summary.
+
+M6A adds [explicit confirmed-course ASR hints](docs/asr_course_hints.md) to short
+recordings and periodic captions, preserving the exact local decoding recipe in raw
+results and paired offline collection plans. Defaults stay unprompted; durable
+whole-class chunk decoding, dual-engine routing and measured accent improvements
+remain pending.

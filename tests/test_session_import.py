@@ -162,3 +162,32 @@ def test_bom_limits_identifier_and_retired_target(client):
     assert upload(api, data, target).status_code == 200
     repo.change(target, 1)
     assert upload(api, data, target).status_code == 409
+
+
+def test_historical_decoding_hints_survive_storage_export_and_strict_import(client):
+    from test_asr_hints import recipe
+
+    from lecture_copilot.asr.models import TranscriptionResult
+    api, repository, _ = client
+    entry = request()
+    hints = recipe()
+    entry.bundle.source_transcript.decoding_hints = hints
+    entry.bundle.source_transcript.course = hints.course
+    from lecture_copilot.notes.models import NotesRequest
+
+    entry.bundle.notes = ExtractiveNotesService().extract(NotesRequest(transcript=entry.bundle.source_transcript))
+    stored = repository.save(entry)
+    imported = upload(api, stored.model_dump_json().encode(), omit=True)
+    assert imported.status_code == 200
+    assert imported.json()["bundle"]["source_transcript"]["decoding_hints"] == hints.model_dump(mode="json")
+    # Older results that omitted the new field remain readable.
+    old = entry.bundle.source_transcript.model_dump()
+    old.pop("decoding_hints")
+    assert TranscriptionResult.model_validate(old).decoding_hints is None
+    forged = stored.model_dump(mode="json")
+    forged["bundle"]["source_transcript"]["decoding_hints"]["prompt_sha256"] = "0" * 64
+    assert upload(api, json.dumps(forged).encode()).status_code == 422
+    mismatch = entry.bundle.source_transcript.model_dump()
+    mismatch["course"]["course_version"] += 1
+    with pytest.raises(ValueError, match="different course"):
+        TranscriptionResult.model_validate(mismatch)

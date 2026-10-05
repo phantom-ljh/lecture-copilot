@@ -99,7 +99,12 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   Synthetic contract fixtures are not accent accuracy or latency evidence.
 
 ## M6 — Dual-ASR + context correction
-Fast provisional transcript plus accurate background re-decode and guarded correction.
+- M6A complete: explicit confirmed-label decoding hints for English short recordings
+  and periodic captions; course/version/entry references, exact prompt fingerprints,
+  bounded tokenizer checks, worker recipe validation and no cross-request hint reuse.
+  Paired offline collection pins the same recipe and keeps unprompted baselines.
+- Dual-engine provisional/background re-decode, guarded correction, durable whole-class
+  hint binding and measured accuracy improvements remain pending.
 
 ## M7 — Live intelligence
 - M7A complete: explicit local English-to-simplified-Chinese translation of completed

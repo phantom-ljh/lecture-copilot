@@ -146,3 +146,30 @@ const flush = async () => {await new Promise(resolve => setImmediate(resolve));}
         ["node", "-e", script, str(WEB / "pcm-window.js"), str(WEB / "live-captions.js")],
         check=True, capture_output=True, timeout=10,
     )
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_caption_requests_carry_explicit_course_hint_mode(enabled):
+    script = r"""
+const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
+const enabled = process.argv[3] === 'true'; let uploaded;
+const scope = {window:{}, Int16Array, DataView, ArrayBuffer, Number, RangeError, TypeError,
+  Blob, FormData, AbortController, Date, DOMException, setTimeout, clearTimeout,
+  fetch: async (url, options) => {uploaded = options.body; return {ok:true, json:async () => ({
+    raw_text:' native', duration_seconds:1, segments:[]})};}};
+vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'), scope);
+vm.runInNewContext(fs.readFileSync(process.argv[2], 'utf8'), scope);
+const captions = new scope.window.LectureLiveCaptions({url:'/audio/transcribe', timeout:10,
+  language:'en', course:{course_id:'pinned-course', course_version:4}, useCourseHints:enabled,
+  onFinal(){}, onStatus(){}, onBusy(){}});
+(async () => {
+ await captions.request({kind:'final',blob:new Blob(['audio']), filename:'final.wav'});
+ assert.equal(uploaded.get('use_course_hints'), enabled ? 'true' : null);
+ assert.equal(uploaded.get('course_id'), 'pinned-course');
+ assert.equal(uploaded.get('course_version'), '4');
+ assert.equal(captions.history.revisions.length, 1);
+})().catch(error => {console.error(error); process.exitCode=1;});
+"""
+    subprocess.run(["node", "-e", script, str(WEB / "pcm-window.js"),
+                    str(WEB / "live-captions.js"), str(enabled).lower()],
+                   check=True, capture_output=True, timeout=10)
