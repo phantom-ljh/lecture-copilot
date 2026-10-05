@@ -142,6 +142,11 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   Chinese summary scheduling, fixed language/hint recipes, serial coalescing, independent
   audio saving, failure/retry/cancel isolation, closed tails and explicit restart.
   Native-model quality and sustained classroom throughput remain unmeasured.
+- M7N complete: additional immutable English-to-Chinese opt-in for full committed
+  classroom chunks, shared serial recognition/translation/summary scheduling, exact
+  raw-source verification, bilingual display with numeric review, explicit skips,
+  cache-only restoration and closed-tail bilingual exports. Legacy plans stay disabled.
+  Synthetic checks do not establish translation quality or native-model latency.
 - Current-topic detection, cumulative summaries and
   live catch-up across provisional windows remain pending.
 

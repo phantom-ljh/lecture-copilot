@@ -9,11 +9,13 @@ server = synthetic_server
 page = browser_page
 
 
-def begin(page, enabled=True):
-    configure(page)
+def begin(page, enabled=True, *, translate=False):
+    configure(page, translation=translate)
     playwright.expect(page.locator('#classroom-live-enabled')).to_be_enabled()
     if enabled:
         page.locator('#classroom-live-enabled').check()
+    if translate:
+        page.locator('#classroom-live-translate').check()
     start(page)
     return page.evaluate('window.testCapture.id')
 
@@ -90,3 +92,112 @@ def test_default_off_and_refresh_require_explicit_resume(page):
     page.locator('#classroom-live-resume').click()
     playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
     assert len(calls(page, identifier)) == 1
+
+
+def translation_calls(page):
+    return page.request.get(page.url.rstrip('/') + '/test-translation-calls').json()
+
+
+def translation_index(page, identifier):
+    return page.request.get(page.url.rstrip('/') + f'/api/v1/captures/{identifier}/translations?language=en').json()
+
+
+def test_live_bilingual_summary_closed_tail_export_and_no_duplicate_after_reload(page):
+    before = len(translation_calls(page))
+    identifier = begin(page, translate=True)
+    for count in range(1, 5):
+        append(page, count)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 4 段译文', timeout=20000)
+    playwright.expect(page.locator('#classroom-live-output')).to_be_visible()
+    assert page.evaluate('window.testCapture.phase') == 'recording'
+    playwright.expect(page.locator('#classroom-live-translation-text')).to_contain_text('测试中文译文')
+    playwright.expect(page.locator('#classroom-live-translation-source')).to_contain_text('<script>')
+    playwright.expect(page.locator('#classroom-live-translation-review')).to_contain_text('数字存在差异')
+    playwright.expect(page.locator('#classroom-live-translate')).to_be_disabled()
+    assert page.evaluate('window.injected') is None
+    page.set_viewport_size({'width': 360, 'height': 800})
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    index = translation_index(page, identifier)
+    assert all(e['state'] in ('completed', 'empty') for e in index['entries'])
+    completed = sum(e['state'] == 'completed' for e in index['entries'])
+    assert len(translation_calls(page)) - before == completed
+    export = page.request.get(page.url.rstrip('/') + f'/api/v1/captures/{identifier}/translations/export?language=en&format=json').json()
+    assert export['capture']['live_plan']['translate_chinese']
+    for entry in export['entries']:
+        if entry['state'] == 'completed':
+            assert entry['translation']['result']['source_text'] == entry['transcript']['result']['raw_text']
+            assert entry['translation']['source_transcript_sha256'] == entry['transcript']['result_sha256']
+    page.reload(); reopen(page, identifier)
+    playwright.expect(page.locator('#classroom-live-bilingual')).to_be_hidden()
+    page.locator('#classroom-live-resume').click()
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    playwright.expect(page.locator('#classroom-live-bilingual')).to_be_visible()
+    assert len(translation_calls(page)) - before == completed
+    configure(page); reopen(page, identifier)
+    playwright.expect(page.locator('#classroom-live-resume')).to_be_disabled()
+    assert translation_index(page, identifier) == index
+
+
+def test_live_translation_failure_keeps_recording_and_retry_keeps_raw_prefix(page):
+    identifier = begin(page, translate=True)
+    pattern = f'**/captures/{identifier}/chunks/0/translation'
+    page.route(pattern, lambda route: route.fulfill(status=502, json={'detail': 'synthetic failure'})
+               if route.request.method == 'POST' else route.continue_())
+    append(page, 1)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('翻译请求失败')
+    append(page, 2)
+    assert page.evaluate('window.testCapture.phase') == 'recording'
+    assert [e['state'] for e in translation_index(page, identifier)['entries']] == ['pending', 'missing_transcript']
+    page.unroute(pattern); page.locator('#classroom-live-retry').click()
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 2 段译文', timeout=20000)
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    native_calls = page.request.get(page.url.rstrip('/') + '/test-asr-calls').json()
+    assert sum(c['filename'] == f'classroom-{identifier}-000.wav' for c in native_calls) == 1
+
+
+def test_cancelled_late_translation_is_saved_without_next_job_and_resume_reuses_it(page):
+    before = len(translation_calls(page))
+    identifier = begin(page, translate=True)
+    page.evaluate('''() => {
+      const original = window.fetch;
+      window.fetch = async (...args) => {
+        const response = await original(...args);
+        if (args[1]?.method === 'POST' && String(args[0]).endsWith('/chunks/0/translation')) {
+          window.translationReady = true;
+          await new Promise(resolve => { window.releaseTranslation = resolve; });
+        }
+        return response;
+      };
+    }''')
+    append(page, 1); page.wait_for_function('() => window.translationReady')
+    page.locator('#classroom-live-cancel').click(); page.evaluate('() => window.releaseTranslation()')
+    playwright.expect(page.locator('#classroom-live-bilingual')).to_be_hidden()
+    append(page, 2); stop(page)
+    assert [e['state'] for e in translation_index(page, identifier)['entries'][:2]] == ['completed', 'missing_transcript']
+    assert len(translation_calls(page)) - before == 1
+    page.reload(); reopen(page, identifier)
+    page.locator('#classroom-live-resume').click()
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    completed = sum(e['state'] == 'completed' for e in translation_index(page, identifier)['entries'])
+    assert len(translation_calls(page)) - before == completed
+    playwright.expect(page.locator('#classroom-live-bilingual')).to_be_visible()
+
+
+def test_live_translation_default_off_and_chinese_language_clears_opt_in(page):
+    configure(page, translation=True)
+    playwright.expect(page.locator('#classroom-live-translate')).to_be_enabled()
+    assert not page.locator('#classroom-live-translate').is_checked()
+    page.locator('#classroom-live-translate').check()
+    page.locator('#classroom-live-language').select_option('zh')
+    assert not page.locator('#classroom-live-translate').is_checked()
+    playwright.expect(page.locator('#classroom-live-translate')).to_be_disabled()
+    page.locator('#classroom-live-language').select_option('en')
+    page.locator('#classroom-live-enabled').check()
+    before = len(translation_calls(page)); start(page)
+    identifier = page.evaluate('window.testCapture.id'); append(page, 1); stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    assert len(translation_calls(page)) == before
+    assert translation_index(page, identifier)['entries'][0]['state'] == 'pending'

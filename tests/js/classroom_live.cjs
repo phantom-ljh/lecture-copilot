@@ -2,6 +2,8 @@
 const assert = require('node:assert/strict');
 const live = require('../../src/lecture_copilot/web/classroom-live-client.js');
 const summaries = require('../../src/lecture_copilot/web/classroom-summary-client.js');
+const {createHash, webcrypto} = require('node:crypto');
+global.crypto ??= webcrypto;
 const sha = 'a'.repeat(64), id = '3eebc413-c5e8-4f84-8c47-2d46ac8a71e3';
 function record(count, state='open') {
   return {capture_id:id, sample_rate:16000, state, chunk_count:count, total_samples:count*480000,
@@ -12,7 +14,35 @@ function receipt(sequence) {
  return {capture_id:id,sequence,requested_language:'en',result_sha256:sha,start_sample:sequence*480000,sample_count:480000,
  result:{source:{sha256:sha,size_bytes:960044,filename:`classroom-${id}-${String(sequence).padStart(3,'0')}.wav`},engine:'fixture',model_name:'fixture',language:'en',course:null,corrected_text:null,sample_rate:16000,channels:1,duration_seconds:30,inference_seconds:0,raw_text:'original',segments:[{start_seconds:0,end_seconds:1,text:'original'}]}};
 }
-const config = {captures_url:'/api/v1/captures',asr_timeout_seconds:90,summary_timeout_seconds:90};
+function translated(sequence) {
+  return {capture_id:id, sequence, requested_language:'en', start_sample:sequence*480000, sample_count:480000,
+    source_transcript_sha256:sha, translation_sha256:(sequence ? 'd' : 'c').repeat(64), result:{source_text:'original',
+      source_sha256:createHash('sha256').update('original').digest('hex'),source_language:'en',target_language:'zh-Hans',
+      translated_text:'中文',chunks:[{source_text:'original',translated_text:'中文'}],engine:'ctranslate2-marian',model_name:'opus-mt-en-zh',
+      model_sha256:sha,tokenizer_sha256:sha,engine_version:'fixture',inference_seconds:0,
+      numeric_review:{policy:'arabic-decimal-presence-v1',requires_review:false,source_numbers:[],target_numbers:[],unmatched_source_numbers:[],unexpected_target_numbers:[]}}};
+}
+function bilingual(count=2) {const r=record(count);r.live_plan.translate_chinese=true;return r;}
+function server(count=2) {
+  const recognized=new Set(), saved=new Map(), calls=[], skipped=new Map();
+  let handler=null;
+  const fetch=async(url,options={})=>{
+    if(url.includes('/transcripts?'))return Response.json({capture_id:id,language:'en',chunk_count:count,
+      completed:[...recognized].sort().map(sequence=>({sequence,source_sha256:sha,result_sha256:sha}))});
+    if(url.includes('/summaries?'))return Response.json({capture_id:id,language:'en',chunk_count:count,window_chunks:4,entries:[]});
+    if(url.includes('/translations?'))return Response.json({capture_id:id,language:'en',chunk_count:count,
+      entries:Array.from({length:count},(_,sequence)=>({sequence,state:saved.has(sequence)?'completed':recognized.has(sequence)?skipped.get(sequence)??'pending':'missing_transcript',
+        source_transcript_sha256:recognized.has(sequence)?sha:null,translation_sha256:saved.get(sequence)?.translation_sha256??null}))});
+    const sequence=Number(url.match(/chunks\/(\d+)/)[1]);
+    if(options.method==='POST')calls.push(`${url.includes('/translation')?'translate':'asr'}:${sequence}`);
+    if(handler){const response=await handler(url,options,sequence);if(response)return response;}
+    if(url.includes('/transcript')){if(options.method==='POST')recognized.add(sequence);return Response.json(receipt(sequence));}
+    if(options.method==='POST'){assert.equal(JSON.parse(options.body).source_transcript_sha256,sha);saved.set(sequence,translated(sequence));}
+    return Response.json(saved.get(sequence));
+  };
+  return {recognized,saved,calls,skipped,fetch,setHandler(fn){handler=fn;}};
+}
+const config = {captures_url:'/api/v1/captures',asr_timeout_seconds:90,summary_timeout_seconds:90,translation_timeout_seconds:60};
 let passed=0;
 async function test(fn) {await fn();passed++;}
 (async()=>{
@@ -63,6 +93,54 @@ async function test(fn) {await fn();passed++;}
    };
    const pipeline=new live.Pipeline(config,record(2),()=>{}),run=pipeline.pump();await ready;
    pipeline.cancel();release();await run;assert.equal(posts,1);assert.equal(pipeline.transcripts,0);assert.equal(pipeline.running,false);
+ });
+ await test(()=>{
+   const entries=[0,1].map(sequence=>({sequence,state:'pending',source_transcript_sha256:sha,translation_sha256:null}));
+   const progress={capture_id:id,language:'en',chunk_count:2,entries};
+   assert.equal(live.translationProgress(bilingual(1),'en',progress).entries.length,1);
+   assert.throws(()=>live.translationProgress(bilingual(1),'en',{...progress,entries:[entries[1],entries[0]]}));
+   const changed=bilingual(2);changed.live_plan.translate_chinese=false;assert.throws(()=>live.checkRecord(bilingual(1),changed));
+   const invalid=bilingual();invalid.live_plan.language='zh';assert.throws(()=>live.checkRecord(invalid,invalid));
+ });
+ await test(async()=>{
+   const api=server();global.fetch=api.fetch;
+   const pipeline=new live.Pipeline(config,bilingual(),()=>{});await pipeline.pump();
+   assert.deepEqual(api.calls,['asr:0','translate:0','asr:1','translate:1']);assert.equal(pipeline.translations,2);
+   assert.equal(pipeline.latestTranslation.value.sequence,1);assert.equal(pipeline.latestTranslation.original.result.raw_text,'original');
+   const restored=new live.Pipeline(config,bilingual(),()=>{});await restored.pump();
+   assert.equal(api.calls.length,4);assert.equal(restored.latestTranslation.value.sequence,1);
+ });
+ await test(async()=>{
+   const api=server(1);api.recognized.add(0);global.fetch=api.fetch;
+   api.setHandler((url,options)=>{
+     if(url.includes('/transcript?')){const native=receipt(0);native.result_sha256='f'.repeat(64);return Response.json(native);}
+   });
+   const pipeline=new live.Pipeline(config,bilingual(1),()=>{});await pipeline.pump();
+   assert.equal(pipeline.failed,true);assert.deepEqual(api.calls,[]);assert.match(pipeline.error,/原文来源不一致/);
+ });
+ await test(async()=>{
+   const api=server();global.fetch=api.fetch;api.setHandler((url,options)=>url.includes('/translation')&&options.method==='POST'?Response.json({}, {status:502}):null);
+   const pipeline=new live.Pipeline(config,bilingual(),()=>{});await pipeline.pump();
+   assert.equal(pipeline.failed,true);assert.match(pipeline.error,/翻译请求失败/);
+   assert.deepEqual(api.calls,['asr:0','translate:0']);api.setHandler(null);await pipeline.retry();
+   assert.deepEqual(api.calls,['asr:0','translate:0','translate:0','asr:1','translate:1']);
+   const cancelledApi=server();global.fetch=cancelledApi.fetch;
+   let release,began;const ready=new Promise(resolve=>{began=resolve;});
+   cancelledApi.setHandler(async(url,options,sequence)=>{
+     if(url.includes('/translation')&&options.method==='POST'){
+       cancelledApi.saved.set(sequence,translated(sequence));began();await new Promise(resolve=>{release=resolve;});return Response.json(translated(sequence));
+     }
+   });
+   const cancelled=new live.Pipeline(config,bilingual(),()=>{}),run=cancelled.pump();await ready;cancelled.cancel();release();await run;
+   assert.equal(cancelled.latestTranslation,null);assert.deepEqual(cancelledApi.calls,['asr:0','translate:0']);
+   cancelledApi.setHandler(null);await cancelled.retry();
+   assert.deepEqual(cancelledApi.calls,['asr:0','translate:0','asr:1','translate:1']);
+ });
+ await test(async()=>{
+   const api=server();global.fetch=api.fetch;[0,1].forEach(i=>api.recognized.add(i));
+   api.skipped.set(0,'unsupported_language');api.skipped.set(1,'empty');
+   const pipeline=new live.Pipeline(config,bilingual(),()=>{});await pipeline.pump();
+   assert.equal(pipeline.translationSkipped,2);assert.equal(pipeline.failed,false);assert.deepEqual(api.calls,[]);
  });
  console.log(`${passed} live checks passed`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

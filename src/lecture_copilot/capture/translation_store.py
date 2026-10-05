@@ -2,6 +2,7 @@
 import hashlib
 from datetime import UTC, datetime
 
+from lecture_copilot.capture.live import can_translate_open
 from lecture_copilot.capture.translations import (
     MAX_TRANSLATION_STORAGE_BYTES,
     ChunkTranslation,
@@ -87,7 +88,7 @@ class TranslationStore:
             with connection:
                 connection.execute('BEGIN IMMEDIATE')
                 capture = self._detail(connection, capture_id)
-                if capture.state == 'open':
+                if capture.state == 'open' and not can_translate_open(capture, sequence, language):
                     raise SessionConflict
                 transcript = self._transcript(connection, capture_id, sequence, language, capture)
                 if transcript is None:
