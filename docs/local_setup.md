@@ -15,7 +15,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[ingestion,asr,translation,models]"
 python -m lecture_copilot.doctor
-python -m uvicorn lecture_copilot.main:app --host 127.0.0.1 --port 8000
+python -m lecture_copilot
 ```
 
 On Linux/macOS:
@@ -25,7 +25,7 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e '.[ingestion,asr,translation,models]'
 python -m lecture_copilot.doctor
-python -m uvicorn lecture_copilot.main:app --host 127.0.0.1 --port 8000
+python -m lecture_copilot
 ```
 
 These installs use the existing optional dependency groups. `.[ingestion]` suffices
@@ -34,6 +34,61 @@ Install FFmpeg separately and put its executable on PATH before starting the app
 The browser microphone requires a secure context such as localhost.
 Open `http://127.0.0.1:8000/`; click **检查本地配置** to inspect feature requirements.
 The check is explicit, read-only and does not install anything or contact a model server.
+
+## One-command local startup
+
+`python -m lecture_copilot` and the installed `lecture-copilot` command start the
+same existing workspace on **127.0.0.1:8000 only**. Open the printed URL after the
+server reports startup complete; press Ctrl+C in the terminal to stop. No browser
+is opened automatically. The launcher reuses Uvicorn and the existing setup checker,
+without new dependencies, model downloads, cloud calls or an external summary process.
+Missing optional model features do not prevent course/history review; their existing
+workspace controls still show the requirements.
+
+By default, new databases use `LectureCopilot` under the current user's home folder,
+so changing the terminal working directory does not create another empty workspace.
+Each separately configured `LECTURE_COPILOT_COURSE_DATABASE_PATH` or
+`LECTURE_COPILOT_SESSION_DATABASE_PATH` (including `.env` settings) remains effective.
+**`--data-dir` explicitly overrides both database paths**, for this run only.
+The launcher prints both effective absolute database paths. This affects saved course
+packs, classroom audio/receipts and completed archives; downloaded model directories
+remain separately configured and unchanged. It does not save environment settings.
+Continue using the same environment or `.env` when launching from another directory;
+relative configured model/database paths still resolve against that working directory.
+
+For an existing checkout previously run with Uvicorn's `storage/` defaults, keep its
+data by passing the **absolute path to that existing folder**. There is no automatic
+migration, copy, overwrite or deletion. For example:
+
+```powershell
+python -m lecture_copilot --data-dir 'C:\projects\lecture-copilot\storage'
+python -m lecture_copilot --check-only --require asr --require translation
+# If port 8000 is occupied, choose another explicitly:
+python -m lecture_copilot --port 8001
+```
+
+Linux/macOS example: `python -m lecture_copilot --data-dir /home/me/lecture-copilot/storage`.
+The path is your actual data directory, not a mandatory example location. The direct
+development command remains available:
+`python -m uvicorn lecture_copilot.main:app --host 127.0.0.1 --port 8000`; its original
+settings/relative storage behavior is unchanged.
+
+`--check-only` displays configuration presence and effective paths without creating
+directories, opening database files, binding a socket or loading the application/native
+engines. `--require` can repeat `ingestion`, `asr`, `translation`, or `summary`; a missing
+selected feature returns 1 before starting or creating storage. Checks still establish
+only configuration presence, never native compatibility, lecture accuracy or latency.
+Invalid settings/storage return 2. An occupied/unavailable port returns 1 without a
+silent alternative port or a new data directory. Startup reserves the loopback socket
+before testing directory writability; it does not alter existing database bytes. New
+directories request mode 0700 on POSIX; Windows access remains governed by Windows
+permissions. The existing repositories retain their database privacy/transaction rules.
+Only one application worker is used; proxy headers and HTTP access logging are disabled.
+
+A real subprocess test verifies local health/workspace startup, course and PCM audio
+persistence across working directories, and graceful SIGINT shutdown on Linux. Windows
+and macOS installer/device acceptance remain pending; no native model was run for this
+launcher milestone.
 
 ## Recognition and translation models
 

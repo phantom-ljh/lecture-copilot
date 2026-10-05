@@ -194,3 +194,11 @@ Professor profiles, learned correction dictionaries and evidence-based fine-tuni
   cleanup. No paid API, account credential or cloud fallback is required. Runtime
   routes remain local and never acquire weights. Native lecture quality/latency and
   installation on representative user hardware remain pending acceptance.
+
+- M10C complete: one-command local launcher reusing Uvicorn and setup checks,
+  fixed loopback socket reservation, stable default database locations, explicit
+  existing-data selection and configured-path preservation, optional required-feature
+  gating and read-only checks. A real subprocess verifies course/audio reopening
+  across working directories and graceful Linux shutdown. No new dependencies,
+  automatic migration/downloads or native-model quality claims. Windows/macOS
+  installation and representative device acceptance remain pending.

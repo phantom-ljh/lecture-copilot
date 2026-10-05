@@ -54,6 +54,10 @@ The default product runs locally without paid APIs or subscriptions.
 Use the [free model catalogue and installer](docs/free_models.md) and
 the [local setup guide](docs/local_setup.md) for installation, model directories,
 optional llama.cpp summary service and Windows/Linux commands. The workspace now has
+the `python -m lecture_copilot` / `lecture-copilot` startup command: fixed loopback
+serving, stable home-folder data defaults, explicit existing-directory selection and
+required-feature checks. Existing Uvicorn data users should select their original
+absolute storage directory; no migration occurs. The workspace has
 an explicit per-feature configuration check; `python -m lecture_copilot.doctor`
 provides the same redacted report from the terminal. Checks do not load models or
 certify accuracy. See [open-source reuse decisions](docs/open_source_reuse.md).
