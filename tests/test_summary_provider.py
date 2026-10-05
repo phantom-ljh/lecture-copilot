@@ -97,6 +97,20 @@ def test_real_http_and_isolated_worker_preserve_exact_inputs_and_recipe(source, 
     assert 'schema' in requests[0]['response_format']
 
 
+def test_probe_uses_real_isolated_loopback_call_without_quality_claim(chat_server, monkeypatch):
+    from lecture_copilot.config import Settings
+    from lecture_copilot.runtime_probe import run, summary_source
+    endpoint, requests, _ = chat_server
+    monkeypatch.setenv('HTTP_PROXY', 'http://unreachable.invalid:9')
+    report = run(Settings(_env_file=None, summary_endpoint=endpoint, summary_model_name='private-route'), ['summary'])
+    assert report['components'][0]['status'] == 'completed'
+    assert report['components'][0]['output_units'] == 1
+    assert not report['quality_verified'] and report['components'][0]['input_kind'] == 'builtin_synthetic'
+    assert json.loads(requests[0]['messages'][1]['content']) == summary_source().model_dump(mode='json')
+    # The server deliberately replies about unrelated costs: source IDs alone cannot prove meaning.
+    assert 'private-route' not in json.dumps(report) and '成本' not in json.dumps(report)
+
+
 @pytest.mark.parametrize('mode', ['unknown', 'blank', 'extra', 'tools', 'truncated', 'redirect', 'html', 'oversize', 'oversize_stream'])
 def test_invalid_native_response_rejected(source, chat_server, mode):
     endpoint, _, settings = chat_server; settings['mode'] = mode

@@ -81,6 +81,20 @@ assert not any(n in sys.modules for n in ['faster_whisper','ctranslate2','senten
     execute([str(python), '-m', 'lecture_copilot.profile', '--output', str(profile),
              '--data-dir', str(data)], first)
     execute([str(commands['lecture-copilot']), '--check-only', '--profile', str(profile)], second)
+    execute([str(commands['lecture-copilot-doctor']), '--json', '--profile', str(profile)], second)
+    probe_code = """import io,json,sys
+from contextlib import redirect_stdout
+from lecture_copilot.runtime_probe import main
+output=io.StringIO()
+with redirect_stdout(output):
+    status=main(['--profile',sys.argv[1],'--feature','asr','--feature','translation','--feature','summary','--check-only'])
+report=json.loads(output.getvalue())
+assert status == 1 and report['check_only']
+assert not report['quality_verified'] and not report['microphone_tested']
+assert all(c['status']=='blocked' and not c['attempted'] for c in report['components'])
+assert not any(n in sys.modules for n in ['faster_whisper','ctranslate2','sentencepiece','docling','torch','numpy'])
+"""
+    execute([str(python), '-c', probe_code, str(profile)], second)
     if data.exists(): raise RuntimeError('profile configuration/check created private storage')
     with io.BytesIO() as buffer:
         with wave.open(buffer, 'wb') as audio:

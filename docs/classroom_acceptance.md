@@ -1,9 +1,14 @@
 # Local classroom acceptance
 
 The workflow exists, but representative Indian-English accuracy, native translation/
-summary quality, sustained classroom throughput and Windows installation have not
-passed acceptance. Synthetic tests do not establish those results. Start by diagnosing
+summary quality, sustained classroom throughput and representative native Windows
+installation have not passed acceptance. Core wheel startup/recovery CI covers three
+operating systems. Synthetic tests do not establish real classroom results. Start by diagnosing
 recognition separately; this report does not measure the complete live pipeline.
+
+For the first real Windows CPU pilot, use [the short Chinese pilot guide](windows_pilot.md).
+The explicit `runtime_probe` command checks selected production service calls; it is
+separate from read-only presence checks and full classroom/quality acceptance below.
 
 ## Prepare and collect evidence
 
