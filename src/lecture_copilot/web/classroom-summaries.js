@@ -79,6 +79,7 @@
   $("classroom-summary-refresh").addEventListener("click", () => void refresh());
   $("classroom-summary-cancel").addEventListener("click", () => { clear(); controls(); $("classroom-summary-status").textContent = "已停止等待及后续摘要；服务端当前任务可能继续保存，请刷新核查。"; });
   $("classroom-summary-open").addEventListener("click", () => void read(async (signal, token) => {
+    current = null; $("classroom-summary-output").hidden = true;
     const end = Number($("classroom-summary-window").value), entry = index?.entries.find(e => e.end_sequence === end);
     if (entry?.state !== "completed") throw new Error("此窗口尚无已保存摘要。");
     const value = await client.request(config, record, `/summaries/${end}?language=${language()}`, {}, signal);
@@ -86,6 +87,9 @@
     await client.checked(config, record, language(), value, signal);
     if (token === generation && !signal.aborted) render(value);
   }));
+  $("classroom-summary-window").addEventListener("change", () => {
+    current = null; $("classroom-summary-output").hidden = true; controls();
+  });
   $("classroom-summary-download").addEventListener("click", () => { if (current) download(current, `summary-${current.end_sequence}`); });
   $("classroom-summary-export").addEventListener("click", () => void read(async (signal, token) => {
     const value = await client.request(config, record, `/summaries/export?language=${language()}`, {}, signal, 32 * 1024 * 1024);

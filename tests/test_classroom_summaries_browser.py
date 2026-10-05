@@ -103,6 +103,8 @@ def test_cancelled_late_generation_locks_mutations_then_stops_next_window(page):
 
 def test_changed_native_quote_is_rejected_and_languages_remain_separate(page):
     identifier = setup(page, count=1); summarize(page, 1)
+    page.locator('#classroom-summary-open').click()
+    playwright.expect(page.locator('#classroom-summary-output')).to_be_visible()
     pattern = f'**/captures/{identifier}/chunks/0/transcript?language=en'
     def changed(route):
         response = route.fetch(); value = response.json()
