@@ -1,0 +1,115 @@
+"""Local product entry point; reuse setup checks and the existing ASGI application."""
+import argparse
+import socket
+import tempfile
+from pathlib import Path
+
+from pydantic import ValidationError
+
+FEATURES = ('ingestion', 'asr', 'translation', 'summary')
+
+
+def port_number(value):
+    try:
+        number = int(value)
+        if 1 <= number <= 65535:
+            return number
+    except ValueError:
+        pass
+    raise argparse.ArgumentTypeError('端口必须为 1–65535。')
+
+
+def database_paths(config, directory=None):
+    """Explicit directory wins; retain separately configured databases otherwise."""
+    root = Path(directory).expanduser() if directory is not None else Path.home() / 'LectureCopilot'
+    return {
+        name: (getattr(config, name) if directory is None and name in config.model_fields_set
+               else root / filename).expanduser().resolve()
+        for name, filename in (('course_database_path', 'courses.sqlite3'),
+                               ('session_database_path', 'sessions.sqlite3'))
+    }
+
+
+def prepare_storage(paths):
+    for parent in {path.parent for path in paths.values()}:
+        parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        # Check writability without opening, changing or migrating private databases.
+        with tempfile.TemporaryFile(dir=parent):
+            pass
+    for path in paths.values():
+        if path.exists() and not path.is_file():
+            raise OSError('database target is not a file')
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='在本机启动免费的 Lecture Copilot。')
+    parser.add_argument('--data-dir', type=Path, help='课件和课堂数据库目录；显式覆盖两项数据库配置。')
+    parser.add_argument('--port', type=port_number, default=8000)
+    parser.add_argument('--check-only', action='store_true', help='仅显示路径和配置检查；不建目录或启动服务。')
+    parser.add_argument('--require', action='append', choices=FEATURES, default=[],
+                        help='启动前必须通过配置检查的功能，可重复；未选择的功能不会阻止启动。')
+    args = parser.parse_args(argv)
+    try:
+        from lecture_copilot import config
+        from lecture_copilot.setup_checks import build_report
+        effective = config.Settings()
+        paths = database_paths(effective, args.data_dir)
+        report = build_report(effective)
+    except ValidationError:
+        print('配置值无效，请检查 LECTURE_COPILOT_ 环境变量和 .env；未输出配置内容。')
+        return 2
+    except (OSError, RuntimeError):
+        print('无法确定数据目录，请通过 --data-dir 指定可访问的本地目录。')
+        return 2
+
+    print(report.note)
+    for component in report.components:
+        print(f'{component.title}：' + ('配置存在，运行未验证' if component.available else '需要设置'))
+        if component.id in args.require and not component.available:
+            for issue in component.issues:
+                print(f'  {issue.message}')
+            for action in component.actions:
+                print(f'  {action}')
+    print(f'课件数据库：{paths["course_database_path"]}')
+    print(f'课堂数据库：{paths["session_database_path"]}')
+    if any(not item.available for item in report.components if item.id in args.require):
+        return 1
+    if args.check_only:
+        return 0
+
+    # Reserve the actual socket, eliminating a check-then-bind race. Never select
+    # another port silently or expose the private workspace to the local network.
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        else:
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            listener.bind(('127.0.0.1', args.port))
+        except OSError:
+            print(f'无法监听本机端口 {args.port}；请关闭占用程序或指定 --port。')
+            return 1
+        try:
+            prepare_storage(paths)
+        except OSError:
+            print('数据目录不可写或数据库路径无效；请检查权限或更换 --data-dir。')
+            return 2
+        # All routes retain references to this one shared settings object. Update
+        # it before Uvicorn imports the application; model configuration is retained.
+        for name, path in paths.items():
+            setattr(effective, name, path)
+        for name in type(effective).model_fields:
+            setattr(config.settings, name, getattr(effective, name))
+        import uvicorn
+        server = uvicorn.Server(uvicorn.Config('lecture_copilot.main:app', host='127.0.0.1',
+            port=args.port, workers=1, proxy_headers=False, access_log=False))
+        print(f'服务启动后打开 http://127.0.0.1:{args.port}/；按 Ctrl+C 停止。', flush=True)
+        try:
+            server.run(sockets=[listener])
+        except KeyboardInterrupt:
+            return 130
+        return 0 if server.started else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
