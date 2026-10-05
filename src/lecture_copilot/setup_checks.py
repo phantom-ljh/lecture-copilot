@@ -72,6 +72,7 @@ def asr_setup(config: Settings) -> ComponentSetup:
     return component('asr', '原文识别', issues, [
         '在运行本服务的 Python 环境安装：python -m pip install -e ".[asr]"',
         '安装 FFmpeg 并加入 PATH。',
+        '免费公开模型安装：python -m lecture_copilot.free_models install asr --directory storage/models/whisper-small（先安装 .[models]）。',
         '设置 LECTURE_COPILOT_ASR_MODEL_PATH 为完整的本地 CTranslate2 Whisper 模型目录；修改后重启服务。',
     ])
 
@@ -86,6 +87,7 @@ def build_report(config: Settings) -> SetupReport:
         package_issues(('ctranslate2', 'sentencepiece'))
         + model_issues(config.translation_model_path, TRANSLATION_MODEL_FILES), [
         '在运行本服务的 Python 环境安装：python -m pip install -e ".[translation]"',
+        '免费公开模型安装：python -m lecture_copilot.free_models install translation --directory storage/models/opus-mt-en-zh（先安装 .[models]）。',
         '设置 LECTURE_COPILOT_TRANSLATION_MODEL_PATH 为本地兼容 Marian 模型目录；修改后重启服务。',
         '当前翻译方向为英语到简体中文；模型权重许可需单独核对。',
     ])

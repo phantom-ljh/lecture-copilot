@@ -13,7 +13,7 @@ Use Python 3.11–3.13. From the checked-out repository, on Windows PowerShell:
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[ingestion,asr,translation]"
+python -m pip install -e ".[ingestion,asr,translation,models]"
 python -m lecture_copilot.doctor
 python -m uvicorn lecture_copilot.main:app --host 127.0.0.1 --port 8000
 ```
@@ -23,7 +23,7 @@ On Linux/macOS:
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install -e '.[ingestion,asr,translation]'
+python -m pip install -e '.[ingestion,asr,translation,models]'
 python -m lecture_copilot.doctor
 python -m uvicorn lecture_copilot.main:app --host 127.0.0.1 --port 8000
 ```
@@ -37,16 +37,47 @@ The check is explicit, read-only and does not install anything or contact a mode
 
 ## Recognition and translation models
 
-Set `LECTURE_COPILOT_ASR_MODEL_PATH` to a complete local CTranslate2 Whisper
-model directory and `LECTURE_COPILOT_TRANSLATION_MODEL_PATH` to a compatible
-converted Marian English-to-Chinese model directory. Models must be acquired
-separately, with their own license. The existing pinned model instructions are in
+The default product is free: no paid API credits, subscription, license key,
+cloud inference or purchased GPU is required. Recognition/translation use CPU
+inference; summaries use a separately run local CPU-capable server. Your existing
+computer needs enough memory/disk space; downloading public packages/weights needs
+internet access. Software and model fees are not part of this path.
+
+Use the optional `.[models]` downloader (Apache-2.0 Hugging Face Hub SDK), not a
+hosted inference endpoint. Inspect the catalogue offline, then explicitly download
+only the features you need into **new** directories:
+
+```bash
+python -m lecture_copilot.free_models list
+python -m lecture_copilot.free_models install asr --directory storage/models/whisper-small
+python -m lecture_copilot.free_models install translation --directory storage/models/opus-mt-en-zh
+# Optional: only if you want local summaries
+python -m lecture_copilot.free_models install summary --directory storage/models/qwen-summary
+```
+
+`lecture-copilot-models` is the equivalent installed console command. See the
+[pinned free model catalogue](free_models.md) for licenses, revisions and limits.
+Downloads are anonymous (`token=False`), use the explicit public Hub endpoint,
+disable SDK telemetry, preserve model cards/license files and generate
+`lecture-model.json` with file sizes/SHA256. Translation weights additionally match
+the previously checked expected SHA256. ASR/summary hashes are acquisition receipts,
+not independently pinned expected hashes or proof of native compatibility.
+Existing directories are never overwritten. Failed downloads, unresolved LFS
+pointers, empty/missing files or failed publication clean up temporary files; no
+paid fallback, automatic login or automatic configuration change occurs. If public
+access becomes unavailable, installation fails. Download retries require a new
+explicit command; this tool does not promise cross-command partial-download resume.
+
+Set `LECTURE_COPILOT_ASR_MODEL_PATH` to the installed Whisper directory and
+`LECTURE_COPILOT_TRANSLATION_MODEL_PATH` to the installed Marian directory using
+the absolute paths printed after success. The application never downloads models
+at startup or during lecture processing. The existing provider contracts are in
 [transcription](transcription_contract.md) and [translation](translation_contract.md).
 
 PowerShell example (replace the paths with your actual directories):
 
 ```powershell
-$env:LECTURE_COPILOT_ASR_MODEL_PATH = 'C:\models\whisper-local'
+$env:LECTURE_COPILOT_ASR_MODEL_PATH = 'C:\models\whisper-small'
 $env:LECTURE_COPILOT_TRANSLATION_MODEL_PATH = 'C:\models\opus-mt-en-zh'
 python -m lecture_copilot.doctor --require asr --require translation
 ```
@@ -59,11 +90,12 @@ The existing inference workers still validate and fail safely when loading or de
 ## Reuse llama.cpp for local summaries
 
 Optional: obtain `llama-server` from the [upstream project](https://github.com/ggml-org/llama.cpp).
-Use a separately licensed local GGUF model with Chinese instruction following,
-a suitable chat template and sufficient context. Example with an already acquired file:
+The optional catalogue supplies Qwen2.5-1.5B-Instruct Q4_K_M, with Apache-2.0
+weights. This is an installation candidate, not a validated lecture-summary model.
+Use its installed file with the existing local adapter:
 
 ```bash
-llama-server -m /absolute/path/to/local-model.gguf --host 127.0.0.1 --port 8080 --alias lecture-local -c 32768
+llama-server -m /absolute/path/to/qwen-summary/qwen2.5-1.5b-instruct-q4_k_m.gguf --host 127.0.0.1 --port 8080 --alias lecture-local -c 32768
 ```
 
 On Windows use `llama-server.exe` and your actual Windows model path.

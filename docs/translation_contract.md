@@ -2,6 +2,9 @@
 
 ## Setup
 
+Prefer the anonymous, fixed-version installer in [local setup](local_setup.md).
+The manual SDK example below uses the same public free model.
+
 Install `.[translation]`. Download model files once, outside translation requests;
 `huggingface-hub` is only needed for this setup command:
 
@@ -13,6 +16,7 @@ snapshot_download(
     'gaudi/opus-mt-en-zh-ctranslate2',
     revision='dcd22168f08b99dd34c62bc2195e31dc2f04e90b',
     local_dir='storage/models/opus-mt-en-zh',
+    token=False, endpoint='https://huggingface.co',
     allow_patterns=['model.bin', 'config.json', 'shared_vocabulary.json',
                     'source.spm', 'target.spm', 'README.md'],
 )
