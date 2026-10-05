@@ -210,3 +210,8 @@ original/bilingual chunks and cited summary windows without stopping the microph
 Refresh discovers saved results; choosing earlier content stays fixed while new
 results arrive. Review verifies source receipts, reads only saved evidence and works
 without configured models after reopening. See [classroom summaries](docs/classroom_summaries.md).
+
+Saved live history also exposes paginated original segment times and direct replay
+from raw sentences or summary citations after recording stops. Replay reuses the
+verified local audio player; no model is needed to review saved results. See
+[history playback](docs/classroom_summaries.md#m7r--source-playback-from-history).

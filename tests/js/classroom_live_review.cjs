@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {webcrypto} = require('node:crypto');
 const {createHash} = require('node:crypto');
 global.crypto ??= webcrypto;
-const {Reader} = require('../../src/lecture_copilot/web/classroom-live-review-client.js');
+const {Reader, playback} = require('../../src/lecture_copilot/web/classroom-live-review-client.js');
 const sha = 'a'.repeat(64), id = '3eebc413-c5e8-4f84-8c47-2d46ac8a71e3';
 function record(count, state='open') {
   return {capture_id:id, sample_rate:16000, state, chunk_count:count, total_samples:count*480000,
@@ -135,6 +135,40 @@ async function test(fn){await fn();passed++;}
    api.setHandler(url=>{if(url.includes('/transcript?')){const r=receipt(0);r.result.raw_text='';r.result.segments=[];return Response.json(r);}});
    const reader=new Reader(config,record(1),()=>{});await reader.refresh();await reader.open('0');
    assert.equal(reader.value.original.result.raw_text,'');assert.equal(reader.error,'');
+ });
+ await test(async()=>{
+   const value={mode:'text',record:record(2),original:receipt(1)};
+   value.original.result.segments[0].start_seconds=1.5;
+   value.original.result.segments[0].end_seconds=2.5;
+   assert.deepEqual(playback(value,1,0),{capture_id:id,sequence:1,seconds:1.5,audio_sha256:sha});
+   assert.equal(playback(value,1).seconds,0);
+   assert.throws(()=>playback(value,0,0),/音频段不一致/);
+   assert.throws(()=>playback(value,1,1),/原句来源/);
+   assert.throws(()=>playback(value,-1),/音频来源/);
+ });
+ await test(async()=>{
+   const value={mode:'summary',record:record(4),summary:summary()};
+   value.summary.source.segments[3].start_seconds=0.5;
+   assert.deepEqual(playback(value,3,0),{capture_id:id,sequence:3,seconds:0.5,audio_sha256:sha});
+   assert.throws(()=>playback(value,3,1),/原句来源/);
+   value.summary.source.sources[3].audio_sha256='f'.repeat(64);
+   assert.throws(()=>playback(value,3,0),/摘要音频来源/);
+ });
+ await test(async()=>{
+   const value={mode:'text',record:record(1),original:receipt(0)};
+   const s=value.original.result.segments[0];s.start_seconds=30.5;s.end_seconds=30.8;
+   assert.equal(playback(value,0,0),null);
+   assert.equal(playback(value,0).seconds,0);
+   s.start_seconds=30;s.end_seconds=30;assert.equal(playback(value,0,0).seconds,30);
+   s.start_seconds=NaN;assert.throws(()=>playback(value,0,0),/时间无效/);
+ });
+ await test(async()=>{
+   const value={mode:'text',record:record(1),original:receipt(0)};
+   value.original.result.source.sha256='f'.repeat(64);
+   assert.throws(()=>playback(value,0,0),/音频段不一致/);
+   value.original=receipt(0);value.original.result.segments=[];value.original.result.raw_text='';
+   assert.equal(playback(value,0).seconds,0);
+   assert.throws(()=>playback(value,0,0),/原句来源/);
  });
  console.log(`${passed} live review checks passed`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

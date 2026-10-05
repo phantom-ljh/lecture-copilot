@@ -403,3 +403,106 @@ def test_live_history_rejects_wrong_receipt_then_recovers_and_new_capture_clears
     playwright.expect(page.locator('#classroom-review-output')).to_be_hidden()
     playwright.expect(page.locator('#classroom-review-entry option')).to_have_count(0)
     stop(page)
+
+
+def test_live_review_segment_pages_seek_saved_audio_after_stop_without_inference(page):
+    from test_classroom_transcripts_browser import calls as asr_calls
+
+    identifier = begin(page, summarize=False)
+    for count in range(1, 3): append(page, count)
+    playwright.expect(page.locator('#classroom-live-raw-info')).to_contain_text('第 2 段', timeout=20000)
+    page.locator('#classroom-review-refresh').click()
+    playwright.expect(page.locator('#classroom-review-entry option')).to_have_count(2)
+    page.locator('#classroom-review-entry').select_option('1')
+    page.locator('#classroom-review-open').click()
+    detail = page.locator('#classroom-review-content details')
+    detail.locator('summary').click()
+    playwright.expect(detail.locator('blockquote')).to_have_count(50)
+    playwright.expect(detail.get_by_text('第 1–50 条，共 101 条。', exact=True)).to_be_visible()
+    playwright.expect(detail.get_by_role('button', name='回听此原句').first).to_be_disabled()
+    detail.get_by_role('button', name='下一页原句').click()
+    playwright.expect(detail.get_by_text('第 51–100 条，共 101 条。', exact=True)).to_be_visible()
+    assert page.evaluate('window.injected') is None
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    before = len(asr_calls(page, identifier))
+    button = detail.get_by_role('button', name='回听此原句').first
+    playwright.expect(button).to_be_enabled()
+    page.evaluate('''() => { window.reviewTargets = []; window.addEventListener('classroom-play-request',
+        event => window.reviewTargets.push(event.detail)); }''')
+    button.click()
+    playwright.expect(page.locator('#classroom-audio-download')).to_have_attribute('download', f'classroom-{identifier}-1.wav')
+    expected = 50 * 30 / 101
+    page.wait_for_function('s => Math.abs(document.getElementById("classroom-player").currentTime - s) < .05', arg=expected)
+    target = page.evaluate('window.reviewTargets.at(-1)')
+    assert target['capture_id'] == identifier and target['sequence'] == 1
+    assert abs(target['seconds'] - expected) < 1e-8 and len(target['audio_sha256']) == 64
+    detail.get_by_role('button', name='下一页原句').click()
+    playwright.expect(detail.locator('blockquote')).to_have_count(1)
+    playwright.expect(detail.get_by_role('button', name='下一页原句')).to_be_disabled()
+    detail.get_by_role('button', name='上一页原句').click()
+    playwright.expect(detail.locator('blockquote')).to_have_count(50)
+    assert len(asr_calls(page, identifier)) == before
+    page.set_viewport_size({'width': 360, 'height': 800})
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+
+
+def test_live_review_summary_citation_seeks_its_source_without_models(page):
+    from test_classroom_transcripts_browser import calls as asr_calls
+
+    identifier = begin(page)
+    for count in range(1, 5): append(page, count)
+    playwright.expect(page.locator('#classroom-live-output')).to_be_visible(timeout=20000)
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    before = (len(asr_calls(page, identifier)), len(calls(page, identifier)))
+    configure(page, asr=False, summary=False, translation=False); reopen(page, identifier)
+    page.locator('#classroom-review-mode').select_option('summary')
+    playwright.expect(page.locator('#classroom-review-open')).to_be_enabled()
+    page.locator('#classroom-review-entry').select_option('3')
+    page.locator('#classroom-review-open').click()
+    buttons = page.locator('#classroom-review-content').get_by_role('button', name='回听此原句')
+    playwright.expect(buttons).to_have_count(2)
+    buttons.last.click()
+    playwright.expect(page.locator('#classroom-audio-download')).to_have_attribute('download', f'classroom-{identifier}-3.wav')
+    page.wait_for_function('s => Math.abs(document.getElementById("classroom-player").currentTime - s) < .05', arg=100 * 30 / 101)
+    assert (len(asr_calls(page, identifier)), len(calls(page, identifier))) == before
+    assert page.evaluate('window.injected') is None
+
+
+def test_live_review_replay_rejects_corrupt_audio_and_stale_capture_targets(page):
+    identifier = begin(page, summarize=False)
+    append(page, 1)
+    playwright.expect(page.locator('#classroom-live-raw-info')).to_contain_text('第 1 段', timeout=20000)
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    page.locator('#classroom-review-refresh').click()
+    playwright.expect(page.locator('#classroom-review-open')).to_be_enabled()
+    page.locator('#classroom-review-open').click()
+    button = page.locator('#classroom-review-content').get_by_role('button', name='回听本段原音频')
+    playwright.expect(button).to_be_enabled()
+    page.evaluate('''() => { window.staleReviewPlay = document.querySelector('[data-review-play]');
+        window.reviewTargets = []; window.addEventListener('classroom-play-request', e => window.reviewTargets.push(e.detail)); }''')
+    audio_reads = []
+    def corrupt(route):
+        audio_reads.append(route.request.url)
+        response = route.fetch(); data = bytearray(response.body()); data[-1] ^= 1
+        route.fulfill(response=response, body=bytes(data))
+    pattern = f'**/captures/{identifier}/chunks/0/audio'
+    page.route(pattern, corrupt)
+    page.evaluate('''id => window.dispatchEvent(new CustomEvent("classroom-play-request", {detail: {
+        capture_id: id, sequence: 0, seconds: 0, audio_sha256: "f".repeat(64)}}))''', identifier)
+    assert audio_reads == []
+    button.click()
+    playwright.expect(page.locator('#classroom-library-status')).to_contain_text('校验失败')
+    playwright.expect(page.locator('#classroom-audio-output')).to_be_hidden()
+    page.unroute(pattern); button.click()
+    playwright.expect(page.locator('#classroom-audio-output')).to_be_visible()
+    before = page.evaluate('window.reviewTargets.length')
+    start(page)
+    next_id = page.evaluate('window.testCapture.id')
+    assert next_id != identifier
+    page.evaluate('window.staleReviewPlay.click()')
+    assert page.evaluate('window.reviewTargets.length') == before
+    playwright.expect(page.locator('#classroom-audio-output')).to_be_hidden()
+    stop(page)

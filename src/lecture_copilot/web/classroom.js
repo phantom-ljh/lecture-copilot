@@ -208,7 +208,8 @@
     if (detail?.capture_id !== selected?.capture_id || !Number.isInteger(detail.sequence)
       || !Number.isFinite(detail.seconds) || detail.seconds < 0) return;
     const chunk = selected.chunks[detail.sequence];
-    if (chunk && detail.seconds <= chunk.sample_count / 16000) void play(chunk, detail.seconds);
+    if (chunk && (!detail.audio_sha256 || detail.audio_sha256 === chunk.sha256)
+      && detail.seconds <= chunk.sample_count / 16000) void play(chunk, detail.seconds);
   });
   window.addEventListener("recorder-state", controls);
   window.addEventListener("beforeunload", event => { if (active()) { event.preventDefault(); event.returnValue = ""; } });
