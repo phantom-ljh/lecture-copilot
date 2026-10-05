@@ -37,6 +37,8 @@
   <script src="/assets/classroom-summaries.js" defer></script>
   <script src="/assets/classroom-live-client.js" defer></script>
   <script src="/assets/classroom-live.js" defer></script>
+  <script src="/assets/classroom-live-review-client.js" defer></script>
+  <script src="/assets/classroom-live-review.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳转到课程工作台</a>
@@ -61,12 +63,20 @@
       <label class="candidate-option"><input id="classroom-live-hints" type="checkbox" disabled> 自动英文识别使用当前课程已确认术语</label><p id="classroom-live-config" class="results-footnote"></p>
       <p class="results-footnote">只处理确认保存的完整 30 秒音频段；选择自动摘要后，四段原文齐全再生成摘要，停止后再处理短尾段。固定语言及术语配置，页面刷新后不会自动重新开启。摘要可能出错，请核对原句和录音。</p>
       <p id="classroom-live-status" role="status" aria-live="polite"></p><div class="form-actions"><button id="classroom-live-cancel" type="button" class="text-button" hidden>停止自动处理（继续录音保存）</button><button id="classroom-live-retry" type="button" class="secondary" hidden>重试自动处理</button><button id="classroom-live-resume" type="button" class="secondary" disabled>继续已打开录制的自动处理</button></div>
-      <section id="classroom-live-raw" hidden aria-labelledby="classroom-live-raw-heading"><h3 id="classroom-live-raw-heading">录音期间最新识别原文</h3><p id="classroom-live-raw-info"></p><pre id="classroom-live-raw-text"></pre><p class="results-footnote">展示已保存音频的原始识别结果，可能有错词或遗漏；术语未替换原文。只显示最新音频段，历史原文仍已保存，停止后可查看和导出。</p></section>
-      <section id="classroom-live-bilingual" hidden aria-labelledby="classroom-live-bilingual-heading"><h3 id="classroom-live-bilingual-heading">录音期间最新中文译文</h3><p id="classroom-live-translation-info"></p><details><summary>对应原始英语</summary><pre id="classroom-live-translation-source"></pre></details><pre id="classroom-live-translation-text"></pre><p id="classroom-live-translation-review" class="results-footnote"></p><p class="results-footnote">原文和译文分别保存；时间按音频段定位，尚无译文句级对齐。停止后可查看历史与导出双语文本。译文可能出错，请对照原文和录音。</p></section>
-      <section id="classroom-live-output" hidden aria-labelledby="classroom-live-heading"><h3 id="classroom-live-heading">录音期间最新中文摘要</h3><p id="classroom-live-info"></p><div id="classroom-live-points"></div><p class="results-footnote">已核对引用来自对应识别原句，但不保证归纳正确。原文与摘要均已保存；停止后可打开历史窗口与回听。</p></section>
+      <section id="classroom-live-raw" hidden aria-labelledby="classroom-live-raw-heading"><h3 id="classroom-live-raw-heading">录音期间最新识别原文</h3><p id="classroom-live-raw-info"></p><pre id="classroom-live-raw-text"></pre><p class="results-footnote">展示已保存音频的原始识别结果，可能有错词或遗漏；术语未替换原文。此处显示最新音频段；历史回看可在录音期间打开已保存原文，停止后可导出。</p></section>
+      <section id="classroom-live-bilingual" hidden aria-labelledby="classroom-live-bilingual-heading"><h3 id="classroom-live-bilingual-heading">录音期间最新中文译文</h3><p id="classroom-live-translation-info"></p><details><summary>对应原始英语</summary><pre id="classroom-live-translation-source"></pre></details><pre id="classroom-live-translation-text"></pre><p id="classroom-live-translation-review" class="results-footnote"></p><p class="results-footnote">原文和译文分别保存；时间按音频段定位，尚无译文句级对齐。历史回看可在录音期间打开已有译文，停止后可导出双语文本。译文可能出错，请对照原文和录音。</p></section>
+      <section id="classroom-live-output" hidden aria-labelledby="classroom-live-heading"><h3 id="classroom-live-heading">录音期间最新中文摘要</h3><p id="classroom-live-info"></p><div id="classroom-live-points"></div><p class="results-footnote">已核对引用来自对应识别原句，但不保证归纳正确。原文与摘要均已保存；历史回看可在录音期间打开已有窗口，停止后可回听。</p></section>
       <div class="form-actions"><button id="classroom-start" class="primary" type="button" disabled>开始整堂课录制（自动保存）</button><button id="classroom-stop" class="secondary" type="button" disabled>停止并保存</button><button id="classroom-retry" class="secondary" type="button" hidden>重试保存待确认片段</button><button id="classroom-discard" class="text-button" type="button" hidden>结束本页等待</button></div>
       <div id="classroom-pending" class="form-actions" aria-label="待确认音频下载"></div>
       <p id="classroom-status" role="status" aria-live="polite">待开始。请保持页面打开；系统休眠或麦克风中断会停止采集。</p>
+      <section id="classroom-review" hidden aria-labelledby="classroom-review-heading"><h3 id="classroom-review-heading">课堂历史回看 · 录音可继续</h3>
+      <p>选择已保存的原文、译文或独立摘要窗口。回看只读取已有结果，未完成内容不会自动生成；当前查看内容不会被新结果替换。识别、翻译与归纳可能出错，请对照原文，停止后可回听录音。</p>
+      <label for="classroom-review-mode">回看内容<select id="classroom-review-mode"><option value="text">原文与已保存译文</option><option value="summary">摘要与原句引用</option></select></label>
+      <button id="classroom-review-refresh" class="secondary" type="button" disabled>刷新已保存回看</button><button id="classroom-review-cancel" class="text-button" type="button" hidden>取消回看读取</button>
+      <p id="classroom-review-status" role="status" aria-live="polite"></p>
+      <label for="classroom-review-entry">按课堂时间选择<select id="classroom-review-entry" disabled></select></label>
+      <div class="form-actions"><button id="classroom-review-open" class="secondary" type="button" disabled>打开已选内容</button><button id="classroom-review-prev" class="secondary" type="button" disabled>上一项回看</button><button id="classroom-review-next" class="secondary" type="button" disabled>下一项回看</button></div>
+      <div id="classroom-review-output" hidden><p id="classroom-review-info"></p><div id="classroom-review-content"></div></div></section>
       <label for="classroom-saved">已保存课堂录制<select id="classroom-saved"></select></label>
       <div class="form-actions"><button id="classroom-open" class="secondary" type="button" disabled>打开录制</button><button id="classroom-refresh" class="text-button" type="button" disabled>刷新录制列表</button><button id="classroom-prev" class="secondary" type="button" disabled>上一页录制</button><button id="classroom-next" class="secondary" type="button" disabled>下一页录制</button></div>
       <p id="classroom-library-status" role="status" aria-live="polite"></p>

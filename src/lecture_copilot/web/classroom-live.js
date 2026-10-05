@@ -70,6 +70,7 @@
   }
   function start(record) {
     pipeline?.cancel(); latestSha = null; translationSha = null; rawKey = null; $("classroom-live-raw").hidden = true; $("classroom-live-output").hidden = true; $("classroom-live-bilingual").hidden = true;
+    window.dispatchEvent(new CustomEvent("classroom-live-review-snapshot", {detail: record}));
     pipeline = new api.Pipeline(config, record, changed); void pipeline.pump(); changed(pipeline);
   }
   window.LectureClassroomLive = {
@@ -92,6 +93,7 @@
     },
     update(owner) {
       recording = owner.phase !== "done";
+      if (owner.saved) window.dispatchEvent(new CustomEvent("classroom-live-review-snapshot", {detail: owner.saved}));
       if (pipeline && owner.saved?.capture_id === pipeline.record.capture_id) {
         try { pipeline.update(owner.saved); }
         catch (error) { pipeline.cancel(); pipeline.failed = true; pipeline.error = error.message; changed(pipeline); }

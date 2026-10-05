@@ -305,3 +305,99 @@ def test_summary_service_failure_keeps_asr_and_translation_running(page):
     assert len(calls(page, identifier)) == 1
     stop(page)
     playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+
+
+def test_live_history_read_keeps_selected_raw_and_bilingual_while_recording(page):
+    identifier = begin(page, translate=True, summarize=False)
+    for count in range(1, 3): append(page, count)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 2 段译文', timeout=20000)
+    before = len(translation_calls(page))
+    page.locator('#classroom-review-refresh').click()
+    playwright.expect(page.locator('#classroom-review-entry option')).to_have_count(2)
+    page.locator('#classroom-review-entry').select_option('0')
+    page.locator('#classroom-review-open').click()
+    playwright.expect(page.locator('#classroom-review-output')).to_be_visible()
+    playwright.expect(page.locator('#classroom-review-info')).to_contain_text('第 1 段')
+    native = page.request.get(page.url.rstrip('/') + f'/api/v1/captures/{identifier}/chunks/0/transcript?language=en').json()
+    translated = page.request.get(page.url.rstrip('/') + f'/api/v1/captures/{identifier}/chunks/0/translation?language=en').json()
+    playwright.expect(page.locator('#classroom-review-content pre').nth(0)).to_have_text(native['result']['raw_text'])
+    playwright.expect(page.locator('#classroom-review-content pre').nth(1)).to_have_text(translated['result']['translated_text'])
+    assert len(translation_calls(page)) == before and page.evaluate('window.injected') is None
+    assert page.evaluate('window.testCapture.phase') == 'recording'
+    append(page, 3)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 3 段译文', timeout=20000)
+    playwright.expect(page.locator('#classroom-review-info')).to_contain_text('第 1 段')
+    playwright.expect(page.locator('#classroom-review-entry option')).to_have_count(2)
+    page.locator('#classroom-review-entry').select_option('1')
+    page.locator('#classroom-review-refresh').click()
+    playwright.expect(page.locator('#classroom-review-entry option')).to_have_count(3)
+    assert page.locator('#classroom-review-entry').input_value() == '1'
+    page.locator('#classroom-review-next').click()
+    playwright.expect(page.locator('#classroom-review-info')).to_contain_text('第 3 段')
+    page.locator('#classroom-review-prev').click()
+    playwright.expect(page.locator('#classroom-review-info')).to_contain_text('第 2 段')
+    page.set_viewport_size({'width': 360, 'height': 800})
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    assert page.locator('#classroom-review-content').evaluate('(el) => getComputedStyle(el).maxHeight !== "none"')
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+
+
+def test_live_history_summary_quotes_restore_without_models_or_new_generation(page):
+    identifier = begin(page, translate=True)
+    for count in range(1, 5): append(page, count)
+    playwright.expect(page.locator('#classroom-live-output')).to_be_visible(timeout=20000)
+    page.locator('#classroom-review-mode').select_option('summary')
+    playwright.expect(page.locator('#classroom-review-entry option')).to_have_count(1)
+    before = len(calls(page, identifier))
+    page.locator('#classroom-review-open').click()
+    playwright.expect(page.locator('#classroom-review-content blockquote')).to_have_count(2)
+    playwright.expect(page.locator('#classroom-review-content')).to_contain_text('测试中文归纳 <img')
+    assert page.evaluate('window.injected') is None
+    assert len(calls(page, identifier)) == before
+    assert page.evaluate('window.testCapture.phase') == 'recording'
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    summary_before, translation_before = len(calls(page, identifier)), len(translation_calls(page))
+    configure(page, asr=False, summary=False, translation=False); reopen(page, identifier)
+    playwright.expect(page.locator('#classroom-review')).to_be_visible()
+    page.locator('#classroom-review-mode').select_option('summary')
+    playwright.expect(page.locator('#classroom-review-entry option')).to_have_count(summary_before)
+    page.locator('#classroom-review-entry').select_option('3')
+    page.locator('#classroom-review-open').click()
+    playwright.expect(page.locator('#classroom-review-content blockquote')).to_have_count(2)
+    page.locator('#classroom-review-mode').select_option('text')
+    playwright.expect(page.locator('#classroom-review-open')).to_be_enabled()
+    page.locator('#classroom-review-entry').select_option('0')
+    page.locator('#classroom-review-open').click()
+    playwright.expect(page.locator('#classroom-review-content pre')).to_have_count(2)
+    assert len(calls(page, identifier)) == summary_before and len(translation_calls(page)) == translation_before
+    playwright.expect(page.locator('#classroom-live-resume')).to_be_disabled()
+    page.set_viewport_size({'width': 360, 'height': 800})
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+
+
+def test_live_history_rejects_wrong_receipt_then_recovers_and_new_capture_clears(page):
+    identifier = begin(page, summarize=False)
+    append(page, 1)
+    playwright.expect(page.locator('#classroom-live-raw-info')).to_contain_text('第 1 段', timeout=20000)
+    page.locator('#classroom-review-refresh').click()
+    playwright.expect(page.locator('#classroom-review-open')).to_be_enabled()
+    pattern = f'**/captures/{identifier}/chunks/0/transcript?language=en'
+    def wrong_receipt(route):
+        response = route.fetch(); value = response.json(); value['result_sha256'] = 'f' * 64
+        route.fulfill(response=response, json=value)
+    page.route(pattern, wrong_receipt)
+    page.locator('#classroom-review-open').click()
+    playwright.expect(page.locator('#classroom-review-status')).to_contain_text('回看原文回执不一致')
+    playwright.expect(page.locator('#classroom-review-output')).to_be_hidden()
+    assert page.evaluate('window.testCapture.phase') == 'recording'
+    page.unroute(pattern); page.locator('#classroom-review-open').click()
+    playwright.expect(page.locator('#classroom-review-output')).to_be_visible()
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    next_id = begin(page, summarize=False)
+    assert next_id != identifier
+    playwright.expect(page.locator('#classroom-review-output')).to_be_hidden()
+    playwright.expect(page.locator('#classroom-review-entry option')).to_have_count(0)
+    stop(page)
