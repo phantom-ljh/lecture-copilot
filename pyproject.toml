@@ -16,6 +16,9 @@ dependencies = [
   "uvicorn>=0.30,<1",
 ]
 
+[project.scripts]
+lecture-copilot-doctor = "lecture_copilot.doctor:main"
+
 [project.optional-dependencies]
 dev = [
   "docling-core>=2.99,<3",

@@ -14,6 +14,8 @@ from lecture_copilot.asr.models import (
     TranscriptSegment,
 )
 
+MODEL_FILES = ("model.bin", "config.json", "tokenizer.json")
+
 
 class ASRProvider(Protocol):
     def transcribe(
@@ -25,7 +27,7 @@ class ASRProvider(Protocol):
 class FasterWhisperProvider:
     def __init__(self, model_path: Path):
         if not model_path.is_dir() or not all(
-            (model_path / name).is_file() for name in ("model.bin", "config.json", "tokenizer.json")
+            (model_path / name).is_file() for name in MODEL_FILES
         ):
             raise ASRUnavailable("configure a complete local CTranslate2 Whisper model directory")
         try:

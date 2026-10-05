@@ -79,6 +79,9 @@
           503: "本地摘要服务未配置或不可用。", 504: "摘要生成超时，可重试。", 413: "摘要存储或导出超过限制。"}[response.status] || "摘要读取失败，请刷新核查。";
       const error = new Error(message); error.status = response.status; throw error;
     }
+    return readJSON(response, signal, limit, kind);
+  }
+  async function readJSON(response, signal, limit, kind) {
     if (!response.body || response.headers.get("Content-Type")?.split(";")[0] !== "application/json") throw new Error(`${kind}响应格式无效。`);
     const reader = response.body.getReader(), blocks = []; let bytes = 0, done = false;
     try {
@@ -124,5 +127,5 @@
       finally { if (this.controller === owner) { this.active = false; this.controller = null; this.notify(this); } }
     }
   }
-  return {ends, labels, index, metadata, verify, request, checked, Queue};
+  return {ends, labels, index, metadata, verify, request, readJSON, checked, Queue};
 });
