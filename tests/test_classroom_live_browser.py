@@ -152,7 +152,8 @@ def test_live_translation_failure_keeps_recording_and_retry_keeps_raw_prefix(pag
     playwright.expect(page.locator('#classroom-live-status')).to_contain_text('翻译请求失败')
     append(page, 2)
     assert page.evaluate('window.testCapture.phase') == 'recording'
-    assert [e['state'] for e in translation_index(page, identifier)['entries']] == ['pending', 'missing_transcript']
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 2 段文字', timeout=20000)
+    assert [e['state'] for e in translation_index(page, identifier)['entries']] == ['pending', 'pending']
     page.unroute(pattern); page.locator('#classroom-live-retry').click()
     playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 2 段译文', timeout=20000)
     stop(page)
@@ -284,3 +285,23 @@ def test_asr_only_late_cancel_restores_raw_before_next_failed_request(page):
     native_calls = page.request.get(page.url.rstrip('/') + '/test-asr-calls').json()
     assert sum(c['filename'] == f'classroom-{identifier}-000.wav' for c in native_calls) == 1
     assert calls(page, identifier) == []
+
+
+def test_summary_service_failure_keeps_asr_and_translation_running(page):
+    identifier = begin(page, translate=True)
+    pattern = f'**/captures/{identifier}/summaries/3'
+    page.route(pattern, lambda route: route.fulfill(status=503, json={'detail': 'synthetic unavailable'})
+               if route.request.method == 'POST' else route.continue_())
+    for count in range(1, 6):
+        append(page, count)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('摘要已暂停', timeout=20000)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 5 段文字', timeout=20000)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 5 段译文', timeout=20000)
+    assert page.evaluate('window.testCapture.phase') == 'recording'
+    playwright.expect(page.locator('#classroom-live-retry')).to_be_visible()
+    page.unroute(pattern)
+    page.locator('#classroom-live-retry').click()
+    playwright.expect(page.locator('#classroom-live-output')).to_be_visible(timeout=20000)
+    assert len(calls(page, identifier)) == 1
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)

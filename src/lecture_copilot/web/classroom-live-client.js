@@ -60,7 +60,7 @@
     constructor(config, record, notify) {
       checkRecord(record, record);
       this.config = config; this.record = structuredClone(record); this.language = record.live_plan.language; this.notify = notify;
-      this.enabled = true; this.running = false; this.failed = false; this.error = ""; this.closed = false;
+      this.enabled = true; this.running = false; this.failed = false; this.error = ""; this.stageErrors = {}; this.closed = false;
       this.transcripts = 0; this.latestTranscript = null; this.translations = 0; this.translationSkipped = 0; this.latestTranslation = null; this.summaryCount = 0; this.latest = null; this.controller = null; this.dirty = false;
     }
     update(record) {
@@ -70,7 +70,16 @@
       if (this.enabled && !this.failed && (!this.running && (changed || this.dirty))) void this.pump();
     }
     cancel() { this.enabled = false; this.dirty = false; this.controller?.abort(); this.notify(this); }
-    retry() { if (this.running) return; this.failed = false; this.error = ""; this.enabled = true; this.dirty = true; return this.pump(); }
+    retry() { if (this.running) return; this.failed = false; this.error = ""; this.stageErrors = {}; this.enabled = true; this.dirty = true; return this.pump(); }
+    async generate(stage, record, path, options, owner, limit, milliseconds) {
+      try { return await summaries.request(this.config, record, path, options, owner.signal, limit, milliseconds); }
+      catch (error) {
+        if (!owner.signal.aborted && this.enabled && [502, 503, 504].includes(error.status)) {
+          this.stageErrors[stage] = error.message; this.dirty = true; this.notify(this); return null;
+        }
+        throw error;
+      }
+    }
     async checkedTranslation(record, entry, owner, create = false) {
       const original = await summaries.request(this.config, record, `/chunks/${entry.sequence}/transcript?language=${this.language}`, {}, owner.signal, 2 * 1024 * 1024);
       if (!this.enabled || owner.signal.aborted) return null;
@@ -79,8 +88,10 @@
         || translations.eligibility(original.result) !== "pending") throw new Error("自动翻译原文来源不一致。");
       const options = create ? {method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({language: this.language, source_transcript_sha256: entry.source_transcript_sha256})} : {};
-      const value = await summaries.request(this.config, record, `/chunks/${entry.sequence}/translation${create ? "" : `?language=${this.language}`}`,
-        options, owner.signal, 512 * 1024, (this.config.translation_timeout_seconds + 90) * 1000);
+      const path = `/chunks/${entry.sequence}/translation${create ? "" : `?language=${this.language}`}`;
+      const value = create ? await this.generate("translation", record, path, options, owner, 512 * 1024, (this.config.translation_timeout_seconds + 90) * 1000)
+        : await summaries.request(this.config, record, path, options, owner.signal, 512 * 1024, (this.config.translation_timeout_seconds + 90) * 1000);
+      if (!value) return null;
       if (!this.enabled || owner.signal.aborted) return null;
       await translations.validate(record, this.language, entry, value, original, raw, owner.signal);
       return !this.enabled || owner.signal.aborted ? null : {value, original};
@@ -104,15 +115,16 @@
             if (value.sequence !== lastRaw.sequence || value.result_sha256 !== lastRaw.result_sha256) throw new Error("已保存自动原文回执不一致。");
             this.latestTranscript = value; this.notify(this);
           }
-          const snapshot = record.live_plan.summarize_chinese === false ? {entries: []}
+          const snapshot = record.live_plan.summarize_chinese === false || this.stageErrors.summary ? {entries: []}
             : summaryProgress(record, this.language, await summaries.request(this.config, record, `/summaries?language=${this.language}`, {}, owner.signal));
           if (!this.enabled || owner.signal.aborted) return;
-          this.summaryCount = snapshot.entries.filter(e => e.state === "completed").length;
+          if (!this.stageErrors.summary) this.summaryCount = snapshot.entries.filter(e => e.state === "completed").length;
           // One summary between ASR windows avoids starving summaries on a growing prefix.
           const pending = snapshot.entries.find(e => e.state === "pending");
           if (pending) {
-            const value = await summaries.request(this.config, record, `/summaries/${pending.end_sequence}`, {method: "POST",
-              headers: {"Content-Type": "application/json"}, body: JSON.stringify({language: this.language, input_sha256: pending.input_sha256})}, owner.signal);
+            const value = await this.generate("summary", record, `/summaries/${pending.end_sequence}`, {method: "POST",
+              headers: {"Content-Type": "application/json"}, body: JSON.stringify({language: this.language, input_sha256: pending.input_sha256})}, owner);
+            if (!value) continue;
             if (!this.enabled || owner.signal.aborted) return;
             if (value.end_sequence !== pending.end_sequence || value.output?.input_sha256 !== pending.input_sha256) throw new Error("自动摘要来源不一致。");
             await summaries.checked(this.config, record, this.language, value, owner.signal);
@@ -120,7 +132,7 @@
             this.latest = value; this.summaryCount++; this.dirty = true; this.notify(this); continue;
           }
           let translated = null;
-          if (record.live_plan.translate_chinese) {
+          if (record.live_plan.translate_chinese && !this.stageErrors.translation) {
             translated = translationProgress(record, this.language, await summaries.request(this.config, record,
               `/translations?language=${this.language}`, {}, owner.signal));
             if (!this.enabled || owner.signal.aborted) return;
@@ -129,7 +141,7 @@
             const next = translated.entries.find(e => e.state === "pending" && ready.some(c => c.sequence === e.sequence));
             if (next) {
               const checked = await this.checkedTranslation(record, next, owner, true);
-              if (!checked) return;
+              if (!checked) { if (this.stageErrors.translation) continue; return; }
               this.latestTranslation = checked; this.translations++; this.dirty = true; this.notify(this); continue;
             }
           }

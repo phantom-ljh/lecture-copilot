@@ -151,6 +151,10 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   processing without chat-model configuration, checksummed legacy-plan compatibility,
   saved-plan resume and source-validated latest native text including empty/closed tails.
   Disabled live summaries remain available for explicit closed manual processing.
+- M7P complete: live translation/summary generation service errors pause only that
+  stage; recognition and the other selected stage continue. Explicit retry rereads
+  immutable saved receipts, including late commits. Source/format/read failures and
+  ASR failures still stop the model pipeline; recording remains independent.
 - Current-topic detection, cumulative summaries and
   live catch-up across provisional windows remain pending.
 
