@@ -585,9 +585,10 @@ def test_live_history_summary_time_filter_retains_full_citations_without_model_r
     configure(page, asr=False, summary=False, translation=False); reopen(page, identifier)
     page.locator('#classroom-review-mode').select_option('summary')
     playwright.expect(page.locator('#classroom-review-apply')).to_be_enabled()
+    assert page.locator('#classroom-review-end').evaluate('(el) => el.checkValidity()')
     page.locator('#classroom-review-range').check()
     page.locator('#classroom-review-start').fill('0')
-    page.locator('#classroom-review-end').fill('1')
+    page.locator('#classroom-review-end').fill('1.2345')
     page.locator('#classroom-review-apply').click()
     playwright.expect(page.locator('#classroom-review-entry option')).to_have_count(1)
     assert page.locator('#classroom-review-entry').input_value() == '3'
