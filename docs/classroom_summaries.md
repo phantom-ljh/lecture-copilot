@@ -180,3 +180,27 @@ models. Playback remains a stopped-recording action to avoid microphone feedback
 This shows saved batch results, not a cumulative model summary or guaranteed accurate
 catch-up. Pending translations, unsupported/empty text and missing saved summaries
 are shown or omitted explicitly rather than fabricated.
+
+## M7R — source playback from history
+
+The selected saved raw receipt now exposes its original segment times in classroom
+coordinates, retaining zero-based source IDs and verbatim text. A collapsed view
+renders at most 50 segment rows per page; it does not fetch more receipts or infer
+anything. Empty recognition still offers whole-chunk playback. Translation remains
+aligned to the whole audio chunk; no sentence alignment is invented.
+
+After recording has stopped/saved and model/workspace processing is idle, raw
+segments and cited summary sentences can request playback through the existing
+classroom player. The request retains capture ID, chunk sequence, local source
+start time and expected audio SHA256. The player checks size/hash before providing
+an audio URL, never autoplays and rejects wrong-capture/hash targets. Read failures
+leave source text intact. Raw native/recovered timestamps can be inaccurate; a start
+beyond saved audio is shown as unavailable, never clamped or reassigned. A restored
+summary works without configured models because its exact source receipts are read
+and checked before any citation buttons are rendered.
+
+Live capture growth does not replace selected content or segment page. Stopping
+updates playback availability; reads, recording, microphone use and other processing
+disable it. Mode/capture changes, cancellation and page exit invalidate old buttons.
+This milestone establishes deterministic projection and synthetic browser/audio
+contracts, not real-model timing accuracy or classroom quality.

@@ -20,4 +20,4 @@ def test_live_review_reader_contract():
     result = subprocess.run(['node', 'tests/js/classroom_live_review.cjs'],
                             cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert '9 live review checks passed' in result.stdout
+    assert '13 live review checks passed' in result.stdout
