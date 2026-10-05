@@ -74,7 +74,8 @@ all outcomes, including clips excluded from accuracy scoring.
 
 ## Remaining real acceptance
 
-1. Install/start on a representative Windows CPU machine and verify native packages,
+1. Installed-core CI covers wheel startup/data recovery on Windows/macOS/Linux.
+   Install/start on a representative Windows CPU machine and verify native packages,
    actual model loading and data reopening. Presence checks do not prove compatibility.
 2. Collect and human-review real permissioned Indian-English/cross-subject evidence;
    report failures and quality, then compare alternatives fairly.

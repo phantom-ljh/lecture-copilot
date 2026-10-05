@@ -90,6 +90,36 @@ persistence across working directories, and graceful SIGINT shutdown on Linux. W
 and macOS installer/device acceptance remain pending; no native model was run for this
 launcher milestone.
 
+## Installed package regression
+
+CI now has separate Ubuntu, Windows and macOS installed-runtime jobs. Each builds a
+wheel, installs it with only core dependencies into a fresh virtual environment, runs
+`pip check`, then executes `tests/installed_runtime_smoke.py` outside the checkout.
+The check rejects editable/source imports or missing installed console entry points.
+It verifies the offline doctor/catalogue, check-only without creating storage, the
+workspace and every HTML-linked local asset plus the recording worklet, local health,
+course/PCM persistence across two working directories and verified original audio
+after restart. Temporary data/working paths include spaces and Chinese characters.
+
+Shutdown is checked against Uvicorn's completed application lifecycle, with SIGINT
+on POSIX and CTRL_BREAK_EVENT in a dedicated Windows process group. The Windows
+console exit status can differ from POSIX exit 130; both require completed cleanup.
+The installed interpreter path retains virtual-environment symlinks. No browser,
+microphone, FFmpeg execution, model download or native inference is exercised.
+Core installation checks are separate from full optional-package/native-model,
+real-device microphone, Windows manual installation and classroom acceptance.
+
+To reproduce after building/installing a wheel into a fresh environment:
+
+```powershell
+# From the checkout; the test itself runs outside it.
+python tests/installed_runtime_smoke.py --python 'C:\test-env\Scripts\python.exe'
+```
+
+On Linux/macOS select `/absolute/path/to/test-env/bin/python`. Use the venv interpreter
+path, not its resolved base-Python target. The smoke uses a disposable data directory
+and does not read or migrate your real course/classroom databases.
+
 ## Recognition and translation models
 
 The default product is free: no paid API credits, subscription, license key,

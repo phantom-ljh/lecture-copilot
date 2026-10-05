@@ -9,6 +9,33 @@ permissions:
   contents: read
 
 jobs:
+  installed-runtime:
+    name: installed runtime (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Build wheel and install only core dependencies
+        shell: bash
+        run: |
+          python -m pip wheel . --no-deps --wheel-dir dist
+          python -m venv .runtime-venv
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            runtime_python=".runtime-venv/Scripts/python.exe"
+          else
+            runtime_python=".runtime-venv/bin/python"
+          fi
+          "$runtime_python" -m pip install dist/*.whl
+          "$runtime_python" -m pip check
+          python tests/installed_runtime_smoke.py --python "$runtime_python"
+
   test:
     runs-on: ubuntu-latest
     strategy:
