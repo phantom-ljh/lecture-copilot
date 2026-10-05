@@ -53,5 +53,6 @@ def validate_result(result: TranscriptionResult, capture_id: UUID, chunk: Captur
             or result.source.sha256 != chunk.sha256
             or result.duration_seconds != chunk.sample_count / RATE
             or result.course is not None
+            or result.decoding_hints is not None
             or (language != "auto" and result.language != language)):
         raise ValueError("ASR evidence does not match captured audio")

@@ -1,8 +1,10 @@
+import hashlib
 import math
+import unicodedata
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class AudioSource(BaseModel):
@@ -16,6 +18,44 @@ class CourseBinding(BaseModel):
     course_version: int = Field(ge=1)
     course_name: str
     content_fingerprint: str
+
+
+class ASRHintPhrase(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=120)
+    category: Literal["glossary", "acronyms"]
+    item_index: int = Field(ge=0, strict=True)
+
+    @model_validator(mode="after")
+    def plain_phrase(self):
+        if (self.text != " ".join(self.text.split())
+                or any(unicodedata.category(c).startswith("C") for c in self.text)):
+            raise ValueError("hint phrases must be normalized plain text")
+        self.text.encode("utf-8")
+        return self
+
+
+class ASRDecodingHints(BaseModel):
+    """An explicit, bounded decoding recipe; never a transcript correction."""
+    model_config = ConfigDict(extra="forbid")
+    policy: Literal["confirmed-labels-v1"] = "confirmed-labels-v1"
+    course: CourseBinding
+    phrases: list[ASRHintPhrase] = Field(min_length=1, max_length=16)
+    prompt_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    omitted_count: int = Field(default=0, ge=0, strict=True)
+
+    @property
+    def prompt(self) -> str:
+        return ", ".join(item.text for item in self.phrases)
+
+    @model_validator(mode="after")
+    def bounded_recipe(self):
+        labels = [unicodedata.normalize("NFKC", p.text).casefold() for p in self.phrases]
+        if len(set(labels)) != len(labels) or len(self.prompt) > 400:
+            raise ValueError("hint recipe exceeds budget or repeats phrases")
+        if hashlib.sha256(self.prompt.encode("utf-8")).hexdigest() != self.prompt_sha256:
+            raise ValueError("hint prompt fingerprint differs")
+        return self
 
 
 class TranscriptSegment(BaseModel):
@@ -64,9 +104,13 @@ class TranscriptionResult(BaseModel):
     corrected_text: None = None
     course: CourseBinding | None = None
     timestamp_recovery: TimestampRecovery | None = None
+    decoding_hints: ASRDecodingHints | None = None
 
     @model_validator(mode="after")
     def validate_transcript(self):
+        if (self.decoding_hints is not None and self.course is not None
+                and self.decoding_hints.course != self.course):
+            raise ValueError("decoding hints belong to a different course snapshot")
         if self.timestamp_recovery is not None:
             if not any(
                 s.end_seconds > self.duration_seconds + 1

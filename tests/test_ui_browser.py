@@ -1167,3 +1167,54 @@ def test_automatic_numeric_review_visible_and_retained_in_history(page):
     review = bundle['translation_history']['entries'][0]['translation']['numeric_review']
     assert review['requires_review'] and review['unmatched_source_numbers'] == ['2000']
 
+
+
+def test_course_asr_hints_opt_in_same_audio_retry_export_and_language_guard(page):
+    requests = []
+    binding = {"course_id": "00000000-0000-0000-0000-000000000003", "course_version": 7,
+               "course_name": "Accounting", "content_fingerprint": "a" * 64}
+    import hashlib
+    hints = {"policy": "confirmed-labels-v1", "course": binding,
+             "phrases": [{"text": "Depreciation", "category": "glossary", "item_index": 0}],
+             "prompt_sha256": hashlib.sha256(b"Depreciation").hexdigest(), "omitted_count": 0}
+    def transcribe(route):
+        requests.append(route.request.post_data_buffer)
+        route.fulfill(json={"engine": "fixture", "model_name": "test", "language": "en",
+            "duration_seconds": 1., "inference_seconds": .1, "raw_text": " Raw speech.",
+            "corrected_text": None, "course": binding, "segments": [],
+            "decoding_hints": hints if b'name="use_course_hints"' in requests[-1] else None})
+    page.route("**/audio/transcribe", transcribe)
+    enable_transcription_ui(page)
+    playwright.expect(page.locator("#asr-course-hints")).to_be_disabled()
+    # The recording's course snapshot is captured at start, independent of later workspace edits.
+    page.locator("#record-clear").click()
+    page.evaluate("binding => window.dispatchEvent(new CustomEvent('course-snapshot', {detail: binding}))", binding)
+    playwright.expect(page.locator("#asr-course-hints")).to_be_enabled()
+    assert not page.locator("#asr-course-hints").is_checked()
+    page.locator("#record-start").click()
+    playwright.expect(page.locator("#asr-course-hints")).to_be_disabled()
+    playwright.expect(page.locator("#audio-clock")).not_to_have_text("00:00")
+    page.locator("#record-stop").click()
+    playwright.expect(page.locator("#transcribe-button")).to_be_enabled()
+    page.locator("#transcribe-button").click()
+    playwright.expect(page.locator("#transcript-output")).to_be_visible()
+    assert b'name="use_course_hints"' not in requests[-1]
+    playwright.expect(page.locator("#asr-hints-download")).to_be_hidden()
+    page.locator("#asr-course-hints").check()
+    playwright.expect(page.locator("#transcript-output")).to_be_hidden()
+    page.locator("#transcribe-button").click()
+    playwright.expect(page.locator("#transcript-info")).to_contain_text("1 个已确认术语")
+    assert b'name="use_course_hints"' in requests[-1]
+    with page.expect_download() as download:
+        page.locator("#asr-hints-download").click()
+    assert json.loads(Path(download.value.path()).read_text()) == hints
+    with page.expect_download() as download:
+        page.locator("#transcript-download").click()
+    assert json.loads(Path(download.value.path()).read_text())["decoding_hints"] == hints
+    page.locator("#transcript-language").select_option("auto")
+    playwright.expect(page.locator("#asr-course-hints")).to_be_disabled()
+    assert not page.locator("#asr-course-hints").is_checked()
+    playwright.expect(page.locator("#audio-output")).to_be_visible()
+    page.locator("#transcribe-button").click()
+    playwright.expect(page.locator("#transcript-output")).to_be_visible()
+    assert b'name="use_course_hints"' not in requests[-1]

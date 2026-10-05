@@ -1,3 +1,4 @@
+from functools import partial
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -6,6 +7,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 
 from lecture_copilot.api.courses import Repository, current_course, private_response
 from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, AudioError
+from lecture_copilot.asr.hints import build_decoding_hints
 from lecture_copilot.asr.models import CourseBinding, TranscriptionResult
 from lecture_copilot.asr.service import IsolatedTranscriptionService
 
@@ -28,8 +30,12 @@ async def transcribe_audio(
     language: Annotated[Literal["en", "zh", "auto"], Form()] = "en",
     course_id: Annotated[UUID | None, Form()] = None,
     course_version: Annotated[int | None, Form(ge=1)] = None,
+    use_course_hints: Annotated[bool, Form()] = False,
 ) -> TranscriptionResult:
     binding = None
+    hints = None
+    if use_course_hints and (course_id is None or language != "en"):
+        raise HTTPException(422, "course hints require a saved course and explicit English")
     if (course_id is None) != (course_version is None):
         raise HTTPException(422, "course ID and version must be supplied together")
     if course_id is not None:
@@ -42,13 +48,21 @@ async def transcribe_audio(
             course_name=course.original_pack.course_name,
             content_fingerprint=course.original_pack.content_fingerprint,
         )
+        if use_course_hints:
+            try:
+                hints = build_decoding_hints(course)
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from exc
     content = await file.read(16 * 1024 * 1024 + 1)
     if len(content) > 16 * 1024 * 1024:
         raise HTTPException(413, "audio exceeds 16 MiB")
     try:
-        result = await anyio.to_thread.run_sync(
-            service.transcribe, file.filename or "", content, language, limiter=limiter
-        )
+        call = partial(service.transcribe, file.filename or "", content, language)
+        if hints is not None:
+            call = partial(call, decoding_hints=hints)
+        result = await anyio.to_thread.run_sync(call, limiter=limiter)
+        if result.decoding_hints != hints:
+            raise ASRFailed("ASR decoding recipe differs from request")
         result.course = binding
         return result
     except AudioError as exc:

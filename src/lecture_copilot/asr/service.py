@@ -12,14 +12,19 @@ from lecture_copilot.asr.audio import (
     decode_audio,
     inspect_audio,
 )
-from lecture_copilot.asr.models import TranscriptionResult
+from lecture_copilot.asr.models import ASRDecodingHints, TranscriptionResult
 
 
 class IsolatedTranscriptionService:
     def __init__(self, model_path: Path | None, timeout_seconds: int = 180):
         self.model_path, self.timeout_seconds = model_path, timeout_seconds
 
-    def transcribe(self, filename: str, content: bytes, language: str) -> TranscriptionResult:
+    def transcribe(self, filename: str, content: bytes, language: str,
+                   *, decoding_hints: ASRDecodingHints | None = None) -> TranscriptionResult:
+        if decoding_hints is not None:
+            decoding_hints = ASRDecodingHints.model_validate_json(decoding_hints.model_dump_json())
+            if language != "en":
+                raise AudioError("course decoding hints require explicit English")
         source, format_name = inspect_audio(filename, content)
         if self.model_path is None:
             raise ASRUnavailable("configure a local model before transcription")
@@ -34,12 +39,14 @@ class IsolatedTranscriptionService:
                         "duration": duration,
                         "language": language,
                         "model_path": str(self.model_path.resolve()),
+                        "decoding_hints": (decoding_hints.model_dump(mode="json")
+                                           if decoding_hints else None),
                     }
                 )
             )
             try:
                 self._run_worker(directory)
-                return self._read_result(directory, source, duration)
+                return self._read_result(directory, source, duration, decoding_hints)
             except (ASRFailed, ASRTimeout, ASRUnavailable):
                 self._discard_worker()
                 raise
@@ -65,14 +72,14 @@ class IsolatedTranscriptionService:
         pass
 
     @staticmethod
-    def _read_result(directory, source, duration):
+    def _read_result(directory, source, duration, decoding_hints=None):
         try:
             path = directory / "result.json"
             if path.stat().st_size > 2 * 1024 * 1024:
                 raise ValueError("output exceeds limit")
             data = json.loads(path.read_bytes())
             if data.get("error") == "unsupported_language":
-                raise AudioError("selected language is unsupported by the configured model")
+                raise AudioError("selected language or course hints are unsupported by the configured model")
             if data.get("error") == "unavailable":
                 raise ASRUnavailable("ASR model or package is unavailable")
             if data.get("error"):
@@ -82,6 +89,7 @@ class IsolatedTranscriptionService:
                 result.source != source
                 or result.duration_seconds != duration
                 or result.course is not None
+                or result.decoding_hints != decoding_hints
             ):
                 raise ValueError("unexpected worker source")
             return result

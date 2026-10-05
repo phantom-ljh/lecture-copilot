@@ -30,6 +30,10 @@
     $("live-enabled").disabled = transcribing || capturing || phase === "ready" || !asrConfig?.asr_available || !window.AudioWorkletNode;
     $("live-translation-enabled").disabled = transcribing || capturing || phase === "ready"
       || !$("live-enabled").checked || !asrConfig?.translation_available;
+    const hintCourse = ["ready", "restored"].includes(phase) ? captureCourse : currentCourse;
+    $("asr-course-hints").disabled = transcribing || capturing || phase === "restored"
+      || !hintCourse || $("transcript-language").value !== "en" || !asrConfig?.asr_available;
+    if (!capturing && (!hintCourse || $("transcript-language").value !== "en")) $("asr-course-hints").checked = false;
     $("transcribe-cancel").hidden = !transcribing;
     $("record-clear").disabled = transcribing || capturing || (!objectURL && !transcript && phase !== "restored");
   }
@@ -45,7 +49,7 @@
       : "未关联课程；也可以独立录音。";
   }
   window.addEventListener("course-snapshot", (event) => {
-    currentCourse = event.detail ? { ...event.detail } : null; showCourse();
+    currentCourse = event.detail ? { ...event.detail } : null; showCourse(); transcriptionControls();
   });
   function release() {
     clearInterval(tick); clearTimeout(deadline); clearTimeout(stopWatchdog);
@@ -127,6 +131,7 @@
       stream.getAudioTracks().forEach((track) => { track.onended = () => stop("device_ended"); });
       startedAt = new Date().toISOString(); endedAt = null; startTime = performance.now(); endTime = 0; stopReason = "manual";
       captureCourse = currentCourse ? { ...currentCourse } : null;
+      if (!captureCourse) $("asr-course-hints").checked = false;
       recorder.start(1000); phase = "recording"; controls(); showCourse();
       if ($("live-enabled").checked && asrConfig?.asr_available) {
         $("live-output").hidden = false; $("live-cancel").hidden = false;
@@ -160,7 +165,7 @@
           });
         }
         live = new window.LectureLiveCaptions({url: asrConfig.transcribe_url, timeout: asrConfig.asr_timeout_seconds,
-          language: $("transcript-language").value, course: captureCourse,
+          language: $("transcript-language").value, course: captureCourse, useCourseHints: $("asr-course-hints").checked,
           onStatus: text => { $("live-status").textContent = text; $("live-download").disabled = !live?.history.revisions.length; },
           onPreview: (result, revision) => {
             $("live-text").textContent = result.raw_text || "本次未检测到语音。";
@@ -210,10 +215,12 @@
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   function recoveryNotice(result) {
-    return result.timestamp_recovery ? " · 时间戳越界后已重解码，文字可能变化；首次原始结果保留在 JSON 导出中，请对照录音核查。" : "";
+    const hints = result.decoding_hints;
+    const notice = hints ? ` · 已使用 ${hints.phrases.length} 个已确认术语提示（课程版本 ${hints.course.course_version}），请核查识别结果。${hints.omitted_count ? `另有 ${hints.omitted_count} 个术语因限制未纳入。` : ""}` : "";
+    return notice + (result.timestamp_recovery ? " · 时间戳越界后已重解码，文字可能变化；首次原始结果保留在 JSON 导出中，请对照录音核查。" : "");
   }
   function renderTranscript(result) {
-    transcript = result;
+    transcript = result; $("asr-hints-download").hidden = !result.decoding_hints;
     window.dispatchEvent(new CustomEvent("transcript-snapshot", {detail: result}));
     $("transcript-text").textContent = result.raw_text || "未检测到可转录的语音。";
     $("transcript-info").textContent = `${result.engine} · ${result.model_name} · ${result.language} · ${result.duration_seconds.toFixed(1)} 秒音频 · 推理 ${result.inference_seconds.toFixed(1)} 秒` + recoveryNotice(result);
@@ -344,8 +351,9 @@
       const data = new FormData(); data.append("file", recordingBlob, metadata.filename);
       data.append("language", $("transcript-language").value);
       if (metadata.course) { data.append("course_id", metadata.course.course_id); data.append("course_version", metadata.course.course_version); }
+      if ($("asr-course-hints").checked) data.append("use_course_hints", "true");
       const response = await fetch(asrConfig.transcribe_url, {method: "POST", body: data, signal: owner.signal});
-      if (!response.ok) throw new Error({503: "本地模型、ASR 依赖或 FFmpeg 不可用，请检查启动配置。", 504: "转录超时，请录制更短片段后重试。", 422: "音频格式、时长或语言不符合要求。", 413: "音频超过上传限制。", 409: "关联课程版本已改变。原音频仍可下载，请重新录制对应课程的片段。"}[response.status] || "转录失败，请重试。原音频仍可下载。");
+      if (!response.ok) throw new Error({503: "本地模型、ASR 依赖或 FFmpeg 不可用，请检查启动配置。", 504: "转录超时，请录制更短片段后重试。", 422: "音频、语言或术语提示不符合要求；请确认课程术语，或关闭术语提示后重试。", 413: "音频超过上传限制。", 409: "关联课程版本已改变。原音频仍可下载，请重新录制对应课程的片段。"}[response.status] || "转录失败，请重试。原音频仍可下载。");
       const result = await response.json();
       if (current !== transcriptionGeneration) return;
       if (owner.signal.aborted) throw new DOMException("Aborted", "AbortError");
@@ -363,7 +371,17 @@
     cancelLive(); invalidateTranscript(); transcribing = false; transcriptionControls();
     $("asr-status").textContent = "已取消转录等待。服务器可能继续至完成或超时，原音频仍可下载。";
   });
-  $("transcript-language").addEventListener("change", () => { liveTranslation?.cancel(); clearLiveTranslation(); invalidateTranscript(); $("asr-status").textContent = "语言已更改，请重新生成原始文字。"; });
+  $("asr-hints-download").addEventListener("click", () => {
+    if (!transcript?.decoding_hints) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(transcript.decoding_hints, null, 2)], {type: "application/json"}));
+    const link = document.createElement("a"); link.href = url; link.download = "asr-decoding-hints.json";
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  $("asr-course-hints").addEventListener("change", () => {
+    liveTranslation?.cancel(); clearLiveTranslation(); invalidateTranscript();
+    $("asr-status").textContent = "术语提示设置已改变，请重新生成原始文字。";
+  });
+  $("transcript-language").addEventListener("change", () => { transcriptionControls(); liveTranslation?.cancel(); clearLiveTranslation(); invalidateTranscript(); $("asr-status").textContent = "语言已更改，请重新生成原始文字。"; });
   $("transcript-download").addEventListener("click", () => {
     if (!transcript) return;
     const url = URL.createObjectURL(new Blob([JSON.stringify(transcript, null, 2)], {type: "application/json"}));

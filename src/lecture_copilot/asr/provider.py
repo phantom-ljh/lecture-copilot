@@ -7,6 +7,7 @@ from typing import Protocol
 
 from lecture_copilot.asr.audio import ASRUnavailable, AudioError
 from lecture_copilot.asr.models import (
+    ASRDecodingHints,
     AudioSource,
     TimestampRecovery,
     TranscriptionResult,
@@ -16,7 +17,8 @@ from lecture_copilot.asr.models import (
 
 class ASRProvider(Protocol):
     def transcribe(
-        self, audio: Path, source: AudioSource, duration: float, language: str
+        self, audio: Path, source: AudioSource, duration: float, language: str,
+        *, decoding_hints: ASRDecodingHints | None = None,
     ) -> TranscriptionResult: ...
 
 
@@ -43,12 +45,27 @@ class FasterWhisperProvider:
         )
 
     def transcribe(
-        self, audio: Path, source: AudioSource, duration: float, language: str
+        self, audio: Path, source: AudioSource, duration: float, language: str,
+        *, decoding_hints: ASRDecodingHints | None = None,
     ) -> TranscriptionResult:
         import numpy as np
 
         if language != "auto" and language not in self.model.supported_languages:
             raise AudioError("selected language is not supported by the configured model")
+        options = {}
+        if decoding_hints is not None:
+            decoding_hints = ASRDecodingHints.model_validate_json(decoding_hints.model_dump_json())
+            if language != "en":
+                raise AudioError("course decoding hints require explicit English")
+            # Native hotwords are reapplied for each internal decode window, including
+            # condition_on_previous_text=False. Reject recipes the native tokenizer
+            # would silently truncate, rather than claiming all submitted labels were used.
+            tokens = self.model.hf_tokenizer.encode(
+                " " + decoding_hints.prompt, add_special_tokens=False,
+            ).ids
+            if len(tokens) >= self.model.max_length // 2:
+                raise AudioError("course hints exceed the local model token budget")
+            options["hotwords"] = decoding_hints.prompt
 
         with wave.open(str(audio), "rb") as handle:
             samples = (
@@ -62,6 +79,7 @@ class FasterWhisperProvider:
             beam_size=5,
             vad_filter=True,
             condition_on_previous_text=False,
+            **options,
         )
         result = [
             TranscriptSegment(start_seconds=item.start, end_seconds=item.end, text=item.text)
@@ -81,6 +99,7 @@ class FasterWhisperProvider:
                 vad_filter=True,
                 condition_on_previous_text=False,
                 word_timestamps=True,
+                **options,
             )
             result = [
                 TranscriptSegment(start_seconds=item.start, end_seconds=item.end, text=item.text)
@@ -98,4 +117,5 @@ class FasterWhisperProvider:
             segments=result,
             raw_text="".join(item.text for item in result),
             timestamp_recovery=recovery,
+            decoding_hints=decoding_hints,
         )

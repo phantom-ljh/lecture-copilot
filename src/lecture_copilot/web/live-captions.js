@@ -103,6 +103,7 @@
         if (this.options.course) {
           data.append("course_id", this.options.course.course_id); data.append("course_version", this.options.course.course_version);
         }
+        if (this.options.useCourseHints) data.append("use_course_hints", "true");
         const response = await fetch(this.options.url, {method: "POST", body: data, signal: controller.signal});
         if (!response.ok) throw new Error({409: "课程版本已改变", 422: "音频或语言不符合要求",
           503: "本地转录组件不可用", 504: "转录超时"}[response.status] || "转录服务失败");

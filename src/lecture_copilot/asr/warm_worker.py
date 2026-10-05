@@ -6,17 +6,21 @@ from multiprocessing.connection import Connection
 from pathlib import Path
 
 from lecture_copilot.asr.audio import ASRUnavailable, AudioError
-from lecture_copilot.asr.models import AudioSource
+from lecture_copilot.asr.models import ASRDecodingHints, AudioSource
 from lecture_copilot.asr.provider import FasterWhisperProvider
 
 
 def process_job(directory: Path, provider):
     manifest = json.loads((directory / "manifest.json").read_text())
+    options = {}
+    if manifest.get("decoding_hints") is not None:
+        options["decoding_hints"] = ASRDecodingHints.model_validate(manifest["decoding_hints"])
     result = provider.transcribe(
         directory / "normalized.wav",
         AudioSource.model_validate(manifest["source"]),
         manifest["duration"],
         manifest["language"],
+        **options,
     )
     serialized = result.model_dump_json()
     if len(serialized.encode()) > 2 * 1024 * 1024:

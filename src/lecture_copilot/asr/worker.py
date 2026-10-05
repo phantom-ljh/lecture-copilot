@@ -4,8 +4,8 @@ import sys
 from pathlib import Path
 
 from lecture_copilot.asr.audio import ASRUnavailable, AudioError
-from lecture_copilot.asr.models import AudioSource
 from lecture_copilot.asr.provider import FasterWhisperProvider
+from lecture_copilot.asr.warm_worker import process_job
 
 
 def main():
@@ -15,15 +15,7 @@ def main():
     try:
         manifest = json.loads((directory / "manifest.json").read_text())
         provider = FasterWhisperProvider(Path(manifest["model_path"]))
-        result = provider.transcribe(
-            directory / "normalized.wav",
-            AudioSource.model_validate(manifest["source"]),
-            manifest["duration"],
-            manifest["language"],
-        )
-        serialized = result.model_dump_json()
-        if len(serialized.encode()) > 2 * 1024 * 1024:
-            raise ValueError("ASR output exceeds budget")
+        serialized = process_job(directory, provider)
     except AudioError:
         serialized = json.dumps({"error": "unsupported_language"})
     except ASRUnavailable:
