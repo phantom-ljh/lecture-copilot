@@ -37,6 +37,30 @@ The check is explicit, read-only and does not install anything or contact a mode
 
 ## One-command local startup
 
+For the first representative Windows model/microphone test, follow
+[the short pilot guide](windows_pilot.md). `python -m lecture_copilot.doctor --profile
+local.json` checks the same explicit profile without loading models or creating storage.
+`python -m lecture_copilot.runtime_probe --profile local.json --feature translation`
+explicitly makes one bounded local translation call; `--check-only` performs presence
+checks instead. Add `--feature summary` only after starting your loopback chat service.
+ASR requires `--feature asr --audio sample.wav`, an explicitly supplied 0–30 second
+mono 16 kHz PCM16 WAV no larger than 1 MiB. Input is bounded and validated before any
+selected inference. No microphone is opened, model downloaded or classroom database
+created. Repeated feature flags are deduplicated; unselected features are not called.
+
+The probe reuses production isolated services with configured worker timeouts. ASR
+decoding has its existing additional 30-second deadline. Independent failures do not
+skip later selected stages; Ctrl+C stops the run. Translation/summary use a built-in
+synthetic revenue/negation example, not your ASR result or a classroom chain. Its JSON
+report includes stage status, issue codes, service wall time, output-unit counts and
+OS/Python/architecture, omitting paths, route names and all original/generated text.
+No files are saved by the probe beyond service-owned temporary files that are removed
+on completion. Exit 0 means all selected checks/calls completed, 1 means a selected
+stage was blocked/failed/timed out, 2 means startup/input failure, and 130 means handled
+interruption. Even a completed empty ASR result does not certify useful recognition.
+Quality, microphone and live-pipeline acceptance flags remain false. Service timing
+includes construction/lazy model loading and is not provider inference time or live latency.
+
 ### Save an explicit local profile
 
 After explicitly installing your selected free models, save their local paths once:

@@ -218,3 +218,10 @@ Professor profiles, learned correction dictionaries and evidence-based fine-tuni
   data-directory precedence and reused loopback-only summary validation. Installed-wheel
   smoke covers profile-driven restart/data recovery. No credentials, automatic profile
   discovery/model downloads or paid fallback; native/device quality acceptance remains pending.
+
+- M10F implemented: explicit selected-service runtime probes reusing isolated ASR,
+  translation and loopback summary workers, bounded user PCM input, independent failure/
+  timeout statuses and redacted counts/timings. Profile-aware offline doctor and installed
+  core checks distinguish presence from actual calls. A Chinese Windows pilot guide
+  makes the first user-device test concrete; native/microphone/classroom quality acceptance
+  is still pending and no synthetic check certifies it.

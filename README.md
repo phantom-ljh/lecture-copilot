@@ -71,6 +71,10 @@ certify accuracy. See [open-source reuse decisions](docs/open_source_reuse.md).
 
 ## Local development
 
+首次 Windows 本机实测请看 [短流程指南](docs/windows_pilot.md)：安装免费本地模型，
+显式试运行并检查麦克风。`python -m lecture_copilot.runtime_probe` 的报告区分
+配置存在与调用完成；课堂识别/翻译质量和持续运行能力仍需要实测。
+
 ```bash
 python -m pip install -e '.[dev]'
 pytest
