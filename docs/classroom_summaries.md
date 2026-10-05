@@ -204,3 +204,30 @@ updates playback availability; reads, recording, microphone use and other proces
 disable it. Mode/capture changes, cancellation and page exit invalidate old buttons.
 This milestone establishes deterministic projection and synthetic browser/audio
 contracts, not real-model timing accuracy or classroom quality.
+
+## M7S — local history time and segment filters
+
+After refreshing saved history, an explicit classroom-time filter narrows the
+original/bilingual chunk or summary-window list. The range must fit the frozen
+refreshed capture snapshot. Boundaries use the existing half-open overlap rule;
+intersecting chunks/windows remain complete, including citations outside the chosen
+range. Filtering never implies that a summary describes only the selected seconds.
+New capture growth preserves the current range/results; refresh is required to
+include newly saved time. Invalid ranges hide old results and disable navigation
+until corrected/cleared or a new explicit refresh supplies the required scope.
+
+Inside one checked original receipt, the collapsed segment view supports a bounded
+120-codepoint literal keyword query (ASCII case insensitive, Chinese unchanged),
+combined with classroom-time overlap. Reuse the existing search normalization and
+boundary functions. At most 50 matching rows render per page, with original segment
+indices, exact text and unchanged playback targets. Cross-boundary sentences remain
+whole. Editing keywords clears stale matching rows; submitting or clearing keywords
+reprojects only the loaded receipt, without requests, model inference, persistence
+changes or translation rewriting. Unmatched/overlong queries are explicit; this is
+not a whole-lecture semantic search or a translation sentence alignment.
+
+Mode changes retain the applied range, capture changes reset it, and excluded/invalid
+selections clear their output. Original complete text and separate saved translation
+remain available when a selected chunk contains no matching segments. Deterministic
+and synthetic browser checks establish filtering/source contracts, not native ASR
+quality or timestamp accuracy. No external package or paid component is added.

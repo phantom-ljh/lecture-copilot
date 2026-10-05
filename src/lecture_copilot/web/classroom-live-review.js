@@ -3,6 +3,7 @@
   const $ = id => document.getElementById(id);
   let config = null, reader = null, latest = null;
   let selectedKeys = {text: null, summary: null};
+  let range = null, visibleEntries = [], filterError = "";
   const blockers = new Map();
   const seconds = samples => (samples / 16000).toFixed(2);
   function clearOutput() {
@@ -12,12 +13,14 @@
   function controls() {
     $("classroom-review").hidden = !reader;
     $("classroom-review-refresh").disabled = !reader;
-    $("classroom-review-open").disabled = !reader || reader.active || !reader.entries.length;
+    $("classroom-review-open").disabled = !reader || reader.active || !visibleEntries.length;
     $("classroom-review-cancel").hidden = !reader?.active;
-    $("classroom-review-entry").disabled = !reader || reader.active || !reader.entries.length;
-    const i = reader?.entries.findIndex(e => e.key === $("classroom-review-entry").value) ?? -1;
+    $("classroom-review-entry").disabled = !reader || reader.active || !visibleEntries.length;
+    $("classroom-review-apply").disabled = !reader?.indexRecord || reader.active;
+    for (const id of ["classroom-review-range", "classroom-review-start", "classroom-review-end"]) $(id).disabled = !reader || reader.active;
+    const i = visibleEntries.findIndex(e => e.key === $("classroom-review-entry").value);
     $("classroom-review-prev").disabled = !reader || reader.active || i <= 0;
-    $("classroom-review-next").disabled = !reader || reader.active || i < 0 || i >= reader.entries.length - 1;
+    $("classroom-review-next").disabled = !reader || reader.active || i < 0 || i >= visibleEntries.length - 1;
     for (const button of $("classroom-review-content").querySelectorAll("button[data-review-play]")) {
       button.disabled = button.dataset.reviewPlay === "unavailable" || !canPlay();
     }
@@ -30,8 +33,13 @@
   function changed(value) {
     if (reader !== value) return;
     const select = $("classroom-review-entry"), chosen = selectedKeys[value.mode] ?? select.value;
+    visibleEntries = []; filterError = "";
+    if (value.indexRecord) {
+      try { visibleEntries = window.LectureClassroomLiveReviewClient.historyEntries(value.indexRecord, value.mode, value.entries, range); }
+      catch (error) { filterError = error.message; }
+    }
     select.replaceChildren();
-    for (const entry of value.entries) {
+    for (const entry of visibleEntries) {
       const sequence = value.mode === "summary" ? Math.floor(entry.end_sequence / 4) * 4 : entry.sequence;
       const last = value.indexRecord.chunks[value.mode === "summary" ? entry.end_sequence : sequence];
       const first = value.indexRecord.chunks[sequence], option = document.createElement("option");
@@ -40,8 +48,15 @@
         + (entry.translation?.state === "completed" ? " · 已有译文" : "");
       select.append(option);
     }
-    if (value.entries.some(e => e.key === chosen)) select.value = chosen;
-    if (value.entries.length) selectedKeys[value.mode] = select.value;
+    if (visibleEntries.some(e => e.key === chosen)) select.value = chosen;
+    if (visibleEntries.length) selectedKeys[value.mode] = select.value;
+    if (value.value) {
+      const key = String(value.value.mode === "text" ? value.value.original.sequence : value.value.summary.end_sequence);
+      if (!visibleEntries.some(e => e.key === key)) value.value = null;
+    }
+    $("classroom-review-filter-status").textContent = filterError || (value.indexRecord
+      ? `显示 ${visibleEntries.length} / ${value.entries.length} 项；已刷新保存范围 0–${seconds(value.indexRecord.total_samples)} 秒。${range ? `当前课堂范围 ${range.start_seconds}–${range.end_seconds} 秒；跨边界的音频段和摘要窗保留完整内容。` : "当前未限制时间。"}`
+      : "先刷新历史，再按已保存的课堂时间筛选；跨边界的音频段和摘要窗保留完整内容。");
     $("classroom-review-status").textContent = value.error ? `回看失败：${value.error}` : value.active ? "正在读取并核对已保存来源…"
       : value.indexRecord ? `${value.record.title} · ${value.entries.length} 项已保存内容。新结果需刷新列表；当前查看内容保持不变。`
       : "点击刷新读取已保存历史，无需停止录音。";
@@ -56,7 +71,7 @@
     button.type = "button"; button.className = "secondary";
     button.dataset.reviewPlay = target ? "available" : "unavailable";
     button.addEventListener("click", () => {
-      if (!target || reader?.value !== value || !canPlay()) return;
+      if (!button.isConnected || !target || reader?.value !== value || !canPlay()) return;
       window.dispatchEvent(new CustomEvent("classroom-play-request", {detail: target}));
     });
     return button;
@@ -65,20 +80,32 @@
     const r = value.original, all = r.result.segments;
     const detail = document.createElement("details"); detail.append(text("summary", `原文分句与课堂时间 · ${all.length} 条`));
     const info = text("p", ""), rows = document.createElement("div"), previous = text("button", "上一页原句"), next = text("button", "下一页原句");
+    info.setAttribute("role", "status"); info.setAttribute("aria-live", "polite");
     previous.type = next.type = "button"; previous.className = next.className = "secondary";
-    let offset = 0;
+    const form = document.createElement("form"), label = text("label", "在本段原句中查找（英文字母忽略大小写）"), query = document.createElement("input"), submit = text("button", "查找本段原句"), reset = text("button", "清除关键词");
+    query.type = "search"; query.placeholder = "例如 depreciation；仅查找本段原文"; query.setAttribute("aria-label", "本段原句关键词");
+    submit.type = "submit"; reset.type = "button"; submit.className = reset.className = "secondary";
+    label.append(query); form.append(label, submit, reset);
+    let offset = 0, term = "", result = null;
     function page() {
-      rows.replaceChildren(); info.textContent = all.length ? `第 ${offset + 1}–${Math.min(offset + 50, all.length)} 条，共 ${all.length} 条。` : "没有分句时间；仍可回听整段音频。";
-      for (let i = offset; i < Math.min(offset + 50, all.length); i++) {
-        const s = all[i], row = document.createElement("article");
+      rows.replaceChildren(); result = null;
+      try { result = window.LectureClassroomLiveReviewClient.segmentPage(value, term, range, offset); }
+      catch (error) { info.textContent = error.message; previous.disabled = next.disabled = true; return; }
+      info.textContent = term || range ? `匹配 ${result.total} / ${all.length} 条本段原句；${result.total ? `显示第 ${offset + 1}–${Math.min(offset + 50, result.total)} 条。` : "没有匹配原句。"}时间为课堂时间，跨边界原句保留完整文字。`
+        : all.length ? `第 ${offset + 1}–${Math.min(offset + 50, all.length)} 条，共 ${all.length} 条。` : "没有分句时间；仍可回听整段音频。";
+      for (const {segment: s, segment_index: i} of result.hits) {
+        const row = document.createElement("article");
         row.append(text("p", `原句 ${r.sequence}:${i} · 课堂 ${seconds(r.start_sample + s.start_seconds * 16000)}–${seconds(r.start_sample + s.end_seconds * 16000)} 秒`),
           text("blockquote", s.text), playButton(value, r.sequence, i)); rows.append(row);
       }
-      previous.disabled = offset === 0; next.disabled = offset + 50 >= all.length; controls();
+      previous.disabled = offset === 0; next.disabled = offset + 50 >= result.total; controls();
     }
     previous.addEventListener("click", () => { offset = Math.max(0, offset - 50); page(); });
-    next.addEventListener("click", () => { if (offset + 50 < all.length) { offset += 50; page(); } });
-    detail.append(info, rows, previous, next); list.append(detail); page();
+    next.addEventListener("click", () => { if (result && offset + 50 < result.total) { offset += 50; page(); } });
+    form.addEventListener("submit", event => { event.preventDefault(); term = query.value; offset = 0; page(); });
+    query.addEventListener("input", () => { rows.replaceChildren(); result = null; previous.disabled = next.disabled = true; info.textContent = "关键词已修改，请点击查找本段原句。"; });
+    reset.addEventListener("click", () => { query.value = term = ""; offset = 0; page(); });
+    detail.append(form, info, rows, previous, next); list.append(detail); page();
   }
   function render(value) {
     const list = $("classroom-review-content");
@@ -112,10 +139,12 @@
   }
   function snapshot(record) {
     latest = record?.live_plan ? structuredClone(record) : null;
-    if (!latest) { reader?.cancel(); reader = null; clearOutput(); controls(); return; }
+    if (!latest) { reader?.cancel(); reader = null; visibleEntries = []; clearOutput(); controls(); return; }
     if (!config) return;
     if (!reader || reader.record.capture_id !== latest.capture_id) {
-      reader?.cancel(); selectedKeys = {text: null, summary: null}; reader = new window.LectureClassroomLiveReviewClient.Reader(config, latest, changed);
+      reader?.cancel(); selectedKeys = {text: null, summary: null}; range = null;
+      $("classroom-review-range").checked = false; $("classroom-review-start").value = "0"; $("classroom-review-end").value = String(Math.max(0.01, latest.total_samples / 16000));
+      reader = new window.LectureClassroomLiveReviewClient.Reader(config, latest, changed);
       $("classroom-review-mode").value = "text"; changed(reader);
     } else {
       try { reader.update(latest); controls(); }
@@ -128,10 +157,16 @@
   $("classroom-review-mode").addEventListener("change", () => void reader?.refresh($("classroom-review-mode").value));
   $("classroom-review-open").addEventListener("click", () => void reader?.open($("classroom-review-entry").value));
   $("classroom-review-entry").addEventListener("change", () => { if (reader) selectedKeys[reader.mode] = $("classroom-review-entry").value; reader?.cancel(); if (reader) { reader.value = null; clearOutput(); controls(); } });
+  $("classroom-review-filter").addEventListener("submit", event => {
+    event.preventDefault(); if (!reader?.indexRecord || reader.active) return;
+    const number = id => $(id).value.trim() ? Number($(id).value) : NaN;
+    range = $("classroom-review-range").checked ? {start_seconds: number("classroom-review-start"), end_seconds: number("classroom-review-end")} : null;
+    changed(reader);
+  });
   for (const [id, delta] of [["classroom-review-prev", -1], ["classroom-review-next", 1]]) {
     $(id).addEventListener("click", () => {
-      const select = $("classroom-review-entry"), i = reader?.entries.findIndex(e => e.key === select.value) ?? -1;
-      const entry = reader?.entries[i + delta]; if (entry && !reader.active) { select.value = entry.key; selectedKeys[reader.mode] = entry.key; void reader.open(entry.key); }
+      const select = $("classroom-review-entry"), i = visibleEntries.findIndex(e => e.key === select.value);
+      const entry = visibleEntries[i + delta]; if (entry && !reader.active) { select.value = entry.key; selectedKeys[reader.mode] = entry.key; void reader.open(entry.key); }
     });
   }
   $("classroom-review-cancel").addEventListener("click", () => reader?.cancel());

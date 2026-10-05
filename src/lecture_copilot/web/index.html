@@ -79,6 +79,12 @@
       <label for="classroom-review-mode">回看内容<select id="classroom-review-mode"><option value="text">原文与已保存译文</option><option value="summary">摘要与原句引用</option></select></label>
       <button id="classroom-review-refresh" class="secondary" type="button" disabled>刷新已保存回看</button><button id="classroom-review-cancel" class="text-button" type="button" hidden>取消回看读取</button>
       <p id="classroom-review-status" role="status" aria-live="polite"></p>
+      <form id="classroom-review-filter" class="form-actions">
+        <label><input id="classroom-review-range" type="checkbox">按课堂时间筛选</label>
+        <label for="classroom-review-start">起始秒<input id="classroom-review-start" type="number" min="0" step="0.01" value="0"></label>
+        <label for="classroom-review-end">结束秒<input id="classroom-review-end" type="number" min="0" step="0.01" value="30"></label>
+        <button id="classroom-review-apply" class="secondary" type="submit" disabled>应用回看筛选</button>
+      </form><p id="classroom-review-filter-status" role="status" aria-live="polite">先刷新历史，再按已保存的课堂时间筛选；跨边界的音频段和摘要窗保留完整内容。</p>
       <label for="classroom-review-entry">按课堂时间选择<select id="classroom-review-entry" disabled></select></label>
       <div class="form-actions"><button id="classroom-review-open" class="secondary" type="button" disabled>打开已选内容</button><button id="classroom-review-prev" class="secondary" type="button" disabled>上一项回看</button><button id="classroom-review-next" class="secondary" type="button" disabled>下一项回看</button></div>
       <div id="classroom-review-output" hidden><p id="classroom-review-info"></p><div id="classroom-review-content"></div></div></section>
