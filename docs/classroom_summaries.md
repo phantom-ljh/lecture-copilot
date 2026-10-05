@@ -121,8 +121,8 @@ conflict. Unbound open captures still reject inference. Stored plan and recipe c
 are validated on every read; language and recipe cannot drift during restart or course edits.
 
 The browser serializes ASR and summary work and coalesces growing metadata instead of
-queuing audio copies. Audio capture/upload runs independently. Model failures pause only
-automatic processing; retry reloads committed progress and skips saved results. Cancel
+queuing audio copies. Audio capture/upload runs independently. Recognition or evidence-validation failures pause
+automatic processing; translation/summary generation service failures pause their stage. Retry reloads committed progress and skips saved results. Cancel
 stops browser waiting and subsequent jobs, though a server job may still commit. Refresh
 never starts model work automatically: reopen the capture and explicitly resume processing.
 An interrupted open capture can resume only full chunks until explicitly closed.
@@ -150,3 +150,10 @@ results are preserved as empty and clearly described, without inserting invented
 Raw text is rendered as text and remains separate from generated text. During capture,
 only full chunks are eligible; after closing, the short tail can become the latest receipt.
 Showing a newest chunk does not concatenate historical chunks or establish speech accuracy.
+
+Live translation/summary generation HTTP 502/503/504 pauses only the failing stage.
+Recognition and the other selected stage continue, with no automatic retry loop.
+The live status names the paused stage; explicit retry reloads saved progress before
+requesting pending work, including a server result committed after a timeout.
+ASR, read/transport, response-format and source-validation failures still pause the
+whole model pipeline. Cancelling stops future jobs; audio saving stays independent.

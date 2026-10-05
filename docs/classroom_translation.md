@@ -115,8 +115,8 @@ gets priority; eligible native transcripts are translated in source order before
 the next missing chunk. Metadata updates coalesce while jobs run. Before a translation POST
 or cached display, the browser independently loads and validates the raw receipt, expected
 stored-result hash, exact text and UTF-8 text hash. No summary or course definition replaces
-translation input. Audio saving runs independently; any model failure pauses automatic model
-work, leaving recording active. Retry rereads saved progress, including a request committed
+translation input. Audio saving runs independently; recognition/evidence failures pause automatic model
+work, while translation/summary generation service failures pause their stage. Recording stays active. Retry rereads saved progress, including a request committed
 after cancellation, and processes only pending results. No automatic restart occurs on refresh.
 Resume requires ASR and only the extra providers selected in the saved plan; saved evidence can be read without them.
 
@@ -124,3 +124,10 @@ This adds durable batch translation during recording, not measured streaming lat
 sentence-level bilingual alignment. Synthetic provider tests establish source and lifecycle
 contracts only. Real models, consented Indian-English recordings and representative full-class
 throughput still require evaluation.
+
+Live translation/summary generation HTTP 502/503/504 pauses only the failing stage.
+Recognition and the other selected stage continue, with no automatic retry loop.
+The live status names the paused stage; explicit retry reloads saved progress before
+requesting pending work, including a server result committed after a timeout.
+ASR, read/transport, response-format and source-validation failures still pause the
+whole model pipeline. Cancelling stops future jobs; audio saving stays independent.

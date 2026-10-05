@@ -121,9 +121,9 @@ async function test(fn) {await fn();passed++;}
  await test(async()=>{
    const api=server();global.fetch=api.fetch;api.setHandler((url,options)=>url.includes('/translation')&&options.method==='POST'?Response.json({}, {status:502}):null);
    const pipeline=new live.Pipeline(config,bilingual(),()=>{});await pipeline.pump();
-   assert.equal(pipeline.failed,true);assert.match(pipeline.error,/翻译请求失败/);
-   assert.deepEqual(api.calls,['asr:0','translate:0']);api.setHandler(null);await pipeline.retry();
-   assert.deepEqual(api.calls,['asr:0','translate:0','translate:0','asr:1','translate:1']);
+   assert.equal(pipeline.failed,false);assert.match(pipeline.stageErrors.translation,/翻译请求失败/);
+   assert.deepEqual(api.calls,['asr:0','translate:0','asr:1']);api.setHandler(null);await pipeline.retry();
+   assert.deepEqual(api.calls,['asr:0','translate:0','asr:1','translate:0','translate:1']);
    const cancelledApi=server();global.fetch=cancelledApi.fetch;
    let release,began;const ready=new Promise(resolve=>{began=resolve;});
    cancelledApi.setHandler(async(url,options,sequence)=>{
@@ -176,6 +176,44 @@ async function test(fn) {await fn();passed++;}
    api.setHandler(url=>{if(url.includes('/transcript?')){const raw=receipt(0);raw.result.raw_text='';raw.result.segments=[];return Response.json(raw);}});
    await pipeline.retry();assert.equal(pipeline.failed,false);assert.equal(pipeline.latestTranscript.result.raw_text,'');
    assert.deepEqual(api.calls,[]);
+ });
+ await test(async()=>{
+   for (const status of [502,503,504]) {
+     const api=server(5), selected=bilingual(5);global.fetch=async(url,options)=>{
+       if(url.includes('/summaries?'))return Response.json({capture_id:id,language:'en',chunk_count:5,window_chunks:4,
+         entries:[{end_sequence:3,state:api.recognized.size>=4?'pending':'missing_transcript',input_sha256:sha,summary_sha256:null}]});
+       if(url.endsWith('/summaries/3')){api.calls.push('summary:3');return Response.json({}, {status});}
+       return api.fetch(url,options);
+     };
+     const pipeline=new live.Pipeline(config,selected,()=>{});await pipeline.pump();
+     assert.equal(pipeline.failed,false);assert.ok(pipeline.stageErrors.summary);
+     assert.equal(pipeline.transcripts,5);assert.equal(pipeline.translations,5);
+     assert.equal(api.calls.filter(c=>c==='summary:3').length,1);
+     assert.equal(pipeline.latestTranscript.sequence,4);assert.equal(pipeline.latestTranslation.value.sequence,4);
+   }
+ });
+ await test(async()=>{
+   for (const status of [409,413,500]) {
+     const api=server();global.fetch=api.fetch;
+     api.setHandler((url,options)=>url.includes('/translation')&&options.method==='POST'?Response.json({}, {status}):null);
+     const pipeline=new live.Pipeline(config,bilingual(),()=>{});await pipeline.pump();
+     assert.equal(pipeline.failed,true);assert.deepEqual(pipeline.stageErrors,{});
+     assert.equal(pipeline.transcripts,1);assert.equal(pipeline.latestTranslation,null);
+   }
+ });
+ await test(async()=>{
+   const api=server(3);global.fetch=api.fetch;
+   api.setHandler((url,options,sequence)=>{
+     if(url.includes('/translation')&&options.method==='POST') {
+       api.saved.set(sequence,translated(sequence));return Response.json({}, {status:504});
+     }
+   });
+   const pipeline=new live.Pipeline(config,bilingual(1),()=>{});await pipeline.pump();
+   assert.ok(pipeline.stageErrors.translation);assert.equal(pipeline.latestTranslation,null);
+   pipeline.update(bilingual(3));while(pipeline.running)await new Promise(resolve=>setTimeout(resolve,1));
+   assert.equal(pipeline.transcripts,3);assert.equal(api.calls.filter(c=>c.startsWith('translate')).length,1);
+   api.setHandler(null);await pipeline.retry();assert.deepEqual(pipeline.stageErrors,{});
+   assert.equal(pipeline.translations,3);assert.equal(api.calls.filter(c=>c==='translate:0').length,1);
  });
  console.log(`${passed} live checks passed`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

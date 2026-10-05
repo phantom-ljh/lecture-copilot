@@ -12,7 +12,7 @@
     $("classroom-live-summarize").disabled = recording || active() || !config?.summary_available;
     $("classroom-live-translate").disabled = recording || active() || !config?.translation_available || $("classroom-live-language").value === "zh";
     $("classroom-live-cancel").hidden = !active() && !pipeline?.running;
-    $("classroom-live-retry").hidden = !pipeline?.failed || pipeline.running;
+    $("classroom-live-retry").hidden = (!pipeline?.failed && !Object.keys(pipeline?.stageErrors ?? {}).length) || pipeline.running;
     $("classroom-live-resume").disabled = recording || active() || !!pipeline?.running || [...blockers.values()].some(Boolean) || !candidate?.live_plan || !enabled || (candidate.live_plan.translate_chinese && !config?.translation_available)
       || (candidate.live_plan.summarize_chinese !== false && !config?.summary_available);
     $("classroom-live-config").textContent = enabled ? "自动识别需录音前主动开启；翻译、摘要可分别选择，需对应本地模型。模型慢时会积压，已保存音频仍保留。"
@@ -24,6 +24,7 @@
     $("classroom-live-status").textContent = `${value.record.title} · 固定语言 ${value.language} · 已保存 ${value.record.chunk_count} 段音频，已有 ${value.transcripts} 段文字`
       + (value.record.live_plan.summarize_chinese !== false ? `、${value.summaryCount} 窗摘要。` : "；自动摘要未开启。")
       + (value.record.live_plan.translate_chinese ? ` 已有 ${value.translations} 段译文，${value.translationSkipped} 段原文不适用于翻译。` : "")
+      + Object.entries(value.stageErrors).map(([stage, error]) => ` ${stage === "translation" ? "翻译" : "摘要"}已暂停：${error}${value.enabled && !value.failed ? " 原文识别继续；" : " "}可重试恢复。`).join("")
       + (value.failed ? ` 自动处理已暂停：${value.error} 录音与音频保存不受模型失败影响。`
         : !value.enabled ? " 已停止自动处理；当前服务端任务可能继续保存，请刷新核查。"
         : value.closed ? ` 自动处理结束。${value.skipped ? `${value.skipped} 窗原文超限，未生成摘要。` : ""}`
