@@ -18,6 +18,7 @@
   <script src="/assets/transcript-view.js" defer></script>
   <script src="/assets/recorder.js" defer></script>
   <script src="/assets/session-audio-client.js" defer></script>
+  <script src="/assets/classroom-whole-audio.js" defer></script>
   <script src="/assets/sessions.js" defer></script>
   <script src="/assets/classroom-capture.js" defer></script>
   <script src="/assets/classroom.js" defer></script>
@@ -57,8 +58,9 @@
       <div class="form-actions"><button id="classroom-open" class="secondary" type="button" disabled>打开录制</button><button id="classroom-refresh" class="text-button" type="button" disabled>刷新录制列表</button><button id="classroom-prev" class="secondary" type="button" disabled>上一页录制</button><button id="classroom-next" class="secondary" type="button" disabled>下一页录制</button></div>
       <p id="classroom-library-status" role="status" aria-live="polite"></p>
       <section id="classroom-detail" hidden><h3>已保存音频段</h3><p id="classroom-summary"></p><p id="classroom-recovery-note" class="results-footnote"></p><div id="classroom-chunks" class="form-actions"></div>
+      <div class="form-actions"><button id="classroom-whole-audio" type="button" class="secondary" disabled>生成／打开整堂课音频</button><button id="classroom-whole-cancel" type="button" class="text-button" hidden>取消整堂音频读取</button><button id="classroom-whole-manifest" type="button" class="secondary" disabled>下载整堂音频来源清单</button></div><p>结束录制后逐段核验，再按采样顺序拼接为可连续回放和下载的 WAV，与原文 SRT／WebVTT 的时间轴一致。最多两小时（约 220 MiB），生成时需要相应浏览器空间；每次最多等待三分钟，可取消后重试。中断或未保存的声音不会补出，原始分段保持不变。</p>
       <div id="classroom-audio-output" hidden><audio id="classroom-player" controls preload="metadata" aria-label="课堂音频段回放"></audio><a id="classroom-audio-download" class="secondary">下载此段 WAV</a></div>
-      <div class="form-actions"><button id="classroom-close" type="button" class="secondary" disabled>将未结束录制标记为中断</button><button id="classroom-manifest" type="button" class="secondary" disabled>下载分段清单</button><button id="classroom-delete" type="button" class="text-button" disabled>删除整堂录制及音频</button></div><p class="results-footnote">清单仅包含片段顺序、采样位置和校验值；备份需逐段下载音频。时间位置按采样数计算，不代表课堂墙钟时间。此录制暂不关联课程资料。</p></section>
+      <div class="form-actions"><button id="classroom-close" type="button" class="secondary" disabled>将未结束录制标记为中断</button><button id="classroom-manifest" type="button" class="secondary" disabled>下载分段清单</button><button id="classroom-delete" type="button" class="text-button" disabled>删除整堂录制及音频</button></div><p class="results-footnote">清单仅包含片段顺序、采样位置和校验值；可逐段下载音频，或生成整堂课 WAV 并下载其来源清单。时间位置按采样数计算，不代表课堂墙钟时间。此录制暂不关联课程资料。</p></section>
       <section id="classroom-transcription-panel" hidden aria-labelledby="classroom-text-heading"><h3 id="classroom-text-heading">整堂课原始文字 · 分段识别</h3>
       <p>停止录制后明确启动，本地服务会依序识别已保存音频；按所选语言复用已有结果。刷新后需手动继续未完成部分。片段边界可能截断词句，尚未做跨段重解码、纠错或摘要。</p>
       <div class="transcription-controls"><label for="classroom-language">识别语言<select id="classroom-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label><button id="classroom-transcribe" class="primary" type="button" disabled>生成／继续整堂课文字</button><button id="classroom-transcribe-cancel" class="text-button" type="button" hidden>停止后续转录</button><button id="classroom-transcript-refresh" class="secondary" type="button" disabled>刷新转录进度</button></div>

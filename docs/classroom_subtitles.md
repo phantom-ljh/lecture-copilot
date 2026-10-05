@@ -9,9 +9,9 @@ and both generated formats without another request.
 
 Times use saved sample offsets, not wall clock time. Files align to the complete
 saved audio chunks concatenated in sequence at 16 kHz. They do not align directly
-to an individual chunk or to an external recording with gaps. The app currently
-exports original audio separately; it does not stitch or attach these subtitles
-to its chunk player. Interrupted audio can have unsaved speech, even when all
+to an individual chunk or to an external recording with gaps. The app can now generate and continuously play a concatenated whole-class WAV
+from verified original chunks. Subtitles remain separate downloads and are not
+automatically attached to the audio player. Interrupted audio can have unsaved speech, even when all
 saved chunks have transcripts. Captions do not imply verified ASR alignment.
 
 Each segment remains a separate cue, preserving overlaps and chunk boundaries.

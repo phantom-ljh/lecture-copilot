@@ -70,8 +70,9 @@ silently spliced onto the prior sample timeline.
 
 Replay checks response size/type and SHA-256 before offering the audio. The manifest
 export includes sequence/sample metadata and hashes, not audio; download WAVs separately
-for a backup. Manifest import, stitched playback, automatic recognition during capture,
-course binding and whole-class transcript export remain future work. The explicit
+for a backup. Manifest import, automatic recognition during capture,
+course binding remain future work. Whole-class raw transcript JSON/TXT and original
+SRT/WebVTT exports are available separately. The explicit
 post-stop M4I queue preserves separate raw results for all saved chunks. Deleting
 a stored capture does not invalidate audio already downloaded elsewhere.
 
@@ -86,3 +87,47 @@ Additional browser cases inject lost upload/close replies, malformed receipts, s
 failures, backpressure, late permissions, microphone denial and context suspension.
 These tests do not establish real lecture coverage, real-device endurance, ASR accuracy
 or model throughput. No generated or corrected speech text is created here.
+
+
+## Whole-class audio (M4Q)
+
+After a nonempty recording is closed, **生成／打开整堂课音频** retrieves each saved
+chunk serially from the existing private audio API. The browser independently
+checks every byte count, SHA-256 and exact canonical WAV header before retaining
+its PCM payload. It builds one new canonical header and concatenates payloads in
+sample order, without resampling, crossfade, deduplication or synthesized silence.
+Stored original chunks remain unchanged. An interrupted recording only includes
+its saved prefix; a completed state does not prove that all classroom audio was
+captured. Open and empty captures cannot generate a whole-class audio file.
+
+The WAV can be continuously played and downloaded from the existing audio panel.
+Its sample timeline matches the original SRT/WebVTT exports. Subtitle attachment
+is still manual; the app does not auto-load caption files. Selecting an original
+chunk returns the player to chunk mode and clears the whole-file source receipt.
+
+The paired JSON source receipt retains the exact closed capture metadata,
+original WAV hashes and sizes, and each PCM payload's byte offset/size in the
+output. It is generated from the same pinned client metadata as the WAV; it is
+not a hash of the whole output. Recreating each original chunk's canonical header
+plus its output PCM slice allows the recorded source hashes to be checked. No
+new ASR, translation or inference request is made.
+
+Limits are 240 chunks, 480,000 samples per chunk and 115,200,000 total samples
+(two hours, 230,400,044 output bytes, approximately 220 MiB). Hashing materializes
+only one bounded source chunk at a time; the full output remains a Blob of verified
+payload parts rather than one whole-file ArrayBuffer. Browser Blob storage still
+needs space for the output; real-device two-hour endurance is not claimed. The
+whole operation waits at most 180 seconds, can be cancelled, and stops on the first
+missing/corrupt source. No partial output is made available. There is no automatic
+retry loop. Page exit aborts reading and revokes playback URLs. Other classroom
+operations are disabled while assembly is in progress.
+
+Closed chunk sources are immutable. Serial requests need not share a SQLite read
+transaction: every retained chunk is checked against the pinned manifest. A
+concurrent deletion fails a still-pending source request; an already verified
+snapshot can be exported without modifying or recreating the deleted recording.
+
+Deterministic tests check exact PCM ordering and offsets, canonical headers, limit
+metadata, pinned-source isolation and stop-on-corruption/cancellation. Browser
+regressions check actual WAV decoding/duration, JSON receipts, both closed states,
+late replies, page exit, disabled open/empty exports and source corruption.

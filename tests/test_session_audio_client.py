@@ -15,3 +15,12 @@ def test_session_audio_client_contract():
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="Node required for whole classroom audio")
+def test_whole_classroom_audio_contract():
+    result = subprocess.run(
+        ["node", str(Path(__file__).parent / "js" / "classroom_whole_audio.cjs")],
+        capture_output=True, text=True, timeout=20, check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
