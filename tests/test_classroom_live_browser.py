@@ -116,7 +116,10 @@ def test_live_bilingual_summary_closed_tail_export_and_no_duplicate_after_reload
     playwright.expect(page.locator('#classroom-live-translate')).to_be_disabled()
     assert page.evaluate('window.injected') is None
     page.set_viewport_size({'width': 360, 'height': 800})
+    page.locator('#classroom-live-bilingual summary').click()
     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    assert page.locator('#classroom-live-translation-source').evaluate(
+        "node => getComputedStyle(node).whiteSpace === 'pre-wrap' && node.clientHeight <= 24 * parseFloat(getComputedStyle(document.documentElement).fontSize)")
     stop(page)
     playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
     index = translation_index(page, identifier)
