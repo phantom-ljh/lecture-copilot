@@ -2,6 +2,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   let url = null, capture = null, selected = null, busy = false, transcriptionBusy = false, notesBusy = false, searchBusy = false, translationBusy = false, generation = 0, offset = 0;
+  let wholeReading = false, wholeManifest = null;
   let controller = null, audioURL = null, pendingURLs = [];
   const supported = window.isSecureContext && navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode;
   const active = () => capture && capture.phase !== "done";
@@ -11,6 +12,7 @@
     pendingURLs = []; $("classroom-pending").replaceChildren();
   }
   function clearAudio() {
+    wholeManifest = null;
     $("classroom-player").pause(); $("classroom-player").removeAttribute("src"); $("classroom-player").load();
     $("classroom-audio-download").removeAttribute("href"); $("classroom-audio-output").hidden = true;
     if (audioURL) URL.revokeObjectURL(audioURL); audioURL = null;
@@ -28,6 +30,9 @@
     $("classroom-close").disabled = busy || transcriptionBusy || searchBusy || notesBusy || translationBusy || !!active() || selected?.state !== "open";
     $("classroom-delete").disabled = busy || transcriptionBusy || searchBusy || notesBusy || translationBusy || !!active() || !selected;
     $("classroom-manifest").disabled = busy || !selected;
+    $("classroom-whole-audio").disabled = busy || transcriptionBusy || searchBusy || notesBusy || translationBusy || !!active() || !url || !selected?.chunk_count || selected.state === "open";
+    $("classroom-whole-cancel").hidden = !wholeReading;
+    $("classroom-whole-manifest").disabled = busy || !wholeManifest;
     window.dispatchEvent(new CustomEvent("classroom-workspace-busy", {detail: busy || !!active()}));
   }
   function show(record) {
@@ -64,17 +69,17 @@
     }
     controls();
   }
-  async function run(action) {
+  async function run(action, milliseconds = 15000) {
     if (busy || transcriptionBusy || searchBusy || notesBusy || translationBusy || active()) return;
     busy = true; const current = ++generation; const owner = new AbortController(); controller = owner; controls();
     $("classroom-chunks").querySelectorAll("button").forEach(button => { button.disabled = true; });
-    const timer = setTimeout(() => owner.abort(), 15000);
+    const timer = setTimeout(() => owner.abort(), milliseconds);
     try { await action(owner.signal, current); }
-    catch (error) { if (current === generation) $("classroom-library-status").textContent = error.name === "AbortError" ? "等待超时或已取消，服务端可能已完成操作，请刷新确认。" : error.message; }
+    catch (error) { if (current === generation) $("classroom-library-status").textContent = error.name === "AbortError" && wholeReading ? "整堂音频读取已取消或超时，未生成部分文件。" : error.name === "AbortError" ? "等待超时或已取消，服务端可能已完成操作，请刷新确认。" : error.message; }
     finally {
       clearTimeout(timer);
       if (current === generation) {
-        busy = false; controller = null; controls();
+        busy = false; controller = null; wholeReading = false; controls();
         $("classroom-chunks").querySelectorAll("button").forEach(button => { button.disabled = !!active(); });
       }
     }
@@ -109,12 +114,38 @@
       if (current !== generation || signal.aborted) return;
       if (sha !== chunk.sha256) throw new Error("音频校验失败，未提供回放。");
       audioURL = URL.createObjectURL(blob); $("classroom-player").src = audioURL;
+      $("classroom-audio-download").textContent = "下载此段 WAV";
       $("classroom-audio-download").href = audioURL; $("classroom-audio-download").download = `classroom-${selected.capture_id}-${chunk.sequence}.wav`;
       $("classroom-audio-output").hidden = false;
       if (Number.isFinite(seconds) && seconds >= 0 && seconds <= chunk.sample_count / 16000) $("classroom-player").currentTime = seconds;
       $("classroom-library-status").textContent = `第 ${chunk.sequence + 1} 段已通过字节数和 SHA-256 校验，可以回放或下载。`;
     });
   }
+  $("classroom-whole-audio").addEventListener("click", () => {
+    if (!selected?.chunk_count || selected.state === "open") return;
+    void run(async (signal, current) => {
+      wholeReading = true; clearAudio(); controls();
+      const snapshot = structuredClone(selected);
+      const value = await window.LectureClassroomWholeAudio.assemble(url, snapshot, signal, (done, total) => {
+        if (current === generation && !signal.aborted) $("classroom-library-status").textContent = `正在核验整堂音频：${done} / ${total} 段。`;
+      });
+      if (current !== generation || signal.aborted) return;
+      wholeManifest = value.manifest; audioURL = URL.createObjectURL(value.blob);
+      $("classroom-player").src = audioURL;
+      $("classroom-audio-download").href = audioURL;
+      $("classroom-audio-download").download = value.manifest.output.filename;
+      $("classroom-audio-download").textContent = "下载整堂课 WAV";
+      $("classroom-audio-output").hidden = false;
+      $("classroom-library-status").textContent = `已核验 ${snapshot.chunk_count} 段，可连续回放或下载整堂课 WAV。${snapshot.state === "interrupted" ? "录制中断，仅包含已保存声音。" : "时间按已保存采样计算。"}`;
+    }, 180000);
+  });
+  $("classroom-whole-cancel").addEventListener("click", () => {if (wholeReading) controller?.abort();});
+  $("classroom-whole-manifest").addEventListener("click", () => {
+    if (!wholeManifest || busy) return;
+    const object = URL.createObjectURL(new Blob([JSON.stringify(wholeManifest)], {type: "application/json"}));
+    const link = document.createElement("a"); link.href = object; link.download = `classroom-${wholeManifest.capture.capture_id}-whole-source.json`;
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(object), 1000);
+  });
   $("classroom-start").addEventListener("click", () => {
     if (!url || active() || busy || transcriptionBusy || searchBusy || notesBusy || translationBusy || !supported || !window.LectureRecorder.claimClassroom()) return;
     clearAudio(); $("classroom-detail").hidden = true; selected = null;
@@ -170,7 +201,7 @@
   window.addEventListener("recorder-state", controls);
   window.addEventListener("beforeunload", event => { if (active()) { event.preventDefault(); event.returnValue = ""; } });
   window.addEventListener("pagehide", () => {
-    generation++; controller?.abort(); controller = null; busy = false;
+    generation++; controller?.abort(); controller = null; busy = false; wholeReading = false;
     capture?.abandon(); capture = null; selected = null; transcriptionBusy = false; window.dispatchEvent(new CustomEvent("classroom-snapshot", {detail: null})); clearPending(); clearAudio();
     $("classroom-detail").hidden = true;
     $("classroom-status").textContent = "页面已离开；此前录制未确认结束，请从列表核查已保存片段。";

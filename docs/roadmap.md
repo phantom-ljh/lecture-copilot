@@ -78,7 +78,10 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
 - M4P complete: original SRT/WebVTT exports from the validated raw snapshot,
   bounded cue conversion, explicit millisecond adjustments/omissions and matching
   full-source JSON audit without model calls.
-- Boundary re-decoding/semantic stitching, stitched playback,
+- M4Q complete: serial source-verified whole-class PCM WAV assembly and continuous
+  playback/download, matching chunk-to-output audit, bounded waiting/cancellation
+  and preserved sample timing for original subtitles without resampling.
+- Boundary re-decoding/semantic stitching,
   abstractive long-class notes and unsupported-language translation, real-device endurance, low-latency streaming and
   representative measured latency/accuracy remain pending.
 

@@ -1,9 +1,11 @@
 """Real microphone/worklet capture plus deterministic network/lifecycle fault injection."""
 # ruff: noqa: F811
 import hashlib
+import json
 from pathlib import Path
 from uuid import uuid4
 
+import pytest
 from test_capture import wav
 from test_ui_browser import page, playwright, server  # noqa: F401
 
@@ -283,3 +285,102 @@ def test_worklet_failure_releases_microphone_and_preserves_confirmed_prefix(page
     assert page.evaluate("window.testCapture.saved.state") == "interrupted"
     assert page.evaluate("window.testCapture.saved.chunk_count") == 1
     playwright.expect(page.locator("#classroom-status")).to_contain_text("未确认缓冲可能丢失")
+
+
+def prepare_whole_audio(page, state="completed", counts=(1600, 3201, 17)):
+    identifier = str(uuid4()); base = page.url.rstrip("/") + "/api/v1/captures"
+    assert page.request.post(base, data={"capture_id": identifier, "title": "Browser classroom"}).ok
+    files = [wav(count, value=sequence * 100 - 123) for sequence, count in enumerate(counts)]
+    for sequence, data in enumerate(files):
+        assert page.request.put(f"{base}/{identifier}/chunks/{sequence}", data=data, headers={"Content-Type": "audio/wav"}).ok
+    if state != "open":
+        assert page.request.post(f"{base}/{identifier}/close", data={"expected_chunks": len(files), "state": state}).ok
+    reopen(page, identifier)
+    return identifier, files
+
+
+@pytest.mark.parametrize('state', ['completed', 'interrupted'])
+def test_whole_wav_matches_every_original_pcm_and_replays_with_matching_manifest(page, state):
+    import io
+    import wave
+    identifier, files = prepare_whole_audio(page, state=state)
+    page.locator('#classroom-whole-audio').click()
+    playwright.expect(page.locator('#classroom-library-status')).to_contain_text('可连续回放')
+    total = sum((len(data) - 44) // 2 for data in files)
+    page.wait_for_function('expected => Math.abs(document.getElementById("classroom-player").duration - expected) < 0.001', arg=total / 16000)
+    with page.expect_download() as download:
+        page.locator('#classroom-audio-download').click()
+    data = Path(download.value.path()).read_bytes()
+    assert download.value.suggested_filename == f'classroom-{identifier}-whole.wav'
+    assert data == wav(total)[:44] + b''.join(item[44:] for item in files)
+    with wave.open(io.BytesIO(data), 'rb') as reader:
+        assert reader.getnframes() == total and reader.getframerate() == 16000
+        assert reader.getnchannels() == 1 and reader.getsampwidth() == 2
+    with page.expect_download() as download:
+        page.locator('#classroom-whole-manifest').click()
+    manifest = json.loads(Path(download.value.path()).read_text())
+    assert manifest['capture']['state'] == state
+    assert manifest['output']['size_bytes'] == len(data)
+    assert [x['original_wav_sha256'] for x in manifest['chunks']] == [hashlib.sha256(x).hexdigest() for x in files]
+    for chunk, original in zip(manifest['chunks'], files, strict=True):
+        offset = chunk['output_pcm_byte_offset']; size = chunk['output_pcm_size_bytes']
+        assert data[offset:offset + size] == original[44:]
+    page.locator('#classroom-chunks button').first.click()
+    playwright.expect(page.locator('#classroom-audio-download')).to_have_text('下载此段 WAV')
+    playwright.expect(page.locator('#classroom-whole-manifest')).to_be_disabled()
+
+
+def test_whole_audio_corrupt_later_source_fails_without_exposing_prefix(page):
+    identifier, files = prepare_whole_audio(page)
+    corrupted = bytearray(files[1]); corrupted[-1] ^= 1
+    page.route(f'**/captures/{identifier}/chunks/1/audio', lambda route: route.fulfill(body=bytes(corrupted), content_type='audio/wav'))
+    later = []
+    page.on('request', lambda request: later.append(request.url) if '/chunks/2/audio' in request.url else None)
+    page.locator('#classroom-whole-audio').click()
+    playwright.expect(page.locator('#classroom-library-status')).to_contain_text('校验失败')
+    playwright.expect(page.locator('#classroom-audio-output')).to_be_hidden()
+    playwright.expect(page.locator('#classroom-whole-manifest')).to_be_disabled()
+    assert later == []
+
+
+@pytest.mark.parametrize('leave', [False, True])
+def test_whole_audio_cancel_or_pagehide_blocks_late_result_and_remaining_sources(page, leave):
+    prepare_whole_audio(page)
+    page.evaluate("""() => {
+      const assemble = window.LectureClassroomWholeAudio.assemble;
+      window.LectureClassroomWholeAudio.assemble = async (...args) => {
+        try {return await assemble(...args);} finally {window.wholeSettled = true;}
+      };
+      const original = window.fetch;
+      window.fetch = async (...args) => {
+        const response = await original(...args);
+        if (String(args[0]).includes('/chunks/0/audio')) {
+          window.wholeReady = true; await new Promise(resolve => {window.releaseWhole = resolve;});
+        }
+        return response;
+      };
+    }""")
+    later = []; page.on('request', lambda request: later.append(request.url) if '/chunks/1/audio' in request.url else None)
+    page.locator('#classroom-whole-audio').click()
+    page.wait_for_function('() => window.wholeReady === true')
+    playwright.expect(page.locator('#classroom-delete')).to_be_disabled()
+    playwright.expect(page.locator('#classroom-export-srt')).to_be_disabled()
+    if leave:
+        page.evaluate('() => window.dispatchEvent(new PageTransitionEvent("pagehide", {persisted: true}))')
+    else:
+        page.locator('#classroom-whole-cancel').click()
+    page.evaluate('() => {window.releaseWhole();}')
+    page.wait_for_function('() => window.wholeSettled === true')
+    if not leave:
+        playwright.expect(page.locator('#classroom-library-status')).to_contain_text('取消或超时')
+        playwright.expect(page.locator('#classroom-whole-audio')).to_be_enabled()
+    playwright.expect(page.locator('#classroom-whole-cancel')).to_be_hidden()
+    playwright.expect(page.locator('#classroom-audio-output')).to_be_hidden()
+    playwright.expect(page.locator('#classroom-whole-manifest')).to_be_disabled()
+    assert later == []
+
+
+@pytest.mark.parametrize('state', ['completed', 'open'])
+def test_whole_audio_requires_nonempty_closed_capture(page, state):
+    prepare_whole_audio(page, state=state, counts=() if state == 'completed' else (1600,))
+    playwright.expect(page.locator('#classroom-whole-audio')).to_be_disabled()
