@@ -114,22 +114,25 @@
     const blob = new Blob(blocks, {type: mime});
     if (format === "json" && collection === "transcripts") {
       const value = JSON.parse(await blob.text());
-      if (value?.schema_version !== "1" || value.kind !== "classroom_raw_transcripts"
-        || value.time_basis !== "sample_offset_seconds" || value.sample_rate !== 16000
-        || value.requested_language !== language || JSON.stringify(value.capture) !== JSON.stringify(record)
-        || !Array.isArray(value.transcripts) || value.transcripts.length !== record.chunk_count) throw new Error("整堂课导出来源不一致。");
-      const missing = [];
-      value.transcripts.forEach((item, sequence) => {
-        if (item === null) { missing.push(sequence); return; }
-        result(record, language, item);
-        if (item.sequence !== sequence) throw new Error("整堂课导出片段顺序不一致。");
-      });
-      if (JSON.stringify(value.missing_sequences) !== JSON.stringify(missing)
-        || value.completed_count !== record.chunk_count - missing.length || value.complete !== (missing.length === 0)) throw new Error("整堂课导出进度不一致。");
+      validateExport(record, language, value);
     }
     if (signal.aborted) throw new DOMException("Aborted", "AbortError");
     return blob;
   }
-  return {index, result, Queue, exportFile};
+  function validateExport(record, language, value) {
+    if (value?.schema_version !== "1" || value.kind !== "classroom_raw_transcripts"
+      || value.time_basis !== "sample_offset_seconds" || value.sample_rate !== 16000
+      || value.requested_language !== language || JSON.stringify(value.capture) !== JSON.stringify(record)
+      || !Array.isArray(value.transcripts) || value.transcripts.length !== record.chunk_count) throw new Error("整堂课导出来源不一致。");
+    const missing = [];
+    value.transcripts.forEach((item, sequence) => {
+      if (item === null) { missing.push(sequence); return; }
+      result(record, language, item);
+      if (item.sequence !== sequence) throw new Error("整堂课导出片段顺序不一致。");
+    });
+    if (JSON.stringify(value.missing_sequences) !== JSON.stringify(missing)
+      || value.completed_count !== record.chunk_count - missing.length || value.complete !== (missing.length === 0)) throw new Error("整堂课导出进度不一致。");
+    return value;
+  }
+  return {index, result, Queue, exportFile, validateExport};
 });
-

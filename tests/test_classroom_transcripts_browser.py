@@ -291,3 +291,78 @@ def test_export_disabled_until_closed_and_mobile_layout_is_bounded(page):
     playwright.expect(page.locator('#classroom-export-json')).to_be_enabled()
     page.set_viewport_size({'width': 360, 'height': 800})
     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+
+
+@pytest.mark.parametrize('format', ['srt', 'vtt'])
+def test_subtitle_download_uses_saved_source_and_matching_audit(page, format):
+    identifier = prepare(page, count=2); generate(page, 2)
+    before = len(calls(page, identifier))
+    with page.expect_download() as download:
+        page.locator(f'#classroom-export-{format}').click()
+    text = Path(download.value.path()).read_text()
+    assert download.value.suggested_filename.endswith(f'-en.{format}')
+    assert '&lt;script&gt;window.injected=1&lt;/script&gt;' in text
+    assert '00:00:30' in text
+    assert text.startswith('WEBVTT\n\n') if format == 'vtt' else text.startswith('1\n')
+    playwright.expect(page.locator('#classroom-subtitle-audit')).to_be_enabled()
+    with page.expect_download() as audit_download:
+        page.locator('#classroom-subtitle-audit').click()
+    audit = json.loads(Path(audit_download.value.path()).read_text())
+    assert audit[format] == text
+    assert audit['source']['capture']['capture_id'] == identifier
+    assert '<script>' in audit['source']['transcripts'][0]['result']['raw_text']
+    assert len(audit['cues']) == 202 and len(audit['audit']) == 202
+    if format == 'vtt':
+        parsed = page.evaluate("""text => new Promise((resolve, reject) => {
+          const video = document.createElement('video'), track = document.createElement('track');
+          const url = URL.createObjectURL(new Blob([text], {type: 'text/vtt'}));
+          const timer = setTimeout(() => {cleanup(); reject(new Error('track load timeout'));}, 10000);
+          function cleanup() {clearTimeout(timer); video.remove(); URL.revokeObjectURL(url);}
+          track.src = url; track.kind = 'subtitles';
+          track.onload = () => {
+            const cues = Array.from(track.track.cues).map(cue => ({start: cue.startTime, text: cue.getCueAsHTML().textContent}));
+            cleanup(); resolve(cues);
+          };
+          track.onerror = () => {cleanup(); reject(new Error('invalid WebVTT'));};
+          video.append(track); document.body.append(video); track.track.mode = 'hidden';
+        })""", text)
+        assert len(parsed) == 202 and parsed[101]['start'] == 30
+        assert '<script>window.injected=1</script>' in parsed[0]['text']
+    assert len(calls(page, identifier)) == before
+    page.reload(); reopen(page, identifier)
+    playwright.expect(page.locator('#classroom-subtitle-audit')).to_be_disabled()
+
+
+def test_subtitle_missing_source_exports_empty_caption_without_model_calls(page):
+    identifier = prepare(page, count=1)
+    with page.expect_download() as download:
+        page.locator('#classroom-export-vtt').click()
+    assert Path(download.value.path()).read_text() == 'WEBVTT\n\n'
+    playwright.expect(page.locator('#classroom-export-status')).to_contain_text('1 段尚未转录')
+    with page.expect_download() as download:
+        page.locator('#classroom-subtitle-audit').click()
+    audit = json.loads(Path(download.value.path()).read_text())
+    assert audit['source']['missing_sequences'] == [0] and audit['cues'] == []
+    assert calls(page, identifier) == []
+
+
+def test_cancelled_subtitle_reply_does_not_download_or_retain_stale_audit(page):
+    prepare(page, count=1); generate(page, 1)
+    page.evaluate("""() => {
+      const original = window.fetch;
+      window.fetch = async (...args) => {
+        const response = await original(...args);
+        if (String(args[0]).includes('/transcripts/export?')) {
+          window.subtitleReady = true; await new Promise(resolve => {window.releaseSubtitle = resolve;});
+        }
+        return response;
+      };
+    }""")
+    downloads = []; page.on('download', lambda download: downloads.append(download))
+    page.locator('#classroom-export-srt').click()
+    page.wait_for_function('() => window.subtitleReady === true')
+    page.locator('#classroom-export-cancel').click()
+    page.evaluate('() => {window.releaseSubtitle();}')
+    playwright.expect(page.locator('#classroom-export-status')).to_contain_text('取消或超时')
+    playwright.expect(page.locator('#classroom-subtitle-audit')).to_be_disabled()
+    assert downloads == []
