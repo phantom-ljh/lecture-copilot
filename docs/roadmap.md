@@ -212,3 +212,9 @@ Professor profiles, learned correction dictionaries and evidence-based fine-tuni
   course/original-PCM recovery after restart with completed lifecycle shutdown.
   Native optional packages, microphone and representative user-device acceptance
   remain separate pending work; no model quality/throughput claim follows.
+
+- M10E implemented: explicit bounded local runtime profiles and an exclusive new-file
+  creator, stable relative-path resolution, model-setting overrides/explicit disables,
+  data-directory precedence and reused loopback-only summary validation. Installed-wheel
+  smoke covers profile-driven restart/data recovery. No credentials, automatic profile
+  discovery/model downloads or paid fallback; native/device quality acceptance remains pending.

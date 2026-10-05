@@ -61,7 +61,9 @@ the [local setup guide](docs/local_setup.md) for installation, model directories
 optional llama.cpp summary service and Windows/Linux commands. The workspace now has
 the `python -m lecture_copilot` / `lecture-copilot` startup command: fixed loopback
 serving, stable home-folder data defaults, explicit existing-directory selection and
-required-feature checks. Existing Uvicorn data users should select their original
+required-feature checks. The explicit local profile creator saves model/data paths
+for repeated `--profile` startup without resetting shell variables; see the setup guide.
+Existing Uvicorn data users should select their original
 absolute storage directory; no migration occurs. The workspace has
 an explicit per-feature configuration check; `python -m lecture_copilot.doctor`
 provides the same redacted report from the terminal. Checks do not load models or

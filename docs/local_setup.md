@@ -37,6 +37,54 @@ The check is explicit, read-only and does not install anything or contact a mode
 
 ## One-command local startup
 
+### Save an explicit local profile
+
+After explicitly installing your selected free models, save their local paths once:
+
+```powershell
+python -m lecture_copilot.profile --output 'C:\LectureCopilot\local.json' --asr-model 'C:\models\whisper-small' --translation-model 'C:\models\opus-mt-en-zh' --data-dir 'C:\LectureCopilot\data'
+python -m lecture_copilot --profile 'C:\LectureCopilot\local.json' --check-only --require asr --require translation
+python -m lecture_copilot --profile 'C:\LectureCopilot\local.json'
+```
+
+Replace example paths with your actual model and data directories. For existing data,
+select its original directory; no migration/copy occurs. The same arguments work on
+Linux/macOS with local paths. Model files/native packages can still be missing or
+incompatible; creation only saves configuration and performs no inference/check/download.
+There is no new optional dependency or required paid service.
+
+Optional local summaries add **both** `--summary-endpoint
+http://127.0.0.1:8080/v1/chat/completions` and `--summary-model lecture-local` to
+the creation command; start your local llama.cpp server separately as documented below.
+The profile reuses the existing loopback-only HTTP validator. Credentials, URL queries,
+remote endpoints and unknown fields such as API keys are rejected. No account data is
+stored. Profiles contain private local paths/route labels; keep the file private.
+
+The generator requires a new file and never overwrites an existing file or symlink.
+It stores UTF-8 JSON, requests mode 0600 for new files and 0700 for new directories
+on POSIX, and cleans up a failed new write. Windows permissions depend on its ACLs.
+It does not change `.env`, shell environment variables, models or databases. A failed
+existing-file creation returns 1; other invalid/unwritable output returns 2.
+
+Profiles are loaded only when `--profile` is supplied; no automatic file search occurs.
+Reading is bounded to 16 KiB. Duplicate keys, bad version/types, unknown fields,
+malformed/oversized data and incomplete summary pairs fail before server/storage setup,
+with redacted diagnostics. The generator saves absolute paths. If manually using relative
+paths, they resolve against the resolved profile file's directory, not the launch cwd.
+
+Precedence: explicit `--data-dir` overrides profile `data_dir`; a profile data directory
+overrides both existing database settings. Other provided profile fields override effective
+environment/`.env` model settings. Omitted fields preserve existing settings. Explicit
+JSON `null` disables ASR/translation paths; set both summary fields to null to disable
+summary configuration. `data_dir` cannot be null. Base environment settings must still
+be valid. The supported profile fields are `schema_version` ("1"), `asr_model_path`,
+`translation_model_path`, `data_dir`, `summary_endpoint`, and `summary_model_name`.
+No port, host, credential or arbitrary application setting is accepted.
+
+Three-platform installed-wheel CI now creates a profile with the installed module,
+checks it without creating data, and reuses it to restart/reopen course and PCM evidence
+from different working directories. This tests profile/packaging behavior, not model quality.
+
 `python -m lecture_copilot` and the installed `lecture-copilot` command start the
 same existing workspace on **127.0.0.1:8000 only**. Open the printed URL after the
 server reports startup complete; press Ctrl+C in the terminal to stop. No browser

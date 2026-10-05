@@ -65,6 +65,7 @@ def prepare_storage(paths):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description='在本机启动免费的 Lecture Copilot。')
+    parser.add_argument('--profile', type=Path, help='显式读取本地 JSON 配置；不会自动搜索或修改环境文件。')
     parser.add_argument('--data-dir', type=Path, help='课件和课堂数据库目录；显式覆盖两项数据库配置。')
     parser.add_argument('--port', type=port_number, default=8000)
     parser.add_argument('--check-only', action='store_true', help='仅显示路径和配置检查；不建目录或启动服务。')
@@ -75,13 +76,17 @@ def main(argv=None):
         from lecture_copilot import config
         from lecture_copilot.setup_checks import build_report
         effective = config.Settings()
-        paths = database_paths(effective, args.data_dir)
+        profile_directory = None
+        if args.profile is not None:
+            from lecture_copilot.profile import apply
+            effective, profile_directory = apply(effective, args.profile)
+        paths = database_paths(effective, args.data_dir if args.data_dir is not None else profile_directory)
         report = build_report(effective)
-    except ValidationError:
-        print('配置值无效，请检查 LECTURE_COPILOT_ 环境变量和 .env；未输出配置内容。')
+    except (ValidationError, ValueError, UnicodeError):
+        print('配置值无效，请检查本地 profile、LECTURE_COPILOT_ 环境变量和 .env；未输出配置内容。')
         return 2
     except (OSError, RuntimeError):
-        print('无法确定数据目录，请通过 --data-dir 指定可访问的本地目录。')
+        print('无法读取配置或访问数据目录，请检查 --profile 和 --data-dir。')
         return 2
 
     print(report.note)

@@ -77,6 +77,11 @@ assert not any(n in sys.modules for n in ['faster_whisper','ctranslate2','senten
     json.loads(execute([str(commands['lecture-copilot-models']), 'list', '--json'], first))
     execute([str(commands['lecture-copilot']), '--check-only', '--data-dir', str(data)], first)
     if data.exists(): raise RuntimeError('check-only created private storage')
+    profile = root / 'local 配置.json'
+    execute([str(python), '-m', 'lecture_copilot.profile', '--output', str(profile),
+             '--data-dir', str(data)], first)
+    execute([str(commands['lecture-copilot']), '--check-only', '--profile', str(profile)], second)
+    if data.exists(): raise RuntimeError('profile configuration/check created private storage')
     with io.BytesIO() as buffer:
         with wave.open(buffer, 'wb') as audio:
             audio.setnchannels(1); audio.setsampwidth(2); audio.setframerate(16000)
@@ -93,7 +98,7 @@ assert not any(n in sys.modules for n in ['faster_whisper','ctranslate2','senten
         log_path = cwd / 'runtime.log'
         with log_path.open('wb') as log:
             flags = subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == 'win32' else 0
-            process = subprocess.Popen([str(commands['lecture-copilot']), '--data-dir', str(data),
+            process = subprocess.Popen([str(commands['lecture-copilot']), '--profile', str(profile),
                 '--port', str(port)], cwd=cwd, env={**environment(), 'PYTHONUTF8': '1'},
                 stdout=log, stderr=log, creationflags=flags)
             try:
