@@ -215,3 +215,8 @@ Saved live history also exposes paginated original segment times and direct repl
 from raw sentences or summary citations after recording stops. Replay reuses the
 verified local audio player; no model is needed to review saved results. See
 [history playback](docs/classroom_summaries.md#m7r--source-playback-from-history).
+
+History can be narrowed by classroom time, and the selected original audio chunk
+can be searched by literal keyword without model calls. Matching sentences retain
+their original IDs and full text; summary windows crossing the range remain complete.
+See [local history filters](docs/classroom_summaries.md#m7s--local-history-time-and-segment-filters).

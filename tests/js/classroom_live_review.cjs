@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {webcrypto} = require('node:crypto');
 const {createHash} = require('node:crypto');
 global.crypto ??= webcrypto;
-const {Reader, playback} = require('../../src/lecture_copilot/web/classroom-live-review-client.js');
+const {Reader, playback, historyEntries, segmentPage} = require('../../src/lecture_copilot/web/classroom-live-review-client.js');
 const sha = 'a'.repeat(64), id = '3eebc413-c5e8-4f84-8c47-2d46ac8a71e3';
 function record(count, state='open') {
   return {capture_id:id, sample_rate:16000, state, chunk_count:count, total_samples:count*480000,
@@ -169,6 +169,59 @@ async function test(fn){await fn();passed++;}
    value.original=receipt(0);value.original.result.segments=[];value.original.result.raw_text='';
    assert.equal(playback(value,0).seconds,0);
    assert.throws(()=>playback(value,0,0),/原句来源/);
+ });
+ await test(async()=>{
+   const r=record(5,'completed'),entries=Array.from({length:5},(_,sequence)=>({sequence,key:String(sequence)}));
+   const before=JSON.stringify(entries);
+   assert.deepEqual(historyEntries(r,'text',entries,{start_seconds:30,end_seconds:60}).map(e=>e.key),['1']);
+   assert.deepEqual(historyEntries(r,'text',entries,{start_seconds:29.9,end_seconds:30.1}).map(e=>e.key),['0','1']);
+   assert.equal(historyEntries(r,'text',entries).length,5);assert.equal(JSON.stringify(entries),before);
+   const windows=[{end_sequence:3,key:'3'},{end_sequence:4,key:'4'}];
+   assert.deepEqual(historyEntries(r,'summary',windows,{start_seconds:120,end_seconds:121}).map(e=>e.key),['4']);
+   assert.equal(historyEntries(r,'summary',windows,{start_seconds:119,end_seconds:121}).length,2);
+ });
+ await test(async()=>{
+   const r=record(1),entries=[{sequence:0,key:'0'}];
+   for(const range of [{start_seconds:-1,end_seconds:2},{start_seconds:2,end_seconds:2},
+     {start_seconds:0,end_seconds:31},{start_seconds:NaN,end_seconds:3},{start_seconds:0,end_seconds:Infinity}]) {
+     assert.throws(()=>historyEntries(r,'text',entries,range),/有效课堂时间/);
+   }
+   assert.throws(()=>historyEntries(r,'other',entries));
+   assert.throws(()=>historyEntries(r,'text',[{sequence:100,key:'100'}]));
+   assert.deepEqual(historyEntries(r,'text',[],null),[]);
+ });
+ await test(async()=>{
+   const value={mode:'text',record:record(2),original:receipt(1)};
+   value.original.result.segments=[{start_seconds:0,end_seconds:2,text:' depreciation [.*] 中文 '},
+     {start_seconds:2,end_seconds:4,text:'DEPRECIATION'},
+     {start_seconds:4,end_seconds:6,text:'not a match'}];
+   const before=JSON.stringify(value);
+   assert.deepEqual(segmentPage(value,'  DePrEcIaTiOn  ').hits.map(h=>h.segment_index),[0,1]);
+   assert.equal(segmentPage(value,'[.*]').hits[0].segment_index,0);
+   assert.equal(segmentPage(value,'中文').hits[0].segment_index,0);
+   assert.equal(segmentPage(value,'unknown').total,0);
+   assert.equal(JSON.stringify(value),before);
+   assert.equal(segmentPage(value,'depreciation',{start_seconds:32,end_seconds:33}).hits[0].segment_index,1);
+   assert.equal(segmentPage(value,'',{start_seconds:31.5,end_seconds:32.5}).total,2);
+   const target=playback(value,1,segmentPage(value,'not a match').hits[0].segment_index);
+   assert.equal(target.seconds,4);assert.equal(target.sequence,1);
+ });
+ await test(async()=>{
+   const value={mode:'text',record:record(1),original:receipt(0)};
+   value.original.result.segments=Array.from({length:101},(_,i)=>({start_seconds:0,end_seconds:1,text:i%2?'x':'target'}));
+   let page=segmentPage(value,'target');assert.equal(page.total,51);assert.equal(page.hits.length,50);
+   page=segmentPage(value,'target',null,50);assert.equal(page.hits.length,1);assert.equal(page.hits[0].segment_index,100);
+   assert.equal(segmentPage(value,'😀'.repeat(120)).total,0);
+   assert.throws(()=>segmentPage(value,'😀'.repeat(121)),/120/);
+   assert.throws(()=>segmentPage(value,'',null,-1));assert.throws(()=>segmentPage(value,'',null,0.5));
+   assert.throws(()=>segmentPage({mode:'summary'},''));
+ });
+ await test(async()=>{
+   const value={mode:'text',record:record(2),original:receipt(1)};
+   value.original.result.segments=[{start_seconds:0,end_seconds:0,text:'zero'}];
+   assert.equal(segmentPage(value,'',{start_seconds:30,end_seconds:31}).total,1);
+   assert.equal(segmentPage(value,'',{start_seconds:29,end_seconds:30}).total,0);
+   value.original.result.segments=[];assert.deepEqual(segmentPage(value).hits,[]);
  });
  console.log(`${passed} live review checks passed`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

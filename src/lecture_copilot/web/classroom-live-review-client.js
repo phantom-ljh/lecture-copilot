@@ -4,9 +4,10 @@
   const api = factory(node ? require("./classroom-live-client.js") : root.LectureClassroomLiveClient,
     node ? require("./classroom-transcript-client.js") : root.LectureClassroomTranscriptClient,
     node ? require("./classroom-summary-client.js") : root.LectureClassroomSummaryClient,
-    node ? require("./classroom-translation-client.js") : root.LectureClassroomTranslationClient);
+    node ? require("./classroom-translation-client.js") : root.LectureClassroomTranslationClient,
+    node ? require("./classroom-search-client.js") : root.LectureClassroomSearchClient);
   if (node) module.exports = api; else root.LectureClassroomLiveReviewClient = api;
-})(globalThis, (live, raw, summaries, translations) => {
+})(globalThis, (live, raw, summaries, translations, search) => {
   class Reader {
     constructor(config, record, notify) {
       live.checkRecord(record, record);
@@ -102,5 +103,32 @@
     if (seconds > chunk.sample_count / 16000) return null;
     return {capture_id: record.capture_id, sequence, seconds, audio_sha256: chunk.sha256};
   }
-  return {Reader, playback};
+  function checkRange(record, range) {
+    if (range !== null && (!Number.isFinite(range?.start_seconds) || !Number.isFinite(range?.end_seconds)
+      || range.start_seconds < 0 || range.start_seconds >= range.end_seconds
+      || range.end_seconds > record.total_samples / 16000)) throw new Error("请选择已刷新保存范围内的有效课堂时间。");
+  }
+  function historyEntries(record, mode, entries, range = null) {
+    if (!["text", "summary"].includes(mode)) throw new Error("回看类型无效。");
+    checkRange(record, range);
+    return entries.filter(entry => {
+      const end = mode === "text" ? entry.sequence : entry.end_sequence;
+      const start = mode === "text" ? end : Math.floor(end / 4) * 4;
+      const first = record.chunks[start], last = record.chunks[end];
+      if (!Number.isInteger(end) || !first || !last) throw new Error("回看筛选来源无效。");
+      return search.overlap(first.start_sample / 16000, (last.start_sample + last.sample_count) / 16000, range);
+    });
+  }
+  function segmentPage(value, query = "", range = null, offset = 0) {
+    if (value?.mode !== "text" || typeof query !== "string") throw new Error("请选择已核验的原文段进行查找。");
+    query = search.clean(query);
+    if (Array.from(query).length > 120 || !Number.isInteger(offset) || offset < 0 || offset > 5000) throw new Error("段内关键词最多 120 个字符，分页位置须有效。");
+    checkRange(value.record, range);
+    const original = value.original, needle = search.key(query), base = original.start_sample / 16000;
+    const matches = original.result.segments.map((segment, segment_index) => ({segment, segment_index}))
+      .filter(({segment}) => search.key(segment.text).includes(needle)
+        && search.overlap(base + segment.start_seconds, base + segment.end_seconds, range));
+    return {query, total: matches.length, offset, hits: matches.slice(offset, offset + 50)};
+  }
+  return {Reader, playback, historyEntries, segmentPage};
 });

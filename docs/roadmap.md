@@ -163,6 +163,10 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   citations after recording ends, bounded 50-row native segment pages, exact chunk/hash
   targets, timestamp overshoot handling and model-free reopening. Shared audio checks
   retain corruption/stale-target isolation; real ASR timestamp accuracy remains unmeasured.
+- M7S complete: read-only live-history time filters over frozen saved metadata,
+  complete overlapping chunks/windows, bounded literal original-segment keyword
+  search and 50-row match pages. Reused normalization/overlap rules preserve original
+  IDs, source text, playback targets and independent bilingual/summary evidence.
 - Current-topic detection, cumulative summaries and
   catch-up across provisional or unrecognized audio remain pending.
 
