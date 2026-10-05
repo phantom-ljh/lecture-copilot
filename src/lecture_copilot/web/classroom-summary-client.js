@@ -93,11 +93,14 @@
     } finally { if (!done) await reader.cancel().catch(() => {}); reader.releaseLock(); }
     return JSON.parse(await new Blob(blocks).text());
   }
-  async function checked(config, record, language, value, signal) {
+  async function checkedSources(config, record, language, value, signal) {
     metadata(record, language, value); const receipts = [];
     for (const source of value.source.sources) receipts.push(await request(config, record,
       `/chunks/${source.sequence}/transcript?language=${language}`, {}, signal, 2 * 1024 * 1024));
-    return verify(record, language, value, receipts);
+    verify(record, language, value, receipts); return receipts;
+  }
+  async function checked(config, record, language, value, signal) {
+    await checkedSources(config, record, language, value, signal); return value;
   }
   class Queue {
     constructor(config, record, language, notify) {
@@ -127,5 +130,5 @@
       finally { if (this.controller === owner) { this.active = false; this.controller = null; this.notify(this); } }
     }
   }
-  return {ends, labels, index, metadata, verify, request, readJSON, checked, Queue};
+  return {ends, labels, index, metadata, verify, request, readJSON, checkedSources, checked, Queue};
 });

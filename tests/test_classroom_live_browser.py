@@ -608,3 +608,141 @@ def test_live_history_summary_time_filter_retains_full_citations_without_model_r
     assert (len(asr_calls(page, identifier)), len(calls(page, identifier))) == before
     page.set_viewport_size({'width': 360, 'height': 800})
     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+
+
+def test_live_review_full_bilingual_exports_are_local_frozen_and_source_complete(page):
+    import json
+    from pathlib import Path
+
+    from test_classroom_transcripts_browser import calls as asr_calls
+
+    identifier = begin(page, translate=True, summarize=False)
+    append(page, 1)
+    playwright.expect(page.locator('#classroom-live-translation-info')).to_contain_text('第 1 段', timeout=20000)
+    page.locator('#classroom-review-refresh').click()
+    playwright.expect(page.locator('#classroom-review-open')).to_be_enabled()
+    page.locator('#classroom-review-open').click()
+    playwright.expect(page.locator('#classroom-review-json')).to_be_enabled()
+    before = (len(asr_calls(page, identifier)), len(translation_calls(page)))
+    reads = []
+    page.on('request', lambda request: reads.append(request.url) if '/captures/' in request.url else None)
+    with page.expect_download() as download:
+        page.locator('#classroom-review-json').click()
+    payload = json.loads(Path(download.value.path()).read_text())
+    assert payload['kind'] == 'classroom_review_bundle' and payload['scope'] == 'whole_audio_chunk'
+    assert payload['capture_snapshot']['state'] == 'open' and payload['capture_snapshot']['chunk_count'] == 1
+    assert payload['translation_alignment'] == 'whole-audio-chunk-v1'
+    assert payload['translation_receipt']['source_transcript_sha256'] == payload['original_receipts'][0]['result_sha256']
+    assert payload['audio_included'] is False and payload['inference_performed'] is False
+    with page.expect_download() as download:
+        page.locator('#classroom-review-txt').click()
+    content = Path(download.value.path()).read_text(encoding='utf-8')
+    assert payload['original_receipts'][0]['result']['raw_text'] in content
+    assert payload['translation_receipt']['result']['translated_text'] in content
+    assert '快照状态：open' in content and '原句 0:100' in content
+    assert reads == [] and (len(asr_calls(page, identifier)), len(translation_calls(page))) == before
+    append(page, 2)
+    playwright.expect(page.locator('#classroom-live-translation-info')).to_contain_text('第 2 段', timeout=20000)
+    with page.expect_download() as download:
+        page.locator('#classroom-review-json').click()
+    assert json.loads(Path(download.value.path()).read_text())['capture_snapshot']['chunk_count'] == 1
+    page.locator('#classroom-review-entry').select_option('0')
+    playwright.expect(page.locator('#classroom-review-json')).to_be_disabled()
+    stop(page)
+
+
+def test_live_review_match_exports_include_all_pages_and_disable_dirty_results(page):
+    import json
+    from pathlib import Path
+
+    begin(page, summarize=False)
+    append(page, 1)
+    playwright.expect(page.locator('#classroom-live-raw-info')).to_contain_text('第 1 段', timeout=20000)
+    page.locator('#classroom-review-refresh').click()
+    playwright.expect(page.locator('#classroom-review-open')).to_be_enabled()
+    page.locator('#classroom-review-open').click()
+    detail = page.locator('#classroom-review-content details')
+    detail.locator('summary').click()
+    query = detail.get_by_role('searchbox', name='本段原句关键词')
+    json_button = detail.get_by_role('button', name='下载全部匹配原句与来源 JSON')
+    txt_button = detail.get_by_role('button', name='下载全部匹配原句 TXT')
+    query.fill('ORIGINAL')
+    playwright.expect(json_button).to_be_disabled()
+    detail.get_by_role('button', name='查找本段原句').click()
+    playwright.expect(detail.locator('blockquote')).to_have_count(50)
+    with page.expect_download() as download:
+        json_button.click()
+    payload = json.loads(Path(download.value.path()).read_text())
+    assert payload['scope'] == 'original_segment_matches' and payload['selection']['total'] == 101
+    assert payload['selection']['segments'][-1]['id'] == '0:100'
+    assert len(payload['original_receipts'][0]['result']['segments']) == 101
+    with page.expect_download() as download:
+        txt_button.click()
+    assert '原句 0:100' in Path(download.value.path()).read_text(encoding='utf-8')
+    query.fill('no such phrase')
+    playwright.expect(txt_button).to_be_disabled()
+    detail.get_by_role('button', name='查找本段原句').click()
+    playwright.expect(json_button).to_be_disabled()
+    playwright.expect(page.locator('#classroom-review-json')).to_be_enabled()
+    page.set_viewport_size({'width': 360, 'height': 800})
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    stop(page)
+
+
+def test_live_review_summary_bundle_reuses_verified_originals_without_models(page):
+    import json
+    from pathlib import Path
+
+    identifier = begin(page)
+    for count in range(1, 5): append(page, count)
+    playwright.expect(page.locator('#classroom-live-output')).to_be_visible(timeout=20000)
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    configure(page, asr=False, summary=False, translation=False); reopen(page, identifier)
+    page.locator('#classroom-review-mode').select_option('summary')
+    playwright.expect(page.locator('#classroom-review-open')).to_be_enabled()
+    page.locator('#classroom-review-entry').select_option('3')
+    page.locator('#classroom-review-open').click()
+    playwright.expect(page.locator('#classroom-review-json')).to_be_enabled()
+    reads = []
+    page.on('request', lambda request: reads.append(request.url) if '/captures/' in request.url else None)
+    with page.expect_download() as download:
+        page.locator('#classroom-review-json').click()
+    payload = json.loads(Path(download.value.path()).read_text())
+    assert payload['scope'] == 'whole_summary_window'
+    assert [receipt['sequence'] for receipt in payload['original_receipts']] == [0, 1, 2, 3]
+    assert payload['summary_receipt']['output']['draft']['points'][0]['citations'] == ['0:0', '3:100']
+    with page.expect_download() as download:
+        page.locator('#classroom-review-txt').click()
+    content = Path(download.value.path()).read_text(encoding='utf-8')
+    assert '原句 3:100' in content and '完整窗口原文' in content
+    assert payload['original_receipts'][2]['result']['raw_text'] in content
+    assert reads == [] and page.evaluate('window.injected') is None
+
+
+def test_live_review_export_cancelled_by_source_change_cannot_publish_late_file(page):
+    begin(page, summarize=False)
+    append(page, 1)
+    playwright.expect(page.locator('#classroom-live-raw-info')).to_contain_text('第 1 段', timeout=20000)
+    page.locator('#classroom-review-refresh').click()
+    playwright.expect(page.locator('#classroom-review-open')).to_be_enabled()
+    page.locator('#classroom-review-open').click()
+    playwright.expect(page.locator('#classroom-review-json')).to_be_enabled()
+    downloads = []
+    page.on('download', downloads.append)
+    page.evaluate('''() => {
+      const original = window.LectureClassroomReviewExportClient.file;
+      window.LectureClassroomReviewExportClient.file = async (...args) => {
+        const result = await original(...args); window.studyReady = true;
+        await new Promise(resolve => {window.releaseStudy = resolve;}); window.studySettled = true; return result;
+      };
+    }''')
+    page.locator('#classroom-review-json').click()
+    page.wait_for_function('() => window.studyReady')
+    page.locator('#classroom-review-mode').select_option('summary')
+    playwright.expect(page.locator('#classroom-review-open')).to_be_disabled()
+    page.evaluate('window.releaseStudy()')
+    page.wait_for_function('() => window.studySettled')
+    playwright.expect(page.locator('#classroom-review-output')).to_be_hidden()
+    assert downloads == []
+    stop(page)

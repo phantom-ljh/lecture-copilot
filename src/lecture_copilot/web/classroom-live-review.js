@@ -4,9 +4,11 @@
   let config = null, reader = null, latest = null;
   let selectedKeys = {text: null, summary: null};
   let range = null, visibleEntries = [], filterError = "";
+  let exportOwner = null;
   const blockers = new Map();
   const seconds = samples => (samples / 16000).toFixed(2);
   function clearOutput() {
+    cancelExport(); $("classroom-review-export-status").textContent = "";
     $("classroom-review-output").hidden = true;
     $("classroom-review-content").replaceChildren(); $("classroom-review-info").textContent = "";
   }
@@ -23,6 +25,31 @@
     $("classroom-review-next").disabled = !reader || reader.active || i < 0 || i >= visibleEntries.length - 1;
     for (const button of $("classroom-review-content").querySelectorAll("button[data-review-play]")) {
       button.disabled = button.dataset.reviewPlay === "unavailable" || !canPlay();
+    }
+    for (const id of ["classroom-review-json", "classroom-review-txt"]) $(id).disabled = !canExport();
+    for (const button of $("classroom-review-content").querySelectorAll("button[data-review-export]")) button.disabled = button.dataset.reviewExport !== "available" || !canExport();
+  }
+  const canExport = () => !!reader?.value && !reader.active && !exportOwner && !filterError
+    && latest?.capture_id === reader.value.record.capture_id;
+  function cancelExport() {
+    if (exportOwner) { exportOwner.abort(); exportOwner = null; $("classroom-review-export-status").textContent = "导出已取消，未生成文件。"; }
+  }
+  async function download(value, format, view, current = () => true) {
+    if (reader?.value !== value || !canExport() || !current()) return;
+    const owner = new AbortController(); exportOwner = owner; controls();
+    const timer = setTimeout(() => owner.abort(), 10000);
+    $("classroom-review-export-status").textContent = "正在核对已读取的来源并准备学习资料…";
+    try {
+      const file = await window.LectureClassroomReviewExportClient.file(value, format, view, owner.signal);
+      if (exportOwner !== owner || owner.signal.aborted || reader?.value !== value || !current()) return;
+      const url = URL.createObjectURL(new Blob([file.content], {type: file.mime})), link = document.createElement("a");
+      link.href = url; link.download = file.filename; document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      $("classroom-review-export-status").textContent = "已生成所选学习资料；仅含已保存来源，无新增模型推理。";
+    } catch (error) {
+      if (exportOwner === owner) $("classroom-review-export-status").textContent = owner.signal.aborted ? "导出已取消或超时，未生成文件。" : error.message;
+    } finally {
+      clearTimeout(timer); if (exportOwner === owner) { exportOwner = null; controls(); }
     }
   }
   function canPlay() {
@@ -86,11 +113,15 @@
     query.type = "search"; query.placeholder = "例如 depreciation；仅查找本段原文"; query.setAttribute("aria-label", "本段原句关键词");
     submit.type = "submit"; reset.type = "button"; submit.className = reset.className = "secondary";
     label.append(query); form.append(label, submit, reset);
+    const json = text("button", "下载全部匹配原句与来源 JSON"), txt = text("button", "下载全部匹配原句 TXT");
+    for (const button of [json, txt]) { button.type = "button"; button.className = "secondary"; button.dataset.reviewExport = "unavailable"; form.append(button); }
     let offset = 0, term = "", result = null;
     function page() {
+      cancelExport();
       rows.replaceChildren(); result = null;
+      json.dataset.reviewExport = txt.dataset.reviewExport = "unavailable";
       try { result = window.LectureClassroomLiveReviewClient.segmentPage(value, term, range, offset); }
-      catch (error) { info.textContent = error.message; previous.disabled = next.disabled = true; return; }
+      catch (error) { info.textContent = error.message; previous.disabled = next.disabled = true; controls(); return; }
       info.textContent = term || range ? `匹配 ${result.total} / ${all.length} 条本段原句；${result.total ? `显示第 ${offset + 1}–${Math.min(offset + 50, result.total)} 条。` : "没有匹配原句。"}时间为课堂时间，跨边界原句保留完整文字。`
         : all.length ? `第 ${offset + 1}–${Math.min(offset + 50, all.length)} 条，共 ${all.length} 条。` : "没有分句时间；仍可回听整段音频。";
       for (const {segment: s, segment_index: i} of result.hits) {
@@ -98,13 +129,18 @@
         row.append(text("p", `原句 ${r.sequence}:${i} · 课堂 ${seconds(r.start_sample + s.start_seconds * 16000)}–${seconds(r.start_sample + s.end_seconds * 16000)} 秒`),
           text("blockquote", s.text), playButton(value, r.sequence, i)); rows.append(row);
       }
-      previous.disabled = offset === 0; next.disabled = offset + 50 >= result.total; controls();
+      previous.disabled = offset === 0; next.disabled = offset + 50 >= result.total;
+      json.dataset.reviewExport = txt.dataset.reviewExport = result.total ? "available" : "unavailable"; controls();
     }
     previous.addEventListener("click", () => { offset = Math.max(0, offset - 50); page(); });
     next.addEventListener("click", () => { if (result && offset + 50 < result.total) { offset += 50; page(); } });
     form.addEventListener("submit", event => { event.preventDefault(); term = query.value; offset = 0; page(); });
-    query.addEventListener("input", () => { rows.replaceChildren(); result = null; previous.disabled = next.disabled = true; info.textContent = "关键词已修改，请点击查找本段原句。"; });
+    query.addEventListener("input", () => { cancelExport(); rows.replaceChildren(); result = null; previous.disabled = next.disabled = true; json.dataset.reviewExport = txt.dataset.reviewExport = "unavailable"; info.textContent = "关键词已修改，请点击查找本段原句。"; controls(); });
     reset.addEventListener("click", () => { query.value = term = ""; offset = 0; page(); });
+    for (const [button, format] of [[json, "json"], [txt, "txt"]]) button.addEventListener("click", () => {
+      const expected = result; if (!expected?.total || !button.isConnected) return;
+      void download(value, format, {matches: true, query: expected.query, time_range: range}, () => result === expected && button.isConnected);
+    });
     detail.append(form, info, rows, previous, next); list.append(detail); page();
   }
   function render(value) {
@@ -170,6 +206,7 @@
     });
   }
   $("classroom-review-cancel").addEventListener("click", () => reader?.cancel());
+  for (const [id, format] of [["classroom-review-json", "json"], ["classroom-review-txt", "txt"]]) $(id).addEventListener("click", () => { if (reader?.value) void download(reader.value, format, {time_range: range}); });
   for (const event of ["classroom-workspace-busy", "classroom-transcription-state", "classroom-translation-state", "classroom-notes-state", "classroom-summary-state", "classroom-search-state", "classroom-live-state"]) {
     window.addEventListener(event, value => { blockers.set(event, !!value.detail); controls(); });
   }
