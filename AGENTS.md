@@ -4,6 +4,11 @@
 Build a reliable context-first lecture copilot that works across disciplines and accents, with Indian English as a first-class benchmark target.
 
 ## Engineering rules
+- The product must be free to use: no required paid API, subscription, cloud service,
+  license key or purchased GPU. Default inference runs locally on existing hardware.
+- Before adopting upstream code or weights, check both software and model licenses,
+  public acquisition and runtime requirements. Record sources and pinned model versions.
+  Never silently fall back to paid services when downloads or local inference fail.
 - Keep ingestion, context, retrieval, ASR, translation and summarization replaceable behind interfaces.
 - Never let course context silently overwrite uncertain speech; preserve raw and corrected transcripts separately.
 - Preserve document provenance: file, page/slide, section and element type.

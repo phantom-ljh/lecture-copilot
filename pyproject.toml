@@ -18,8 +18,12 @@ dependencies = [
 
 [project.scripts]
 lecture-copilot-doctor = "lecture_copilot.doctor:main"
+lecture-copilot-models = "lecture_copilot.free_models:main"
 
 [project.optional-dependencies]
+models = [
+  "huggingface-hub>=1,<2",
+]
 dev = [
   "docling-core>=2.99,<3",
   "httpx>=0.27,<1",

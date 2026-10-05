@@ -175,3 +175,10 @@ Professor profiles, learned correction dictionaries and evidence-based fine-tuni
   open-source reuse inventory and optional llama.cpp server setup are documented.
   Native package loading, model compatibility, real-device throughput and quality
   acceptance remain separate pending validations.
+
+- M10B complete: free-product admission policy and reviewed MIT/Apache-2.0 public
+  weight catalogue; explicit anonymous fixed-version acquisition through the upstream
+  Hub SDK, bounded-memory hashing/provenance, no-overwrite publication and failure
+  cleanup. No paid API, account credential or cloud fallback is required. Runtime
+  routes remain local and never acquire weights. Native lecture quality/latency and
+  installation on representative user hardware remain pending acceptance.
