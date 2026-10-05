@@ -1,5 +1,6 @@
 """Local product entry point; reuse setup checks and the existing ASGI application."""
 import argparse
+import signal
 import socket
 import tempfile
 from pathlib import Path
@@ -7,6 +8,27 @@ from pathlib import Path
 from pydantic import ValidationError
 
 FEATURES = ('ingestion', 'asr', 'translation', 'summary')
+
+
+def run_server(server, listener):
+    # Uvicorn restores and replays console signals after lifespan cleanup. The
+    # Windows default SIGBREAK action exits 3 even after a successful shutdown;
+    # translate that replay to the same interrupt outcome as Ctrl+C.
+    console_break = getattr(signal, 'SIGBREAK', None)
+    previous = None
+    if console_break is not None:
+        def interrupted(signum, frame):
+            raise KeyboardInterrupt
+        previous = signal.signal(console_break, interrupted)
+    try:
+        try:
+            server.run(sockets=[listener])
+        except KeyboardInterrupt:
+            return 130
+        return 0 if server.started else 1
+    finally:
+        if console_break is not None:
+            signal.signal(console_break, previous)
 
 
 def port_number(value):
@@ -104,11 +126,7 @@ def main(argv=None):
         server = uvicorn.Server(uvicorn.Config('lecture_copilot.main:app', host='127.0.0.1',
             port=args.port, workers=1, proxy_headers=False, access_log=False))
         print(f'服务启动后打开 http://127.0.0.1:{args.port}/；按 Ctrl+C 停止。', flush=True)
-        try:
-            server.run(sockets=[listener])
-        except KeyboardInterrupt:
-            return 130
-        return 0 if server.started else 1
+        return run_server(server, listener)
 
 
 if __name__ == '__main__':

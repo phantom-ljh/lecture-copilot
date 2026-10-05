@@ -13,7 +13,7 @@ from uuid import uuid4
 import pytest
 
 from lecture_copilot.config import Settings
-from lecture_copilot.launcher import database_paths, main, prepare_storage
+from lecture_copilot.launcher import database_paths, main, prepare_storage, run_server
 
 
 def clean_env():
@@ -36,6 +36,31 @@ def test_stable_default_and_explicit_configured_paths(tmp_path, monkeypatch):
     assert paths['course_database_path'] == tmp_path / 'existing.sqlite3'
     assert paths['session_database_path'] == tmp_path / 'LectureCopilot/sessions.sqlite3'
     assert database_paths(custom, tmp_path / 'chosen')['course_database_path'] == tmp_path / 'chosen/courses.sqlite3'
+
+
+@pytest.mark.skipif(not hasattr(signal, 'SIGUSR1'), reason='POSIX signal used to simulate Windows break replay')
+def test_console_break_replay_returns_interrupt_and_restores_original_handler(monkeypatch):
+    monkeypatch.setattr(signal, 'SIGBREAK', signal.SIGUSR1, raising=False)
+    previous = signal.getsignal(signal.SIGUSR1)
+    listener = object()
+
+    class Server:
+        def run(self, *, sockets):
+            assert sockets == [listener]
+            signal.raise_signal(signal.SIGUSR1)
+
+    assert run_server(Server(), listener) == 130
+    assert signal.getsignal(signal.SIGUSR1) == previous
+
+
+def test_server_startup_failure_does_not_look_like_success():
+    class Server:
+        started = False
+
+        def run(self, *, sockets):
+            pass
+
+    assert run_server(Server(), object()) == 1
 
 
 def test_check_only_does_not_create_storage_or_import_native_engines(tmp_path):

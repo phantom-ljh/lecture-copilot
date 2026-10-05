@@ -206,3 +206,9 @@ Professor profiles, learned correction dictionaries and evidence-based fine-tuni
   across working directories and graceful Linux shutdown. No new dependencies,
   automatic migration/downloads or native-model quality claims. Windows/macOS
   installation and representative device acceptance remain pending.
+
+- M10D implemented: clean-wheel core-runtime CI on Ubuntu/Windows/macOS, installed
+  command/source-import checks, packaged asset serving, Unicode/space paths and
+  course/original-PCM recovery after restart with completed lifecycle shutdown.
+  Native optional packages, microphone and representative user-device acceptance
+  remain separate pending work; no model quality/throughput claim follows.
