@@ -31,6 +31,19 @@ async function test(name, fn) { await fn(); passed++; console.log(name); }
     const value = receipt(1); assert.equal(result(record, "en", value).start_sample, 480000);
     assert.equal(value.result.raw_text, " original ");
   });
+  await test("bound hints must match progress and English receipts; automatic mode stays unprompted", () => {
+    const hints = {policy: "confirmed-labels-v1", course: {course_version: 2}, phrases: [{text: "Depreciation"}]};
+    const bound = {...record, decoding_hints: hints}, value = receipt(0);
+    value.result.decoding_hints = structuredClone(hints);
+    assert.equal(result(bound, "en", value), value);
+    assert.throws(() => result(record, "en", value));
+    assert.throws(() => result(bound, "en", receipt(0)));
+    value.result.decoding_hints.course.course_version = 3;
+    assert.throws(() => result(bound, "en", value));
+    assert.equal(result(bound, "auto", receipt(0, "auto")).result.decoding_hints, undefined);
+    assert.throws(() => index(bound, "en", progress()));
+    assert.equal(index(bound, "en", {...progress(), decoding_hints: hints}).decoding_hints, hints);
+  });
   await test("malformed sources and changed raw text are rejected", () => {
     for (const mutate of [x => { x.sequence = 240; }, x => { x.start_sample = 0; },
       x => { x.result.source.size_bytes = 10; }, x => { x.result.raw_text = "invention"; },

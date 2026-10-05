@@ -2,12 +2,21 @@
 (() => {
   const $ = id => document.getElementById(id), client = window.LectureClassroomTranscriptClient;
   let config = null, record = null, index = null, queue = null, generation = 0, controller = null;
+  let course = null;
   let workspaceBusy = false, reading = false, sequence = 0, segmentPage = 0, current = null;
   let subtitleBundle = null, exportController = null, notesBusy = false, searchBusy = false, translationBusy = false;
   const language = () => $("classroom-language").value;
   function controls() {
     const active = !!queue?.active || !!exportController || searchBusy || notesBusy || translationBusy;
     $("classroom-transcribe").disabled = !record?.chunk_count || record.state === "open" || !config?.asr_available || workspaceBusy || reading || active || !index;
+    $("classroom-bind-hints").disabled = active || reading || workspaceBusy || !course || !record?.chunk_count
+      || record.state === "open" || !index || index.decoding_locked || language() !== "en";
+    const hints = record?.decoding_hints;
+    $("classroom-hints-info").textContent = hints
+      ? `英语识别已固定 ${hints.course.course_name} · 版本 ${hints.course.course_version} · ${hints.phrases.length} 个术语。刷新续跑仍使用此配置；其他语言不用此提示。`
+      : index?.decoding_locked ? "本堂课英语识别已固定为不使用课件术语，后续片段保持同一配置。"
+      : course ? `可绑定当前课程：${course.course_name} · 版本 ${course.course_version}。开始英文识别后配置锁定。`
+      : "先打开已保存并确认术语的课程，才可绑定。未绑定时默认不使用课件提示。";
     $("classroom-language").disabled = active;
     $("classroom-transcribe-cancel").hidden = !queue?.active;
     for (const id of ["classroom-export-json", "classroom-export-txt", "classroom-export-srt", "classroom-export-vtt"]) $(id).disabled = !record || record.state === "open" || active || workspaceBusy || reading;
@@ -93,10 +102,32 @@
       current = value; segmentPage = 0;
       $("classroom-transcript-output").hidden = false;
       $("classroom-raw-text").textContent = value.result.raw_text || "（未检测到语音文字）";
-      $("classroom-raw-info").textContent = `第 ${sequence + 1} 段 · ${value.result.engine} / ${value.result.model_name} · 检测语言 ${value.result.language} · 原始识别，尚未自动纠错。${value.result.timestamp_recovery ? " 已进行时间戳恢复；下载中保留被拒绝的原始结果。" : ""}`;
+      $("classroom-raw-info").textContent = `第 ${sequence + 1} 段 · ${value.result.engine} / ${value.result.model_name} · 检测语言 ${value.result.language} · 原始识别，尚未自动纠错。${value.result.decoding_hints ? ` 使用固定课程术语（版本 ${value.result.decoding_hints.course.course_version}）。` : ""}${value.result.timestamp_recovery ? " 已进行时间戳恢复；下载中保留被拒绝的原始结果。" : ""}`;
       renderSegments(); $("classroom-text-status").textContent = `第 ${sequence + 1} 段原始转录已恢复。`;
     });
   }
+  window.addEventListener("course-snapshot", event => { course = event.detail ? structuredClone(event.detail) : null; controls(); });
+  $("classroom-bind-hints").addEventListener("click", () => {
+    if ($("classroom-bind-hints").disabled) return;
+    const selected = structuredClone(record), binding = structuredClone(course);
+    void read(async (owner, token) => {
+      const response = await fetch(`${config.captures_url}/${selected.capture_id}/decoding-hints`, {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({course_id: binding.course_id, course_version: binding.course_version}),
+        signal: owner.signal, cache: "no-store", redirect: "error",
+      });
+      if (!response.ok) throw new Error(response.status === 409 ? "课堂配置已锁定或课程版本已变化，请重新打开录制及课程。"
+        : response.status === 422 ? "没有可用的已确认术语，请先确认课程术语。" : "绑定失败，请重新打开录制核查是否已保存。");
+      const value = await response.json();
+      if (generation !== token || owner.signal.aborted) return;
+      if (value.capture_id !== selected.capture_id || !value.decoding_hints
+        || value.decoding_hints.course.course_id !== binding.course_id
+        || value.decoding_hints.course.course_version !== binding.course_version
+        || value.decoding_hints.course.content_fingerprint !== binding.content_fingerprint
+        || JSON.stringify(value.chunks) !== JSON.stringify(selected.chunks)) throw new Error("术语绑定来源不一致，请重新打开录制。");
+      window.dispatchEvent(new CustomEvent("classroom-decoding-bound", {detail: value}));
+    });
+  });
   window.addEventListener("classroom-snapshot", event => {
     stopQueue(); invalidate(); index = null; record = event.detail ? structuredClone(event.detail) : null; sequence = 0;
     $("classroom-export-status").textContent = "";

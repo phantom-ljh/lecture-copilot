@@ -51,6 +51,9 @@
     window.dispatchEvent(new CustomEvent("classroom-snapshot", {detail: record}));
     controls();
   }
+  window.addEventListener("classroom-decoding-bound", event => {
+    if (selected?.capture_id === event.detail?.capture_id && !busy && !active() && !transcriptionBusy) show(event.detail);
+  });
   function changed(value) {
     const saved = value.saved;
     clearPending();

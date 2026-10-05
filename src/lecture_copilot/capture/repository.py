@@ -9,6 +9,7 @@ from uuid import UUID
 
 from lecture_copilot.asr.models import TranscriptionResult
 from lecture_copilot.capture.bilingual_search import BilingualSearchStore
+from lecture_copilot.capture.decoding import DecodingStore
 from lecture_copilot.capture.models import (
     MAX_CHUNK_BYTES,
     MAX_SAMPLES,
@@ -56,7 +57,7 @@ def wav_samples(data: bytes) -> int:
     return (len(data) - 44) // 2
 
 
-class SQLiteCaptureRepository(OverviewStore, BilingualSearchStore, TranslationStore, NotesStore, SearchStore):
+class SQLiteCaptureRepository(DecodingStore, OverviewStore, BilingualSearchStore, TranslationStore, NotesStore, SearchStore):
     def __init__(self, path: Path):
         self.path = path
 
@@ -74,6 +75,9 @@ class SQLiteCaptureRepository(OverviewStore, BilingualSearchStore, TranslationSt
             sequence INTEGER NOT NULL, start_sample INTEGER NOT NULL, sample_count INTEGER NOT NULL,
             sha256 TEXT NOT NULL, data BLOB NOT NULL, PRIMARY KEY(capture_id, sequence))""")
         connection.execute("CREATE TABLE IF NOT EXISTS capture_tombstones (id TEXT PRIMARY KEY)")
+        connection.execute("""CREATE TABLE IF NOT EXISTS capture_decoding (
+            capture_id TEXT PRIMARY KEY REFERENCES captures(id) ON DELETE CASCADE,
+            data BLOB NOT NULL, sha256 TEXT NOT NULL)""")
         connection.execute("""CREATE TABLE IF NOT EXISTS capture_transcripts (
             capture_id TEXT NOT NULL, sequence INTEGER NOT NULL, language TEXT NOT NULL,
             created_at TEXT NOT NULL, data BLOB NOT NULL, result_sha256 TEXT NOT NULL,
@@ -118,7 +122,8 @@ class SQLiteCaptureRepository(OverviewStore, BilingualSearchStore, TranslationSt
                 raise ValueError("state/timestamp")
             return CaptureDetail(capture_id=capture_id, title=row[0], state=row[1],
                                  created_at=row[2], ended_at=row[3], chunk_count=len(chunks),
-                                 total_samples=total, chunks=chunks)
+                                 total_samples=total, chunks=chunks,
+                                 decoding_hints=SQLiteCaptureRepository._decoding(connection, capture_id)[0])
         except (TypeError, ValueError) as exc:
             raise SessionCorrupt from exc
 
@@ -277,7 +282,7 @@ class SQLiteCaptureRepository(OverviewStore, BilingualSearchStore, TranslationSt
                 raise ValueError("ASR record checksum or size")
             result = TranscriptionResult.model_validate_json(row[1])
             chunk = saved.chunks[sequence]
-            validate_result(result, capture_id, chunk, language)
+            validate_result(result, capture_id, chunk, language, saved.decoding_hints)
             return ChunkTranscript(capture_id=capture_id, sequence=sequence,
                                    requested_language=language, start_sample=chunk.start_sample,
                                    sample_count=chunk.sample_count, created_at=row[0],
@@ -334,7 +339,9 @@ class SQLiteCaptureRepository(OverviewStore, BilingualSearchStore, TranslationSt
                         statuses.append(TranscriptStatus(sequence=sequence, result_sha256=sha,
                                                          source_sha256=saved.chunks[sequence].sha256))
                     return TranscriptIndex(capture_id=capture_id, language=language,
-                                           chunk_count=saved.chunk_count, completed=statuses)
+                                           chunk_count=saved.chunk_count, completed=statuses,
+                                           decoding_hints=saved.decoding_hints,
+                                           decoding_locked=self._decoding(connection, capture_id)[1])
                 except (TypeError, ValueError) as exc:
                     raise SessionCorrupt from exc
         finally:
@@ -358,7 +365,7 @@ class SQLiteCaptureRepository(OverviewStore, BilingualSearchStore, TranslationSt
                     raise SessionNotFound
                 if saved.state == "open":
                     raise SessionConflict
-                validate_result(result, capture_id, saved.chunks[sequence], language)
+                validate_result(result, capture_id, saved.chunks[sequence], language, saved.decoding_hints)
                 previous = self._transcript(connection, capture_id, sequence, language)
                 if previous:
                     return previous  # First committed evidence is immutable, even across workers.
@@ -373,4 +380,3 @@ class SQLiteCaptureRepository(OverviewStore, BilingualSearchStore, TranslationSt
                 return self._transcript(connection, capture_id, sequence, language)
         finally:
             connection.close()
-

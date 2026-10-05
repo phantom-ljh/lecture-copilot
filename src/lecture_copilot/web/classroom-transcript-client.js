@@ -10,6 +10,8 @@
     if (value?.capture_id !== record.capture_id || value.language !== language
       || value.chunk_count !== record.chunk_count || !Array.isArray(value.completed)
       || value.completed.length > record.chunk_count) throw new Error("转录进度回执无效。");
+    if (JSON.stringify(value.decoding_hints ?? null) !== JSON.stringify(record.decoding_hints ?? null))
+      throw new Error("课堂术语配置已改变，请重新打开录制。");
     let previous = -1;
     for (const item of value.completed) {
       const chunk = record.chunks[item.sequence];
@@ -25,6 +27,7 @@
       || value.start_sample !== chunk.start_sample || value.sample_count !== chunk.sample_count
       || !hash(value.result_sha256) || source?.sha256 !== chunk.sha256 || source?.size_bytes !== chunk.size_bytes
       || source?.filename !== `classroom-${record.capture_id}-${String(chunk.sequence).padStart(3, "0")}.wav`
+      || JSON.stringify(raw.decoding_hints ?? null) !== JSON.stringify(language === "en" ? record.decoding_hints ?? null : null)
       || raw.course !== null || raw.corrected_text !== null || raw.sample_rate !== 16000 || raw.channels !== 1
       || raw.duration_seconds !== chunk.sample_count / 16000 || !finite(raw.inference_seconds) || raw.inference_seconds < 0
       || typeof raw.engine !== "string" || typeof raw.model_name !== "string" || typeof raw.language !== "string"

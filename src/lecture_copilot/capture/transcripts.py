@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from lecture_copilot.asr.models import TranscriptionResult
+from lecture_copilot.asr.models import ASRDecodingHints, TranscriptionResult
 from lecture_copilot.capture.models import RATE, CaptureChunk
 
 Language = Literal["en", "zh", "auto"]
@@ -16,6 +16,12 @@ MAX_TRANSCRIPT_STORAGE_BYTES = 128 * 1024 * 1024
 class TranscribeChunk(BaseModel):
     model_config = ConfigDict(extra="forbid")
     language: Language = "en"
+
+
+class BindCaptureHints(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    course_id: UUID
+    course_version: int = Field(ge=1, strict=True)
 
 
 class ChunkTranscript(BaseModel):
@@ -40,6 +46,8 @@ class TranscriptIndex(BaseModel):
     language: Language
     chunk_count: int = Field(ge=0, le=240)
     completed: list[TranscriptStatus] = Field(max_length=240)
+    decoding_hints: ASRDecodingHints | None = None
+    decoding_locked: bool = False
 
 
 def audio_filename(capture_id: UUID, sequence: int) -> str:
@@ -47,12 +55,12 @@ def audio_filename(capture_id: UUID, sequence: int) -> str:
 
 
 def validate_result(result: TranscriptionResult, capture_id: UUID, chunk: CaptureChunk,
-                    language: Language):
+                    language: Language, decoding_hints: ASRDecodingHints | None = None):
     if (result.source.filename != audio_filename(capture_id, chunk.sequence)
             or result.source.size_bytes != chunk.size_bytes
             or result.source.sha256 != chunk.sha256
             or result.duration_seconds != chunk.sample_count / RATE
             or result.course is not None
-            or result.decoding_hints is not None
+            or result.decoding_hints != (decoding_hints if language == "en" else None)
             or (language != "auto" and result.language != language)):
         raise ValueError("ASR evidence does not match captured audio")

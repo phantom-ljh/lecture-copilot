@@ -1,5 +1,12 @@
 # M4I — durable chunk transcripts and a resumable classroom queue
 
+M6B adds explicit [confirmed-course-term binding](asr_course_hints.md#m6b-durable-whole-class-binding)
+before English recognition. Captures retain the exact `decoding_hints` recipe and every
+English receipt must match it. Without binding, the first English attempt fixes the
+unprompted choice, including failed attempts. Course edits/deletion and refresh/resume
+cannot switch a capture's choice. Automatic/Chinese recognition remains unprompted.
+This does not correct saved raw text or establish measured recognition improvements.
+
 After stopping a classroom capture (or explicitly marking an abandoned one interrupted),
 the **整堂课原始文字** panel can explicitly generate the stored audio chunks in order.
 Each chunk retains a separate immutable raw `TranscriptionResult`. This is an ordered

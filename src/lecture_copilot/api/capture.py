@@ -4,6 +4,8 @@ from uuid import UUID
 import anyio
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 
+from lecture_copilot.api.courses import Repository as CourseRepository
+from lecture_copilot.api.courses import current_course
 from lecture_copilot.api.notes import get_notes_service
 from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.api.sessions import storage
@@ -11,6 +13,7 @@ from lecture_copilot.api.transcription import get_transcription_service, limiter
 from lecture_copilot.api.translation import get_translation_service
 from lecture_copilot.api.translation import limiter as translation_limiter
 from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, AudioError
+from lecture_copilot.asr.hints import build_decoding_hints
 from lecture_copilot.asr.service import IsolatedTranscriptionService
 from lecture_copilot.capture.bilingual_search import BilingualSearchPage
 from lecture_copilot.capture.models import (
@@ -32,6 +35,7 @@ from lecture_copilot.capture.repository import SQLiteCaptureRepository
 from lecture_copilot.capture.search import SearchPage, SearchRequest
 from lecture_copilot.capture.transcription import transcribe_chunk
 from lecture_copilot.capture.transcripts import (
+    BindCaptureHints,
     ChunkTranscript,
     Language,
     TranscribeChunk,
@@ -115,6 +119,13 @@ def delete_capture(capture_id: UUID, repository: Repository,
 @router.get("/{capture_id}/transcripts", response_model=TranscriptIndex)
 def capture_transcript_index(capture_id: UUID, repository: Repository, language: Language = "en"):
     return storage(lambda: repository.transcript_index(capture_id, language))
+
+
+@router.post("/{capture_id}/decoding-hints", response_model=CaptureDetail)
+def bind_capture_hints(capture_id: UUID, payload: BindCaptureHints,
+                       repository: Repository, courses: CourseRepository):
+    course = current_course(payload.course_id, payload.course_version, courses)
+    return storage(lambda: repository.bind_decoding(capture_id, build_decoding_hints(course)))
 
 
 @router.get("/{capture_id}/transcripts/export")
