@@ -38,6 +38,7 @@
   <script src="/assets/classroom-live-client.js" defer></script>
   <script src="/assets/classroom-live.js" defer></script>
   <script src="/assets/classroom-live-review-client.js" defer></script>
+  <script src="/assets/classroom-review-export-client.js" defer></script>
   <script src="/assets/classroom-live-review.js" defer></script>
   <script src="/assets/setup.js" defer></script>
 </head>
@@ -87,7 +88,10 @@
       </form><p id="classroom-review-filter-status" role="status" aria-live="polite">先刷新历史，再按已保存的课堂时间筛选；跨边界的音频段和摘要窗保留完整内容。</p>
       <label for="classroom-review-entry">按课堂时间选择<select id="classroom-review-entry" disabled></select></label>
       <div class="form-actions"><button id="classroom-review-open" class="secondary" type="button" disabled>打开已选内容</button><button id="classroom-review-prev" class="secondary" type="button" disabled>上一项回看</button><button id="classroom-review-next" class="secondary" type="button" disabled>下一项回看</button></div>
-      <div id="classroom-review-output" hidden><p id="classroom-review-info"></p><div id="classroom-review-content"></div></div></section>
+      <div id="classroom-review-output" hidden><p id="classroom-review-info"></p>
+      <div class="form-actions"><button id="classroom-review-json" type="button" class="secondary" disabled>下载完整已选内容 JSON</button><button id="classroom-review-txt" type="button" class="secondary" disabled>下载完整已选内容 TXT</button></div>
+      <p>导出保留完整已选音频段或摘要窗口的内容及来源；录音继续时仅代表已读取的保存快照，不包含录音文件。</p>
+      <p id="classroom-review-export-status" role="status" aria-live="polite"></p><div id="classroom-review-content"></div></div></section>
       <label for="classroom-saved">已保存课堂录制<select id="classroom-saved"></select></label>
       <div class="form-actions"><button id="classroom-open" class="secondary" type="button" disabled>打开录制</button><button id="classroom-refresh" class="text-button" type="button" disabled>刷新录制列表</button><button id="classroom-prev" class="secondary" type="button" disabled>上一页录制</button><button id="classroom-next" class="secondary" type="button" disabled>下一页录制</button></div>
       <p id="classroom-library-status" role="status" aria-live="polite"></p>

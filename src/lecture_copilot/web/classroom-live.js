@@ -37,8 +37,8 @@
         $("classroom-live-raw-text").textContent = receipt.result.raw_text;
       }
     }
-    if (value.latestTranslation && value.latestTranslation.value.translation_sha256 !== translationSha) {
-      translationSha = value.latestTranslation.value.translation_sha256;
+    if (value.latestTranslation && `${value.latestTranslation.value.sequence}:${value.latestTranslation.value.translation_sha256}` !== translationSha) {
+      translationSha = `${value.latestTranslation.value.sequence}:${value.latestTranslation.value.translation_sha256}`;
       const receipt = value.latestTranslation.value;
       $("classroom-live-bilingual").hidden = false;
       $("classroom-live-translation-info").textContent = `最新译文 · 第 ${receipt.sequence + 1} 段 · 课堂 ${(receipt.start_sample / 16000).toFixed(2)}–${((receipt.start_sample + receipt.sample_count) / 16000).toFixed(2)} 秒`;

@@ -220,3 +220,9 @@ History can be narrowed by classroom time, and the selected original audio chunk
 can be searched by literal keyword without model calls. Matching sentences retain
 their original IDs and full text; summary windows crossing the range remain complete.
 See [local history filters](docs/classroom_summaries.md#m7s--local-history-time-and-segment-filters).
+
+Reviewed live-history content can be downloaded as readable TXT or source-bearing
+JSON, including whole bilingual chunks, cited summary windows and all matched
+original sentences across pages. Exports reuse checked local receipts without
+HTTP/model calls; open recording snapshots are explicitly labelled. See
+[study exports](docs/classroom_summaries.md#m7t--local-study-exports-from-reviewed-history).

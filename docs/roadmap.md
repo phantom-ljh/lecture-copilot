@@ -167,6 +167,10 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   complete overlapping chunks/windows, bounded literal original-segment keyword
   search and 50-row match pages. Reused normalization/overlap rules preserve original
   IDs, source text, playback targets and independent bilingual/summary evidence.
+- M7T complete: local selected-content and all-match TXT/JSON study exports with
+  frozen snapshot state, exact receipts, separate whole-chunk translations and
+  complete summary citation/original evidence. Reused checked source reads, bounded
+  file generation and selection cancellation preserve live recording independence.
 - Current-topic detection, cumulative summaries and
   catch-up across provisional or unrecognized audio remain pending.
 

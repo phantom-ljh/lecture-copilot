@@ -174,7 +174,7 @@ are bounded and abortable, use no-store, and never POST or start model inference
 Failed checks clear the review output without cancelling the recognition pipeline.
 Changing mode, cancellation, switching captures or page exit invalidates late reads.
 No full-history cache accumulates; at most 240 metadata entries and one selected
-validated result are retained. Saved history can be reopened without configured
+validated result with up to four checked original receipts are retained. Saved history can be reopened without configured
 models. Playback remains a stopped-recording action to avoid microphone feedback.
 
 This shows saved batch results, not a cumulative model summary or guaranteed accurate
@@ -231,3 +231,34 @@ selections clear their output. Original complete text and separate saved transla
 remain available when a selected chunk contains no matching segments. Deterministic
 and synthetic browser checks establish filtering/source contracts, not native ASR
 quality or timestamp accuracy. No external package or paid component is added.
+
+## M7T — local study exports from reviewed history
+
+The selected checked original/bilingual chunk or independent summary window can be
+exported as UTF-8 TXT or a `classroom_review_bundle` JSON, including while capture
+continues. Whole-content exports preserve the complete selected chunk/window even
+when a viewing time filter overlaps only part of it. JSON retains the frozen capture
+snapshot, expected index entry, exact original receipts, optional separately saved
+translation with whole-chunk alignment, and summary/citations. Checked summary
+source receipts are retained/reused from the existing source validation; exporting
+performs no extra HTTP reads or model inference. At most one selected value with
+up to four bounded original receipts is retained, rather than accumulating history.
+
+Segment-match exports contain **all** matches over the selected original receipt,
+not just the 50 currently rendered rows. They preserve normalized literal criteria,
+classroom times, original IDs and unchanged text. JSON carries complete original and
+optional whole-chunk translation evidence; matched TXT is an excerpt with provenance
+and explicitly provides no sentence-aligned translation. Whole TXT retains full raw
+text, saved translation/numeric review or summary plus exact cited quotes and full
+window originals. An open capture snapshot is labelled open, never presented as a
+complete classroom. Empty original/summary results remain explicit.
+
+The exporter rechecks receipt/source, translation and citation contracts locally,
+clones its input, caps each generated file at 16 MiB, and never emits a partial file.
+Dirty/unmatched/invalid segment searches disable matched downloads; complete checked
+content can still be downloaded. Source/mode/range changes and page exit invalidate
+pending exports; late files cannot publish against a new selection. Download URLs
+are revoked after initiating the download. Audio bytes are not included; existing
+verified audio download remains separate. The bundle is a new review format, not a
+session-archive import format. No native quality/timestamp claim, cloud storage,
+new dependency or paid service is introduced.

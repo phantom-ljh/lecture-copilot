@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const {webcrypto} = require('node:crypto');
 const {createHash} = require('node:crypto');
 global.crypto ??= webcrypto;
+const exportsClient = require('../../src/lecture_copilot/web/classroom-review-export-client.js');
 const {Reader, playback, historyEntries, segmentPage} = require('../../src/lecture_copilot/web/classroom-live-review-client.js');
 const sha = 'a'.repeat(64), id = '3eebc413-c5e8-4f84-8c47-2d46ac8a71e3';
 function record(count, state='open') {
@@ -222,6 +223,65 @@ async function test(fn){await fn();passed++;}
    assert.equal(segmentPage(value,'',{start_seconds:30,end_seconds:31}).total,1);
    assert.equal(segmentPage(value,'',{start_seconds:29,end_seconds:30}).total,0);
    value.original.result.segments=[];assert.deepEqual(segmentPage(value).hits,[]);
+ });
+ await test(async()=>{
+   const api=server(1);api.recognized.add(0);api.saved.set(0,translated(0));
+   global.fetch=async(url,options)=>{assert.notEqual(options.method,'POST');return api.fetch(url,options);};
+   const reader=new Reader(config,bilingual(1),()=>{});await reader.refresh();await reader.open('0');
+   global.fetch=()=>assert.fail('export must not fetch');
+   const before=JSON.stringify(reader.value);
+   const bundle=await exportsClient.bundle(reader.value);
+   assert.equal(bundle.scope,'whole_audio_chunk');assert.equal(bundle.audio_included,false);
+   assert.equal(bundle.inference_performed,false);assert.equal(bundle.capture_snapshot.state,'open');
+   assert.equal(bundle.translation_alignment,'whole-audio-chunk-v1');assert.equal(bundle.translation_receipt.result.translated_text,'中文');
+   assert.equal(bundle.original_receipts[0].result.raw_text,'original');
+   const json=await exportsClient.file(reader.value,'json');assert.deepEqual(JSON.parse(json.content),bundle);
+   const txt=await exportsClient.file(reader.value,'txt');assert.match(txt.content,/完整识别原文/);assert.match(txt.content,/中文/);
+   assert.equal(JSON.stringify(reader.value),before);bundle.original_receipts[0].result.raw_text='edited';assert.equal(reader.value.original.result.raw_text,'original');
+ });
+ await test(async()=>{
+   summaryServer();const reader=new Reader(config,record(4),()=>{});await reader.refresh('summary');await reader.open('3');
+   assert.equal(reader.value.originals.length,4);global.fetch=()=>assert.fail('export must reuse checked sources');
+   const bundle=await exportsClient.bundle(reader.value,{time_range:{start_seconds:0,end_seconds:1}});
+   assert.equal(bundle.scope,'whole_summary_window');assert.equal(bundle.original_receipts.length,4);
+   assert.deepEqual(bundle.summary_receipt.output.draft.points[0].citations,['0:0','3:0']);
+   const txt=await exportsClient.file(reader.value,'txt');assert.match(txt.content,/原句 3:0/);assert.match(txt.content,/完整窗口原文/);
+   const damaged=structuredClone(reader.value);damaged.originals[3].result.raw_text='wrong';
+   await assert.rejects(exportsClient.bundle(damaged));
+   const orphan=structuredClone(reader.value);orphan.summary.output.draft.points[0].citations=['7:0'];
+   await assert.rejects(exportsClient.bundle(orphan));
+ });
+ await test(async()=>{
+   const api=server(1);api.recognized.add(0);global.fetch=api.fetch;
+   const reader=new Reader(config,record(1),()=>{});await reader.refresh();await reader.open('0');
+   const value=reader.value;value.original.result.segments=Array.from({length:101},(_,i)=>({start_seconds:i*30/101,end_seconds:(i+1)*30/101,text:i%2?' other ':' TARGET '}));
+   value.original.result.raw_text=value.original.result.segments.map(s=>s.text).join('');
+   const bundle=await exportsClient.bundle(value,{matches:true,query:' target '});
+   assert.equal(bundle.selection.total,51);assert.equal(bundle.selection.segments.at(-1).segment_index,100);
+   assert.equal(bundle.original_receipts[0].result.segments.length,101);
+   const file=await exportsClient.file(value,'txt',{matches:true,query:'target',time_range:{start_seconds:29.5,end_seconds:30}});
+   assert.match(file.content,/原句 0:100/);assert.match(file.content,/未提供句级译文/);
+   await assert.rejects(exportsClient.bundle(value,{matches:true,query:'not found'}));
+   await assert.rejects(exportsClient.bundle(value,{matches:true,query:'x'.repeat(121)}));
+ });
+ await test(async()=>{
+   const api=server(1);api.recognized.add(0);global.fetch=api.fetch;
+   const reader=new Reader(config,record(1),()=>{});await reader.refresh();await reader.open('0');
+   const bad=structuredClone(reader.value);bad.entry.result_sha256='f'.repeat(64);
+   await assert.rejects(exportsClient.bundle(bad));
+   const abort=new AbortController();abort.abort();await assert.rejects(exportsClient.file(reader.value,'txt',{},abort.signal),e=>e.name==='AbortError');
+   await assert.rejects(exportsClient.file(reader.value,'html'));
+   await assert.rejects(exportsClient.bundle(reader.value,{time_range:{start_seconds:0,end_seconds:31}}));
+   const empty=structuredClone(reader.value);empty.original.result.raw_text='';empty.original.result.segments=[];
+   const file=await exportsClient.file(empty,'txt');assert.match(file.content,/未开启自动翻译/);
+   await assert.rejects(exportsClient.bundle(empty,{matches:true}));
+ });
+ await test(async()=>{
+   const api=server(2);api.recognized.add(0);global.fetch=api.fetch;
+   const reader=new Reader(config,record(2),()=>{});await reader.refresh();await reader.open('0');
+   await assert.rejects(exportsClient.bundle(reader.value,{time_range:{start_seconds:30,end_seconds:31}}));
+   const value=structuredClone(reader.value);value.record.title='标题'.repeat(5000000);
+   await assert.rejects(exportsClient.file(value,'json'),/16 MiB/);
  });
  console.log(`${passed} live review checks passed`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -61,8 +61,8 @@
           const summary = await get(`/summaries/${expected.end_sequence}?language=${language}`);
           if (summary.end_sequence !== expected.end_sequence || summary.summary_sha256 !== expected.summary_sha256
             || summary.output?.input_sha256 !== expected.input_sha256) throw new Error("回看摘要来源不一致。");
-          await summaries.checked(this.config, record, language, summary, signal);
-          value = {mode, record, summary};
+          const originals = await summaries.checkedSources(this.config, record, language, summary, signal);
+          value = {mode, record, summary, originals, entry: expected};
         } else {
           const original = await get(`/chunks/${expected.sequence}/transcript?language=${language}`, 2 * 1024 * 1024);
           raw.result(record, language, original);
@@ -72,7 +72,7 @@
             translation = await get(`/chunks/${expected.sequence}/translation?language=${language}`);
             await translations.validate(record, language, expected.translation, translation, original, raw, signal);
           }
-          value = {mode, record, original, translation, translationState: expected.translation?.state ?? null};
+          value = {mode, record, original, translation, translationState: expected.translation?.state ?? null, entry: expected};
         }
         if (current()) this.value = value;
       });
@@ -119,16 +119,21 @@
       return search.overlap(first.start_sample / 16000, (last.start_sample + last.sample_count) / 16000, range);
     });
   }
-  function segmentPage(value, query = "", range = null, offset = 0) {
+  function segmentMatches(value, query = "", range = null) {
     if (value?.mode !== "text" || typeof query !== "string") throw new Error("请选择已核验的原文段进行查找。");
     query = search.clean(query);
-    if (Array.from(query).length > 120 || !Number.isInteger(offset) || offset < 0 || offset > 5000) throw new Error("段内关键词最多 120 个字符，分页位置须有效。");
+    if (Array.from(query).length > 120) throw new Error("段内关键词最多 120 个字符，分页位置须有效。");
     checkRange(value.record, range);
     const original = value.original, needle = search.key(query), base = original.start_sample / 16000;
     const matches = original.result.segments.map((segment, segment_index) => ({segment, segment_index}))
       .filter(({segment}) => search.key(segment.text).includes(needle)
         && search.overlap(base + segment.start_seconds, base + segment.end_seconds, range));
-    return {query, total: matches.length, offset, hits: matches.slice(offset, offset + 50)};
+    return {query, total: matches.length, hits: matches};
   }
-  return {Reader, playback, historyEntries, segmentPage};
+  function segmentPage(value, query = "", range = null, offset = 0) {
+    if (!Number.isInteger(offset) || offset < 0 || offset > 5000) throw new Error("段内关键词最多 120 个字符，分页位置须有效。");
+    const matches = segmentMatches(value, query, range);
+    return {...matches, offset, hits: matches.hits.slice(offset, offset + 50)};
+  }
+  return {Reader, playback, historyEntries, segmentPage, segmentMatches};
 });
