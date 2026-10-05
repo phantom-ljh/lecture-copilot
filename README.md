@@ -194,3 +194,9 @@ view. Recognition needs only local ASR; translation additionally needs its own p
 and selected summaries need the loopback chat provider. Immutable saved options govern
 resume, while legacy plans retain their previous summary choice without byte rewrites.
 See [selected providers and native text](docs/classroom_summaries.md#m7o--selected-providers-and-latest-native-text).
+
+During automatic classroom recording, the saved-history panel lets you revisit
+original/bilingual chunks and cited summary windows without stopping the microphone.
+Refresh discovers saved results; choosing earlier content stays fixed while new
+results arrive. Review verifies source receipts, reads only saved evidence and works
+without configured models after reopening. See [classroom summaries](docs/classroom_summaries.md).

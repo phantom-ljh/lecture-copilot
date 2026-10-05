@@ -157,3 +157,26 @@ The live status names the paused stage; explicit retry reloads saved progress be
 requesting pending work, including a server result committed after a timeout.
 ASR, read/transport, response-format and source-validation failures still pause the
 whole model pipeline. Cancelling stops future jobs; audio saving stays independent.
+
+## M7Q — live saved-history review
+
+A separate read-only history panel can be used while recording continues. Explicit
+refresh lists acknowledged saved raw chunks with optional completed translations, or
+completed summary windows. Select a time range and open it; previous/next navigate
+only that saved list. New capture commits and model outputs do not replace the
+selected content. Refresh discovers newer results and retains the selection when
+still present. The latest-output panels continue separately.
+
+Every opened receipt is checked against the frozen capture/index snapshot. Bilingual
+review checks exact native text and UTF-8 source hash; summary review independently
+reads each source transcript and verifies every source segment and citation. Reads
+are bounded and abortable, use no-store, and never POST or start model inference.
+Failed checks clear the review output without cancelling the recognition pipeline.
+Changing mode, cancellation, switching captures or page exit invalidates late reads.
+No full-history cache accumulates; at most 240 metadata entries and one selected
+validated result are retained. Saved history can be reopened without configured
+models. Playback remains a stopped-recording action to avoid microphone feedback.
+
+This shows saved batch results, not a cumulative model summary or guaranteed accurate
+catch-up. Pending translations, unsupported/empty text and missing saved summaries
+are shown or omitted explicitly rather than fabricated.

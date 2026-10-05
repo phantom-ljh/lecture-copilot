@@ -29,7 +29,7 @@ def test_workspace_assets_security_and_current_config(monkeypatch) -> None:
         assert client.get("/assets/live-captions.js").status_code == 200
         assert client.get("/assets/pcm-window.js").status_code == 200
         assert client.get("/assets/pcm-capture.js").status_code == 200
-        for asset in ("classroom.js", "classroom-capture.js", "classroom-worklet.js", "classroom-transcripts.js", "classroom-transcript-client.js", "classroom-subtitles.js", "classroom-whole-audio.js"):
+        for asset in ("classroom.js", "classroom-capture.js", "classroom-worklet.js", "classroom-transcripts.js", "classroom-transcript-client.js", "classroom-subtitles.js", "classroom-whole-audio.js", "classroom-live-review.js", "classroom-live-review-client.js"):
             assert client.get(f"/assets/{asset}").status_code == 200
         assert "media-src 'self' blob:" in response.headers["content-security-policy"]
         assert "microphone=(self)" in response.headers["permissions-policy"]
