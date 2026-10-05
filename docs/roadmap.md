@@ -97,6 +97,10 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
 - M5C pending: licensed public Indian-English and consented classroom data,
   human-reviewed references and representative measured engine comparisons.
   Synthetic contract fixtures are not accent accuracy or latency evidence.
+- M5B readiness extension complete: single-run read-only evidence reporting,
+  all-outcome measured service costs/percentiles, explicit failure costs and
+  audited serial replay estimates reused by multi-run comparison. Real sampling,
+  native measurements and combined live-pipeline/device acceptance remain pending.
 
 ## M6 — Dual-ASR + context correction
 - M6A complete: explicit confirmed-label decoding hints for English short recordings

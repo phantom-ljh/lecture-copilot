@@ -1,5 +1,10 @@
 # Verified collection comparison (M5B extension)
 
+Reports now also include measured all-outcome service costs and an explicitly
+simulated serial replay. For a single collection use `lecture_copilot.asr.readiness`;
+see [classroom acceptance](classroom_acceptance.md) for commands and interpretation.
+The ordinary comparison command still requires two to eight collections.
+
 Compare two to eight completed [local collection](asr_collection.md) directories
 without manually joining run arrays or invoking an ASR model:
 
