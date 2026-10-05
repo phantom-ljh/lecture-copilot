@@ -11,9 +11,9 @@ enabled confirmed-term hints now enter English recognition; translation remains
 unprompted. Improvement in accuracy requires
 representative benchmarks, not merely the presence of a context pack.
 
-## Initial scope
+## Engineering baseline
 
-Milestone 0 establishes the engineering baseline only:
+The original Milestone 0 established:
 
 - FastAPI backend skeleton
 - Course domain model
@@ -21,7 +21,7 @@ Milestone 0 establishes the engineering baseline only:
 - Modular boundaries for ingestion, context, retrieval, and ASR
 - Tests and development conventions
 
-No ASR model is coupled to the core package yet.
+Current providers remain replaceable; native engines are optional dependencies.
 
 Current development includes M1C: upload inspection and a subprocess-isolated
 `POST /api/v1/ingestion/parse` endpoint for PDF, PPTX, DOCX and XLSX. Generated files
@@ -47,6 +47,14 @@ See [the ingestion contract](docs/ingestion_contract.md) for supported mappings 
 8. Live translation and rolling summaries
 9. Slide/screen alignment and multimodal lecture understanding
 10. Professor-specific adaptation
+
+## Run the current local product
+
+Use the [local setup guide](docs/local_setup.md) for installation, model directories,
+optional llama.cpp summary service and Windows/Linux commands. The workspace now has
+an explicit per-feature configuration check; `python -m lecture_copilot.doctor`
+provides the same redacted report from the terminal. Checks do not load models or
+certify accuracy. See [open-source reuse decisions](docs/open_source_reuse.md).
 
 ## Local development
 

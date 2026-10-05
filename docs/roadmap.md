@@ -167,3 +167,11 @@ Current slide/screen understanding, equation/diagram references, source-linked n
 
 ## M9 — Personalization
 Professor profiles, learned correction dictionaries and evidence-based fine-tuning only when justified.
+
+## M10 — Local product delivery
+- M10A complete: explicit per-feature dependency/configuration presence checks in
+  the workspace and offline doctor CLI, redacted structured reports, selected-feature
+  exit status, shared ASR requirements and minimal-engine import behavior. Reviewed
+  open-source reuse inventory and optional llama.cpp server setup are documented.
+  Native package loading, model compatibility, real-device throughput and quality
+  acceptance remain separate pending validations.

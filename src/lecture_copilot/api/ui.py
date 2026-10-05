@@ -1,11 +1,10 @@
-import importlib.util
-import shutil
 from pathlib import Path
 
 from fastapi import APIRouter
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from lecture_copilot.config import settings
+from lecture_copilot.setup_checks import asr_setup, build_report
 from lecture_copilot.summaries.provider import summary_available
 from lecture_copilot.translation.service import translation_available
 
@@ -31,13 +30,6 @@ def workspace() -> FileResponse:
 
 @router.get("/ui/config")
 def workspace_config() -> dict:
-    model = settings.asr_model_path
-    asr_available = bool(
-        model
-        and all((model / name).is_file() for name in ("model.bin", "config.json", "tokenizer.json"))
-        and shutil.which("ffmpeg")
-        and importlib.util.find_spec("faster_whisper")
-    )
     return {
         "captures_url": f"{settings.api_prefix}/captures",
         "summary_available": summary_available(settings.summary_endpoint, settings.summary_model_name),
@@ -48,7 +40,7 @@ def workspace_config() -> dict:
         "translation_available": translation_available(settings.translation_model_path),
         "translation_timeout_seconds": settings.translation_timeout_seconds,
         "transcribe_url": f"{settings.api_prefix}/audio/transcribe",
-        "asr_available": asr_available,
+        "asr_available": asr_setup(settings).available,
         "asr_timeout_seconds": settings.asr_timeout_seconds,
         "parse_url": f"{settings.api_prefix}/ingestion/parse",
         "courses_url": f"{settings.api_prefix}/courses",
@@ -57,3 +49,9 @@ def workspace_config() -> dict:
         "max_file_bytes": settings.parse_max_upload_mb * 1024 * 1024,
         "parse_timeout_seconds": settings.parse_timeout_seconds,
     }
+
+
+@router.get("/ui/setup")
+def workspace_setup() -> JSONResponse:
+    return JSONResponse(build_report(settings).model_dump(mode='json'),
+                        headers={'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'})

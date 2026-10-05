@@ -1,0 +1,115 @@
+# Local setup and configuration checks
+
+The project reuses Docling for document conversion, faster-whisper for recognition,
+CTranslate2/SentencePiece for English-to-Chinese translation, and an independently
+run local chat server for summaries. Start with the features you actually need.
+The course-context, raw-source receipts, privacy, citations and recovery contracts
+remain in Lecture Copilot. See [open-source reuse](open_source_reuse.md).
+
+## Install and start
+
+Use Python 3.11–3.13. From the checked-out repository, on Windows PowerShell:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[ingestion,asr,translation]"
+python -m lecture_copilot.doctor
+python -m uvicorn lecture_copilot.main:app --host 127.0.0.1 --port 8000
+```
+
+On Linux/macOS:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e '.[ingestion,asr,translation]'
+python -m lecture_copilot.doctor
+python -m uvicorn lecture_copilot.main:app --host 127.0.0.1 --port 8000
+```
+
+These installs use the existing optional dependency groups. `.[ingestion]` suffices
+for course preparation; add `asr` for recognition and `translation` for translation.
+Install FFmpeg separately and put its executable on PATH before starting the app.
+The browser microphone requires a secure context such as localhost.
+Open `http://127.0.0.1:8000/`; click **检查本地配置** to inspect feature requirements.
+The check is explicit, read-only and does not install anything or contact a model server.
+
+## Recognition and translation models
+
+Set `LECTURE_COPILOT_ASR_MODEL_PATH` to a complete local CTranslate2 Whisper
+model directory and `LECTURE_COPILOT_TRANSLATION_MODEL_PATH` to a compatible
+converted Marian English-to-Chinese model directory. Models must be acquired
+separately, with their own license. The existing pinned model instructions are in
+[transcription](transcription_contract.md) and [translation](translation_contract.md).
+
+PowerShell example (replace the paths with your actual directories):
+
+```powershell
+$env:LECTURE_COPILOT_ASR_MODEL_PATH = 'C:\models\whisper-local'
+$env:LECTURE_COPILOT_TRANSLATION_MODEL_PATH = 'C:\models\opus-mt-en-zh'
+python -m lecture_copilot.doctor --require asr --require translation
+```
+
+The check reports required filenames but never outputs configured private paths,
+model route names or endpoint credentials. Files merely being present does not
+prove weights, tokenizers, native packages or language support are compatible.
+The existing inference workers still validate and fail safely when loading or decoding.
+
+## Reuse llama.cpp for local summaries
+
+Optional: obtain `llama-server` from the [upstream project](https://github.com/ggml-org/llama.cpp).
+Use a separately licensed local GGUF model with Chinese instruction following,
+a suitable chat template and sufficient context. Example with an already acquired file:
+
+```bash
+llama-server -m /absolute/path/to/local-model.gguf --host 127.0.0.1 --port 8080 --alias lecture-local -c 32768
+```
+
+On Windows use `llama-server.exe` and your actual Windows model path.
+The context size is an example, not a guarantee of model support or available memory.
+A summary may contain up to 24,000 source characters plus instructions and output;
+choose supported context and test the representative worst case. No specific model
+quality or throughput is asserted by this setup example.
+
+Configure the app, then restart it:
+
+```powershell
+$env:LECTURE_COPILOT_SUMMARY_ENDPOINT = 'http://127.0.0.1:8080/v1/chat/completions'
+$env:LECTURE_COPILOT_SUMMARY_MODEL_NAME = 'lecture-local'
+python -m lecture_copilot.doctor --require summary
+```
+
+Linux/macOS use `export NAME=value` for the same environment variables.
+The route name corresponds to the server alias. The adapter uses its documented
+chat/JSON interface; existing source and citation checks still apply. Optional
+manual `GET http://127.0.0.1:8080/health` inspects llama.cpp server status. A successful
+health response is not evidence of summary quality or chat-schema compatibility.
+The doctor does not perform that request. The app accepts only local HTTP loopback
+chat routes, does not forward credentials, and does not start the external server.
+
+Upstream reference: [server arguments and APIs](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
+A native llama.cpp model has not been run for this milestone; transport/citation
+contracts are verified with synthetic providers.
+
+## CLI and report contract
+
+```bash
+python -m lecture_copilot.doctor --json
+python -m lecture_copilot.doctor --require ingestion --require asr
+lecture-copilot-doctor --json --require translation
+```
+
+The installed console command and module command are equivalent. Without `--require`
+the command only reports, exit 0. With one or more required features it returns 1
+if any selected feature fails configuration checks; unselected optional features
+do not affect the exit status. Invalid settings return 2 with redacted diagnostics.
+`GET /ui/setup` returns the same four-component report, with `Cache-Control: no-store`.
+Report version 1 explicitly says `configuration_presence_only`,
+`inference_tested=false` and `server_contacted=false`.
+
+Checks discover package names without importing optional engines and inspect fixed
+model filenames and FFmpeg PATH presence. They do not read model weights, execute
+FFmpeg, query model servers, access courses/audio/database files, download weights,
+verify native libraries, or evaluate accuracy/endurance. After changing environment
+variables or `.env`, restart the app; checks use its effective settings.

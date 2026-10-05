@@ -80,3 +80,7 @@ select:focus-visible,textarea:focus-visible{outline:3px solid #bd8540;outline-of
 #classroom-review select { max-width: 100%; }
 #classroom-review-content { max-height: 32rem; overflow: auto; overflow-wrap: anywhere; }
 #classroom-review-content pre { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; padding: 15px; border-radius: 8px; background: var(--accent-soft); }
+
+#setup-results { min-width: 0; overflow-wrap: anywhere; }
+#setup-results details { padding: 12px 0; border-bottom: 1px solid var(--line); }
+#setup-results li { margin: 8px 0; }

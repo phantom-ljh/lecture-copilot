@@ -1218,3 +1218,40 @@ def test_course_asr_hints_opt_in_same_audio_retry_export_and_language_guard(page
     page.locator("#transcribe-button").click()
     playwright.expect(page.locator("#transcript-output")).to_be_visible()
     assert b'name="use_course_hints"' not in requests[-1]
+
+
+def test_setup_presence_report_is_explicit_safe_and_mobile(page):
+    requests = []
+    page.on('request', lambda request: requests.append(request.url) if request.url.endswith('/ui/setup') else None)
+    page.reload()
+    assert requests == []
+    page.locator('#setup-refresh').click()
+    playwright.expect(page.locator('#setup-results details')).to_have_count(4)
+    playwright.expect(page.locator('#setup-status')).to_contain_text('未加载模型')
+    page.locator('#setup-results summary').nth(1).click()
+    playwright.expect(page.locator('#setup-results')).to_contain_text('LECTURE_COPILOT_ASR_MODEL_PATH')
+    assert len(requests) == 1
+    page.set_viewport_size({'width': 360, 'height': 800})
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    response = page.request.get(page.url.rstrip('/') + '/ui/setup')
+    assert response.headers['cache-control'] == 'no-store'
+    assert response.json()['server_contacted'] is False
+
+
+def test_setup_rejects_invalid_report_and_renders_text_without_html(page):
+    real = page.request.get(page.url.rstrip('/') + '/ui/setup').json()
+    pattern = '**/ui/setup'
+    invalid = {**real, 'inference_tested': True}
+    page.route(pattern, lambda route: route.fulfill(json=invalid))
+    page.locator('#setup-refresh').click()
+    playwright.expect(page.locator('#setup-status')).to_contain_text('回执无效')
+    playwright.expect(page.locator('#setup-results details')).to_have_count(0)
+    page.unroute(pattern)
+    real['components'][0]['actions'] = ['<img src=x onerror="window.setupInjected=1">']
+    page.route(pattern, lambda route: route.fulfill(json=real))
+    page.locator('#setup-refresh').click()
+    playwright.expect(page.locator('#setup-results details')).to_have_count(4)
+    page.locator('#setup-results summary').first.click()
+    playwright.expect(page.locator('#setup-results')).to_contain_text('<img')
+    assert page.evaluate('window.setupInjected') is None
+    page.unroute(pattern)
