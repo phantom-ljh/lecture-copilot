@@ -103,7 +103,8 @@ after restart. Temporary data/working paths include spaces and Chinese character
 
 Shutdown is checked against Uvicorn's completed application lifecycle, with SIGINT
 on POSIX and CTRL_BREAK_EVENT in a dedicated Windows process group. The Windows
-console exit status can differ from POSIX exit 130; both require completed cleanup.
+launcher now normalizes orderly signal shutdown to exit 130, including Windows
+SIGBREAK replay; every platform still requires completed cleanup and a closed listener.
 The installed interpreter path retains virtual-environment symlinks. No browser,
 microphone, FFmpeg execution, model download or native inference is exercised.
 Core installation checks are separate from full optional-package/native-model,
