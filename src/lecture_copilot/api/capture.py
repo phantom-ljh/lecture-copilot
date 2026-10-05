@@ -16,6 +16,7 @@ from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, Aud
 from lecture_copilot.asr.hints import build_decoding_hints
 from lecture_copilot.asr.service import IsolatedTranscriptionService
 from lecture_copilot.capture.bilingual_search import BilingualSearchPage
+from lecture_copilot.capture.live import StartLive
 from lecture_copilot.capture.models import (
     MAX_CHUNK_BYTES,
     CaptureDetail,
@@ -119,6 +120,15 @@ def delete_capture(capture_id: UUID, repository: Repository,
 @router.get("/{capture_id}/transcripts", response_model=TranscriptIndex)
 def capture_transcript_index(capture_id: UUID, repository: Repository, language: Language = "en"):
     return storage(lambda: repository.transcript_index(capture_id, language))
+
+
+@router.post('/{capture_id}/live-plan', response_model=CaptureDetail)
+def start_capture_live(capture_id: UUID, payload: StartLive, repository: Repository, courses: CourseRepository):
+    hints = None
+    if payload.use_course_hints:
+        course = current_course(payload.course_id, payload.course_version, courses)
+        hints = storage(lambda: build_decoding_hints(course))
+    return storage(lambda: repository.start_live(capture_id, payload.language, hints))
 
 
 @router.post("/{capture_id}/decoding-hints", response_model=CaptureDetail)

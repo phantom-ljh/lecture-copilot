@@ -1,6 +1,7 @@
 "use strict";
 (() => {
   let summaryBusy = false;
+  let liveBusy = false;
   const $ = id => document.getElementById(id);
   let url = null, capture = null, selected = null, busy = false, transcriptionBusy = false, notesBusy = false, searchBusy = false, translationBusy = false, generation = 0, offset = 0;
   let wholeReading = false, wholeManifest = null;
@@ -19,19 +20,19 @@
     if (audioURL) URL.revokeObjectURL(audioURL); audioURL = null;
   }
   function controls() {
-    $("classroom-start").disabled = !url || !supported || !!active() || busy || transcriptionBusy || searchBusy || summaryBusy || notesBusy || translationBusy || window.LectureRecorder?.microphoneBusy();
+    $("classroom-start").disabled = !url || !supported || !!active() || busy || transcriptionBusy || searchBusy || liveBusy || summaryBusy || notesBusy || translationBusy || window.LectureRecorder?.microphoneBusy();
     $("classroom-title").disabled = !!active();
     $("classroom-stop").disabled = !active() || !["starting", "recording"].includes(capture.phase);
     $("classroom-stop").textContent = capture?.phase === "starting" ? "取消启动" : "停止并保存";
     $("classroom-retry").hidden = !active() || !capture.failed;
     $("classroom-retry").disabled = !!capture?.pumping;
     $("classroom-discard").hidden = capture?.phase !== "pending";
-    for (const id of ["classroom-refresh", "classroom-open", "classroom-prev", "classroom-next"]) $(id).disabled = busy || transcriptionBusy || searchBusy || summaryBusy || notesBusy || translationBusy || !!active() || !url;
+    for (const id of ["classroom-refresh", "classroom-open", "classroom-prev", "classroom-next"]) $(id).disabled = busy || transcriptionBusy || searchBusy || liveBusy || summaryBusy || notesBusy || translationBusy || !!active() || !url;
     $("classroom-prev").disabled ||= offset === 0;
-    $("classroom-close").disabled = busy || transcriptionBusy || searchBusy || summaryBusy || notesBusy || translationBusy || !!active() || selected?.state !== "open";
-    $("classroom-delete").disabled = busy || transcriptionBusy || searchBusy || summaryBusy || notesBusy || translationBusy || !!active() || !selected;
+    $("classroom-close").disabled = busy || transcriptionBusy || searchBusy || liveBusy || summaryBusy || notesBusy || translationBusy || !!active() || selected?.state !== "open";
+    $("classroom-delete").disabled = busy || transcriptionBusy || searchBusy || liveBusy || summaryBusy || notesBusy || translationBusy || !!active() || !selected;
     $("classroom-manifest").disabled = busy || !selected;
-    $("classroom-whole-audio").disabled = busy || transcriptionBusy || searchBusy || summaryBusy || notesBusy || translationBusy || !!active() || !url || !selected?.chunk_count || selected.state === "open";
+    $("classroom-whole-audio").disabled = busy || transcriptionBusy || searchBusy || liveBusy || summaryBusy || notesBusy || translationBusy || !!active() || !url || !selected?.chunk_count || selected.state === "open";
     $("classroom-whole-cancel").hidden = !wholeReading;
     $("classroom-whole-manifest").disabled = busy || !wholeManifest;
     window.dispatchEvent(new CustomEvent("classroom-workspace-busy", {detail: busy || !!active()}));
@@ -56,6 +57,7 @@
     if (selected?.capture_id === event.detail?.capture_id && !busy && !active() && !transcriptionBusy) show(event.detail);
   });
   function changed(value) {
+    window.LectureClassroomLive?.update(value);
     const saved = value.saved;
     clearPending();
     if (value.phase === "pending") {
@@ -74,7 +76,7 @@
     controls();
   }
   async function run(action, milliseconds = 15000) {
-    if (busy || transcriptionBusy || searchBusy || summaryBusy || notesBusy || translationBusy || active()) return;
+    if (busy || transcriptionBusy || searchBusy || liveBusy || summaryBusy || notesBusy || translationBusy || active()) return;
     busy = true; const current = ++generation; const owner = new AbortController(); controller = owner; controls();
     $("classroom-chunks").querySelectorAll("button").forEach(button => { button.disabled = true; });
     const timer = setTimeout(() => owner.abort(), milliseconds);
@@ -151,17 +153,21 @@
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(object), 1000);
   });
   $("classroom-start").addEventListener("click", () => {
-    if (!url || active() || busy || transcriptionBusy || searchBusy || summaryBusy || notesBusy || translationBusy || !supported || !window.LectureRecorder.claimClassroom()) return;
+    if (!url || active() || busy || transcriptionBusy || searchBusy || liveBusy || summaryBusy || notesBusy || translationBusy || !supported || !window.LectureRecorder.claimClassroom()) return;
+    let setup = null;
+    try { setup = window.LectureClassroomLive?.setup() || null; }
+    catch (error) { $("classroom-status").textContent = error.message; window.LectureRecorder.releaseClassroom(); return; }
     clearAudio(); $("classroom-detail").hidden = true; selected = null;
     window.dispatchEvent(new CustomEvent("classroom-snapshot", {detail: null}));
     const title = $("classroom-title").value.trim() || `课堂录制 ${new Date().toLocaleString()}`;
-    capture = new window.LectureClassroomCapture(url, title, changed); void capture.start(); controls();
+    capture = new window.LectureClassroomCapture(url, title, changed, setup); void capture.start(); controls();
   });
   $("classroom-stop").addEventListener("click", () => void capture?.stop(capture.phase === "starting" ? "interrupted" : "completed"));
   $("classroom-discard").addEventListener("click", () => {
     if (capture?.phase !== "pending") return;
     if (capture.queue.length && !confirm("结束等待会丢弃本页待确认片段。请先下载；服务端已保存的片段会保留。确定结束？")) return;
     capture.abandon(); capture = null; clearPending(); window.LectureRecorder.releaseClassroom();
+    window.LectureClassroomLive?.abandon();
     $("classroom-status").textContent = "已结束本页等待；服务端已保存片段保留，请从列表核查。未确认尾部可能丢失。";
     controls(); void refresh();
   });
@@ -192,6 +198,7 @@
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(object), 1000);
   });
   window.addEventListener("classroom-summary-state", event => { summaryBusy = !!event.detail; controls(); });
+  window.addEventListener("classroom-live-state", event => { liveBusy = !!event.detail; controls(); });
   window.addEventListener("classroom-search-state", event => { searchBusy = !!event.detail; controls(); });
   window.addEventListener("classroom-notes-state", event => { notesBusy = !!event.detail; controls(); });
   window.addEventListener("classroom-translation-state", event => { translationBusy = !!event.detail; controls(); });
@@ -225,4 +232,3 @@
   })();
   controls();
 })();
-

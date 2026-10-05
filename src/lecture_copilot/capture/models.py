@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from lecture_copilot.asr.models import ASRDecodingHints
+from lecture_copilot.capture.live import LivePlan
 
 RATE = 16000
 SEGMENT_SAMPLES = RATE * 30
@@ -46,3 +47,4 @@ class CaptureChunk(BaseModel):
 class CaptureDetail(CaptureSummary):
     chunks: list[CaptureChunk] = Field(max_length=240)
     decoding_hints: ASRDecodingHints | None = None
+    live_plan: LivePlan | None = None

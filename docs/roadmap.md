@@ -138,7 +138,11 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   replaceable loopback chat provider, bounded killable workers, exact source/citation
   validation, immutable durable receipts, pending-only resume, original replay and export.
   Synthetic contract/HTTP/UI checks establish no native-model quality improvements.
-- Current-topic detection, cumulative summaries, automatic live summary scheduling and
+- M7M complete: explicit live capture plans, full committed-chunk ASR and four-chunk
+  Chinese summary scheduling, fixed language/hint recipes, serial coalescing, independent
+  audio saving, failure/retry/cancel isolation, closed tails and explicit restart.
+  Native-model quality and sustained classroom throughput remain unmeasured.
+- Current-topic detection, cumulative summaries and
   live catch-up across provisional windows remain pending.
 
 ## M8 — Multimodal alignment

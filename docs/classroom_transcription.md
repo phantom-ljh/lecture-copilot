@@ -27,7 +27,9 @@ server inference may finish and commit; refresh progress to check. Server restar
 lose in-flight inference, but committed results remain available. Lost replies are safe
 to retry: an existing result is returned without re-decoding that audio/language.
 
-The capture must be closed to establish an immutable chunk sequence. An interrupted
+By default the capture must be closed to establish an immutable chunk sequence.
+An explicitly bound live plan permits only full committed chunks while open, using its
+fixed language/recipe; see [live scheduling](classroom_summaries.md#opt-in-processing-during-capture). An interrupted
 capture is supported but remains visibly interrupted after recognition. No missing
 microphone audio or classroom time is invented.
 

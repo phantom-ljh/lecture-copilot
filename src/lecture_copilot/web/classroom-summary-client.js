@@ -6,10 +6,10 @@
   else root.LectureClassroomSummaryClient = api;
 })(globalThis, raw => {
   const hash = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
-  const ends = count => Array.from({length: Math.ceil(count / 4)}, (_, i) => Math.min((i + 1) * 4, count) - 1);
+  const ends = (count, open = false) => Array.from({length: open ? Math.floor(count / 4) : Math.ceil(count / 4)}, (_, i) => Math.min((i + 1) * 4, count) - 1);
   const labels = {missing_transcript: "缺少原文", input_too_large: "原文超出摘要限制", pending: "待生成", completed: "已有摘要"};
   function index(record, language, value) {
-    const expected = ends(record.chunk_count);
+    const expected = ends(record.chunk_count, record.state === "open");
     if (value?.capture_id !== record.capture_id || value.language !== language || value.chunk_count !== record.chunk_count
       || value.window_chunks !== 4 || !Array.isArray(value.entries) || value.entries.length !== expected.length) throw new Error("摘要进度来源不一致。");
     value.entries.forEach((entry, i) => {
@@ -21,7 +21,7 @@
   }
   function metadata(record, language, value) {
     const source = value?.source, output = value?.output, first = Math.floor(value?.end_sequence / 4) * 4;
-    if (value?.capture_id !== record.capture_id || value.requested_language !== language || !ends(record.chunk_count).includes(value.end_sequence)
+    if (value?.capture_id !== record.capture_id || value.requested_language !== language || !ends(record.chunk_count, record.state === "open").includes(value.end_sequence)
       || !hash(value.summary_sha256) || source?.policy !== "cited-window-v1" || source.capture_id !== record.capture_id
       || source.requested_language !== language || source.end_sequence !== value.end_sequence
       || !Array.isArray(source.sources) || source.sources.length !== value.end_sequence - first + 1
@@ -68,9 +68,9 @@
     if (JSON.stringify(segments) !== JSON.stringify(value.source.segments)) throw new Error("摘要原句与完整转录不一致。");
     return value;
   }
-  async function request(config, record, path, options, signal, limit = 512 * 1024) {
+  async function request(config, record, path, options, signal, limit = 512 * 1024, milliseconds = (config.summary_timeout_seconds + 30) * 1000) {
     const response = await fetch(`${config.captures_url}/${record.capture_id}${path}`, {...options,
-      signal: AbortSignal.any([signal, AbortSignal.timeout((config.summary_timeout_seconds + 30) * 1000)]), cache: "no-store", redirect: "error"});
+      signal: AbortSignal.any([signal, AbortSignal.timeout(milliseconds)]), cache: "no-store", redirect: "error"});
     if (!response.ok) throw new Error({409: "摘要来源尚未齐全或已变化，请刷新进度。", 502: "摘要生成或引用核查失败，原文保留，可重试。",
       503: "本地摘要服务未配置或不可用。", 504: "摘要生成超时，可重试。", 413: "摘要存储或导出超过限制。"}[response.status] || "摘要读取失败，请刷新核查。");
     if (!response.body || response.headers.get("Content-Type")?.split(";")[0] !== "application/json") throw new Error("摘要响应格式无效。");

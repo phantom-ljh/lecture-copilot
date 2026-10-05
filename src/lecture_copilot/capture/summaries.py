@@ -52,16 +52,20 @@ class SummaryIndex(StrictModel):
     entries: list[SummaryStatus] = Field(max_length=60)
 
 
-def window_ends(count):
+def window_ends(count, open_capture=False):
+    if open_capture:
+        return list(range(WINDOW_CHUNKS - 1, count, WINDOW_CHUNKS))
     return [min(start + WINDOW_CHUNKS, count) - 1 for start in range(0, count, WINDOW_CHUNKS)]
 
 
 def build_input(capture, end_sequence, language, transcripts):
-    if capture.state == 'open':
+    if capture.state == 'open' and (capture.live_plan is None or capture.live_plan.language != language):
         raise SessionConflict
-    if end_sequence not in window_ends(capture.chunk_count):
+    if end_sequence not in window_ends(capture.chunk_count, capture.state == 'open'):
         raise SessionNotFound
     if any(raw is None for raw in transcripts):
+        raise SessionConflict
+    if capture.state == 'open' and any(raw.sample_count != 480000 for raw in transcripts):
         raise SessionConflict
     sources, segments, chars = [], [], 0
     for raw in transcripts:

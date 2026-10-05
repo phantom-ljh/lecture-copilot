@@ -3,6 +3,7 @@ import hashlib
 import json
 
 from lecture_copilot.asr.models import ASRDecodingHints
+from lecture_copilot.capture.live import can_decode_open
 from lecture_copilot.sessions.repository import SessionConflict, SessionCorrupt, SessionNotFound
 
 MAX_RECIPE_BYTES = 16384
@@ -82,10 +83,10 @@ class DecodingStore:
             with connection:
                 connection.execute("BEGIN IMMEDIATE")
                 saved = self._detail(connection, capture_id)
-                if saved.state == "open":
-                    raise SessionConflict
                 if not 0 <= sequence < saved.chunk_count:
                     raise SessionNotFound
+                if saved.state == "open" and not can_decode_open(saved, sequence, language):
+                    raise SessionConflict
                 # A default attempt pins null BEFORE releasing the lock for inference.
                 # Bind-vs-recognize races therefore select one recipe, never mix chunks.
                 if (language == "en" and not connection.execute(

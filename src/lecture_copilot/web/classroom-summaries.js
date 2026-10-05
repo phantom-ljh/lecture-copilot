@@ -111,7 +111,7 @@
     $("classroom-summary-panel").hidden = !record; if (record && config) void refresh(); controls();
   });
   $("classroom-language").addEventListener("change", () => { clear(); index = null; void refresh(); });
-  for (const event of ["classroom-workspace-busy", "classroom-transcription-state", "classroom-translation-state", "classroom-notes-state", "classroom-search-state"]) {
+  for (const event of ["classroom-workspace-busy", "classroom-transcription-state", "classroom-translation-state", "classroom-notes-state", "classroom-search-state", "classroom-live-state"]) {
     window.addEventListener(event, value => {
       blockers.set(event, !!value.detail); controls();
       if (event === "classroom-transcription-state" && !value.detail && record && config && !busy()) void refresh();

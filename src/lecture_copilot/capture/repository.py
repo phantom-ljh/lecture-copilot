@@ -10,6 +10,8 @@ from uuid import UUID
 from lecture_copilot.asr.models import TranscriptionResult
 from lecture_copilot.capture.bilingual_search import BilingualSearchStore
 from lecture_copilot.capture.decoding import DecodingStore
+from lecture_copilot.capture.live import can_decode_open
+from lecture_copilot.capture.live_store import LiveStore
 from lecture_copilot.capture.models import (
     MAX_CHUNK_BYTES,
     MAX_SAMPLES,
@@ -58,7 +60,7 @@ def wav_samples(data: bytes) -> int:
     return (len(data) - 44) // 2
 
 
-class SQLiteCaptureRepository(SummaryStore, DecodingStore, OverviewStore, BilingualSearchStore, TranslationStore, NotesStore, SearchStore):
+class SQLiteCaptureRepository(LiveStore, SummaryStore, DecodingStore, OverviewStore, BilingualSearchStore, TranslationStore, NotesStore, SearchStore):
     def __init__(self, path: Path):
         self.path = path
 
@@ -76,6 +78,9 @@ class SQLiteCaptureRepository(SummaryStore, DecodingStore, OverviewStore, Biling
             sequence INTEGER NOT NULL, start_sample INTEGER NOT NULL, sample_count INTEGER NOT NULL,
             sha256 TEXT NOT NULL, data BLOB NOT NULL, PRIMARY KEY(capture_id, sequence))""")
         connection.execute("CREATE TABLE IF NOT EXISTS capture_tombstones (id TEXT PRIMARY KEY)")
+        connection.execute('''CREATE TABLE IF NOT EXISTS capture_live (
+            capture_id TEXT PRIMARY KEY REFERENCES captures(id) ON DELETE CASCADE,
+            data BLOB NOT NULL, sha256 TEXT NOT NULL)''')
         connection.execute('''CREATE TABLE IF NOT EXISTS capture_summaries (
             capture_id TEXT NOT NULL REFERENCES captures(id) ON DELETE CASCADE,
             end_sequence INTEGER NOT NULL, language TEXT NOT NULL, created_at TEXT NOT NULL,
@@ -125,10 +130,12 @@ class SQLiteCaptureRepository(SummaryStore, DecodingStore, OverviewStore, Biling
                 total += count
             if (row[1] == "open") != (row[3] is None):
                 raise ValueError("state/timestamp")
+            hints, decoding_locked = SQLiteCaptureRepository._decoding(connection, capture_id)
+            plan = SQLiteCaptureRepository._live_plan(connection, capture_id, hints, decoding_locked)
             return CaptureDetail(capture_id=capture_id, title=row[0], state=row[1],
                                  created_at=row[2], ended_at=row[3], chunk_count=len(chunks),
                                  total_samples=total, chunks=chunks,
-                                 decoding_hints=SQLiteCaptureRepository._decoding(connection, capture_id)[0])
+                                 decoding_hints=hints, live_plan=plan)
         except (TypeError, ValueError) as exc:
             raise SessionCorrupt from exc
 
@@ -368,7 +375,7 @@ class SQLiteCaptureRepository(SummaryStore, DecodingStore, OverviewStore, Biling
                 saved = self._detail(connection, capture_id)
                 if not 0 <= sequence < saved.chunk_count:
                     raise SessionNotFound
-                if saved.state == "open":
+                if saved.state == "open" and not can_decode_open(saved, sequence, language):
                     raise SessionConflict
                 validate_result(result, capture_id, saved.chunks[sequence], language, saved.decoding_hints)
                 previous = self._transcript(connection, capture_id, sequence, language)

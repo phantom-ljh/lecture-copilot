@@ -2,7 +2,7 @@
 
 This introduces generated study points, separate from the unchanged original-sentence
 excerpt panels. It supports explicit catch-up over **closed/interrupted, saved classroom
-transcripts**, not automatic generation during microphone capture. The default is disabled
+transcripts**. Opt-in processing during microphone capture is described below. The default is disabled
 until a local model endpoint is configured. Tests establish transport, source, persistence
 and UI contracts, not native-model summarization quality or latency.
 
@@ -95,6 +95,32 @@ workers race; refresh/restart resumes only pending windows. Deleting a capture d
 its summaries, and a late worker cannot recreate it. Cancel stops browser waiting and
 later windows; the current server request may finish and save, so refresh to verify progress.
 
-Automatic live scheduling, cumulative summaries, course-linked summary claims, verified
+Cumulative summaries, course-linked summary claims, verified
 local-model quality, professor personalization and representative endurance measurements
 remain pending.
+
+## Opt-in processing during capture
+
+Before recording, explicitly enable automatic recognition and Chinese summaries. Both
+local providers must be configured. The selected language and optional confirmed English
+course hints are durably fixed before microphone access. Only committed full 480,000-sample
+chunks are recognized while open; full four-chunk windows are summarized as their native
+receipts become available. Closing admits the short audio tail and final partial window.
+The same saved summaries remain available for citation replay and export after closing.
+
+`POST /api/v1/captures/{id}/live-plan` takes `language`, `use_course_hints`, and, when
+explicitly using hints, the current `course_id` and `course_version`. Binding requires an
+open capture with no saved transcript; identical plans are idempotent, changed plans
+conflict. Unbound open captures still reject inference. Stored plan and recipe checksums
+are validated on every read; language and recipe cannot drift during restart or course edits.
+
+The browser serializes ASR and summary work and coalesces growing metadata instead of
+queuing audio copies. Audio capture/upload runs independently. Model failures pause only
+automatic processing; retry reloads committed progress and skips saved results. Cancel
+stops browser waiting and subsequent jobs, though a server job may still commit. Refresh
+never starts model work automatically: reopen the capture and explicitly resume processing.
+An interrupted open capture can resume only full chunks until explicitly closed.
+
+This is batch processing during recording, not measured low-latency streaming. Synthetic
+scheduler, backend and browser checks establish source/lifecycle contracts only, without
+claims about Indian-English recognition, semantic summary quality or sustained throughput.
