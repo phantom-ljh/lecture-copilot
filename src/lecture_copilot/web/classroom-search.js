@@ -119,7 +119,7 @@
     $("classroom-search-start").value = "0"; $("classroom-search-end").value = record ? String(record.total_samples / 16000) : "0";
     controls();
   });
-  for (const event of ["classroom-workspace-busy", "classroom-transcription-state", "classroom-translation-state", "classroom-notes-state", "classroom-summary-state"]) {
+  for (const event of ["classroom-workspace-busy", "classroom-transcription-state", "classroom-translation-state", "classroom-notes-state", "classroom-summary-state", "classroom-live-state"]) {
     window.addEventListener(event, value => { blockers.set(event, !!value.detail); controls(); });
   }
   window.addEventListener("pagehide", () => { clear(); record = null; controls(); });

@@ -1,0 +1,122 @@
+"use strict";
+((root, factory) => {
+  const node = typeof module === "object" && module.exports;
+  const api = factory(node ? require("./classroom-transcript-client.js") : root.LectureClassroomTranscriptClient,
+    node ? require("./classroom-summary-client.js") : root.LectureClassroomSummaryClient);
+  if (node) module.exports = api; else root.LectureClassroomLiveClient = api;
+})(globalThis, (raw, summaries) => {
+  function checkRecord(reference, value) {
+    if (value?.capture_id !== reference.capture_id || value.live_plan?.policy !== "committed-live-v1"
+      || !["en", "zh", "auto"].includes(value.live_plan.language) || value.sample_rate !== 16000
+      || !["open", "completed", "interrupted"].includes(value.state) || !Array.isArray(value.chunks)
+      || value.chunk_count !== value.chunks.length || value.chunk_count < reference.chunk_count || value.chunk_count > 240
+      || JSON.stringify(value.live_plan) !== JSON.stringify(reference.live_plan)
+      || JSON.stringify(value.decoding_hints ?? null) !== JSON.stringify(reference.decoding_hints ?? null)) throw new Error("自动处理录制配置已变化。");
+    let total = 0;
+    value.chunks.forEach((chunk, i) => {
+      if (chunk.sequence !== i || chunk.start_sample !== total || !Number.isInteger(chunk.sample_count) || chunk.sample_count <= 0
+        || chunk.sample_count > 480000 || chunk.size_bytes !== 44 + chunk.sample_count * 2 || !/^[a-f0-9]{64}$/.test(chunk.sha256)
+        || (reference.chunks[i] && JSON.stringify(reference.chunks[i]) !== JSON.stringify(chunk))) throw new Error("自动处理音频来源已变化。");
+      total += chunk.sample_count;
+    });
+    if (total !== value.total_samples || total > 115200000 || (reference.state !== "open" && JSON.stringify(value) !== JSON.stringify(reference))) throw new Error("自动处理录制回执不一致。");
+    return value;
+  }
+  function rawProgress(record, language, value) {
+    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 240
+      || !Array.isArray(value.completed)) throw new Error("自动识别进度无效。");
+    let previous = -1;
+    for (const item of value.completed) {
+      if (!Number.isInteger(item.sequence) || item.sequence <= previous || item.sequence >= value.chunk_count) throw new Error("自动识别顺序无效。");
+      previous = item.sequence;
+    }
+    // Another append may have committed after our acknowledged capture snapshot.
+    return raw.index(record, language, {...value, chunk_count: record.chunk_count,
+      completed: value.completed.filter(item => item.sequence < record.chunk_count)});
+  }
+  function summaryProgress(record, language, value) {
+    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 240
+      || !Array.isArray(value.entries)) throw new Error("自动摘要进度无效。");
+    let previous = -1;
+    for (const item of value.entries) {
+      if (!Number.isInteger(item.end_sequence) || item.end_sequence <= previous || item.end_sequence >= value.chunk_count) throw new Error("自动摘要顺序无效。");
+      previous = item.end_sequence;
+    }
+    const ends = summaries.ends(record.chunk_count, record.state === "open");
+    return summaries.index(record, language, {...value, chunk_count: record.chunk_count,
+      entries: value.entries.filter(item => ends.includes(item.end_sequence))});
+  }
+  class Pipeline {
+    constructor(config, record, notify) {
+      checkRecord(record, record);
+      this.config = config; this.record = structuredClone(record); this.language = record.live_plan.language; this.notify = notify;
+      this.enabled = true; this.running = false; this.failed = false; this.error = ""; this.closed = false;
+      this.transcripts = 0; this.summaryCount = 0; this.latest = null; this.controller = null; this.dirty = false;
+    }
+    update(record) {
+      checkRecord(this.record, record); const changed = JSON.stringify(record) !== JSON.stringify(this.record);
+      this.record = structuredClone(record);
+      if (changed) this.dirty = true;
+      if (this.enabled && !this.failed && (!this.running && (changed || this.dirty))) void this.pump();
+    }
+    cancel() { this.enabled = false; this.dirty = false; this.controller?.abort(); this.notify(this); }
+    retry() { if (this.running) return; this.failed = false; this.error = ""; this.enabled = true; this.dirty = true; return this.pump(); }
+    async pump() {
+      if (this.running || !this.enabled || this.failed) return;
+      this.running = true; this.controller = new AbortController(); const owner = this.controller; this.notify(this);
+      try {
+        do {
+          this.dirty = false; const record = structuredClone(this.record);
+          const progress = rawProgress(record, this.language, await summaries.request(this.config, record, `/transcripts?language=${this.language}`, {}, owner.signal));
+          if (!this.enabled || owner.signal.aborted) return;
+          const completed = new Set(progress.completed.map(item => item.sequence)); this.transcripts = completed.size;
+          const ready = record.chunks.filter(chunk => record.state !== "open" || chunk.sample_count === 480000);
+          const snapshot = summaryProgress(record, this.language, await summaries.request(this.config, record, `/summaries?language=${this.language}`, {}, owner.signal));
+          if (!this.enabled || owner.signal.aborted) return;
+          this.summaryCount = snapshot.entries.filter(e => e.state === "completed").length;
+          // One summary between ASR windows avoids starving summaries on a growing prefix.
+          const pending = snapshot.entries.find(e => e.state === "pending");
+          if (pending) {
+            const value = await summaries.request(this.config, record, `/summaries/${pending.end_sequence}`, {method: "POST",
+              headers: {"Content-Type": "application/json"}, body: JSON.stringify({language: this.language, input_sha256: pending.input_sha256})}, owner.signal);
+            if (!this.enabled || owner.signal.aborted) return;
+            if (value.end_sequence !== pending.end_sequence || value.output?.input_sha256 !== pending.input_sha256) throw new Error("自动摘要来源不一致。");
+            await summaries.checked(this.config, record, this.language, value, owner.signal);
+            if (!this.enabled || owner.signal.aborted) return;
+            this.latest = value; this.summaryCount++; this.dirty = true; this.notify(this); continue;
+          }
+          const missing = ready.find(chunk => !completed.has(chunk.sequence));
+          if (missing) {
+            const value = await summaries.request(this.config, record, `/chunks/${missing.sequence}/transcript`, {method: "POST",
+            headers: {"Content-Type": "application/json"}, body: JSON.stringify({language: this.language})}, owner.signal, 2 * 1024 * 1024,
+              (this.config.asr_timeout_seconds + 90) * 1000);
+            if (!this.enabled || owner.signal.aborted) return;
+            raw.result(record, this.language, value);
+            if (value.sequence !== missing.sequence) throw new Error("自动识别音频段顺序不一致。");
+            this.transcripts++; this.dirty = true; this.notify(this); continue;
+          }
+          if (snapshot.entries.some(e => e.state === "completed")) {
+            const last = snapshot.entries.filter(e => e.state === "completed").at(-1);
+            if (!this.latest || this.latest.end_sequence !== last.end_sequence || this.latest.summary_sha256 !== last.summary_sha256) {
+              const value = await summaries.request(this.config, record, `/summaries/${last.end_sequence}?language=${this.language}`, {}, owner.signal);
+              if (value.summary_sha256 !== last.summary_sha256 || value.output?.input_sha256 !== last.input_sha256 || value.end_sequence !== last.end_sequence) throw new Error("已保存自动摘要回执不一致。");
+              await summaries.checked(this.config, record, this.language, value, owner.signal);
+              if (!this.enabled || owner.signal.aborted) return;
+              this.latest = value;
+            }
+          }
+          this.skipped = snapshot.entries.filter(e => e.state === "input_too_large").length;
+          this.closed = record.state !== "open" && !this.dirty;
+          this.notify(this);
+        } while (this.dirty && this.enabled && !owner.signal.aborted);
+      } catch (error) {
+        if (!owner.signal.aborted && this.enabled) { this.failed = true; this.error = error.message || "自动处理失败。"; }
+      } finally {
+        if (this.controller === owner) { this.running = false; this.controller = null; this.notify(this); }
+        // Handles an update arriving between idle notification and finally.
+        if (this.dirty && this.enabled && !this.failed) void this.pump();
+      }
+    }
+  }
+  return {checkRecord, rawProgress, summaryProgress, Pipeline};
+});

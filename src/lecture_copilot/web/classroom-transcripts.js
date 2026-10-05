@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  let summaryBusy = false;
+  let summaryBusy = false, liveBusy = false;
   const $ = id => document.getElementById(id), client = window.LectureClassroomTranscriptClient;
   let config = null, record = null, index = null, queue = null, generation = 0, controller = null;
   let course = null;
@@ -8,7 +8,7 @@
   let subtitleBundle = null, exportController = null, notesBusy = false, searchBusy = false, translationBusy = false;
   const language = () => $("classroom-language").value;
   function controls() {
-    const active = !!queue?.active || !!exportController || searchBusy || summaryBusy || notesBusy || translationBusy;
+    const active = !!queue?.active || !!exportController || searchBusy || liveBusy || summaryBusy || notesBusy || translationBusy;
     $("classroom-transcribe").disabled = !record?.chunk_count || record.state === "open" || !config?.asr_available || workspaceBusy || reading || active || !index;
     $("classroom-bind-hints").disabled = active || reading || workspaceBusy || !course || !record?.chunk_count
       || record.state === "open" || !index || index.decoding_locked || language() !== "en";
@@ -141,7 +141,7 @@
   window.addEventListener("classroom-search-state", event => { searchBusy = !!event.detail; controls(); });
   window.addEventListener("classroom-workspace-busy", event => { workspaceBusy = !!event.detail; controls(); });
   $("classroom-transcribe").addEventListener("click", () => {
-    if (!record || !config || queue?.active || searchBusy || summaryBusy || notesBusy || translationBusy || workspaceBusy || reading || !index || record.state === "open") return;
+    if (!record || !config || queue?.active || searchBusy || liveBusy || summaryBusy || notesBusy || translationBusy || workspaceBusy || reading || !index || record.state === "open") return;
     invalidate();
     const owner = new client.Queue(config, record, language(), value => {
       if (queue !== value) return;
@@ -158,7 +158,7 @@
   $("classroom-language").addEventListener("change", () => { stopQueue(); index = null; void refresh(); });
   $("classroom-transcript-refresh").addEventListener("click", () => void refresh());
   async function exportClass(format) {
-    if (!record || !config || record.state === "open" || queue?.active || searchBusy || summaryBusy || notesBusy || translationBusy || exportController || workspaceBusy || reading) return;
+    if (!record || !config || record.state === "open" || queue?.active || searchBusy || liveBusy || summaryBusy || notesBusy || translationBusy || exportController || workspaceBusy || reading) return;
     const snapshot = structuredClone(record), selectedLanguage = language(), token = generation;
     const owner = new AbortController(); exportController = owner;
     if (["srt", "vtt"].includes(format)) subtitleBundle = null;
@@ -191,7 +191,7 @@
   $("classroom-export-srt").addEventListener("click", () => void exportClass("srt"));
   $("classroom-export-vtt").addEventListener("click", () => void exportClass("vtt"));
   $("classroom-subtitle-audit").addEventListener("click", () => {
-    if (!subtitleBundle || exportController || reading || workspaceBusy || queue?.active || searchBusy || summaryBusy || notesBusy || translationBusy) return;
+    if (!subtitleBundle || exportController || reading || workspaceBusy || queue?.active || searchBusy || liveBusy || summaryBusy || notesBusy || translationBusy) return;
     const object = URL.createObjectURL(new Blob([subtitleBundle.json], {type: "application/json"})), link = document.createElement("a");
     link.href = object; link.download = subtitleBundle.filename;
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(object), 1000);
@@ -208,6 +208,7 @@
     const link = document.createElement("a"); link.href = object; link.download = `classroom-text-${record.capture_id}-${current.sequence}-${language()}.json`;
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(object), 1000);
   });
+  window.addEventListener("classroom-live-state", event => { liveBusy = !!event.detail; controls(); });
   window.addEventListener("classroom-summary-state", event => { summaryBusy = !!event.detail; controls(); });
   window.addEventListener("pagehide", () => { stopQueue(); invalidate(); record = null; index = null; });
   (async () => {

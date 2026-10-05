@@ -174,6 +174,12 @@ M7L adds [generated Chinese rolling summaries](docs/classroom_summaries.md) over
 closed classroom transcripts, in independent four-chunk windows. Each point cites
 verified native segments with original-audio replay. An explicitly configured loopback
 chat model supplies generation; saved evidence, refresh/resume and JSON exports work
-without a model. Citation validation does not certify the generated claims. Automatic
-summaries during recording, cumulative class summaries and native-model quality evaluation
+without a model. Citation validation does not certify the generated claims.
+Cumulative class summaries and native-model quality evaluation
 remain pending.
+
+M7M adds opt-in recognition and Chinese summaries during whole-class recording: fixed
+language/course-hint plans, committed full-chunk ASR, four-chunk summary windows, serial
+metadata-coalescing scheduling, model-failure isolation from audio saving, closed-tail
+completion and explicit pending-only restart. See [setup and live contracts](docs/classroom_summaries.md#opt-in-processing-during-capture).
+Synthetic verification does not establish native-model accuracy or sustained latency.

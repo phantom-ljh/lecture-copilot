@@ -29,7 +29,7 @@ MAX_EXPORT_BYTES = 32 * 1024 * 1024
 
 class SummaryStore:
     def _summary_input(self, connection, capture, end_sequence, language):
-        if end_sequence not in window_ends(capture.chunk_count):
+        if end_sequence not in window_ends(capture.chunk_count, capture.state == 'open'):
             raise SessionNotFound
         first = end_sequence // WINDOW_CHUNKS * WINDOW_CHUNKS
         transcripts = [self._transcript(connection, capture.capture_id, sequence, language, capture)
@@ -78,7 +78,7 @@ class SummaryStore:
             connection.close()
 
     def _summary_entries(self, connection, capture, language):
-        for end in window_ends(capture.chunk_count):
+        for end in window_ends(capture.chunk_count, capture.state == 'open'):
             try:
                 source = self._summary_input(connection, capture, end, language)
             except SessionConflict:

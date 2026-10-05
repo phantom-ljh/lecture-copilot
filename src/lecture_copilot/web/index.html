@@ -35,6 +35,8 @@
   <script src="/assets/classroom-search.js" defer></script>
   <script src="/assets/classroom-summary-client.js" defer></script>
   <script src="/assets/classroom-summaries.js" defer></script>
+  <script src="/assets/classroom-live-client.js" defer></script>
+  <script src="/assets/classroom-live.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳转到课程工作台</a>
@@ -51,8 +53,13 @@
     <section class="panel saved-library" aria-label="已保存课程"><label for="saved-courses">已保存课程（最近 100 门）</label><select id="saved-courses"><option value="">选择课程…</option></select><button type="button" class="secondary" id="load-button" disabled>打开课程</button><button type="button" class="text-button" id="refresh-courses">刷新列表</button></section>
     <section class="panel audio-panel classroom-panel" aria-labelledby="classroom-heading">
       <p class="eyebrow">整堂课录制 · 分段保存版</p><h2 id="classroom-heading">边录边保存，保留已采集的声音。</h2>
-      <p>点击开始后自动上传至本地服务，每 30 秒保存一个独立 WAV 音频段，最多两小时采样音频。刷新后可恢复已保存片段；未保存尾部无法恢复。停止后可逐段生成原始文字；录制期间不生成字幕或翻译。</p>
+      <p>点击开始后自动上传至本地服务，每 30 秒保存一个独立 WAV 音频段，最多两小时采样音频。刷新后可恢复已保存片段；未保存尾部无法恢复。默认停止后再处理文字；主动开启自动处理后，可在录音期间识别已保存音频并生成中文摘要。</p>
       <label for="classroom-title">录制名称<input id="classroom-title" maxlength="120" placeholder="例如：第 3 次课"></label>
+      <label class="candidate-option"><input id="classroom-live-enabled" type="checkbox" disabled> 录音期间自动识别与生成中文摘要</label><label for="classroom-live-language">自动处理语言<select id="classroom-live-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label>
+      <label class="candidate-option"><input id="classroom-live-hints" type="checkbox" disabled> 自动英文识别使用当前课程已确认术语</label><p id="classroom-live-config" class="results-footnote"></p>
+      <p class="results-footnote">只处理确认保存的完整 30 秒音频段；四段原文齐全后生成摘要，停止后再处理短尾段。固定语言及术语配置，页面刷新后不会自动重新开启。摘要可能出错，请核对原句和录音。</p>
+      <p id="classroom-live-status" role="status" aria-live="polite"></p><div class="form-actions"><button id="classroom-live-cancel" type="button" class="text-button" hidden>停止自动处理（继续录音保存）</button><button id="classroom-live-retry" type="button" class="secondary" hidden>重试自动处理</button><button id="classroom-live-resume" type="button" class="secondary" disabled>继续已打开录制的自动处理</button></div>
+      <section id="classroom-live-output" hidden aria-labelledby="classroom-live-heading"><h3 id="classroom-live-heading">录音期间最新中文摘要</h3><p id="classroom-live-info"></p><div id="classroom-live-points"></div><p class="results-footnote">已核对引用来自对应识别原句，但不保证归纳正确。原文与摘要均已保存；停止后可打开历史窗口与回听。</p></section>
       <div class="form-actions"><button id="classroom-start" class="primary" type="button" disabled>开始整堂课录制（自动保存）</button><button id="classroom-stop" class="secondary" type="button" disabled>停止并保存</button><button id="classroom-retry" class="secondary" type="button" hidden>重试保存待确认片段</button><button id="classroom-discard" class="text-button" type="button" hidden>结束本页等待</button></div>
       <div id="classroom-pending" class="form-actions" aria-label="待确认音频下载"></div>
       <p id="classroom-status" role="status" aria-live="polite">待开始。请保持页面打开；系统休眠或麦克风中断会停止采集。</p>
@@ -64,7 +71,7 @@
       <div id="classroom-audio-output" hidden><audio id="classroom-player" controls preload="metadata" aria-label="课堂音频段回放"></audio><a id="classroom-audio-download" class="secondary">下载此段 WAV</a></div>
       <div class="form-actions"><button id="classroom-close" type="button" class="secondary" disabled>将未结束录制标记为中断</button><button id="classroom-manifest" type="button" class="secondary" disabled>下载分段清单</button><button id="classroom-delete" type="button" class="text-button" disabled>删除整堂录制及音频</button></div><p class="results-footnote">清单仅包含片段顺序、采样位置和校验值；可逐段下载音频，或生成整堂课 WAV 并下载其来源清单。时间位置按采样数计算，不代表课堂墙钟时间。英文分段识别可在首次识别前明确绑定已确认的课程术语。</p></section>
       <section id="classroom-transcription-panel" hidden aria-labelledby="classroom-text-heading"><h3 id="classroom-text-heading">整堂课原始文字 · 分段识别</h3>
-      <p>停止录制后明确启动，本地服务会依序识别已保存音频；按所选语言复用已有结果。刷新后需手动继续未完成部分。片段边界可能截断词句，尚未做跨段重解码、纠错或摘要。</p>
+      <p>停止录制后明确启动，本地服务会依序识别已保存音频；按所选语言复用已有结果。刷新后需手动继续未完成部分。片段边界可能截断词句，尚未做跨段重解码或纠错。</p>
       <div class="transcription-controls"><label for="classroom-language">识别语言<select id="classroom-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label><button id="classroom-transcribe" class="primary" type="button" disabled>生成／继续整堂课文字</button><button id="classroom-transcribe-cancel" class="text-button" type="button" hidden>停止后续转录</button><button id="classroom-transcript-refresh" class="secondary" type="button" disabled>刷新转录进度</button></div>
       <button id="classroom-bind-hints" type="button" class="secondary" disabled>将当前课程术语绑定本堂课英文识别</button><p id="classroom-hints-info" role="status"></p><p class="results-footnote">实验功能。绑定后不可更换；未绑定直接开始英文识别会固定为无提示。术语可能影响识别文字，请对照录音核查。课程后来编辑或删除不会改动已选配置。</p>
       <p id="classroom-text-status" role="status" aria-live="polite"></p><label for="classroom-text-chunk">查看音频段文字<select id="classroom-text-chunk" disabled></select></label>
@@ -77,7 +84,7 @@
       <p id="classroom-search-status" role="status" aria-live="polite"></p><div id="classroom-search-results"></div><div class="form-actions"><button id="classroom-search-prev" type="button" class="secondary" disabled>上一页匹配原句</button><button id="classroom-search-next" type="button" class="secondary" disabled>下一页匹配原句</button><button id="classroom-search-download" type="button" class="secondary" disabled>下载本页原句与来源 JSON</button></div>
       </section>
       <section id="classroom-summary-panel" hidden aria-labelledby="classroom-summary-heading"><h3 id="classroom-summary-heading">滚动中文摘要 · 原句依据</h3>
-      <p>每四个已保存音频段（最多两分钟）生成一份中文摘要，最后不足四段也单独保留。各窗口独立总结，可刷新续跑；尚不在录音期间自动生成，也不是整堂课累积总结。</p>
+      <p>每四个已保存音频段（最多两分钟）生成一份中文摘要，最后不足四段也单独保留。各窗口独立总结，可刷新续跑；录音前开启自动处理可在录音期间生成完整窗口；各窗口保留独立原句引用，尚无整堂课累积总结。</p>
       <p class="results-footnote">AI 归纳可能出错或遗漏。引用已核对为识别原句，但不保证要点正确；请对照原文及录音。未转录窗口和超过输入限制的窗口会明确标注，原文不会改写。</p>
       <div class="form-actions"><button id="classroom-summarize" type="button" class="primary" disabled>生成／继续滚动摘要</button><button id="classroom-summary-refresh" type="button" class="secondary" disabled>刷新摘要进度</button><button id="classroom-summary-cancel" type="button" class="text-button" hidden>停止摘要等待</button></div>
       <p id="classroom-summary-status" role="status" aria-live="polite"></p>

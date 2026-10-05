@@ -13,13 +13,14 @@
     return new Blob([buffer], {type: "audio/wav"});
   }
   class Capture {
-    constructor(url, title, change) {
+    constructor(url, title, change, setup = null) {
       this.url = url; this.title = title; this.change = change; this.id = crypto.randomUUID();
       this.queue = []; this.next = 0; this.saved = null; this.phase = "starting";
       this.error = ""; this.failed = false; this.pumping = false; this.flushed = false;
       this.finishState = "completed"; this.generation = 0; this.cancelled = false;
       this.stream = null; this.context = null; this.node = null; this.source = null;
       this.closing = false; this.flushResolve = null;
+      this.setup = setup;
     }
     notify() { if (!this.abandoned) this.change(this); }
     async request(path, options = {}) {
@@ -48,6 +49,11 @@
       try {
         this.saved = await this.json("", {capture_id: this.id, title: this.title});
         if (this.cancelled) { this.finishState = "interrupted"; this.flushed = true; await this.pump(); return; }
+        if (this.setup) {
+          const prepared = await this.setup(this);
+          if (generation !== this.generation || this.cancelled) return;
+          this.saved = prepared;
+        }
         const stream = await navigator.mediaDevices.getUserMedia({audio: true, video: false});
         if (generation !== this.generation || this.cancelled) { stream.getTracks().forEach(track => track.stop()); return; }
         this.stream = stream;
