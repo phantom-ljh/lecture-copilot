@@ -183,3 +183,8 @@ language/course-hint plans, committed full-chunk ASR, four-chunk summary windows
 metadata-coalescing scheduling, model-failure isolation from audio saving, closed-tail
 completion and explicit pending-only restart. See [setup and live contracts](docs/classroom_summaries.md#opt-in-processing-during-capture).
 Synthetic verification does not establish native-model accuracy or sustained latency.
+
+M7N adds [opt-in Chinese translation during whole-class recording](docs/classroom_translation.md#m7n--opt-in-translation-during-whole-class-recording).
+The immutable capture plan, serial model pipeline, source-verified bilingual display,
+explicit eligibility counts and cached restart reuse existing separate raw/translation
+receipts. Old live plans keep translation off; semantic quality and throughput need real-model evaluation.

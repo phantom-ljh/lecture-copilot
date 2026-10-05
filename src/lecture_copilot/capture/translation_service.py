@@ -1,3 +1,4 @@
+from lecture_copilot.capture.live import can_translate_open
 from lecture_copilot.capture.translations import eligibility
 from lecture_copilot.sessions.repository import SessionConflict, SessionNotFound
 from lecture_copilot.translation.models import TranslationFailed, TranslationResult
@@ -12,7 +13,8 @@ def translate_chunk(repository, service, capture_id, sequence, language, source_
     previous = repository.translation(capture_id, sequence, language)
     if previous:
         return previous
-    if repository.load(capture_id).state == 'open':
+    capture = repository.load(capture_id)
+    if capture.state == 'open' and not can_translate_open(capture, sequence, language):
         raise SessionConflict
     if eligibility(transcript) != 'pending':
         raise ValueError('unsupported translation source')

@@ -71,15 +71,17 @@
   async function request(config, record, path, options, signal, limit = 512 * 1024, milliseconds = (config.summary_timeout_seconds + 30) * 1000) {
     const response = await fetch(`${config.captures_url}/${record.capture_id}${path}`, {...options,
       signal: AbortSignal.any([signal, AbortSignal.timeout(milliseconds)]), cache: "no-store", redirect: "error"});
+    const kind = /(?:^\/translations|\/translation(?:\?|$))/.test(path) ? "翻译" : /(?:^\/transcripts|\/transcript(?:\?|$))/.test(path) ? "识别" : "摘要";
+    if (!response.ok && kind !== "摘要") throw new Error(`${kind}请求失败（${response.status}），原文与已保存结果保留，请核查配置或重试。`);
     if (!response.ok) throw new Error({409: "摘要来源尚未齐全或已变化，请刷新进度。", 502: "摘要生成或引用核查失败，原文保留，可重试。",
       503: "本地摘要服务未配置或不可用。", 504: "摘要生成超时，可重试。", 413: "摘要存储或导出超过限制。"}[response.status] || "摘要读取失败，请刷新核查。");
-    if (!response.body || response.headers.get("Content-Type")?.split(";")[0] !== "application/json") throw new Error("摘要响应格式无效。");
+    if (!response.body || response.headers.get("Content-Type")?.split(";")[0] !== "application/json") throw new Error(`${kind}响应格式无效。`);
     const reader = response.body.getReader(), blocks = []; let bytes = 0, done = false;
     try {
       while (true) {
         const item = await reader.read(); if (signal.aborted) throw new DOMException("Aborted", "AbortError");
         if (item.done) { done = true; break; }
-        bytes += item.value.length; if (bytes > limit) throw new Error("摘要响应超过读取限制。"); blocks.push(item.value);
+        bytes += item.value.length; if (bytes > limit) throw new Error(`${kind}响应超过读取限制。`); blocks.push(item.value);
       }
     } finally { if (!done) await reader.cancel().catch(() => {}); reader.releaseLock(); }
     return JSON.parse(await new Blob(blocks).text());

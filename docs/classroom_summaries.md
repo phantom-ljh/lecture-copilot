@@ -101,7 +101,8 @@ remain pending.
 
 ## Opt-in processing during capture
 
-Before recording, explicitly enable automatic recognition and Chinese summaries. Both
+Before recording, explicitly enable automatic recognition and Chinese summaries. An additional
+translation opt-in is documented in [live bilingual processing](classroom_translation.md#m7n--opt-in-translation-during-whole-class-recording). Both
 local providers must be configured. The selected language and optional confirmed English
 course hints are durably fixed before microphone access. Only committed full 480,000-sample
 chunks are recognized while open; full four-chunk windows are summarized as their native

@@ -2,12 +2,15 @@
 ((root, factory) => {
   const node = typeof module === "object" && module.exports;
   const api = factory(node ? require("./classroom-transcript-client.js") : root.LectureClassroomTranscriptClient,
-    node ? require("./classroom-summary-client.js") : root.LectureClassroomSummaryClient);
+    node ? require("./classroom-summary-client.js") : root.LectureClassroomSummaryClient,
+    node ? require("./classroom-translation-client.js") : root.LectureClassroomTranslationClient);
   if (node) module.exports = api; else root.LectureClassroomLiveClient = api;
-})(globalThis, (raw, summaries) => {
+})(globalThis, (raw, summaries, translations) => {
   function checkRecord(reference, value) {
     if (value?.capture_id !== reference.capture_id || value.live_plan?.policy !== "committed-live-v1"
-      || !["en", "zh", "auto"].includes(value.live_plan.language) || value.sample_rate !== 16000
+      || !["en", "zh", "auto"].includes(value.live_plan.language)
+      || (value.live_plan.translate_chinese !== undefined && typeof value.live_plan.translate_chinese !== "boolean")
+      || (value.live_plan.translate_chinese && value.live_plan.language === "zh") || value.sample_rate !== 16000
       || !["open", "completed", "interrupted"].includes(value.state) || !Array.isArray(value.chunks)
       || value.chunk_count !== value.chunks.length || value.chunk_count < reference.chunk_count || value.chunk_count > 240
       || JSON.stringify(value.live_plan) !== JSON.stringify(reference.live_plan)
@@ -46,12 +49,18 @@
     return summaries.index(record, language, {...value, chunk_count: record.chunk_count,
       entries: value.entries.filter(item => ends.includes(item.end_sequence))});
   }
+  function translationProgress(record, language, value) {
+    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 240) throw new Error("自动翻译进度无效。");
+    translations.index({...record, chunk_count: value.chunk_count}, language, value);
+    return translations.index(record, language, {...value, chunk_count: record.chunk_count,
+      entries: value.entries.slice(0, record.chunk_count)});
+  }
   class Pipeline {
     constructor(config, record, notify) {
       checkRecord(record, record);
       this.config = config; this.record = structuredClone(record); this.language = record.live_plan.language; this.notify = notify;
       this.enabled = true; this.running = false; this.failed = false; this.error = ""; this.closed = false;
-      this.transcripts = 0; this.summaryCount = 0; this.latest = null; this.controller = null; this.dirty = false;
+      this.transcripts = 0; this.translations = 0; this.translationSkipped = 0; this.latestTranslation = null; this.summaryCount = 0; this.latest = null; this.controller = null; this.dirty = false;
     }
     update(record) {
       checkRecord(this.record, record); const changed = JSON.stringify(record) !== JSON.stringify(this.record);
@@ -61,6 +70,20 @@
     }
     cancel() { this.enabled = false; this.dirty = false; this.controller?.abort(); this.notify(this); }
     retry() { if (this.running) return; this.failed = false; this.error = ""; this.enabled = true; this.dirty = true; return this.pump(); }
+    async checkedTranslation(record, entry, owner, create = false) {
+      const original = await summaries.request(this.config, record, `/chunks/${entry.sequence}/transcript?language=${this.language}`, {}, owner.signal, 2 * 1024 * 1024);
+      if (!this.enabled || owner.signal.aborted) return null;
+      raw.result(record, this.language, original);
+      if (original.sequence !== entry.sequence || original.result_sha256 !== entry.source_transcript_sha256
+        || translations.eligibility(original.result) !== "pending") throw new Error("自动翻译原文来源不一致。");
+      const options = create ? {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({language: this.language, source_transcript_sha256: entry.source_transcript_sha256})} : {};
+      const value = await summaries.request(this.config, record, `/chunks/${entry.sequence}/translation${create ? "" : `?language=${this.language}`}`,
+        options, owner.signal, 512 * 1024, (this.config.translation_timeout_seconds + 90) * 1000);
+      if (!this.enabled || owner.signal.aborted) return null;
+      await translations.validate(record, this.language, entry, value, original, raw, owner.signal);
+      return !this.enabled || owner.signal.aborted ? null : {value, original};
+    }
     async pump() {
       if (this.running || !this.enabled || this.failed) return;
       this.running = true; this.controller = new AbortController(); const owner = this.controller; this.notify(this);
@@ -85,6 +108,20 @@
             if (!this.enabled || owner.signal.aborted) return;
             this.latest = value; this.summaryCount++; this.dirty = true; this.notify(this); continue;
           }
+          let translated = null;
+          if (record.live_plan.translate_chinese) {
+            translated = translationProgress(record, this.language, await summaries.request(this.config, record,
+              `/translations?language=${this.language}`, {}, owner.signal));
+            if (!this.enabled || owner.signal.aborted) return;
+            this.translations = translated.entries.filter(e => e.state === "completed").length;
+            this.translationSkipped = translated.entries.filter(e => ["empty", "unsupported_text", "unsupported_language"].includes(e.state)).length;
+            const next = translated.entries.find(e => e.state === "pending" && ready.some(c => c.sequence === e.sequence));
+            if (next) {
+              const checked = await this.checkedTranslation(record, next, owner, true);
+              if (!checked) return;
+              this.latestTranslation = checked; this.translations++; this.dirty = true; this.notify(this); continue;
+            }
+          }
           const missing = ready.find(chunk => !completed.has(chunk.sequence));
           if (missing) {
             const value = await summaries.request(this.config, record, `/chunks/${missing.sequence}/transcript`, {method: "POST",
@@ -105,12 +142,21 @@
               this.latest = value;
             }
           }
+          if (translated) {
+            const last = translated.entries.filter(e => e.state === "completed").at(-1);
+            if (last && (!this.latestTranslation || this.latestTranslation.value.sequence !== last.sequence
+              || this.latestTranslation.value.translation_sha256 !== last.translation_sha256)) {
+              const checked = await this.checkedTranslation(record, last, owner);
+              if (!checked) return;
+              this.latestTranslation = checked;
+            }
+          }
           this.skipped = snapshot.entries.filter(e => e.state === "input_too_large").length;
           this.closed = record.state !== "open" && !this.dirty;
           this.notify(this);
         } while (this.dirty && this.enabled && !owner.signal.aborted);
       } catch (error) {
-        if (!owner.signal.aborted && this.enabled) { this.failed = true; this.error = error.message || "自动处理失败。"; }
+        if (!owner.signal.aborted && this.enabled) { this.failed = true; this.error = error.name === "TimeoutError" ? "处理等待超时；服务端当前任务可能继续保存，重试将先读取已保存进度。" : error.message || "自动处理失败。"; }
       } finally {
         if (this.controller === owner) { this.running = false; this.controller = null; this.notify(this); }
         // Handles an update arriving between idle notification and finally.
@@ -118,5 +164,5 @@
       }
     }
   }
-  return {checkRecord, rawProgress, summaryProgress, Pipeline};
+  return {checkRecord, rawProgress, summaryProgress, translationProgress, Pipeline};
 });

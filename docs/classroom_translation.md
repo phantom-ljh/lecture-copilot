@@ -51,7 +51,7 @@ multi-process job scheduler; first-write integrity still applies across processe
 Queue launch is explicit; keep the page open. Refresh reads committed results and
 allows explicit continuation. Cancelling stops this page's wait and later requests;
 current server inference may finish and save. Refresh progress to check. No durable
-background queue or live translation during classroom recording is implied.
+background queue is implied. Opt-in translation during recording is described below.
 
 The selected ASR language, microphone ownership, record selection/deletion and model
 queues are coordinated within this page. Source progress reads can run alongside
@@ -90,3 +90,37 @@ missing/empty/non-English state, corrupt receipts/exports, deletion and mobile l
 
 Real English-to-Chinese quality, professional-term accuracy, chunk-boundary coherence,
 latency and real-device endurance still require representative classroom evaluation.
+
+
+## M7N — opt-in translation during whole-class recording
+
+Before recording, enable automatic recognition/summaries and additionally select
+“同时自动翻译英语原文为中文”. ASR and summary providers remain required by this live
+workflow; the translation option additionally requires the configured local Marian
+provider. It is disabled by default and requires English or automatic language detection.
+Each automatic-detection result must actually be English. Non-English, blank and unsupported
+text stays unchanged and is counted as ineligible. The interface shows the newest saved
+translation with its exact original, chunk time and advisory numeric review.
+
+`POST /live-plan` accepts the strict Boolean `translate_chinese`, default `false`.
+The choice is checksummed with the immutable language/recipe plan before microphone access.
+Old three-field plans load as translation disabled without rewriting their original bytes.
+A different option conflicts after binding. While open, translation generation and commit
+both require this opt-in, the fixed ASR language, and a full committed 30-second chunk.
+Closing preserves saved translations and admits any recognized short tail. Closed manual
+translation remains available for recordings without a live translation opt-in.
+
+One browser pipeline serializes recognition, translation and summaries. A ready summary
+gets priority; eligible native transcripts are translated in source order before recognizing
+the next missing chunk. Metadata updates coalesce while jobs run. Before a translation POST
+or cached display, the browser independently loads and validates the raw receipt, expected
+stored-result hash, exact text and UTF-8 text hash. No summary or course definition replaces
+translation input. Audio saving runs independently; any model failure pauses automatic model
+work, leaving recording active. Retry rereads saved progress, including a request committed
+after cancellation, and processes only pending results. No automatic restart occurs on refresh.
+Resume requires all providers selected in the saved plan; saved evidence can be read without them.
+
+This adds durable batch translation during recording, not measured streaming latency or
+sentence-level bilingual alignment. Synthetic provider tests establish source and lifecycle
+contracts only. Real models, consented Indian-English recordings and representative full-class
+throughput still require evaluation.
