@@ -89,16 +89,17 @@ def generate(page, count):
 def test_explicit_course_binding_survives_edit_refresh_and_partial_queue_resume(page):
     from test_courses import pack
 
+    base = page.url.rstrip("/")
     # Reuse the actual context builder, then open the saved course through its UI.
     class ContextClient:
         def post(self, path, json):
-            return page.request.post(path, data=json)
+            return page.request.post(base + path, data=json)
 
     identifier = prepare(page)
     original = pack(ContextClient())
     course_id = original["course_id"]
-    assert page.request.post("/api/v1/courses", data=original).ok
-    review_url = f"/api/v1/courses/{course_id}/reviews"
+    assert page.request.post(base + "/api/v1/courses", data=original).ok
+    review_url = f"{base}/api/v1/courses/{course_id}/reviews"
     review = {"expected_version": 1, "category": "glossary", "item_index": 0,
               "label": "Depreciation", "value": "Reviewed definition"}
     assert page.request.patch(review_url, data=review).ok
@@ -110,7 +111,7 @@ def test_explicit_course_binding_survives_edit_refresh_and_partial_queue_resume(
     page.locator("#classroom-bind-hints").click()
     playwright.expect(page.locator("#classroom-hints-info")).to_contain_text("版本 2")
     playwright.expect(page.locator("#classroom-bind-hints")).to_be_disabled()
-    recipe = page.request.get(f"/api/v1/captures/{identifier}").json()["decoding_hints"]
+    recipe = page.request.get(f"{base}/api/v1/captures/{identifier}").json()["decoding_hints"]
     assert recipe["phrases"][0]["text"] == "Depreciation"
 
     # Editing the course cannot alter the already bound class, even on resume.
