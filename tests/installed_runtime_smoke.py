@@ -140,8 +140,20 @@ assert not any(n in sys.modules for n in ['faster_whisper','ctranslate2','senten
         # On Windows Uvicorn re-raises SIGBREAK after orderly lifespan shutdown;
         # the console's exit status differs from the launcher's POSIX SIGINT 130.
         allowed = (130, 0xC000013A, -1073741510) if sys.platform == 'win32' else (130,)
-        if process.returncode not in allowed or 'Application shutdown complete.' not in log_path.read_text(encoding='utf-8'):
-            raise RuntimeError('application cleanup did not complete')
+        # A Windows console launcher can exit before its Python child finishes
+        # handling the same control event. Still require bounded application cleanup.
+        deadline = time.monotonic() + 15
+        while 'Application shutdown complete.' not in log_path.read_text(encoding='utf-8') and time.monotonic() < deadline:
+            time.sleep(.1)
+        cleanup_log = log_path.read_text(encoding='utf-8')
+        if process.returncode not in allowed or 'Application shutdown complete.' not in cleanup_log:
+            raise RuntimeError(f'application cleanup did not complete (exit {process.returncode}): {cleanup_log[-4000:]}')
+        try:
+            request(port, '/api/v1/health')
+        except URLError:
+            pass
+        else:
+            raise RuntimeError('server still accepts connections after cleanup')
         if (cwd / 'storage').exists(): raise RuntimeError('data leaked into working directory')
         outcomes.append({'working_directory': index + 1, 'startup': True, 'shutdown': True})
     return {'kind': 'installed_core_runtime_smoke', 'platform': sys.platform,
