@@ -617,6 +617,14 @@ def test_live_review_full_bilingual_exports_are_local_frozen_and_source_complete
     from test_classroom_transcripts_browser import calls as asr_calls
 
     identifier = begin(page, translate=True, summarize=False)
+    # Ignore the fake microphone's silent worklet frames so injected chunks are
+    # identical even while the real download interactions take time.
+    page.evaluate('''() => {
+      const port = window.testCapture.node.port, original = port.onmessage;
+      port.onmessage = event => {
+        if (event.data.type !== 'samples' || new Int16Array(event.data.buffer).some(sample => sample !== 0)) original(event);
+      };
+    }''')
     append(page, 1)
     playwright.expect(page.locator('#classroom-live-translation-info')).to_contain_text('第 1 段', timeout=20000)
     page.locator('#classroom-review-refresh').click()
@@ -729,7 +737,7 @@ def test_live_review_export_cancelled_by_source_change_cannot_publish_late_file(
     page.locator('#classroom-review-open').click()
     playwright.expect(page.locator('#classroom-review-json')).to_be_enabled()
     downloads = []
-    page.on('download', downloads.append)
+    page.on('download', lambda download: downloads.append(download))
     page.evaluate('''() => {
       const original = window.LectureClassroomReviewExportClient.file;
       window.LectureClassroomReviewExportClient.file = async (...args) => {
