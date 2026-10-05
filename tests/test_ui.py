@@ -39,6 +39,8 @@ def test_workspace_assets_security_and_current_config(monkeypatch) -> None:
         assert config["parse_url"] == f"{settings.api_prefix}/ingestion/parse"
         assert config["notes_url"] == f"{settings.api_prefix}/notes/extract"
         assert set(config) == {
+            "summary_available",
+            "summary_timeout_seconds",
             "notes_url",
             "sessions_url",
             "captures_url",

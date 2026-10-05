@@ -1,0 +1,100 @@
+# M7L — cited rolling Chinese summaries
+
+This introduces generated study points, separate from the unchanged original-sentence
+excerpt panels. It supports explicit catch-up over **closed/interrupted, saved classroom
+transcripts**, not automatic generation during microphone capture. The default is disabled
+until a local model endpoint is configured. Tests establish transport, source, persistence
+and UI contracts, not native-model summarization quality or latency.
+
+## Local setup
+
+Run your own local chat model server on loopback with `/v1/chat/completions`, non-streaming
+responses and JSON-schema support. The adapter follows the documented llama.cpp
+[`json_object` plus `schema` interface](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
+An example configuration for an already-running server:
+
+```bash
+export LECTURE_COPILOT_SUMMARY_ENDPOINT=http://127.0.0.1:8080/v1/chat/completions
+export LECTURE_COPILOT_SUMMARY_MODEL_NAME=local-lecture-model
+export LECTURE_COPILOT_SUMMARY_TIMEOUT_SECONDS=90
+python -m uvicorn lecture_copilot.main:app --host 127.0.0.1 --port 8000
+```
+
+The model name must identify the route configured in that server; it is **not** a verified
+model-file fingerprint. The app does not download weights or start the external server.
+Use a model/template that supports Chinese instruction following and the JSON contract.
+No API key is required or accepted by this adapter. Only HTTP loopback literals or
+`localhost` (mapped directly to `127.0.0.1`) are accepted. Environment proxies, redirects,
+external URLs and cloud fallback are not used. The server runs under the user's control;
+the app cannot certify how that independently configured server processes its inputs.
+`summary_available` means configuration is valid, not that the server is healthy.
+
+## Generation and evidence
+
+After generating classroom original text, explicitly choose “生成／继续滚动摘要”. Each
+window covers four consecutive audio chunks (at most two minutes), plus an independent
+short final window. For five chunks, the ends are `3,4`; for eight, `3,7`. These are
+chronological window summaries, **not a cumulative whole-class summary**. Prior generated
+summaries never become model input, which avoids recursive propagation of their errors.
+
+The `cited-window-v1` input contains the capture ID, requested language, every source
+receipt/audio hash, sample position, detected language, timestamp-recovery marker and
+every nonblank native segment with an ID `sequence:segment_index`. Python whitespace
+rules are shared with the browser, including NEL/separators and BOM-as-content. All source
+chunks must be present. Windows with missing transcripts or more than 800 nonblank
+segments, 24,000 text characters or 256 KiB input JSON are explicitly unavailable; nothing
+is silently truncated. The model sees native transcript text, not translations or course
+definitions. Historical ASR receipts still link to their exact course-hint recipes.
+
+The prompt requests at most eight concise Simplified Chinese points, each at most 500
+characters with one to four distinct supplied segment IDs. Temperature is zero and the
+output token cap is 1,800. Truncated completions, tool calls, schema violations, invented
+citation IDs and missing points for nonempty input are rejected. Whitespace-only windows
+produce a deterministic empty receipt without contacting a model. The exact input and
+chat payload hashes, configured model route, engine profile and measured request duration
+are retained. No raw/corrected text is replaced by summary generation.
+
+Citation checks prove that referenced text comes from the supplied native segments;
+they **do not establish that generated claims follow from those quotes**. ASR may be wrong;
+the model can omit knowledge points, mishandle negation/numbers, or generate unsupported
+claims with valid citations. The interface keeps these limitations visible. Validate with
+consented representative recordings and human-reviewed summaries before judging quality.
+
+Opening a summary independently reloads each referenced window's raw receipts in the
+browser and checks the full supplied segment list, source hashes and exact text/timestamps.
+Quotes and generated text are rendered as text, never HTML. Citation buttons replay the
+original chunk using native timestamps. Requests, quotation checking and model work can
+fail without deleting source text; saved summaries remain inspectable without a model.
+
+## API, persistence and bounds
+
+- `GET /api/v1/captures/{id}/summaries?language=en`: source-validated status for each window,
+  with `input_sha256` and completed `summary_sha256`.
+- `POST /api/v1/captures/{id}/summaries/{end}`: JSON `language` and expected `input_sha256`.
+- `GET /api/v1/captures/{id}/summaries/{end}?language=en`: saved generation plus complete input.
+- `GET /api/v1/captures/{id}/summaries/export?language=en`: all saved summaries, exact inputs,
+  explicit pending/missing/oversize windows and capture metadata; no new generation.
+
+English, Chinese and automatic ASR collections use separate keys. A mismatched input
+hash returns 409 before model work. Invalid generation returns 502; unavailable local
+configuration 503; exceeded wall time 504. Private validation/model diagnostics are not
+echoed in responses. All routes set `Cache-Control: no-store`.
+
+Generation is serialized through a dedicated capacity limiter and an isolated Python
+worker. A parent-enforced 10–300-second timeout kills a stuck request worker. This does
+not guarantee cancellation of inference inside the independently running model server.
+HTTP responses are bounded at 64 KiB, private worker output/stored receipts at 512 KiB,
+summary storage at 64 MiB globally and whole-class export at 32 MiB. Input and result
+temporary files are private and removed after the request.
+
+Results use the capture's private SQLite database, checksum and foreign-key cascade.
+Reads reconstruct input from immutable native receipts and check the full stored source
+and citations. Index/export reject corrupt or orphaned saved evidence. New commits repeat
+source checks under a write transaction. The first committed result is retained if two
+workers race; refresh/restart resumes only pending windows. Deleting a capture deletes
+its summaries, and a late worker cannot recreate it. Cancel stops browser waiting and
+later windows; the current server request may finish and save, so refresh to verify progress.
+
+Automatic live scheduling, cumulative summaries, course-linked summary claims, verified
+local-model quality, professor personalization and representative endurance measurements
+remain pending.

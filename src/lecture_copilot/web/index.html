@@ -33,6 +33,8 @@
   <script src="/assets/classroom-bilingual-search-client.js" defer></script>
   <script src="/assets/classroom-overview-client.js" defer></script>
   <script src="/assets/classroom-search.js" defer></script>
+  <script src="/assets/classroom-summary-client.js" defer></script>
+  <script src="/assets/classroom-summaries.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳转到课程工作台</a>
@@ -74,6 +76,15 @@
       <form id="classroom-search-form"><div class="transcription-controls"><label for="classroom-search-mode">查找范围<select id="classroom-search-mode" disabled><option value="original">原始转录</option><option value="translation">已保存中文译文</option><option value="overview">整堂课重点原句概览</option></select></label><label for="classroom-search-query">查找术语或短语<input id="classroom-search-query" type="search" maxlength="200" placeholder="例如 depreciation" disabled></label><label id="classroom-search-limit-label" for="classroom-search-limit">每页结果<select id="classroom-search-limit" disabled><option value="5">5 条</option><option value="10">10 条</option><option value="20" selected>20 条</option><option value="25">25 条</option></select></label><label id="classroom-overview-count-label" for="classroom-overview-count" hidden>最多原句<select id="classroom-overview-count" disabled><option value="6">6 条</option><option value="12" selected>12 条</option><option value="24">24 条</option></select></label><label class="candidate-option"><input id="classroom-search-range" type="checkbox" disabled> 只看选择时段</label><label for="classroom-search-start">开始（秒）<input id="classroom-search-start" type="number" min="0" max="7200" step="any" value="0" required disabled></label><label for="classroom-search-end">结束（秒）<input id="classroom-search-end" type="number" min="0" max="7200" step="any" required disabled></label></div><div class="form-actions"><button id="classroom-search-submit" type="submit" class="primary" disabled>查找／按时间补听</button><button id="classroom-search-cancel" type="button" class="text-button" hidden>取消检索等待</button></div></form>
       <p id="classroom-search-status" role="status" aria-live="polite"></p><div id="classroom-search-results"></div><div class="form-actions"><button id="classroom-search-prev" type="button" class="secondary" disabled>上一页匹配原句</button><button id="classroom-search-next" type="button" class="secondary" disabled>下一页匹配原句</button><button id="classroom-search-download" type="button" class="secondary" disabled>下载本页原句与来源 JSON</button></div>
       </section>
+      <section id="classroom-summary-panel" hidden aria-labelledby="classroom-summary-heading"><h3 id="classroom-summary-heading">滚动中文摘要 · 原句依据</h3>
+      <p>每四个已保存音频段（最多两分钟）生成一份中文摘要，最后不足四段也单独保留。各窗口独立总结，可刷新续跑；尚不在录音期间自动生成，也不是整堂课累积总结。</p>
+      <p class="results-footnote">AI 归纳可能出错或遗漏。引用已核对为识别原句，但不保证要点正确；请对照原文及录音。未转录窗口和超过输入限制的窗口会明确标注，原文不会改写。</p>
+      <div class="form-actions"><button id="classroom-summarize" type="button" class="primary" disabled>生成／继续滚动摘要</button><button id="classroom-summary-refresh" type="button" class="secondary" disabled>刷新摘要进度</button><button id="classroom-summary-cancel" type="button" class="text-button" hidden>停止摘要等待</button></div>
+      <p id="classroom-summary-status" role="status" aria-live="polite"></p>
+      <label for="classroom-summary-window">摘要窗口<select id="classroom-summary-window" disabled></select></label>
+      <div class="form-actions"><button id="classroom-summary-open" type="button" class="secondary" disabled>打开摘要与原句</button><button id="classroom-summary-export" type="button" class="secondary" disabled>下载全部摘要与来源 JSON</button></div>
+      <div id="classroom-summary-output" hidden><p id="classroom-summary-info"></p><div id="classroom-summary-points"></div><button id="classroom-summary-download" type="button" class="secondary" disabled>下载本窗摘要与来源 JSON</button></div>
+      </section>
       <section id="classroom-notes-panel" hidden aria-labelledby="classroom-notes-heading"><h3 id="classroom-notes-heading">整堂课原文摘录 · 保存与回听</h3>
       <p class="results-footnote">先生成原始文字，再按当前识别语言提取每段最多六条原句。原文不改写；这是选择性摘录，不保证覆盖全部知识点。刷新后可继续，音频单独下载。</p>
       <div class="form-actions"><button id="classroom-extract" class="primary" type="button" disabled>生成／继续整堂课摘录</button><button id="classroom-notes-refresh" class="secondary" type="button" disabled>刷新摘录进度</button><button id="classroom-notes-cancel" class="text-button" type="button" hidden>停止摘录或读取等待</button></div>
@@ -83,7 +94,7 @@
       <div id="classroom-notes-output" hidden><p id="classroom-excerpts-info"></p><p id="classroom-excerpts-warning" class="results-footnote"></p><div id="classroom-excerpts-list"></div><details><summary>查看本段完整原始转录</summary><pre id="classroom-excerpts-source"></pre></details><button id="classroom-excerpts-chunk-json" class="secondary" type="button" disabled>下载本段摘录与原文 JSON</button></div>
       </section>
       <section id="classroom-translation-panel" hidden aria-labelledby="classroom-translation-heading"><h3 id="classroom-translation-heading">整堂课中文翻译 · 保存与继续</h3>
-      <p>依序翻译当前识别语言集合中的英语原文，复用已保存译文。空识别结果、非英语和超过 6000 字符的片段会单独标注。每段单独翻译，边界词句未经合并，尚无整堂课摘要。</p>
+      <p>依序翻译当前识别语言集合中的英语原文，复用已保存译文。空识别结果、非英语和超过 6000 字符的片段会单独标注。每段单独翻译，边界词句未经合并；上方摘要使用独立的本地模型。</p>
       <div class="form-actions"><button id="classroom-translate" class="primary" type="button" disabled>生成／继续整堂课中文</button><button id="classroom-translation-refresh" class="secondary" type="button" disabled>刷新翻译进度</button><button id="classroom-translation-cancel" class="text-button" type="button" hidden>停止翻译或读取等待</button></div>
       <p id="classroom-translation-status" role="status" aria-live="polite"></p>
       <label for="classroom-translation-chunk">查看音频段译文<select id="classroom-translation-chunk" disabled></select></label>
@@ -216,4 +227,3 @@
   </main>
 </body>
 </html>
-

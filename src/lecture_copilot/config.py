@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     asr_timeout_seconds: int = Field(default=180, ge=10, le=600)
     translation_model_path: Path | None = None
     translation_timeout_seconds: int = Field(default=60, ge=10, le=180)
+    summary_endpoint: str | None = None
+    summary_model_name: str | None = None
+    summary_timeout_seconds: int = Field(default=90, ge=10, le=300)
     max_upload_mb: int = 100
     parse_max_upload_mb: int = Field(default=20, ge=1, le=100)
     parse_max_files: int = Field(default=4, ge=1, le=20)

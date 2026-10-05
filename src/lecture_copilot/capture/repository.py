@@ -23,6 +23,7 @@ from lecture_copilot.capture.models import (
 from lecture_copilot.capture.notes_store import NotesStore
 from lecture_copilot.capture.overview import OverviewStore
 from lecture_copilot.capture.search import SearchStore
+from lecture_copilot.capture.summary_store import SummaryStore
 from lecture_copilot.capture.transcripts import (
     MAX_RESULT_BYTES,
     MAX_TRANSCRIPT_STORAGE_BYTES,
@@ -57,7 +58,7 @@ def wav_samples(data: bytes) -> int:
     return (len(data) - 44) // 2
 
 
-class SQLiteCaptureRepository(DecodingStore, OverviewStore, BilingualSearchStore, TranslationStore, NotesStore, SearchStore):
+class SQLiteCaptureRepository(SummaryStore, DecodingStore, OverviewStore, BilingualSearchStore, TranslationStore, NotesStore, SearchStore):
     def __init__(self, path: Path):
         self.path = path
 
@@ -75,6 +76,10 @@ class SQLiteCaptureRepository(DecodingStore, OverviewStore, BilingualSearchStore
             sequence INTEGER NOT NULL, start_sample INTEGER NOT NULL, sample_count INTEGER NOT NULL,
             sha256 TEXT NOT NULL, data BLOB NOT NULL, PRIMARY KEY(capture_id, sequence))""")
         connection.execute("CREATE TABLE IF NOT EXISTS capture_tombstones (id TEXT PRIMARY KEY)")
+        connection.execute('''CREATE TABLE IF NOT EXISTS capture_summaries (
+            capture_id TEXT NOT NULL REFERENCES captures(id) ON DELETE CASCADE,
+            end_sequence INTEGER NOT NULL, language TEXT NOT NULL, created_at TEXT NOT NULL,
+            sha256 TEXT NOT NULL, data BLOB NOT NULL, PRIMARY KEY(capture_id,end_sequence,language))''')
         connection.execute("""CREATE TABLE IF NOT EXISTS capture_decoding (
             capture_id TEXT PRIMARY KEY REFERENCES captures(id) ON DELETE CASCADE,
             data BLOB NOT NULL, sha256 TEXT NOT NULL)""")

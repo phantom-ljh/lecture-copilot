@@ -53,7 +53,7 @@ jobs:
           - suite: archives
             files: tests/test_notes_browser.py tests/test_sessions_browser.py tests/test_transcript_browser.py
           - suite: classroom
-            files: tests/test_classroom_browser.py tests/test_classroom_transcripts_browser.py tests/test_classroom_translations_browser.py tests/test_classroom_notes_browser.py tests/test_classroom_search_browser.py
+            files: tests/test_classroom_browser.py tests/test_classroom_transcripts_browser.py tests/test_classroom_translations_browser.py tests/test_classroom_notes_browser.py tests/test_classroom_search_browser.py tests/test_classroom_summaries_browser.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -70,4 +70,3 @@ jobs:
         env:
           RUN_BROWSER_TESTS: "1"
         run: pytest ${{ matrix.files }} -q
-

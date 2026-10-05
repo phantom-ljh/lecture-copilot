@@ -169,3 +169,11 @@ M6A adds [explicit confirmed-course ASR hints](docs/asr_course_hints.md) to shor
 recordings and periodic captions, preserving the exact local decoding recipe in raw
 results and paired offline collection plans. Defaults stay unprompted; dual-engine
 routing and measured accent improvements remain pending.
+
+M7L adds [generated Chinese rolling summaries](docs/classroom_summaries.md) over
+closed classroom transcripts, in independent four-chunk windows. Each point cites
+verified native segments with original-audio replay. An explicitly configured loopback
+chat model supplies generation; saved evidence, refresh/resume and JSON exports work
+without a model. Citation validation does not certify the generated claims. Automatic
+summaries during recording, cumulative class summaries and native-model quality evaluation
+remain pending.
