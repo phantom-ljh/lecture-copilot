@@ -147,6 +147,10 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   raw-source verification, bilingual display with numeric review, explicit skips,
   cache-only restoration and closed-tail bilingual exports. Legacy plans stay disabled.
   Synthetic checks do not establish translation quality or native-model latency.
+- M7O complete: separately selected live summary/translation providers, ASR-only
+  processing without chat-model configuration, checksummed legacy-plan compatibility,
+  saved-plan resume and source-validated latest native text including empty/closed tails.
+  Disabled live summaries remain available for explicit closed manual processing.
 - Current-topic detection, cumulative summaries and
   live catch-up across provisional windows remain pending.
 

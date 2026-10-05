@@ -11,4 +11,4 @@ def test_live_scheduler_contract():
     result = subprocess.run(['node', 'tests/js/classroom_live.cjs'],
                             cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert '10 live checks passed' in result.stdout
+    assert '13 live checks passed' in result.stdout

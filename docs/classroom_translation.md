@@ -94,10 +94,10 @@ latency and real-device endurance still require representative classroom evaluat
 
 ## M7N — opt-in translation during whole-class recording
 
-Before recording, enable automatic recognition/summaries and additionally select
-“同时自动翻译英语原文为中文”. ASR and summary providers remain required by this live
-workflow; the translation option additionally requires the configured local Marian
-provider. It is disabled by default and requires English or automatic language detection.
+Before recording, enable automatic recognition and additionally select
+“同时自动翻译英语原文为中文”. ASR and the configured local Marian provider are required for this choice.
+Automatic summaries can be selected separately, so translation does not require a chat
+summary provider. It is disabled by default and requires English or automatic language detection.
 Each automatic-detection result must actually be English. Non-English, blank and unsupported
 text stays unchanged and is counted as ineligible. The interface shows the newest saved
 translation with its exact original, chunk time and advisory numeric review.
@@ -118,7 +118,7 @@ stored-result hash, exact text and UTF-8 text hash. No summary or course definit
 translation input. Audio saving runs independently; any model failure pauses automatic model
 work, leaving recording active. Retry rereads saved progress, including a request committed
 after cancellation, and processes only pending results. No automatic restart occurs on refresh.
-Resume requires all providers selected in the saved plan; saved evidence can be read without them.
+Resume requires ASR and only the extra providers selected in the saved plan; saved evidence can be read without them.
 
 This adds durable batch translation during recording, not measured streaming latency or
 sentence-level bilingual alignment. Synthetic provider tests establish source and lifecycle

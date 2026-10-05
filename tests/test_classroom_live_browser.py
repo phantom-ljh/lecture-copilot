@@ -9,8 +9,8 @@ server = synthetic_server
 page = browser_page
 
 
-def begin(page, enabled=True, *, translate=False):
-    configure(page, translation=translate)
+def begin(page, enabled=True, *, translate=False, summarize=True):
+    configure(page, translation=translate, summary=summarize)
     playwright.expect(page.locator('#classroom-live-enabled')).to_be_enabled()
     if enabled:
         page.locator('#classroom-live-enabled').check()
@@ -116,7 +116,10 @@ def test_live_bilingual_summary_closed_tail_export_and_no_duplicate_after_reload
     playwright.expect(page.locator('#classroom-live-translate')).to_be_disabled()
     assert page.evaluate('window.injected') is None
     page.set_viewport_size({'width': 360, 'height': 800})
+    page.locator('#classroom-live-bilingual summary').click()
     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    assert page.locator('#classroom-live-translation-source').evaluate(
+        "node => getComputedStyle(node).whiteSpace === 'pre-wrap' && node.clientHeight <= 24 * parseFloat(getComputedStyle(document.documentElement).fontSize)")
     stop(page)
     playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
     index = translation_index(page, identifier)
@@ -201,3 +204,83 @@ def test_live_translation_default_off_and_chinese_language_clears_opt_in(page):
     playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
     assert len(translation_calls(page)) == before
     assert translation_index(page, identifier)['entries'][0]['state'] == 'pending'
+
+
+def test_asr_only_shows_saved_raw_without_other_models_and_keeps_closed_manual_summary(page):
+    identifier = begin(page, summarize=False)
+    for count in range(1, 5): append(page, count)
+    playwright.expect(page.locator('#classroom-live-raw-info')).to_contain_text('第 4 段', timeout=20000)
+    native = page.request.get(page.url.rstrip('/') + f'/api/v1/captures/{identifier}/chunks/3/transcript?language=en').json()
+    playwright.expect(page.locator('#classroom-live-raw-text')).to_have_text(native['result']['raw_text'])
+    assert page.evaluate('window.injected') is None
+    assert page.evaluate('window.testCapture.phase') == 'recording'
+    assert calls(page, identifier) == []
+    assert page.request.get(page.url.rstrip('/') + f'/api/v1/captures/{identifier}/summaries?language=en').json()['entries'] == []
+    playwright.expect(page.locator('#classroom-live-output')).to_be_hidden()
+    playwright.expect(page.locator('#classroom-live-bilingual')).to_be_hidden()
+    page.set_viewport_size({'width': 360, 'height': 800})
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    assert calls(page, identifier) == []
+    configure(page); reopen(page, identifier)
+    page.locator('#classroom-summarize').click()
+    playwright.expect(page.locator('#classroom-summary-status')).to_contain_text('已有摘要', timeout=20000)
+    assert calls(page, identifier)
+    configure(page, asr=False, summary=False); reopen(page, identifier)
+    playwright.expect(page.locator('#classroom-live-enabled')).to_be_disabled()
+    playwright.expect(page.locator('#classroom-live-resume')).to_be_disabled()
+    assert page.request.get(page.url.rstrip('/') + f'/api/v1/captures/{identifier}/chunks/3/transcript?language=en').json() == native
+
+
+def test_translation_without_summary_model_restores_only_saved_options(page):
+    identifier = begin(page, translate=True, summarize=False)
+    for count in range(1, 3): append(page, count)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 2 段译文', timeout=20000)
+    playwright.expect(page.locator('#classroom-live-raw-info')).to_contain_text('第 2 段')
+    playwright.expect(page.locator('#classroom-live-bilingual')).to_be_visible()
+    assert calls(page, identifier) == []
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    before = len(translation_calls(page))
+    # Options for a new recording do not override an opened capture's immutable plan.
+    configure(page, translation=True); reopen(page, identifier)
+    assert page.locator('#classroom-live-summarize').is_checked()
+    page.locator('#classroom-live-resume').click()
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    playwright.expect(page.locator('#classroom-live-raw')).to_be_visible()
+    assert calls(page, identifier) == [] and len(translation_calls(page)) == before
+    configure(page, translation=True, summary=False); reopen(page, identifier)
+    playwright.expect(page.locator('#classroom-live-resume')).to_be_enabled()
+
+
+def test_asr_only_late_cancel_restores_raw_before_next_failed_request(page):
+    identifier = begin(page, summarize=False)
+    page.evaluate('''() => {
+      const original = window.fetch;
+      window.fetch = async (...args) => {
+        const response = await original(...args);
+        if (args[1]?.method === 'POST' && String(args[0]).endsWith('/chunks/0/transcript')) {
+          window.rawReady = true; await new Promise(resolve => { window.releaseRaw = resolve; });
+        }
+        return response;
+      };
+    }''')
+    append(page, 1); page.wait_for_function('() => window.rawReady')
+    page.locator('#classroom-live-cancel').click(); page.evaluate('() => window.releaseRaw()')
+    playwright.expect(page.locator('#classroom-live-raw')).to_be_hidden()
+    append(page, 2); stop(page)
+    page.reload(); reopen(page, identifier)
+    pattern = f'**/captures/{identifier}/chunks/1/transcript'
+    page.route(pattern, lambda route: route.fulfill(status=502, json={'detail': 'synthetic failure'})
+               if route.request.method == 'POST' else route.continue_())
+    page.locator('#classroom-live-resume').click()
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理已暂停')
+    playwright.expect(page.locator('#classroom-live-raw-info')).to_contain_text('第 1 段')
+    native = page.request.get(page.url.rstrip('/') + f'/api/v1/captures/{identifier}/chunks/0/transcript?language=en').json()
+    playwright.expect(page.locator('#classroom-live-raw-text')).to_have_text(native['result']['raw_text'])
+    page.unroute(pattern); page.locator('#classroom-live-retry').click()
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    native_calls = page.request.get(page.url.rstrip('/') + '/test-asr-calls').json()
+    assert sum(c['filename'] == f'classroom-{identifier}-000.wav' for c in native_calls) == 1
+    assert calls(page, identifier) == []

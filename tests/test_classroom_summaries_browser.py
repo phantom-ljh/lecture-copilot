@@ -11,10 +11,10 @@ server = synthetic_server
 page = browser_page
 
 
-def configure(page, *, translation=False):
+def configure(page, *, translation=False, summary=True, asr=True):
     def route_config(route):
         response = route.fetch(); value = response.json()
-        value.update(asr_available=True, summary_available=True, translation_available=translation)
+        value.update(asr_available=asr, summary_available=summary, translation_available=translation)
         route.fulfill(response=response, json=value)
     page.unroute('**/ui/config')
     page.route('**/ui/config', route_config)

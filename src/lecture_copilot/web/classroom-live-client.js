@@ -10,6 +10,7 @@
     if (value?.capture_id !== reference.capture_id || value.live_plan?.policy !== "committed-live-v1"
       || !["en", "zh", "auto"].includes(value.live_plan.language)
       || (value.live_plan.translate_chinese !== undefined && typeof value.live_plan.translate_chinese !== "boolean")
+      || (value.live_plan.summarize_chinese !== undefined && typeof value.live_plan.summarize_chinese !== "boolean")
       || (value.live_plan.translate_chinese && value.live_plan.language === "zh") || value.sample_rate !== 16000
       || !["open", "completed", "interrupted"].includes(value.state) || !Array.isArray(value.chunks)
       || value.chunk_count !== value.chunks.length || value.chunk_count < reference.chunk_count || value.chunk_count > 240
@@ -60,7 +61,7 @@
       checkRecord(record, record);
       this.config = config; this.record = structuredClone(record); this.language = record.live_plan.language; this.notify = notify;
       this.enabled = true; this.running = false; this.failed = false; this.error = ""; this.closed = false;
-      this.transcripts = 0; this.translations = 0; this.translationSkipped = 0; this.latestTranslation = null; this.summaryCount = 0; this.latest = null; this.controller = null; this.dirty = false;
+      this.transcripts = 0; this.latestTranscript = null; this.translations = 0; this.translationSkipped = 0; this.latestTranslation = null; this.summaryCount = 0; this.latest = null; this.controller = null; this.dirty = false;
     }
     update(record) {
       checkRecord(this.record, record); const changed = JSON.stringify(record) !== JSON.stringify(this.record);
@@ -94,7 +95,17 @@
           if (!this.enabled || owner.signal.aborted) return;
           const completed = new Set(progress.completed.map(item => item.sequence)); this.transcripts = completed.size;
           const ready = record.chunks.filter(chunk => record.state !== "open" || chunk.sample_count === 480000);
-          const snapshot = summaryProgress(record, this.language, await summaries.request(this.config, record, `/summaries?language=${this.language}`, {}, owner.signal));
+          const lastRaw = progress.completed.filter(e => ready.some(c => c.sequence === e.sequence)).at(-1);
+          if (lastRaw && (!this.latestTranscript || this.latestTranscript.sequence !== lastRaw.sequence
+            || this.latestTranscript.result_sha256 !== lastRaw.result_sha256)) {
+            const value = await summaries.request(this.config, record, `/chunks/${lastRaw.sequence}/transcript?language=${this.language}`, {}, owner.signal, 2 * 1024 * 1024);
+            if (!this.enabled || owner.signal.aborted) return;
+            raw.result(record, this.language, value);
+            if (value.sequence !== lastRaw.sequence || value.result_sha256 !== lastRaw.result_sha256) throw new Error("已保存自动原文回执不一致。");
+            this.latestTranscript = value; this.notify(this);
+          }
+          const snapshot = record.live_plan.summarize_chinese === false ? {entries: []}
+            : summaryProgress(record, this.language, await summaries.request(this.config, record, `/summaries?language=${this.language}`, {}, owner.signal));
           if (!this.enabled || owner.signal.aborted) return;
           this.summaryCount = snapshot.entries.filter(e => e.state === "completed").length;
           // One summary between ASR windows avoids starving summaries on a growing prefix.
@@ -130,7 +141,7 @@
             if (!this.enabled || owner.signal.aborted) return;
             raw.result(record, this.language, value);
             if (value.sequence !== missing.sequence) throw new Error("自动识别音频段顺序不一致。");
-            this.transcripts++; this.dirty = true; this.notify(this); continue;
+            this.latestTranscript = value; this.transcripts++; this.dirty = true; this.notify(this); continue;
           }
           if (snapshot.entries.some(e => e.state === "completed")) {
             const last = snapshot.entries.filter(e => e.state === "completed").at(-1);

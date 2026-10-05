@@ -78,6 +78,11 @@ class SummaryStore:
             connection.close()
 
     def _summary_entries(self, connection, capture, language):
+        if capture.state == 'open' and capture.live_plan is not None and not capture.live_plan.summarize_chinese:
+            if connection.execute('SELECT 1 FROM capture_summaries WHERE capture_id=? LIMIT 1',
+                                  (str(capture.capture_id),)).fetchone():
+                raise SessionCorrupt
+            return
         for end in window_ends(capture.chunk_count, capture.state == 'open'):
             try:
                 source = self._summary_input(connection, capture, end, language)

@@ -101,15 +101,20 @@ remain pending.
 
 ## Opt-in processing during capture
 
-Before recording, explicitly enable automatic recognition and Chinese summaries. An additional
-translation opt-in is documented in [live bilingual processing](classroom_translation.md#m7n--opt-in-translation-during-whole-class-recording). Both
-local providers must be configured. The selected language and optional confirmed English
+Before recording, explicitly enable automatic recognition. Chinese summaries and
+[Chinese translation](classroom_translation.md#m7n--opt-in-translation-during-whole-class-recording)
+are separate options. Recognition requires local ASR; each selected option additionally
+requires its own provider. When a summary endpoint is configured, the summary checkbox
+starts selected for compatibility with the earlier workflow; otherwise it stays disabled
+and unchecked. Uncheck it to run recognition or translation without a summary provider. The selected language and optional confirmed English
 course hints are durably fixed before microphone access. Only committed full 480,000-sample
 chunks are recognized while open; full four-chunk windows are summarized as their native
 receipts become available. Closing admits the short audio tail and final partial window.
 The same saved summaries remain available for citation replay and export after closing.
 
-`POST /api/v1/captures/{id}/live-plan` takes `language`, `use_course_hints`, and, when
+`POST /api/v1/captures/{id}/live-plan` takes `language`, strict Boolean `summarize_chinese`
+(default `true` for API/legacy compatibility), `translate_chinese` (default `false`),
+`use_course_hints`, and, when
 explicitly using hints, the current `course_id` and `course_version`. Binding requires an
 open capture with no saved transcript; identical plans are idempotent, changed plans
 conflict. Unbound open captures still reject inference. Stored plan and recipe checksums
@@ -125,3 +130,23 @@ An interrupted open capture can resume only full chunks until explicitly closed.
 This is batch processing during recording, not measured low-latency streaming. Synthetic
 scheduler, backend and browser checks establish source/lifecycle contracts only, without
 claims about Indian-English recognition, semantic summary quality or sustained throughput.
+
+
+## M7O — selected providers and latest native text
+
+Automatic model work now uses only the providers explicitly selected in the immutable
+capture plan. Recognition-only and recognition-plus-translation plans send no summary
+status, generation or source-check requests. With summaries disabled, an open summary
+index has no eligible windows and summary generation/commit is rejected. Closed manual
+summaries remain available using saved text. Existing three/four-field checksummed plans
+keep summaries enabled without rewriting their stored bytes. Resume honors that saved
+plan, regardless of the option checkboxes currently selected for a new recording.
+
+The live view also displays the newest source-validated native transcript, independently
+of translation or summary availability. New ASR receipts are checked before display;
+resume independently reloads the most recent eligible saved receipt and checks its exact
+sequence, audio metadata and expected result hash before starting further work. Empty
+results are preserved as empty and clearly described, without inserting invented speech.
+Raw text is rendered as text and remains separate from generated text. During capture,
+only full chunks are eligible; after closing, the short tail can become the latest receipt.
+Showing a newest chunk does not concatenate historical chunks or establish speech accuracy.
