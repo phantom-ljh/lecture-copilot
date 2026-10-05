@@ -136,3 +136,28 @@ def test_export_api_is_private_cached_only_and_downloadable(repository):
         assert len(service.calls) == 1
     finally:
         app.dependency_overrides.clear()
+
+
+def test_actual_backend_snapshot_converts_without_mutating_evidence(repository):
+    import shutil
+    import subprocess
+    from pathlib import Path
+    if not shutil.which('node'):
+        pytest.skip('Node required for backend/subtitle compatibility')
+    capture = closed_capture(repository, count=2)
+    transcribe_chunk(repository, FakeASR(), capture.capture_id, 1, 'en')
+    raw = repository.export_transcripts(capture.capture_id, 'en', 'json')
+    script = """
+const {build} = require('./src/lecture_copilot/web/classroom-subtitles.js');
+const source = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+process.stdout.write(build(source.capture, source.requested_language, source).json);
+"""
+    result = subprocess.run(['node', '-e', script], input=raw, capture_output=True,
+                            cwd=Path(__file__).resolve().parents[1], check=False)
+    assert result.returncode == 0, result.stderr.decode()
+    bundle = json.loads(result.stdout)
+    assert bundle['source'] == json.loads(raw)
+    assert bundle['source']['missing_sequences'] == [0]
+    assert bundle['cues'][0]['start_ms'] == 100
+    assert bundle['cues'][0]['end_ms'] == 150
+    assert repository.export_transcripts(capture.capture_id, 'en', 'json') == raw

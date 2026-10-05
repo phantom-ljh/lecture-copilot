@@ -75,6 +75,9 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
 - M4O complete: bounded whole-class original excerpt overview with deterministic
   time-distributed surface-cue selection, missing/empty coverage, source-checked
   original playback, time-range review and private overview/source export.
+- M4P complete: original SRT/WebVTT exports from the validated raw snapshot,
+  bounded cue conversion, explicit millisecond adjustments/omissions and matching
+  full-source JSON audit without model calls.
 - Boundary re-decoding/semantic stitching, stitched playback,
   abstractive long-class notes and unsupported-language translation, real-device endurance, low-latency streaming and
   representative measured latency/accuracy remain pending.

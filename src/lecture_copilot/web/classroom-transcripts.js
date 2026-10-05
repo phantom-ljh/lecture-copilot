@@ -3,15 +3,16 @@
   const $ = id => document.getElementById(id), client = window.LectureClassroomTranscriptClient;
   let config = null, record = null, index = null, queue = null, generation = 0, controller = null;
   let workspaceBusy = false, reading = false, sequence = 0, segmentPage = 0, current = null;
-  let exportController = null, notesBusy = false, searchBusy = false, translationBusy = false;
+  let subtitleBundle = null, exportController = null, notesBusy = false, searchBusy = false, translationBusy = false;
   const language = () => $("classroom-language").value;
   function controls() {
     const active = !!queue?.active || !!exportController || searchBusy || notesBusy || translationBusy;
     $("classroom-transcribe").disabled = !record?.chunk_count || record.state === "open" || !config?.asr_available || workspaceBusy || reading || active || !index;
     $("classroom-language").disabled = active;
     $("classroom-transcribe-cancel").hidden = !queue?.active;
-    for (const id of ["classroom-export-json", "classroom-export-txt"]) $(id).disabled = !record || record.state === "open" || active || workspaceBusy || reading;
+    for (const id of ["classroom-export-json", "classroom-export-txt", "classroom-export-srt", "classroom-export-vtt"]) $(id).disabled = !record || record.state === "open" || active || workspaceBusy || reading;
     $("classroom-export-cancel").hidden = !exportController;
+    $("classroom-subtitle-audit").disabled = !subtitleBundle || active || workspaceBusy || reading;
     $("classroom-transcript-refresh").disabled = !record || active || workspaceBusy || reading;
     for (const id of ["classroom-text-prev", "classroom-text-next", "classroom-text-open"]) $(id).disabled = !record || active || reading || workspaceBusy;
     $("classroom-text-prev").disabled ||= sequence === 0;
@@ -21,7 +22,7 @@
     $("classroom-segments-prev").disabled = !current || segmentPage === 0;
     $("classroom-segments-next").disabled = !current || (segmentPage + 1) * 50 >= current.result.segments.length;
   }
-  function invalidate() { generation++; controller?.abort(); exportController?.abort(); exportController = null; controller = null; reading = false; current = null; segmentPage = 0; $("classroom-transcript-output").hidden = true; }
+  function invalidate() { subtitleBundle = null; generation++; controller?.abort(); exportController?.abort(); exportController = null; controller = null; reading = false; current = null; segmentPage = 0; $("classroom-transcript-output").hidden = true; }
   function stopQueue() {
     queue?.cancel(); queue = null;
     window.dispatchEvent(new CustomEvent("classroom-transcription-state", {detail: false}));
@@ -127,16 +128,25 @@
   async function exportClass(format) {
     if (!record || !config || record.state === "open" || queue?.active || searchBusy || notesBusy || translationBusy || exportController || workspaceBusy || reading) return;
     const snapshot = structuredClone(record), selectedLanguage = language(), token = generation;
-    const owner = new AbortController(); exportController = owner; controls();
+    const owner = new AbortController(); exportController = owner;
+    if (["srt", "vtt"].includes(format)) subtitleBundle = null;
+    controls();
     const timer = setTimeout(() => owner.abort(), 60000);
     $("classroom-export-status").textContent = "正在读取已保存结果，不会调用识别模型。";
     try {
-      const blob = await client.exportFile(config, snapshot, selectedLanguage, format, owner.signal);
+      const subtitles = ["srt", "vtt"].includes(format);
+      let blob = await client.exportFile(config, snapshot, selectedLanguage, subtitles ? "json" : format, owner.signal);
+      let bundle = null;
+      if (subtitles) {
+        bundle = window.LectureClassroomSubtitles.build(snapshot, selectedLanguage, JSON.parse(await blob.text()));
+        blob = new Blob([bundle[format]], {type: format === "vtt" ? "text/vtt" : "application/x-subrip"});
+      }
       if (generation !== token || exportController !== owner || owner.signal.aborted) return;
+      if (bundle) subtitleBundle = {json: bundle.json, filename: `classroom-${snapshot.capture_id}-${selectedLanguage}-subtitles.json`};
       const object = URL.createObjectURL(blob), link = document.createElement("a");
       link.href = object; link.download = `classroom-${snapshot.capture_id}-${selectedLanguage}.${format}`;
       document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(object), 1000);
-      $("classroom-export-status").textContent = "已下载整堂课已保存文字；未转录片段与中断状态保留在文件中。音频请单独下载。";
+      $("classroom-export-status").textContent = bundle ? `已下载 ${bundle.cue_count} 条原文字幕；省略 ${bundle.omitted_count} 个片段，${bundle.missing_count} 段尚未转录。请下载字幕来源清单核查。` : "已下载整堂课已保存文字；未转录片段与中断状态保留在文件中。音频请单独下载。";
     } catch (error) {
       if (generation === token && exportController === owner) $("classroom-export-status").textContent = owner.signal.aborted ? "导出等待已取消或超时，可重新下载。" : error.message;
     } finally {
@@ -146,6 +156,14 @@
   }
   $("classroom-export-json").addEventListener("click", () => void exportClass("json"));
   $("classroom-export-txt").addEventListener("click", () => void exportClass("txt"));
+  $("classroom-export-srt").addEventListener("click", () => void exportClass("srt"));
+  $("classroom-export-vtt").addEventListener("click", () => void exportClass("vtt"));
+  $("classroom-subtitle-audit").addEventListener("click", () => {
+    if (!subtitleBundle || exportController || reading || workspaceBusy || queue?.active || searchBusy || notesBusy || translationBusy) return;
+    const object = URL.createObjectURL(new Blob([subtitleBundle.json], {type: "application/json"})), link = document.createElement("a");
+    link.href = object; link.download = subtitleBundle.filename;
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(object), 1000);
+  });
   $("classroom-export-cancel").addEventListener("click", () => exportController?.abort());
   $("classroom-text-open").addEventListener("click", () => void openText());
   $("classroom-text-prev").addEventListener("click", () => { sequence--; $("classroom-text-chunk").value = String(sequence); void openText(); });
