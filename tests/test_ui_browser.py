@@ -1193,6 +1193,7 @@ def test_course_asr_hints_opt_in_same_audio_retry_export_and_language_guard(page
     assert not page.locator("#asr-course-hints").is_checked()
     page.locator("#record-start").click()
     playwright.expect(page.locator("#asr-course-hints")).to_be_disabled()
+    playwright.expect(page.locator("#audio-clock")).not_to_have_text("00:00")
     page.locator("#record-stop").click()
     playwright.expect(page.locator("#transcribe-button")).to_be_enabled()
     page.locator("#transcribe-button").click()
