@@ -103,8 +103,11 @@ Microphone pipeline, VAD, recording stability, benchmark framework.
   and periodic captions; course/version/entry references, exact prompt fingerprints,
   bounded tokenizer checks, worker recipe validation and no cross-request hint reuse.
   Paired offline collection pins the same recipe and keeps unprompted baselines.
-- Dual-engine provisional/background re-decode, guarded correction, durable whole-class
-  hint binding and measured accuracy improvements remain pending.
+- M6B complete: explicit durable whole-class recipe binding, immutable English choice
+  before inference, course-edit-independent resume, worker/receipt checks, concurrent
+  bind/start isolation and historical baseline compatibility.
+- Dual-engine provisional/background re-decode, guarded correction and measured accuracy
+  improvements remain pending.
 
 ## M7 — Live intelligence
 - M7A complete: explicit local English-to-simplified-Chinese translation of completed
@@ -139,4 +142,3 @@ Current slide/screen understanding, equation/diagram references, source-linked n
 
 ## M9 — Personalization
 Professor profiles, learned correction dictionaries and evidence-based fine-tuning only when justified.
-

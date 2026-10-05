@@ -131,6 +131,12 @@ remain pending.
 See [the transcription contract](docs/transcription_contract.md) for model setup.
 API documentation remains at `http://127.0.0.1:8000/docs`.
 
+M6B adds explicit [durable course-term binding](docs/asr_course_hints.md#m6b-durable-whole-class-binding)
+for whole-class English recognition. Confirmed labels and course version are frozen before
+inference and survive editing, restart and partial-queue resume. Starting English without
+binding freezes the baseline. Raw results and JSON exports preserve the exact recipe;
+representative Indian-English accuracy measurements remain pending.
+
 Whole-class raw transcript exports are available in the classroom transcription panel
 as JSON evidence or UTF-8 TXT, with explicit missing/empty chunks and interrupted state.
 They contain saved text only, without new model calls; see [the contract](docs/classroom_transcription.md).
@@ -161,6 +167,5 @@ uses explicit surface heuristics; it does not generate a rewritten class summary
 
 M6A adds [explicit confirmed-course ASR hints](docs/asr_course_hints.md) to short
 recordings and periodic captions, preserving the exact local decoding recipe in raw
-results and paired offline collection plans. Defaults stay unprompted; durable
-whole-class chunk decoding, dual-engine routing and measured accent improvements
-remain pending.
+results and paired offline collection plans. Defaults stay unprompted; dual-engine
+routing and measured accent improvements remain pending.

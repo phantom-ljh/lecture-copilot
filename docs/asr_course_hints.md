@@ -19,8 +19,36 @@ Users can switch the option after recording and explicitly recognize the same lo
 audio again. Download a baseline first if both results are needed; re-recognition
 replaces the current displayed result. Live histories retain each original response.
 Switching hint mode invalidates dependent displayed translation/excerpts through the
-existing transcript lifecycle. The separate durable classroom chunk pipeline remains
-unprompted and does not inherit this short-recording option.
+existing transcript lifecycle. The separate durable classroom chunk pipeline uses
+the explicit binding below and does not inherit this short-recording option.
+
+## M6B: durable whole-class binding
+
+Open a saved course with confirmed labels and a stopped/interrupted, nonempty classroom
+recording. Select English, then explicitly choose “将当前课程术语绑定本堂课英文识别”. The
+server checks the current course version and persists the exact bounded recipe in the
+capture database. Opening a course alone never binds it. A stale version returns 409;
+no usable confirmed labels returns 422. The recording keeps the original recipe even
+after course editing/deletion, page refresh or process restart. Every subsequent English
+chunk uses that same recipe, including retry and timestamp recovery. Chinese and automatic
+language requests remain unprompted. Translation/excerpts consume the saved native text.
+
+`POST /api/v1/captures/{capture_id}/decoding-hints` accepts JSON `course_id` and
+`course_version`. Captures and transcript indexes expose `decoding_hints`; indexes also
+expose `decoding_locked`. The first English attempt freezes an unprompted choice if no
+recipe was explicitly bound, even when inference fails. Legacy English receipts also
+lock the unprompted choice. Binding and starting inference share a SQLite write lock,
+so races select one choice for the entire class. Retrying the identical binding is
+idempotent; changing a locked choice returns 409. To compare baseline and hinted class
+recognition, create separate captures from the same original WAV chunks.
+
+The private recipe row has a 16 KiB budget, a checksum and a capture foreign key. Reads
+compare the choice with the first committed English receipt; missing/swapped/corrupt
+recipes fail closed. New worker receipts must echo exactly the frozen recipe before
+they can be saved. Capture deletion removes the recipe and prevents late workers from
+recreating it. Per-chunk and whole-class JSON retain the recipe beside native results,
+with existing source hashes and raw-text preservation. No course content is uploaded
+to an external service, and these synthetic contract checks establish no accuracy gain.
 
 ## API and selection
 

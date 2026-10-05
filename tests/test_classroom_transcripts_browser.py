@@ -28,7 +28,8 @@ def server(tmp_path_factory):
     address = f"http://127.0.0.1:{port}"
     process = subprocess.Popen([sys.executable, "-m", "uvicorn", "browser_asr_server:app", "--app-dir", "tests",
                                 "--host", "127.0.0.1", "--port", str(port)], env={**os.environ,
-                                "LECTURE_COPILOT_SESSION_DATABASE_PATH": str(tmp_path_factory.mktemp("chunk-text") / "sessions.sqlite3")},
+                                "LECTURE_COPILOT_SESSION_DATABASE_PATH": str(tmp_path_factory.mktemp("chunk-text") / "sessions.sqlite3"),
+                                "LECTURE_COPILOT_COURSE_DATABASE_PATH": str(tmp_path_factory.mktemp("chunk-course") / "courses.sqlite3")},
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         for _ in range(100):
@@ -85,9 +86,58 @@ def generate(page, count):
     playwright.expect(page.locator("#classroom-transcript-refresh")).to_be_enabled()
 
 
+def test_explicit_course_binding_survives_edit_refresh_and_partial_queue_resume(page):
+    from test_courses import pack
+
+    # Reuse the actual context builder, then open the saved course through its UI.
+    class ContextClient:
+        def post(self, path, json):
+            return page.request.post(path, data=json)
+
+    identifier = prepare(page)
+    original = pack(ContextClient())
+    course_id = original["course_id"]
+    assert page.request.post("/api/v1/courses", data=original).ok
+    review_url = f"/api/v1/courses/{course_id}/reviews"
+    review = {"expected_version": 1, "category": "glossary", "item_index": 0,
+              "label": "Depreciation", "value": "Reviewed definition"}
+    assert page.request.patch(review_url, data=review).ok
+    page.locator("#refresh-courses").click()
+    page.wait_for_function("id => !!document.querySelector(`#saved-courses option[value='${id}']`)", arg=course_id)
+    page.locator("#saved-courses").select_option(course_id)
+    page.locator("#load-button").click()
+    playwright.expect(page.locator("#classroom-bind-hints")).to_be_enabled()
+    page.locator("#classroom-bind-hints").click()
+    playwright.expect(page.locator("#classroom-hints-info")).to_contain_text("版本 2")
+    playwright.expect(page.locator("#classroom-bind-hints")).to_be_disabled()
+    recipe = page.request.get(f"/api/v1/captures/{identifier}").json()["decoding_hints"]
+    assert recipe["phrases"][0]["text"] == "Depreciation"
+
+    # Editing the course cannot alter the already bound class, even on resume.
+    assert page.request.patch(review_url, data={**review, "expected_version": 2, "label": "Asset cost"}).ok
+    page.route(f"**/captures/{identifier}/chunks/1/transcript", lambda route: route.fulfill(status=502, json={"detail": "fixture failure"})
+               if route.request.method == "POST" else route.continue_())
+    page.locator("#classroom-transcribe").click()
+    playwright.expect(page.locator("#classroom-text-status")).to_contain_text("处理已停止")
+    assert len(calls(page, identifier)) == 1
+    page.unroute(f"**/captures/{identifier}/chunks/1/transcript")
+    page.reload(); reopen(page, identifier); generate(page, 3)
+    assert len(calls(page, identifier)) == 3
+    assert all(item["decoding_hints"] == recipe for item in calls(page, identifier))
+    playwright.expect(page.locator("#classroom-hints-info")).to_contain_text("版本 2")
+    page.locator("#classroom-text-open").click()
+    playwright.expect(page.locator("#classroom-raw-info")).to_contain_text("固定课程术语（版本 2）")
+    with page.expect_download() as download:
+        page.locator("#classroom-export-json").click()
+    payload = json.loads(Path(download.value.path()).read_text())
+    assert payload["capture"]["decoding_hints"] == recipe
+    assert all(item["result"]["decoding_hints"] == recipe for item in payload["transcripts"])
+
+
 def test_serial_queue_persists_refreshes_without_redecode_and_preserves_raw_json(page):
     identifier = prepare(page)
     generate(page, 3)
+    playwright.expect(page.locator("#classroom-hints-info")).to_contain_text("已固定为不使用课件术语")
     assert [item["filename"].split("-")[-1] for item in calls(page, identifier)] == ["000.wav", "001.wav", "002.wav"]
     page.locator("#classroom-text-open").click()
     playwright.expect(page.locator("#classroom-raw-text")).to_contain_text("<script>window.injected=1</script>")

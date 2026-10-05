@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from lecture_copilot.asr.models import ASRDecodingHints
+
 RATE = 16000
 SEGMENT_SAMPLES = RATE * 30
 MAX_SAMPLES = RATE * 7200
@@ -43,3 +45,4 @@ class CaptureChunk(BaseModel):
 
 class CaptureDetail(CaptureSummary):
     chunks: list[CaptureChunk] = Field(max_length=240)
+    decoding_hints: ASRDecodingHints | None = None

@@ -13,10 +13,10 @@ lock = threading.Lock()
 
 
 class SyntheticASR:
-    def transcribe(self, filename, data, language):
+    def transcribe(self, filename, data, language, *, decoding_hints=None):
         source, _ = inspect_audio(filename, data)
         with lock:
-            calls.append({"filename": filename, "sha256": source.sha256, "language": language})
+            calls.append({"filename": filename, "sha256": source.sha256, "language": language, "decoding_hints": decoding_hints.model_dump(mode="json") if decoding_hints else None})
         duration = (len(data) - 44) / 32000
         text = " 原始中文 " if language == "zh" else " original <script>window.injected=1</script> speech "
         segments = [TranscriptSegment(start_seconds=i * duration / 101,
@@ -27,7 +27,7 @@ class SyntheticASR:
         return TranscriptionResult(source=source, engine="synthetic-browser-test",
                                    model_name="fixture-not-real-ASR", language="en" if language == "auto" else language,
                                    duration_seconds=duration, inference_seconds=0,
-                                   segments=segments, raw_text="".join(item.text for item in segments))
+                                   segments=segments, raw_text="".join(item.text for item in segments), decoding_hints=decoding_hints)
 
 
 service = SyntheticASR()

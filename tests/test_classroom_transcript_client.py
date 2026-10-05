@@ -12,4 +12,4 @@ def test_classroom_transcript_contract_and_serial_resumable_queue():
                             cwd=Path(__file__).resolve().parents[1], capture_output=True,
                             text=True, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "8 classroom transcript checks passed" in result.stdout
+    assert "9 classroom transcript checks passed" in result.stdout
