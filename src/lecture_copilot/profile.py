@@ -48,6 +48,8 @@ def unique_object(pairs):
 
 def load(path):
     path = Path(path).expanduser().resolve()
+    if not path.is_file():
+        raise ValueError('profile must be a regular local file')
     with path.open('rb') as stream:
         data = stream.read(MAX_PROFILE_BYTES + 1)
     if len(data) > MAX_PROFILE_BYTES:

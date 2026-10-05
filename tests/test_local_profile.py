@@ -94,6 +94,12 @@ def test_failed_profile_write_removes_only_new_file(tmp_path, monkeypatch):
     assert set(tmp_path.iterdir()) == {previous} and previous.read_bytes() == b'untouched'
 
 
+@pytest.mark.skipif(not hasattr(os, 'mkfifo'), reason='named pipe check requires POSIX')
+def test_named_pipe_profile_is_rejected_without_waiting_for_a_writer(tmp_path):
+    pipe = tmp_path / 'not-a-json-file'; os.mkfifo(pipe)
+    with pytest.raises(ValueError): load(pipe)
+
+
 def test_utf8_output_budget_is_checked_before_creating_directory(tmp_path):
     with pytest.raises(ValueError):
         save(tmp_path / 'not-created/local.json', {name: '中' * 2000
