@@ -761,9 +761,9 @@ def test_rolling_caption_range_gap_history_and_final_remain_separate(page):
     page.evaluate("window.feedPCM(32)")
     page.clock.fast_forward(8000)
     playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "1")
-    assert page.evaluate("window.captionRequests[0].size") == 960044
+    assert page.evaluate("window.captionRequests[0].size") == 384044
     page.evaluate("window.releaseCaption(0, 'first raw window')")
-    playwright.expect(page.locator("#live-info")).to_contain_text("2.0–32.0")
+    playwright.expect(page.locator("#live-info")).to_contain_text("20.0–32.0")
     playwright.expect(page.locator("#live-gap-note")).to_contain_text("缺口")
     page.evaluate("window.feedPCM(8)")
     page.clock.fast_forward(8000)
@@ -772,12 +772,12 @@ def test_rolling_caption_range_gap_history_and_final_remain_separate(page):
     page.clock.fast_forward(40000)
     assert page.evaluate("window.captionRequests.length") == 2  # No busy snapshot queue.
     page.evaluate("window.releaseCaption(1, 'second raw window')")
-    playwright.expect(page.locator("#live-info")).to_contain_text("10.0–40.0")
+    playwright.expect(page.locator("#live-info")).to_contain_text("28.0–40.0")
     page.clock.fast_forward(8000)
     playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "3")
-    assert page.evaluate("window.captionRequests[2].size") == 960044
+    assert page.evaluate("window.captionRequests[2].size") == 384044
     page.evaluate("window.releaseCaption(2, 'third raw window')")
-    playwright.expect(page.locator("#live-info")).to_contain_text("50.0–80.0")
+    playwright.expect(page.locator("#live-info")).to_contain_text("68.0–80.0")
     playwright.expect(page.locator("#live-text")).to_have_text("third raw window")
     playwright.expect(page.locator("#transcript-output")).to_be_hidden()
     page.locator("#record-stop").click()
@@ -790,9 +790,9 @@ def test_rolling_caption_range_gap_history_and_final_remain_separate(page):
     history = json.loads(Path(downloaded.value.path()).read_text())
     assert history["schema_version"] == "2" and history["mode"] == "periodic-windowed"
     assert history["preview_timebase"] == "captured-pcm"
-    assert history["revisions"][0]["window"] == {"start_seconds": 2, "end_seconds": 32}
+    assert history["revisions"][0]["window"] == {"start_seconds": 20, "end_seconds": 32}
     assert history["revisions"][1]["gap_before"] is None
-    assert history["revisions"][2]["gap_before"] == {"start_seconds": 40, "end_seconds": 50}
+    assert history["revisions"][2]["gap_before"] == {"start_seconds": 40, "end_seconds": 68}
     assert history["revisions"][3]["window"] is None
     assert [r["result"]["raw_text"] for r in history["revisions"]] == [
         "first raw window", "second raw window", "third raw window", "complete original recording"
@@ -1029,14 +1029,14 @@ def test_bilingual_latest_queue_final_priority_history_export_and_mobile(page):
     page.evaluate("data => window.releaseTranslation(0, data)", translation_response("raw one"))
     playwright.expect(page.locator("#live-translation-status")).to_have_attribute("data-requests", "2")
     assert page.evaluate("window.translationRequests[1].text") == "raw three"
-    playwright.expect(page.locator("#live-translation-output")).to_be_hidden()
+    playwright.expect(page.locator("#live-translation-source")).to_have_text("raw one")
     page.evaluate("data => window.releaseTranslation(1, data)", translation_response("raw three"))
     playwright.expect(page.locator("#live-translation-output")).to_be_visible()
     assert page.locator("#live-translation-source").text_content() == "raw three"
     assert page.locator("#live-translation-panel img").count() == 0
     for text in ["raw four", "raw five"]:
         bilingual_preview(page, text)
-    playwright.expect(page.locator("#live-translation-output")).to_be_hidden()
+    playwright.expect(page.locator("#live-translation-source")).to_have_text("raw three")
     finish_bilingual_asr(page)
     playwright.expect(page.locator("#translate-button")).to_be_disabled()
     page.evaluate("data => window.releaseTranslation(2, data)", translation_response("raw four"))
@@ -1108,7 +1108,7 @@ def test_cancel_bilingual_late_response_cannot_touch_next_recording(page, button
     page.evaluate("data => window.releaseTranslation(0, data)", translation_response("OLD recording"))
     page.wait_for_timeout(100)
     playwright.expect(page.locator("#live-translation-cancel")).to_be_visible()
-    playwright.expect(page.locator("#live-translation-output")).to_be_hidden()
+    playwright.expect(page.locator("#live-translation-source")).to_have_text("raw one")
     page.evaluate("data => window.releaseTranslation(1, data)", translation_response("NEW recording"))
     playwright.expect(page.locator("#live-translation-output")).to_be_visible()
     assert page.locator("#live-translation-source").text_content() == "NEW recording"

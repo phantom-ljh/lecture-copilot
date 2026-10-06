@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const RATE = 16000, MAX_SAMPLES = RATE * 300, INTERVAL_MS = 8000;
+  const RATE = 16000, MAX_SAMPLES = RATE * 300, INTERVAL_MS = 4000, WINDOW_SECONDS = 12;
   function pcmWave(samples) {
     const count = samples.length;
     const buffer = new ArrayBuffer(44 + count * 2), view = new DataView(buffer);
@@ -16,9 +16,9 @@
   class LiveCaptions {
     constructor(options) {
       this.options = options; this.active = true; this.capturing = true; this.busy = false;
-      this.window = new window.LecturePCMWindow(); this.lastPreviewEnd = 0; this.sequence = 0; this.finalTask = null;
+      this.window = new window.LecturePCMWindow(RATE * WINDOW_SECONDS); this.lastPreviewEnd = 0; this.sequence = 0; this.finalTask = null;
       this.context = null; this.node = null; this.source = null; this.timer = null; this.controller = null;
-      this.history = {schema_version: "2", mode: "periodic-windowed", preview_window_seconds: 30,
+      this.history = {schema_version: "2", mode: "periodic-windowed", preview_window_seconds: WINDOW_SECONDS,
         preview_timebase: "captured-pcm", language: options.language,
         course: options.course, cancelled: false, revisions: []};
     }
@@ -58,7 +58,7 @@
           }
         };
         this.timer = setInterval(() => this.preview(), INTERVAL_MS);
-        this.options.onStatus("周期字幕已开启：约每 8 秒检查一次，文字暂定，可能被后续结果替换。");
+        this.options.onStatus("周期字幕已开启：约每 4 秒检查一次，文字暂定，可能被后续结果替换。");
       } catch {
         if (this.active && this.capturing) this.previewFailed("浏览器无法启动字幕采集；录音继续，停止后仍会转录完整录音。");
       }
@@ -75,7 +75,8 @@
     }
     preview() {
       // Skip busy intervals instead of queuing obsolete audio snapshots.
-      if (!this.active || !this.capturing || this.busy || this.sequence >= 39 || this.window.count < RATE) return;
+      if (!this.active || !this.capturing || this.busy || this.sequence >= 79 || this.window.count < RATE
+          || this.window.total / RATE - this.lastPreviewEnd < 4) return;
       const snapshot = this.window.snapshot();
       const range = {start_seconds: snapshot.start_sample / RATE, end_seconds: snapshot.end_sample / RATE};
       const gap = range.start_seconds > this.lastPreviewEnd
@@ -119,7 +120,7 @@
         if (task.kind === "final") {
           this.options.onFinal(result, revision); this.options.onStatus("完整录音转录完成。暂定字幕历史可单独下载，请对照录音核查。");
         } else if (!this.finalTask && this.capturing) {
-          this.options.onPreview(result, revision); this.options.onStatus("暂定字幕已更新；仅显示最近最多 30 秒的文字，早期原始字幕保留在下载历史中。");
+          this.options.onPreview(result, revision); this.options.onStatus("暂定字幕已更新；仅显示最近最多 12 秒的文字，早期原始字幕保留在下载历史中。");
         }
       } catch (error) {
         if (!this.active) return;
@@ -130,7 +131,11 @@
         clearTimeout(timer); this.busy = false; this.controller = null;
         if (this.active) {
           if (task.kind === "final") { this.active = false; this.options.onBusy(false); }
-          else this.drainFinal();
+          else {
+            this.drainFinal();
+            // Catch up immediately with fresh audio instead of waiting for another timer tick.
+            if (!this.finalTask) this.preview();
+          }
         }
       }
     }

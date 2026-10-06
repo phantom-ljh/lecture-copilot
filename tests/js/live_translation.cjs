@@ -18,23 +18,23 @@ function revision(sequence, text = `source ${sequence}`, kind = 'preview', langu
   return {sequence, kind, window: kind === 'final' ? null : {start_seconds: 0, end_seconds: 8},
     result: {raw_text: text, language, corrected_text: null, source: {sha256: 'a'.repeat(64)}}};
 }
-test('one in flight; replace pending sources; preserve completed obsolete results', async () => {
+test('one in flight; replace pending sources; display completed bound sources while newer work waits', async () => {
   const {live, requests, shown} = fixture();
   live.offer(revision(1)); live.offer(revision(2)); live.offer(revision(3));
   assert.equal(requests.length, 1); assert.equal(live.history.entries[1].reason, 'superseded');
   requests[0].resolve({source_text: 'source 1', translated_text: '旧'}); await flush();
-  assert.equal(shown.length, 0); assert.equal(requests.length, 2); assert.equal(requests[1].text, 'source 3');
+  assert.equal(shown[0].revision.sequence, 1); assert.equal(requests.length, 2); assert.equal(requests[1].text, 'source 3');
   requests[1].resolve({source_text: 'source 3', translated_text: '新'}); await flush();
-  assert.equal(shown[0].revision.sequence, 3);
+  assert.equal(shown.at(-1).revision.sequence, 3);
   assert.equal(live.history.entries[0].status, 'succeeded');
   assert.equal(live.history.entries[0].translation.translated_text, '旧');
   assert.equal(live.history.entries[2].status, 'succeeded');
 });
-test('new source immediately hides old Chinese; snapshots are independent', async () => {
+test('new source retains paired Chinese while waiting; snapshots are independent', async () => {
   const {live, requests, shown} = fixture();
   live.offer(revision(1)); requests[0].resolve({translated_text: '一'}); await flush();
   assert.equal(shown.length, 1);
-  live.offer(revision(2)); assert.equal(shown.length, 0);
+  live.offer(revision(2)); assert.equal(shown.length, 1);
   const pending = revision(3); live.offer(pending); pending.result.raw_text = 'mutated';
   requests[1].resolve({translated_text: '二'}); await flush();
   assert.equal(requests[2].text, 'source 3');
@@ -89,8 +89,8 @@ test('unsupported, empty and oversized sources are explicit skips without submis
 test('duplicate revisions do not submit twice; history budget stays bounded', () => {
   const {live, requests} = fixture();
   live.offer(revision(1, '')); live.offer(revision(1, 'duplicate'));
-  for (let i = 2; i <= 50; i++) live.offer(revision(i, ''));
-  assert.equal(live.history.entries.length, 40); assert.equal(requests.length, 0); assert.equal(live.paused, true);
+  for (let i = 2; i <= 90; i++) live.offer(revision(i, ''));
+  assert.equal(live.history.entries.length, 80); assert.equal(requests.length, 0); assert.equal(live.paused, true);
 });
 function clientFixture(fetch) {
   const scope = {window: {}, location: {href: 'http://localhost/', origin: 'http://localhost'},
