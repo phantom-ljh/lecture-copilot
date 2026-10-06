@@ -72,7 +72,7 @@ ffmpeg -nostdin -i .\sample.webm -map 0:a:0 -vn -ac 1 -ar 16000 -t 30 -c:a pcm_s
 若旧安装在包含中文的路径下报 SentencePiece `source.spm: No such file or directory`，
 但 Python 可以读取同一文件，请更新软件后重试。当前适配器使用 Python 读取每个
 最多 8 MiB 的非空分词模型字节，再交给 SentencePiece；指纹由同一份已加载字节计算。
-三系统 CI 使用真实 SentencePiece 和合成分词模型验证中文/空格路径加载，
+三系统 CI 已配置真实 SentencePiece 和合成分词模型的中文/空格路径加载检查，
 该检查不验证原生 CTranslate2、实际翻译质量或课堂性能。
 
 请提供：CPU 型号、内存、Windows 版本、两次试运行输出、麦克风录音是否能回放，
@@ -83,3 +83,26 @@ ffmpeg -nostdin -i .\sample.webm -map 0:a:0 -vn -ac 1 -ar 16000 -t 30 -c:a pcm_s
 以及翻译与摘要一起启用的延迟、内存、恢复和人工质量验收，见
 [课堂验收说明](classroom_acceptance.md)。摘要使用独立的本机 llama.cpp 服务，
 当前首次试用不要求安装它，也不会自动访问其他服务。
+
+
+## 5. 更新后的翻译复用和字幕速度复测
+
+更新软件并重启服务后，现有模型和 `local.json` 可以继续使用，不需要重新下载模型。
+先运行下面这条短输入命令，连续调用同一个翻译服务三次：
+
+```powershell
+.\.venv\Scripts\python.exe -m lecture_copilot.runtime_probe --profile local.json --feature translation --translation-runs 3
+```
+
+查看 `repeated_calls` 中每次的 `service_seconds` 和 `worker_reused`。默认复用开启时，
+首次调用通常包含模型加载，后两次应报告 `worker_reused: true`；耗时必须实测，
+不保证后两次一定更快。最多允许 5 次，任一调用失败立即停止，最后关闭服务。
+报告使用内置短句，不包含课程原文、译文或模型路径；不证明实时延迟、准确率或长课堂稳定性。
+单次试运行仍使用一次性服务，因此不用于判断复用效果。
+
+在普通录音区开启周期字幕和自动中文，连续说 60 秒，记录第一条英文/中文出现时间，
+后续更新间隔和页面的「请求等待」时间。新字幕采用最多 12 秒窗口、每 4 秒检查，
+4 秒是调度间隔，不是中文出现时间保证。若字幕暂停，保存原始音频，并下载字幕原始历史
+或双语历史；其中 `failures` 记录 HTTP 状态和失败采样区间。可以只发状态提示和耗时，
+无需发送私人音频。普通录音仍有 5 分钟上限；长课堂用独立的持久课堂录音区，
+先进行短流程验证，再逐步增加时长，不应把普通录音的预览窗口拼接成完整课堂记录。

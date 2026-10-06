@@ -73,12 +73,24 @@ SentencePiece files. No input text or audio is sent to an external translation s
 Hub access is offline and telemetry is disabled in the isolated worker. Startup
 loads no translation weights and model files are never fetched during requests.
 
-Every call uses a fresh subprocess and temporary manifest/result files. The timeout
-(default 60 seconds, `LECTURE_COPILOT_TRANSLATION_TIMEOUT_SECONDS` 10–180) covers
-worker startup/load/inference; queue time is excluded. A per-process limiter permits
-one translation worker at a time. Cancellation stops browser waiting; server jobs
-may run until completion or timeout. Timeout reaps the subprocess and all outcomes
-remove temporary files. ASR and translation have independent concurrency limits.
+By default, one lazy isolated translation process is reused for the application
+lifespan, shared by manual, periodic-caption and durable classroom translation.
+The first valid call loads weights and fingerprints once. Later calls reuse them;
+startup/readiness remain lazy. Each job still uses temporary manifest/result files.
+The timeout (default 60 seconds, `LECTURE_COPILOT_TRANSLATION_TIMEOUT_SECONDS` 10–180) covers
+worker startup/load/inference after process creation; queue time is excluded.
+A per-process limiter permits one translation worker at a time. Cancellation stops browser waiting; server jobs
+may run until completion or timeout. Timeout, crash, invalid output and provider
+failure retire/reap the subprocess; the next request can build a new worker.
+All outcomes remove temporary files. ASR and translation have independent limits.
+A service lock serializes direct callers as well as API requests. Lifespan shutdown
+closes both services; callers skipping lifespan receive an explicit 503.
+Set `LECTURE_COPILOT_TRANSLATION_REUSE_WORKER=false` for one-shot operation.
+Restart after changing model files/configuration; loaded weights and fingerprints
+remain the original loaded version. Only the provider is cached, not transcript
+sessions, though native working buffers can remain in memory. Client cancellation
+ends waiting rather than promising cancellation of server inference.
+See [worker lifecycle and verification](warm_translation.md).
 
 Inputs split on whitespace/sentence boundaries when possible, otherwise between
 characters, into at most 64 chunks of at most 400 characters / 180 source tokens.

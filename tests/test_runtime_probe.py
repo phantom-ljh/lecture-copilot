@@ -174,3 +174,76 @@ def test_doctor_profile_error_is_redacted(capsys):
     from lecture_copilot.doctor import main
     assert main(['--profile', 'private-missing.json', '--json']) == 2
     assert 'private' not in capsys.readouterr().out
+
+
+def test_repeated_translation_reuses_one_owned_service_and_redacts_outputs(configured, monkeypatch, capsys):
+    services = []
+    class Service:
+        def __init__(self, path, timeout):
+            self._process = object()
+            self.calls = 0
+            self.closed = False
+            services.append(self)
+        def translate(self, text):
+            assert text == probe.TEXT
+            self.calls += 1
+            return SimpleNamespace(translated_text='private generated text')
+        def close(self):
+            self.closed = True
+    monkeypatch.setattr('lecture_copilot.translation.warm_service.WarmTranslationService', Service)
+    assert probe.main(['--feature', 'translation', '--translation-runs', '3']) == 0
+    report = json.loads(capsys.readouterr().out)
+    samples = report['components'][0]['repeated_calls']
+    assert [s['worker_reused'] for s in samples] == [False, True, True]
+    assert all(s['status'] == 'completed' and s['service_seconds'] >= 0 for s in samples)
+    assert services[0].calls == 3 and services[0].closed
+    assert not report['quality_verified'] and not report['live_pipeline_tested']
+    assert 'private' not in json.dumps(report)
+
+
+@pytest.mark.parametrize('failure', ['timeout', 'failed', 'interrupt'])
+def test_repeated_failure_stops_without_retry_and_always_closes(configured, monkeypatch, failure):
+    from lecture_copilot.translation.models import TranslationTimeout
+    calls = []
+    class Service:
+        def __init__(self, path, timeout):
+            pass
+        def translate(self, text):
+            calls.append('call')
+            if failure == 'interrupt':
+                raise KeyboardInterrupt
+            if failure == 'timeout':
+                raise TranslationTimeout('private')
+            raise RuntimeError('private')
+        def close(self):
+            calls.append('close')
+    monkeypatch.setattr('lecture_copilot.translation.warm_service.WarmTranslationService', Service)
+    if failure == 'interrupt':
+        with pytest.raises(KeyboardInterrupt):
+            probe.repeated_translation(configured, 3)
+    else:
+        report = probe.run(configured, ['translation'], translation_runs=3)
+        item = report['components'][0]
+        assert item['status'] == ('timeout' if failure == 'timeout' else 'failed')
+        assert not item['call_completed'] and len(item['repeated_calls']) == 1
+        assert item['service_seconds'] >= 0 and 'private' not in json.dumps(report)
+    assert calls == ['call', 'close']
+
+
+@pytest.mark.parametrize('args', [
+    ['--feature', 'translation', '--translation-runs', '0'],
+    ['--feature', 'translation', '--translation-runs', '6'],
+    ['--feature', 'asr', '--translation-runs', '3'],
+    ['--feature', 'summary', '--translation-runs', '2'],
+    ['--feature', 'translation', '--feature', 'summary', '--translation-runs', '3'],
+])
+def test_repeat_budget_and_selection_are_checked_before_inference(args, configured, monkeypatch, capsys):
+    monkeypatch.setattr(probe, 'repeated_translation', lambda *a: pytest.fail('invalid call'))
+    assert probe.main(args) == 2
+    assert json.loads(capsys.readouterr().out)['error'] == 'invalid_probe_input'
+
+
+def test_repeated_check_only_does_not_create_service(configured, monkeypatch, capsys):
+    monkeypatch.setattr(probe, 'repeated_translation', lambda *a: pytest.fail('presence must stay lazy'))
+    assert probe.main(['--feature', 'translation', '--translation-runs', '3', '--check-only']) == 0
+    assert not json.loads(capsys.readouterr().out)['components'][0]['attempted']
