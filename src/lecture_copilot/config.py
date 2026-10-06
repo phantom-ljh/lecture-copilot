@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     asr_reuse_worker: bool = True
     asr_timeout_seconds: int = Field(default=180, ge=10, le=600)
     translation_model_path: Path | None = None
+    translation_reuse_worker: bool = True
     translation_timeout_seconds: int = Field(default=60, ge=10, le=180)
     summary_endpoint: str | None = None
     summary_model_name: str | None = None

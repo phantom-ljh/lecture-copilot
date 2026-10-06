@@ -61,9 +61,21 @@ class IsolatedTranslationService:
                 if result.source_text != text:
                     raise TranslationFailed()
                 return result
-            except subprocess.TimeoutExpired as exc:
-                raise TranslationTimeout() from exc
-            except TranslationUnavailable:
+            except KeyboardInterrupt:
+                self._discard_worker()
                 raise
-            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            except subprocess.TimeoutExpired as exc:
+                self._discard_worker()
+                raise TranslationTimeout() from exc
+            except (TranslationUnavailable, TranslationFailed, TranslationTimeout):
+                self._discard_worker()
+                raise
+            except (OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError) as exc:
+                self._discard_worker()
                 raise TranslationFailed() from exc
+
+    def _discard_worker(self):
+        pass  # One-shot subprocess.run already reaps its worker.
+
+    def close(self):
+        pass

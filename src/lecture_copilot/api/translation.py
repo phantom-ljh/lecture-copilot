@@ -1,11 +1,10 @@
 from typing import Annotated
 
 import anyio
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from lecture_copilot.api.courses import private_response
 from lecture_copilot.api.private import PrivateRoute
-from lecture_copilot.config import settings
 from lecture_copilot.translation.models import (
     TranslationFailed,
     TranslationRequest,
@@ -25,10 +24,11 @@ router = APIRouter(
 limiter = anyio.CapacityLimiter(1)
 
 
-def get_translation_service() -> IsolatedTranslationService:
-    return IsolatedTranslationService(
-        settings.translation_model_path, settings.translation_timeout_seconds
-    )
+def get_translation_service(request: Request) -> IsolatedTranslationService:
+    service = getattr(request.app.state, "translation_service", None)
+    if service is None:
+        raise HTTPException(503, "translation service lifecycle is unavailable")
+    return service
 
 
 @router.post("/translate", response_model=TranslationResult)

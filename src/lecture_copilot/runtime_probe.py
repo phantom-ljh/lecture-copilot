@@ -63,11 +63,50 @@ def call_service(feature, config, audio):
     return len(result.draft.points)
 
 
-def run(config, features, *, check_only=False, audio=None, audio_seconds=None):
+def repeated_translation(config, count):
+    """Time explicit repeated calls through one owned service; stop on the first failure."""
+    from lecture_copilot.translation.models import TranslationTimeout
+    from lecture_copilot.translation.service import IsolatedTranslationService
+    from lecture_copilot.translation.warm_service import WarmTranslationService
+    factory = WarmTranslationService if config.translation_reuse_worker else IsolatedTranslationService
+    if not isinstance(count, int) or not 2 <= count <= 5:
+        raise ValueError("repeat count must be 2–5")
+    service = factory(config.translation_model_path, config.translation_timeout_seconds)
+    samples = []
+    previous_process = None
+    try:
+        for index in range(count):
+            item = {'call': index + 1, 'status': 'failed', 'service_seconds': None,
+                    'output_units': None, 'worker_reused': False}
+            started = time.monotonic()
+            try:
+                result = service.translate(TEXT)
+                item['output_units'] = len(result.translated_text)
+                item['status'] = 'completed'
+                process = getattr(service, '_process', None)
+                item['worker_reused'] = process is not None and process is previous_process
+                previous_process = process
+            except TranslationTimeout:
+                item['status'] = 'timeout'
+            except Exception:  # noqa: BLE001 - no native diagnostics, paths or generated text.
+                item['status'] = 'failed'
+            finally:
+                item['service_seconds'] = round(time.monotonic() - started, 6)
+            samples.append(item)
+            if item['status'] != 'completed':
+                break
+        return samples
+    finally:
+        service.close()
+
+
+def run(config, features, *, check_only=False, audio=None, audio_seconds=None, translation_runs=1):
     from lecture_copilot.asr.audio import ASRTimeout
     from lecture_copilot.setup_checks import build_report
     from lecture_copilot.summaries.models import SummaryTimeout
     from lecture_copilot.translation.models import TranslationTimeout
+    if not 1 <= translation_runs <= 5:
+        raise ValueError("translation call budget must be 1–5")
     presence = {item.id: item for item in build_report(config).components}
     components = []
     for feature in features:
@@ -81,8 +120,16 @@ def run(config, features, *, check_only=False, audio=None, audio_seconds=None):
             item['attempted'] = True
             started = time.monotonic()
             try:
-                item['output_units'] = call_service(feature, config, audio)
-                item['status'], item['call_completed'] = 'completed', True
+                if feature == 'translation' and translation_runs > 1:
+                    samples = repeated_translation(config, translation_runs)
+                    item['repeated_calls'] = samples
+                    item['configured_worker_reuse'] = config.translation_reuse_worker
+                    item['output_units'] = samples[-1]['output_units']
+                    item['status'] = samples[-1]['status']
+                    item['call_completed'] = item['status'] == 'completed'
+                else:
+                    item['output_units'] = call_service(feature, config, audio)
+                    item['status'], item['call_completed'] = 'completed', True
             except (ASRTimeout, TranslationTimeout, SummaryTimeout):
                 item['status'] = 'timeout'
             except Exception:  # noqa: BLE001 - suppress private native/validation diagnostics.
@@ -105,9 +152,13 @@ def main(argv=None):
     parser.add_argument('--profile', type=Path)
     parser.add_argument('--audio', type=Path, help='ASR 输入：有权使用的 0–30 秒单声道 16 kHz PCM16 WAV。')
     parser.add_argument('--check-only', action='store_true', help='仅检查配置；不加载模型或联系摘要服务。')
+    parser.add_argument('--translation-runs', type=int, default=1,
+                        help='仅翻译：连续调用 1–5 次，对比首次加载和后续调用；不代表课堂速度。')
     args = parser.parse_args(argv)
     try:
         features = list(dict.fromkeys(args.feature))
+        if not 1 <= args.translation_runs <= 5 or (args.translation_runs > 1 and features != ['translation']):
+            raise ValueError('repeated calls require translation only and a bounded count')
         if (args.audio is not None and 'asr' not in features
                 or 'asr' in features and not args.check_only and args.audio is None):
             raise ValueError('audio must be supplied for explicit ASR inference only')
@@ -117,7 +168,8 @@ def main(argv=None):
             from lecture_copilot.profile import apply
             config, _ = apply(config, args.profile)
         audio, duration = read_audio(args.audio) if args.audio is not None else (None, None)
-        report = run(config, features, check_only=args.check_only, audio=audio, audio_seconds=duration)
+        report = run(config, features, check_only=args.check_only, audio=audio, audio_seconds=duration,
+                     translation_runs=args.translation_runs)
         print(json.dumps(report, ensure_ascii=False, allow_nan=False))
         expected = 'checked' if args.check_only else 'completed'
         return int(any(item['status'] != expected for item in report['components']))

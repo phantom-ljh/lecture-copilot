@@ -30,6 +30,13 @@ window end offset; API duration measures only the window's audio. Final revision
 have window=null and gap_before=null, and their API duration/segments refer to the
 complete original recording.
 Each result retains raw segments/text, source/model SHA256 and corrected_text=null.
+Each revision also records `service_wait_seconds`: browser wall-clock elapsed time
+from request setup through decoded response, clamped to zero if the clock moves
+backward. It includes service/queue/network waiting and is not native inference time.
+The UI shows this measured request wait and a processing status while earlier text
+remains visible. `failures` is a bounded list (at most 80) containing request kind,
+window, HTTP status when available, safe reason, elapsed wait and receive timestamp.
+It preserves evidence when a failed preview pauses capture; no transcript is invented.
 Cancelled late responses are ignored. A preview arriving while final transcription
 is pending is retained in history but never shown as the current caption.
 **下载转录 JSON** continues to export only the final/manual raw API result.

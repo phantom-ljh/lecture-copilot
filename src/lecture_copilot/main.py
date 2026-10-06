@@ -19,21 +19,31 @@ from lecture_copilot.api.ui import router as ui_router
 from lecture_copilot.asr.service import IsolatedTranscriptionService
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
 from lecture_copilot.config import settings
+from lecture_copilot.translation.service import IsolatedTranslationService
+from lecture_copilot.translation.warm_service import WarmTranslationService
 
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     service_type = WarmTranscriptionService if settings.asr_reuse_worker else IsolatedTranscriptionService
     service = service_type(settings.asr_model_path, settings.asr_timeout_seconds)
+    translation_type = (WarmTranslationService if settings.translation_reuse_worker
+                        else IsolatedTranslationService)
+    translation = translation_type(settings.translation_model_path, settings.translation_timeout_seconds)
     application.state.transcription_service = service
+    application.state.translation_service = translation
     try:
         yield
     finally:
         try:
             with anyio.CancelScope(shield=True):
-                await anyio.to_thread.run_sync(service.close)
+                try:
+                    await anyio.to_thread.run_sync(translation.close)
+                finally:
+                    await anyio.to_thread.run_sync(service.close)
         finally:
             application.state.transcription_service = None
+            application.state.translation_service = None
 
 
 app = FastAPI(

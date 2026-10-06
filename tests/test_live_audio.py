@@ -206,6 +206,19 @@ const release = i => requests[i].resolve({ok:true, json:async()=>({raw_text:'raw
   assert.equal(requests.length, 4);
   assert.equal(requests[3].options.body.get('file').name, 'complete.webm');
   release(3); await flush(); assert.equal(live.active, false);
+  const statuses = [];
+  const failed = new scope.window.LectureLiveCaptions({url:'/transcribe', timeout:10, language:'en',
+    onStatus(message){statuses.push(message);}, onBusy(){}, onPreview(){}, onFinal(){}});
+  failed.window.append(new Int16Array(4 * 16000)); failed.preview();
+  assert.match(statuses.at(-1), /正在识别/);
+  requests[4].resolve({ok:false, status:502}); await flush();
+  assert.equal(failed.capturing, false); assert.equal(failed.window, null);
+  assert.equal(failed.history.failures.length, 1);
+  assert.equal(failed.history.failures[0].http_status, 502);
+  assert.equal(failed.history.failures[0].window.end_seconds, 4);
+  assert.ok(failed.history.failures[0].service_wait_seconds >= 0);
+  assert.match(statuses.at(-1), /HTTP 502.*预览已暂停/);
+  assert.ok(previews[0].service_wait_seconds >= 0);
 })().catch(error => {console.error(error); process.exitCode=1;});
 """
     result = subprocess.run(
