@@ -35,6 +35,16 @@ jobs:
           "$runtime_python" -m pip install dist/*.whl
           "$runtime_python" -m pip check
           python tests/installed_runtime_smoke.py --python "$runtime_python"
+      - name: Verify native tokenizer loading from Unicode paths
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            runtime_python=".runtime-venv/Scripts/python.exe"
+          else
+            runtime_python=".runtime-venv/bin/python"
+          fi
+          "$runtime_python" -m pip install 'sentencepiece>=0.2,<0.3'
+          "$runtime_python" tests/native_tokenizer_smoke.py
 
   test:
     runs-on: ubuntu-latest

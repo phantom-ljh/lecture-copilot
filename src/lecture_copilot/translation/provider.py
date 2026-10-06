@@ -13,6 +13,16 @@ from lecture_copilot.translation.models import (
 )
 
 MODEL_FILES = ("model.bin", "config.json", "shared_vocabulary.json", "source.spm", "target.spm")
+MAX_TOKENIZER_BYTES = 8 * 1024 * 1024
+
+
+def read_tokenizer(path: Path) -> bytes:
+    # Python handles Unicode Windows paths; native SentencePiece file loading may not.
+    with path.open('rb') as stream:
+        data = stream.read(MAX_TOKENIZER_BYTES + 1)
+    if not 0 < len(data) <= MAX_TOKENIZER_BYTES:
+        raise TranslationUnavailable('tokenizer exceeds budget or is empty')
+    return data
 
 
 def split_source(text: str, encode) -> list[str]:
@@ -47,11 +57,13 @@ class MarianTranslationProvider:
         except ImportError as exc:
             raise TranslationUnavailable() from exc
         self.engine_version = ctranslate2.__version__
+        source_bytes = read_tokenizer(model_path / 'source.spm')
+        target_bytes = read_tokenizer(model_path / 'target.spm')
         self.source = sentencepiece.SentencePieceProcessor(
-            model_file=str(model_path / "source.spm")
+            model_proto=source_bytes
         )
         self.target = sentencepiece.SentencePieceProcessor(
-            model_file=str(model_path / "target.spm")
+            model_proto=target_bytes
         )
         self.translator = ctranslate2.Translator(
             str(model_path), device="cpu", compute_type="int8", inter_threads=1, intra_threads=2
@@ -59,8 +71,8 @@ class MarianTranslationProvider:
         with (model_path / "model.bin").open("rb") as stream:
             self.model_sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
         tokenizer_hash = hashlib.sha256()
-        for name in ("source.spm", "target.spm"):
-            tokenizer_hash.update((model_path / name).read_bytes())
+        for data in (source_bytes, target_bytes):
+            tokenizer_hash.update(data)
         self.tokenizer_sha256 = tokenizer_hash.hexdigest()
 
     def translate(self, text: str) -> TranslationResult:

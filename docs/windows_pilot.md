@@ -69,6 +69,12 @@ ffmpeg -nostdin -i .\sample.webm -map 0:a:0 -vn -ac 1 -ar 16000 -t 30 -c:a pcm_s
 
 ## 4. 把结果发回来
 
+若旧安装在包含中文的路径下报 SentencePiece `source.spm: No such file or directory`，
+但 Python 可以读取同一文件，请更新软件后重试。当前适配器使用 Python 读取每个
+最多 8 MiB 的非空分词模型字节，再交给 SentencePiece；指纹由同一份已加载字节计算。
+三系统 CI 使用真实 SentencePiece 和合成分词模型验证中文/空格路径加载，
+该检查不验证原生 CTranslate2、实际翻译质量或课堂性能。
+
 请提供：CPU 型号、内存、Windows 版本、两次试运行输出、麦克风录音是否能回放，
 以及数字/否定/专业词有哪些明显错误。可以只描述问题，不发送私人音频和课程原文。
 若命令失败，发错误信息即可，先不继续后续步骤。
