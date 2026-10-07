@@ -166,7 +166,7 @@
         }
         live = new window.LectureLiveCaptions({url: asrConfig.transcribe_url, timeout: asrConfig.asr_timeout_seconds,
           language: $("transcript-language").value, course: captureCourse, useCourseHints: $("asr-course-hints").checked,
-          onStatus: text => { $("live-status").textContent = text; $("live-download").disabled = !live?.history.revisions.length; },
+          onStatus: text => { $("live-status").textContent = text; $("live-download").disabled = !(live?.history.revisions.length || live?.history.failures.length); },
           onPreview: (result, revision) => {
             $("live-text").textContent = result.raw_text || "本次未检测到语音。";
             $("live-info").textContent = `暂定 · 字幕采样 ${revision.window.start_seconds.toFixed(1)}–${revision.window.end_seconds.toFixed(1)} 秒 · 请求等待 ${revision.service_wait_seconds.toFixed(1)} 秒 · ${result.engine} · ${result.model_name}` + recoveryNotice(result);

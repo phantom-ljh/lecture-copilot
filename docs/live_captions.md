@@ -70,8 +70,8 @@ including ones received while final transcription is pending, are preserved.
 Only one request from a session is active. Stopping closes the PCM graph, releases
 its buffers, discards pending preview opportunities, waits for an active request,
 and then submits the completed original recording exactly once. Final completion
-restores manual retry/clear controls. Previews are limited to 79 accepted revisions,
-reserving a 80th revision for the final result. Total PCM capture is still capped
+restores manual retry/clear controls. Previews are limited to 79 attempts (including failures),
+reserving an 80th request for the final result. Total PCM capture is still capped
 at 300 seconds, but retained PCM is at most 384000 bytes. Each WAV is at most
 384044 bytes (12 seconds plus a 44-byte header); snapshot/WAV/Blob construction
 can temporarily add copies of that data. Original encoded recording and raw
@@ -95,8 +95,30 @@ future work.
 
 ## Failures, cancellation and privacy
 
+An explicit HTTP 502 or 504 preview response permits up to two consecutive recovery
+attempts, after four and eight seconds respectively. PCM capture and original
+MediaRecorder continue. Recovery submits the latest window only when at least four
+seconds of audio newer than the last **submitted** window exist; failed audio is
+not resubmitted. A successful preview resets the streak; the third consecutive
+failure pauses previews. The timer keeps at most one client request active and
+never builds a queue. The 79-attempt budget includes failed requests. Stopping
+bypasses recovery cooldown and gives final transcription priority; cancellation,
+processor/context interruption and the PCM budget prevent late recovery.
+
+Network failures, browser deadline aborts, malformed responses, HTTP 409/422/503
+and other statuses do not trigger automatic recovery. The server may still be
+processing after an uncertain disconnect/abort; automatic resubmission could queue
+duplicate work. No unavailable model is downloaded and no invalid result becomes a
+transcript. Each failure exports `recovery` (`next-fresh-window`, `final-pending` or
+`paused`) and nullable `retry_after_seconds`, recording the decision at that time,
+not guaranteeing a later request. Raw-history download is enabled by failed
+requests even before the first successful subtitle. Final/manual retry behavior
+remains unchanged. These controls improve functional recovery, not native accuracy
+or measured real-time latency.
+
+
 Worklet initialization failure, sample budget exhaustion, processor errors or a
-preview API failure pauses previews without discarding the recording. A context
+permanent/ambiguous preview failure pauses previews without discarding the recording. A context
 leaving running state also pauses previews and closes the PCM graph, rather than
 silently joining samples across a known interruption. MediaRecorder continues
 until stopped; the original recording must be listened to for missing audio. Stopping

@@ -1255,3 +1255,47 @@ def test_setup_rejects_invalid_report_and_renders_text_without_html(page):
     playwright.expect(page.locator('#setup-results')).to_contain_text('<img')
     assert page.evaluate('window.setupInjected') is None
     page.unroute(pattern)
+
+
+def test_caption_recovery_keeps_recording_and_exports_failed_window_before_any_success(page):
+    prepare_live_ui(page)
+    install_held_caption_requests(page)
+    page.evaluate("""() => {
+      const Original = window.AudioContext;
+      window.AudioContext = class extends Original {
+        createMediaStreamSource() {return {connect() {}, disconnect() {}};}
+      };
+      window.AudioWorkletNode = class {
+        constructor() {this.port = {close() {}}; window.controlledPCM = this.port;}
+        connect() {} disconnect() {}
+      };
+      window.feedPCM = seconds => {
+        for (let i = 0; i < seconds; i++) window.controlledPCM.onmessage({data: new Int16Array(16000).buffer});
+      };
+    }""")
+    page.locator('#record-start').click()
+    playwright.expect(page.locator('#live-status')).to_contain_text('周期字幕已开启')
+    page.evaluate('window.feedPCM(4)')
+    page.clock.fast_forward(4000)
+    playwright.expect(page.locator('#live-info')).to_have_attribute('data-request-count', '1')
+    page.evaluate("window.releaseCaption(0, 'failed', 502)")
+    playwright.expect(page.locator('#live-status')).to_contain_text('连续恢复 1/2')
+    playwright.expect(page.locator('#record-stop')).to_be_enabled()
+    playwright.expect(page.locator('#live-download')).to_be_enabled()
+    with page.expect_download() as downloaded:
+        page.locator('#live-download').click()
+    history = json.loads(Path(downloaded.value.path()).read_text())
+    assert not history['revisions']
+    assert history['failures'][0]['http_status'] == 502
+    assert history['failures'][0]['window'] == {'start_seconds': 0, 'end_seconds': 4}
+    assert history['failures'][0]['recovery'] == 'next-fresh-window'
+    page.evaluate('window.feedPCM(4)')
+    page.clock.fast_forward(4000)
+    playwright.expect(page.locator('#live-info')).to_have_attribute('data-request-count', '2')
+    page.evaluate("window.releaseCaption(1, 'recovered original raw')")
+    playwright.expect(page.locator('#live-text')).to_have_text('recovered original raw')
+    playwright.expect(page.locator('#live-info')).to_contain_text('0.0–8.0')
+    page.locator('#record-stop').click()
+    playwright.expect(page.locator('#live-info')).to_have_attribute('data-request-count', '3')
+    page.evaluate("window.releaseCaption(2, 'complete original raw')")
+    playwright.expect(page.locator('#transcript-text')).to_have_text('complete original raw')
