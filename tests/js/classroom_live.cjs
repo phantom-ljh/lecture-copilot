@@ -215,5 +215,25 @@ async function test(fn) {await fn();passed++;}
    api.setHandler(null);await pipeline.retry();assert.deepEqual(pipeline.stageErrors,{});
    assert.equal(pipeline.translations,3);assert.equal(api.calls.filter(c=>c==='translate:0').length,1);
  });
+ await test(async()=>{
+   const r=bilingual(3), q=live.queueStats(r,new Set([0,2]),new Set([2]));
+   assert.deepEqual(q,{asr_chunks:1,asr_audio_seconds:30,translation_chunks:1,translation_audio_seconds:30});
+ });
+ await test(async()=>{
+   const r=bilingual(2);r.chunks[1].sample_count=16000;
+   assert.equal(live.queueStats(r,new Set([0]),new Set([0])).asr_audio_seconds,0);
+   r.state='completed';
+   assert.equal(live.queueStats(r,new Set([0]),new Set([0])).asr_audio_seconds,1);
+ });
+ await test(async()=>{
+   assert.equal(live.queueStats(record(2),new Set([0,1]),new Set()).translation_chunks,0);
+ });
+ await test(async()=>{
+   const api=server(2);global.fetch=api.fetch;
+   const p=new live.Pipeline(config,bilingual(2),()=>{});
+   await p.pump();assert.equal(p.failed,false);
+   assert.deepEqual(live.queueStats(p.record,p.recognized,p.translationFinished),
+     {asr_chunks:0,asr_audio_seconds:0,translation_chunks:0,translation_audio_seconds:0});
+ });
  console.log(`${passed} live checks passed`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

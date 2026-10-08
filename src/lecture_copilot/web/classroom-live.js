@@ -21,9 +21,13 @@
   function changed(value) {
     if (pipeline !== value) return;
     controls(); window.dispatchEvent(new CustomEvent("classroom-live-state", {detail: active()}));
+    const queue = api.queueStats(value.record, value.recognized, value.translationFinished);
     $("classroom-live-status").textContent = `${value.record.title} · 固定语言 ${value.language} · 已保存 ${value.record.chunk_count} 段音频，已有 ${value.transcripts} 段文字`
       + (value.record.live_plan.summarize_chinese !== false ? `、${value.summaryCount} 窗摘要。` : "；自动摘要未开启。")
       + (value.record.live_plan.translate_chinese ? ` 已有 ${value.translations} 段译文，${value.translationSkipped} 段原文不适用于翻译。` : "")
+      + ` 待识别 ${queue.asr_chunks} 段（${queue.asr_audio_seconds.toFixed(1)} 秒音频）。`
+      + (value.record.live_plan.translate_chinese ? ` 已识别、待翻译 ${queue.translation_chunks} 段（${queue.translation_audio_seconds.toFixed(1)} 秒音频）。` : "")
+      + " 待处理音频量不等于字幕延迟；未保存尾部尚未计入。"
       + Object.entries(value.stageErrors).map(([stage, error]) => ` ${stage === "translation" ? "翻译" : "摘要"}已暂停：${error}${value.enabled && !value.failed ? " 原文识别继续；" : " "}可重试恢复。`).join("")
       + (value.failed ? ` 自动处理已暂停：${value.error} 录音与音频保存不受模型失败影响。`
         : !value.enabled ? " 已停止自动处理；当前服务端任务可能继续保存，请刷新核查。"
