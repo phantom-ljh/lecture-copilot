@@ -5,8 +5,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-# Both current cadence and legacy 30-second recordings remain processable.
-LIVE_SEGMENT_SAMPLES = (240000, 480000)
+# Full 10-, 15- and legacy 30-second segments are eligible while recording.
+LIVE_SEGMENT_SAMPLES = (160000, 240000, 480000)
 
 
 class LivePlan(BaseModel):

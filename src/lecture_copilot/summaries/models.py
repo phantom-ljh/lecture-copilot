@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from lecture_copilot.capture.limits import MAX_CHUNKS
+
 WINDOW_CHUNKS = 4
 MAX_INPUT_CHARS = 24000
 MAX_INPUT_SEGMENTS = 800
@@ -18,7 +20,7 @@ class StrictModel(BaseModel):
 
 
 class SummarySource(StrictModel):
-    sequence: int = Field(ge=0, lt=240)
+    sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     transcript_sha256: Hash
     audio_sha256: Hash
     start_sample: int = Field(ge=0)
@@ -29,7 +31,7 @@ class SummarySource(StrictModel):
 
 class Evidence(StrictModel):
     id: str = Field(pattern=r'^\d{1,3}:\d{1,4}$')
-    sequence: int = Field(ge=0, lt=240)
+    sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     segment_index: int = Field(ge=0, lt=5000)
     start_seconds: float = Field(ge=0)
     end_seconds: float = Field(ge=0)
@@ -40,7 +42,7 @@ class SummaryInput(StrictModel):
     policy: Literal['cited-window-v1'] = 'cited-window-v1'
     capture_id: UUID
     requested_language: Language
-    end_sequence: int = Field(ge=0, lt=240)
+    end_sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     sources: list[SummarySource] = Field(min_length=1, max_length=WINDOW_CHUNKS)
     segments: list[Evidence] = Field(max_length=MAX_INPUT_SEGMENTS)
 

@@ -16,6 +16,7 @@ from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, Aud
 from lecture_copilot.asr.hints import build_decoding_hints
 from lecture_copilot.asr.service import IsolatedTranscriptionService
 from lecture_copilot.capture.bilingual_search import BilingualSearchPage
+from lecture_copilot.capture.limits import MAX_CHUNKS
 from lecture_copilot.capture.live import StartLive
 from lecture_copilot.capture.models import (
     MAX_CHUNK_BYTES,
@@ -62,7 +63,7 @@ def get_capture_repository():
 
 
 Repository = Annotated[SQLiteCaptureRepository, Depends(get_capture_repository)]
-Sequence = Annotated[int, Path(ge=0, lt=240)]
+Sequence = Annotated[int, Path(ge=0, lt=MAX_CHUNKS)]
 
 
 @router.post("", response_model=CaptureDetail)
@@ -112,7 +113,7 @@ def close_capture(capture_id: UUID, request: CloseCapture, repository: Repositor
 
 @router.delete("/{capture_id}", status_code=204)
 def delete_capture(capture_id: UUID, repository: Repository,
-                   expected_chunks: Annotated[int, Query(ge=0, le=240)]):
+                   expected_chunks: Annotated[int, Query(ge=0, le=MAX_CHUNKS)]):
     storage(lambda: repository.delete(capture_id, expected_chunks))
     return Response(status_code=204)
 

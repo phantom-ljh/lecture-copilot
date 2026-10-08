@@ -146,7 +146,7 @@ class SummaryStore:
                 capture = self._detail(connection, capture_id)
                 if capture.state == 'open':
                     raise SessionConflict
-                # At most 60 windows, streamed into a bounded bytearray within one read snapshot.
+                # At most 90 windows, streamed into a bounded bytearray within one read snapshot.
                 prefix = json.dumps({'schema_version': '1', 'kind': 'classroom_cited_summaries',
                     'capture': capture.model_dump(mode='json'), 'requested_language': language,
                     'warnings': ['asr_unverified', 'generated_claims_unverified', 'windowed_not_cumulative']},

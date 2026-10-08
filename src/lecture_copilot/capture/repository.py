@@ -10,6 +10,7 @@ from uuid import UUID
 from lecture_copilot.asr.models import TranscriptionResult
 from lecture_copilot.capture.bilingual_search import BilingualSearchStore
 from lecture_copilot.capture.decoding import DecodingStore
+from lecture_copilot.capture.limits import MAX_CHUNKS
 from lecture_copilot.capture.live import can_decode_open
 from lecture_copilot.capture.live_store import LiveStore
 from lecture_copilot.capture.models import (
@@ -117,7 +118,7 @@ class SQLiteCaptureRepository(LiveStore, SummaryStore, DecodingStore, OverviewSt
             raise SessionNotFound
         rows = connection.execute(
             "SELECT sequence,start_sample,sample_count,length(data),sha256 FROM capture_chunks "
-            "WHERE capture_id=? ORDER BY sequence LIMIT 241", (str(capture_id),)
+            "WHERE capture_id=? ORDER BY sequence LIMIT ?", (str(capture_id), MAX_CHUNKS + 1)
         ).fetchall()
         try:
             chunks = []
@@ -187,7 +188,7 @@ class SQLiteCaptureRepository(LiveStore, SummaryStore, DecodingStore, OverviewSt
 
     def append(self, capture_id: UUID, sequence: int, data: bytes):
         count = wav_samples(data)
-        if not 0 <= sequence < 240:
+        if not 0 <= sequence < MAX_CHUNKS:
             raise ValueError("sequence")
         sha = hashlib.sha256(data).hexdigest()
         connection = self._connect()
@@ -340,8 +341,8 @@ class SQLiteCaptureRepository(LiveStore, SummaryStore, DecodingStore, OverviewSt
                 saved = self._detail(connection, capture_id)
                 rows = connection.execute(
                     "SELECT sequence,result_sha256,length(data) FROM capture_transcripts "
-                    "WHERE capture_id=? AND language=? ORDER BY sequence LIMIT 241",
-                    (str(capture_id), language),
+                    "WHERE capture_id=? AND language=? ORDER BY sequence LIMIT ?",
+                    (str(capture_id), language, MAX_CHUNKS + 1),
                 ).fetchall()
                 try:
                     statuses = []

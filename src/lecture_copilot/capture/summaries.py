@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import Field
 
+from lecture_copilot.capture.limits import MAX_CHUNKS
 from lecture_copilot.capture.live import LIVE_SEGMENT_SAMPLES
 from lecture_copilot.sessions.repository import SessionConflict, SessionNotFound
 from lecture_copilot.summaries.models import (
@@ -30,7 +31,7 @@ class GenerateSummary(StrictModel):
 
 class SavedSummary(StrictModel):
     capture_id: UUID
-    end_sequence: int = Field(ge=0, lt=240)
+    end_sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     requested_language: Language
     created_at: datetime
     summary_sha256: Hash
@@ -39,7 +40,7 @@ class SavedSummary(StrictModel):
 
 
 class SummaryStatus(StrictModel):
-    end_sequence: int = Field(ge=0, lt=240)
+    end_sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     state: Literal['missing_transcript', 'input_too_large', 'pending', 'completed']
     input_sha256: Hash | None = None
     summary_sha256: Hash | None = None
@@ -48,9 +49,9 @@ class SummaryStatus(StrictModel):
 class SummaryIndex(StrictModel):
     capture_id: UUID
     language: Language
-    chunk_count: int = Field(ge=0, le=240)
+    chunk_count: int = Field(ge=0, le=MAX_CHUNKS)
     window_chunks: Literal[4] = WINDOW_CHUNKS
-    entries: list[SummaryStatus] = Field(max_length=60)
+    entries: list[SummaryStatus] = Field(max_length=(MAX_CHUNKS + WINDOW_CHUNKS - 1) // WINDOW_CHUNKS)
 
 
 def window_ends(count, open_capture=False):

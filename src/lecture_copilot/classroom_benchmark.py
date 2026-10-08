@@ -39,7 +39,7 @@ def wav_chunk(pcm):
 
 
 def repeat_frames(source_frames, repeat):
-    if (type(repeat) is not int or not 1 <= repeat <= 240
+    if (type(repeat) is not int or not 1 <= repeat <= 360
             or not 0 < source_frames <= MAX_FRAMES
             or source_frames * repeat > MAX_FRAMES
             or repeat > 1 and source_frames < RATE):
@@ -50,7 +50,7 @@ def repeat_frames(source_frames, repeat):
 def run(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
         clock=time.monotonic, wait=time.sleep, progress=None):
     """Services are caller-owned; clock and wait injection supports deterministic tests."""
-    if chunk_seconds not in (15, 30):
+    if chunk_seconds not in (10, 15, 30):
         raise ValueError('unsupported cadence')
     source_frames = audio.getnframes()
     frames = repeat_frames(source_frames, repeat)
@@ -170,8 +170,8 @@ def main(argv=None):
     parser.add_argument('--profile', type=Path, required=True)
     parser.add_argument('--audio', type=Path, required=True, help='最长一小时、单声道 16 kHz PCM16 WAV')
     parser.add_argument('--output', type=Path, required=True, help='新 JSON 报告；不覆盖已有文件')
-    parser.add_argument('--chunk-seconds', type=int, choices=(15, 30), default=15)
-    parser.add_argument('--repeat', type=int, default=1, help='重复录音 1–240 次，总音频最多一小时；非代表性课堂样本')
+    parser.add_argument('--chunk-seconds', type=int, choices=(10, 15, 30), default=15)
+    parser.add_argument('--repeat', type=int, default=1, help='重复录音 1–360 次，总音频最多一小时；非代表性课堂样本')
     parser.add_argument('--paced', action='store_true', help='按原始时长投放音频；一小时音频至少运行一小时')
     args = parser.parse_args(argv)
     try:

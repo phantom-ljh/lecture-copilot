@@ -4,8 +4,8 @@ class ClassroomPCM extends AudioWorkletProcessor {
   constructor(options = {}) {
     super();
     const seconds = options.processorOptions?.segmentSeconds ?? 30;
-    if (![15, 30].includes(seconds)) throw new Error("Unsupported segment duration");
-    this.segmentSamples = sampleRate * seconds; this.maxSamples = this.segmentSamples * 240;
+    if (![10, 15, 30].includes(seconds)) throw new Error("Unsupported segment duration");
+    this.segmentSamples = sampleRate * seconds; this.maxSamples = sampleRate * (seconds === 30 ? 7200 : 3600);
     this.buffer = new Int16Array(this.segmentSamples); this.used = 0;
     this.total = 0; this.stopped = false; this.credits = 3;
     this.port.onmessage = (event) => {

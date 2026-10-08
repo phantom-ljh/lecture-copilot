@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from lecture_copilot.capture.limits import MAX_CHUNKS
 from lecture_copilot.capture.transcripts import ChunkTranscript, Language
 from lecture_copilot.translation.models import TranslationRequest, TranslationResult
 
@@ -34,7 +35,7 @@ class TranslateChunk(BaseModel):
 
 class ChunkTranslation(BaseModel):
     capture_id: UUID
-    sequence: int = Field(ge=0, lt=240)
+    sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     requested_language: Language
     source_transcript_sha256: str = Field(pattern=r'^[0-9a-f]{64}$')
     start_sample: int = Field(ge=0)
@@ -45,7 +46,7 @@ class ChunkTranslation(BaseModel):
 
 
 class TranslationStatus(BaseModel):
-    sequence: int = Field(ge=0, lt=240)
+    sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     state: State
     source_transcript_sha256: str | None = Field(default=None, pattern=r'^[0-9a-f]{64}$')
     translation_sha256: str | None = Field(default=None, pattern=r'^[0-9a-f]{64}$')
@@ -54,5 +55,5 @@ class TranslationStatus(BaseModel):
 class TranslationIndex(BaseModel):
     capture_id: UUID
     language: Language
-    chunk_count: int = Field(ge=0, le=240)
-    entries: list[TranslationStatus] = Field(max_length=240)
+    chunk_count: int = Field(ge=0, le=MAX_CHUNKS)
+    entries: list[TranslationStatus] = Field(max_length=MAX_CHUNKS)

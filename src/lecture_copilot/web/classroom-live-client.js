@@ -13,7 +13,7 @@
       || (value.live_plan.summarize_chinese !== undefined && typeof value.live_plan.summarize_chinese !== "boolean")
       || (value.live_plan.translate_chinese && value.live_plan.language === "zh") || value.sample_rate !== 16000
       || !["open", "completed", "interrupted"].includes(value.state) || !Array.isArray(value.chunks)
-      || value.chunk_count !== value.chunks.length || value.chunk_count < reference.chunk_count || value.chunk_count > 240
+      || value.chunk_count !== value.chunks.length || value.chunk_count < reference.chunk_count || value.chunk_count > 360
       || JSON.stringify(value.live_plan) !== JSON.stringify(reference.live_plan)
       || JSON.stringify(value.decoding_hints ?? null) !== JSON.stringify(reference.decoding_hints ?? null)) throw new Error("自动处理录制配置已变化。");
     let total = 0;
@@ -27,7 +27,7 @@
     return value;
   }
   function rawProgress(record, language, value) {
-    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 240
+    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 360
       || !Array.isArray(value.completed)) throw new Error("自动识别进度无效。");
     let previous = -1;
     for (const item of value.completed) {
@@ -39,7 +39,7 @@
       completed: value.completed.filter(item => item.sequence < record.chunk_count)});
   }
   function summaryProgress(record, language, value) {
-    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 240
+    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 360
       || !Array.isArray(value.entries)) throw new Error("自动摘要进度无效。");
     let previous = -1;
     for (const item of value.entries) {
@@ -51,14 +51,14 @@
       entries: value.entries.filter(item => ends.includes(item.end_sequence))});
   }
   function translationProgress(record, language, value) {
-    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 240) throw new Error("自动翻译进度无效。");
+    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 360) throw new Error("自动翻译进度无效。");
     translations.index({...record, chunk_count: value.chunk_count}, language, value);
     return translations.index(record, language, {...value, chunk_count: record.chunk_count,
       entries: value.entries.slice(0, record.chunk_count)});
   }
   // Counts audio duration waiting at each stage, not wall-clock subtitle latency.
   function queueStats(record, recognized, translated) {
-    const ready = record.chunks.filter(c => record.state !== "open" || [240000, 480000].includes(c.sample_count));
+    const ready = record.chunks.filter(c => record.state !== "open" || [160000, 240000, 480000].includes(c.sample_count));
     const waitingRaw = ready.filter(c => !recognized.has(c.sequence));
     const waitingTranslation = record.live_plan.translate_chinese
       ? ready.filter(c => recognized.has(c.sequence) && !translated.has(c.sequence)) : [];
@@ -134,7 +134,7 @@
       checkRecord(this.record, record); const changed = JSON.stringify(record) !== JSON.stringify(this.record);
       const grew = record.chunk_count > this.record.chunk_count;
       this.record = structuredClone(record);
-      if (grew && record.state === "open" && [240000, 480000].includes(record.chunks.at(-1).sample_count)) {
+      if (grew && record.state === "open" && [160000, 240000, 480000].includes(record.chunks.at(-1).sample_count)) {
         const queue = queueStats(record, this.recognized, this.translationFinished);
         this.queueObservations.push(queue.asr_audio_seconds + queue.translation_audio_seconds);
         if (this.queueObservations.length > 3) this.queueObservations.shift();
@@ -202,7 +202,7 @@
           const progress = rawProgress(record, this.language, await summaries.request(this.config, record, `/transcripts?language=${this.language}`, {}, owner.signal));
           if (!this.enabled || owner.signal.aborted) return;
           const completed = new Set(progress.completed.map(item => item.sequence)); this.transcripts = completed.size; this.recognized = completed;
-          const ready = record.chunks.filter(chunk => record.state !== "open" || [240000, 480000].includes(chunk.sample_count));
+          const ready = record.chunks.filter(chunk => record.state !== "open" || [160000, 240000, 480000].includes(chunk.sample_count));
           const lastRaw = progress.completed.filter(e => ready.some(c => c.sequence === e.sequence)).at(-1);
           if (lastRaw && (!this.latestTranscript || this.latestTranscript.sequence !== lastRaw.sequence
             || this.latestTranscript.result_sha256 !== lastRaw.result_sha256)) {

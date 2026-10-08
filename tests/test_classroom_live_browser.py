@@ -776,6 +776,18 @@ def test_fifteen_second_mode_is_default_locked_and_processes_open_audio(page):
     stop(page)
 
 
+def test_ten_second_mode_processes_saved_open_audio(page):
+    begin(page, translate=True, summarize=False)
+    stop(page)
+    page.locator('#classroom-segment-seconds').select_option('10')
+    start(page)
+    playwright.expect(page.locator('#classroom-segment-seconds')).to_be_disabled()
+    assert page.evaluate('window.testCapture.segmentSeconds') == 10
+    inject(page, 160000)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 1 段译文', timeout=20000)
+    stop(page)
+
+
 def test_timing_download_has_counts_without_classroom_content(page):
     import json
     from pathlib import Path

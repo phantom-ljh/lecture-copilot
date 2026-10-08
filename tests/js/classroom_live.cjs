@@ -250,7 +250,7 @@ async function test(fn) {
    assert.deepEqual(live.queueStats(p.record,p.recognized,p.translationFinished),
      {asr_chunks:0,asr_audio_seconds:0,translation_chunks:0,translation_audio_seconds:0});
  });
- for(const seconds of [15,30]) await test(async()=>{
+ for(const seconds of [10,15,30]) await test(async()=>{
    // Simulated one-hour arrival sequence: no wall-clock sleeps or native model claim.
    const count=3600/seconds, samples=seconds*16000;
    const api=server(count,samples);global.fetch=api.fetch;
@@ -363,14 +363,14 @@ async function test(fn) {
    assert.equal(p.failed,true);assert.equal(p.latestTranslation,null);assert.equal(p.running,false);
    assert.match(p.error,/来源|原文/);assert.equal(api.calls.filter(c=>c.startsWith('translate:')).length,1);
  });
- await test(async()=>{
-   const count=240,api=server(count,240000);global.fetch=api.fetch;
-   const r=bilingual(count);r.live_plan.summarize_chinese=false;r.total_samples=count*240000;
-   r.chunks.forEach(c=>{c.start_sample=c.sequence*240000;c.sample_count=240000;c.size_bytes=480044;});
+ for(const seconds of [10,15]) await test(async()=>{
+   const samples=seconds*16000,count=3600/seconds,api=server(count,samples);global.fetch=api.fetch;
+   const r=bilingual(count);r.live_plan.summarize_chinese=false;r.total_samples=count*samples;
+   r.chunks.forEach(c=>{c.start_sample=c.sequence*samples;c.sample_count=samples;c.size_bytes=44+2*samples;});
    const p=new live.Pipeline(config,r,()=>{},undefined,{overlapTranslation:true});await p.pump();
-   assert.equal(p.failed,false,p.error);assert.equal(p.transcripts,240);assert.equal(p.translations,240);
-   assert.equal(api.calls.length,480);assert.equal(p.latestTranscript.sequence,239);
-   assert.equal(p.latestTranslation.value.sequence,239);
+   assert.equal(p.failed,false,p.error);assert.equal(p.transcripts,count);assert.equal(p.translations,count);
+   assert.equal(api.calls.length,count*2);assert.equal(p.latestTranscript.sequence,count-1);
+   assert.equal(p.latestTranslation.value.sequence,count-1);
    assert.equal(p.timings.recent.length,32);
  });
 
