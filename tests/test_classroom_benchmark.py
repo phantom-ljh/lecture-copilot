@@ -72,6 +72,9 @@ def test_replay_cadence_tail_and_simulated_vs_observed_lag(paced):
     assert [c['simulated_completion_delay_seconds'] for c in report['chunks']] == [10, 10, 19]
     assert [c['observed_completion_delay_seconds'] for c in report['chunks']] == ([10, 10, 19] if paced else [None]*3)
     assert clock.waits == ([15, 5] if paced else [])
+    assert report['max_observed_asr_completion_delay_seconds'] == (17 if paced else None)
+    assert report['scheduling_policy'] == 'serial'
+    assert all(c['asr_completion_elapsed_seconds'] <= c['completion_elapsed_seconds'] for c in report['chunks'])
     assert report['elapsed_seconds'] == (50 if paced else 30)
     assert 'PRIVATE' not in json.dumps(report)
     assert not report['microphone_tested'] and not report['browser_pipeline_tested']
