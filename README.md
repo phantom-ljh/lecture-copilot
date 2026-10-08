@@ -241,3 +241,9 @@ JSON, including whole bilingual chunks, cited summary windows and all matched
 original sentences across pages. Exports reuse checked local receipts without
 HTTP/model calls; open recording snapshots are explicitly labelled. See
 [study exports](docs/classroom_summaries.md#m7t--local-study-exports-from-reviewed-history).
+
+For licensed public-caption development data, the
+[local corpus importer](docs/public_caption_corpus.md) converts reviewed-source
+media and plain WebVTT into source-bound ASR evaluation samples. Subtitle references
+remain unreviewed, with explicit license/provenance and evaluation-only status;
+importing data does not train a model or verify classroom endurance.
