@@ -261,6 +261,13 @@ async function test(fn) {await fn();passed++;}
    assert.equal(p.record.total_samples/16000,3600);
    const resumed=new live.Pipeline(config,closed,()=>{});await resumed.pump();
    assert.equal(resumed.translations,count);assert.equal(api.calls.length,count*2);
+   const report=p.report();assert.equal(report.timings.counts.completed,count*2);
+   assert.equal(report.timings.recent.length,32);assert.equal(report.timings.latest_pair.sequence,count-1);
+   assert.ok(report.queue_observations_audio_seconds.length<=3);
+   assert.equal(resumed.report().timings.counts.completed,0);
+   assert.equal(resumed.report().timings.latest_pair,null);
+   assert.equal(JSON.stringify(report).includes('original'),false);
+   assert.equal(JSON.stringify(report).includes(id),false);
  });
  await test(async()=>{
    const api=server(4);global.fetch=api.fetch;

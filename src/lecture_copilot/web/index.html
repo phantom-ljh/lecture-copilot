@@ -75,6 +75,11 @@
       <div id="classroom-pending" class="form-actions" aria-label="待确认音频下载"></div>
       <p id="classroom-status" role="status" aria-live="polite">待开始。请保持页面打开；系统休眠或麦克风中断会停止采集。</p>
       <p id="classroom-live-status" role="status" aria-live="polite"></p><div class="form-actions"><button id="classroom-live-cancel" type="button" class="text-button" hidden>停止自动处理（继续录音保存）</button><button id="classroom-live-retry" type="button" class="secondary" hidden>重试自动处理</button><button id="classroom-live-resume" type="button" class="secondary" disabled>继续已打开录制的自动处理</button></div>
+      <details class="classroom-timing"><summary>处理速度与测试报告</summary>
+        <p id="classroom-timing-status" role="status">开始自动识别和翻译后显示本页处理耗时。</p>
+        <p class="results-footnote">请求等待包含服务调用和结果校验，不含录音、保存前等待、排队或摘要；不是字幕总延迟。报告仅包含数量、耗时和状态，不包含录音、原文、译文或课程名称。刷新后重新统计。</p>
+        <button id="classroom-timing-download" type="button" class="secondary" disabled>下载不含课堂内容的测速报告</button>
+      </details>
       <section id="classroom-live-raw" hidden aria-labelledby="classroom-live-raw-heading"><h3 id="classroom-live-raw-heading">录音期间最新识别原文</h3><p id="classroom-live-raw-info"></p><pre id="classroom-live-raw-text"></pre><p class="results-footnote">展示已保存音频的原始识别结果，可能有错词或遗漏；术语未替换原文。此处显示最新音频段；历史回看可在录音期间打开已保存原文，停止后可导出。</p></section>
       <section id="classroom-live-bilingual" hidden aria-labelledby="classroom-live-bilingual-heading"><h3 id="classroom-live-bilingual-heading">录音期间最新中文译文</h3><p id="classroom-live-translation-info"></p><details><summary>对应原始英语</summary><pre id="classroom-live-translation-source"></pre></details><pre id="classroom-live-translation-text"></pre><p id="classroom-live-translation-review" class="results-footnote"></p><p class="results-footnote">原文和译文分别保存；时间按音频段定位，尚无译文句级对齐。历史回看可在录音期间打开已有译文，停止后可导出双语文本。译文可能出错，请对照原文和录音。</p></section>
       <section id="classroom-live-output" hidden aria-labelledby="classroom-live-heading"><h3 id="classroom-live-heading">录音期间最新中文摘要</h3><p id="classroom-live-info"></p><div id="classroom-live-points"></div><p class="results-footnote">已核对引用来自对应识别原句，但不保证归纳正确。原文与摘要均已保存；历史回看可在录音期间打开已有窗口，停止后可回听。</p></section>
