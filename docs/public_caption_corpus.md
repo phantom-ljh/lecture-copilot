@@ -13,13 +13,13 @@
 - 官方页：https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-1-algorithms-and-computation/
 - 条款：https://ocw.mit.edu/pages/privacy-and-terms-of-use/
 - 材料许可：CC BY-NC-SA 4.0，要求署名、非商业使用及适用的相同方式共享条件。
-- 本轮用途：非商业、本地开发评测；`training_approved=false`。
+- 初次导入仅批准非商业本地评测；2026-10-08 后续核查 AI training 条款后，来源目录另批准本地非商业训练，历史报告保持原样。
 - 获取时需核查具体素材的单独声明及下载站条款。软件免费并不自动解除材料许可限制。
 - 音频、完整字幕和包含字幕原文的 corpus 留在本地；仓库只记录来源、校验值和导入证据。
 
-不得把“字幕公开可见”当作训练或模型发布许可。若之后开展微调，应另行确认数据与
-模型许可、硬件、可复现训练配方及独立评测集。当前这份讲座保留为 evaluation-only，
-不能同时充当训练样本和证明训练有效的测试集。
+不得把“字幕公开可见”当作无条件模型发布许可。当前来源的 AI training 条款、
+官方字幕接受策略、独立训练片段及实际 CPU 训练见 [监督训练进度](supervised_caption_training.md)。
+原有评测片段保留为 holdout，不能同时训练并用于证明训练有效。
 
 ## 本地复现（Windows PowerShell）
 

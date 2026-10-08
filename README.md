@@ -247,3 +247,9 @@ For licensed public-caption development data, the
 media and plain WebVTT into source-bound ASR evaluation samples. Subtitle references
 remain unreviewed, with explicit license/provenance and evaluation-only status;
 importing data does not train a model or verify classroom endurance.
+
+[Publisher-caption supervision](docs/supervised_caption_training.md) accepts official
+captions through an explicit policy, preserves audio-bound review revisions and
+protects held-out time ranges. An optional CPU last-decoder-layer Whisper trainer
+has completed a two-step native smoke run. The same-lecture held-out WER did not
+improve; no trained model is activated in the classroom application.
