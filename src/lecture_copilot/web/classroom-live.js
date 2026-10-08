@@ -11,6 +11,7 @@
     $("classroom-live-hints").disabled = recording || active() || !course || $("classroom-live-language").value !== "en";
     $("classroom-live-summarize").disabled = recording || active() || !config?.summary_available;
     $("classroom-live-translate").disabled = recording || active() || !config?.translation_available || $("classroom-live-language").value === "zh";
+    $("classroom-live-overlap").disabled = recording || active() || !config?.translation_available;
     $("classroom-live-cancel").hidden = !active() && !pipeline?.running;
     $("classroom-live-retry").hidden = (!pipeline?.failed && !Object.keys(pipeline?.stageErrors ?? {}).length) || pipeline.running;
     $("classroom-live-resume").disabled = recording || active() || !!pipeline?.running || [...blockers.values()].some(Boolean) || !candidate?.live_plan || !enabled || (candidate.live_plan.translate_chinese && !config?.translation_available)
@@ -25,7 +26,8 @@
     const pair = value.timings.snapshot().latest_pair;
     $("classroom-timing-status").textContent = pair
       ? `最近已测双语段：第 ${pair.sequence + 1} 段 / ${pair.audio_seconds.toFixed(1)} 秒音频；识别等待 ${pair.asr_wait_seconds.toFixed(1)} 秒，翻译等待 ${pair.translation_wait_seconds.toFixed(1)} 秒。`
-        + (pair.request_wait_seconds > pair.audio_seconds ? " 本段请求等待已超过音频时长，持续如此会积压。" : " 请结合待处理量观察，单段结果不代表整堂课速度。")
+        + ((value.overlapTranslation ? Math.max(pair.asr_wait_seconds, pair.translation_wait_seconds) : pair.request_wait_seconds) > pair.audio_seconds
+          ? " 处理等待已超过输入间隔，请关注积压趋势。" : " 请结合待处理量观察，单段结果不代表整堂课速度。")
       : "等待本页完成同一段识别与翻译后显示耗时；历史结果不计作本次测速。";
     const queue = api.queueStats(value.record, value.recognized, value.translationFinished);
     $("classroom-live-status").textContent = `${value.record.title} · 固定语言 ${value.language} · 已保存 ${value.record.chunk_count} 段音频，已有 ${value.transcripts} 段文字`
@@ -34,6 +36,7 @@
       + ` 待识别 ${queue.asr_chunks} 段（${queue.asr_audio_seconds.toFixed(1)} 秒音频）。`
       + (value.record.live_plan.translate_chinese ? ` 已识别、待翻译 ${queue.translation_chunks} 段（${queue.translation_audio_seconds.toFixed(1)} 秒音频）。` : "")
       + " 待处理音频量不等于字幕延迟；未保存尾部尚未计入。"
+      + (value.overlapTranslation ? " 识别与翻译可并行，每个阶段最多一个任务。" : " 识别与翻译依序处理。")
       + (api.queueTrend(value.queueObservations) === "growing" ? " 最近三次保存时积压连续增加，当前处理可能跟不上录音。" : "")
       + (value.recoveries ? ` 已自动恢复尝试 ${value.recoveries}/2 次。` : "")
       + Object.entries(value.stageErrors).map(([stage, error]) => ` ${stage === "translation" ? "翻译" : "摘要"}已暂停：${error}${value.enabled && !value.failed ? " 原文识别继续；" : " "}可重试恢复。`).join("")
@@ -83,7 +86,8 @@
   function start(record) {
     pipeline?.cancel(); latestSha = null; translationSha = null; rawKey = null; $("classroom-live-raw").hidden = true; $("classroom-live-output").hidden = true; $("classroom-live-bilingual").hidden = true;
     window.dispatchEvent(new CustomEvent("classroom-live-review-snapshot", {detail: record}));
-    pipeline = new api.Pipeline(config, record, changed); void pipeline.pump(); changed(pipeline);
+    pipeline = new api.Pipeline(config, record, changed, undefined,
+      {overlapTranslation: $("classroom-live-overlap").checked}); void pipeline.pump(); changed(pipeline);
   }
   window.LectureClassroomLive = {
     setup() {

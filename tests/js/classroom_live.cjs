@@ -49,7 +49,14 @@ function server(count=2, samples=480000) {
 }
 const config = {captures_url:'/api/v1/captures',asr_timeout_seconds:90,summary_timeout_seconds:90,translation_timeout_seconds:60};
 let passed=0;
-async function test(fn) {await fn();passed++;}
+async function test(fn) {
+  let timer;
+  try {
+    await Promise.race([fn(),new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error(`live test ${passed+1} timed out`)),5000);
+    })]);passed++;
+  } finally {clearTimeout(timer);}
+}
 (async()=>{
  await test(()=>{
    assert.deepEqual(summaries.ends(5,true),[3]);assert.deepEqual(summaries.ends(5,false),[3,4]);
@@ -294,6 +301,117 @@ async function test(fn) {await fn();passed++;}
    r.live_plan.translate_chinese=false;r.live_plan.summarize_chinese=false;
    const p=new live.Pipeline(config,r,()=>{});await p.pump();
    assert.equal(p.failed,false,p.error);assert.equal(p.transcripts,1);
+ });
+
+ await test(async()=>{
+   const api=server(3);global.fetch=api.fetch;
+   let release,began,english;const started=new Promise(r=>{began=r;}),fresh=new Promise(r=>{english=r;});
+   api.setHandler(async(url,options,sequence)=>{
+     if(url.includes('/translation')&&options.method==='POST'&&sequence===0){
+       began();await new Promise(r=>{release=r;});
+     }
+   });
+   const r=bilingual(3);r.state='completed';r.live_plan.summarize_chinese=false;
+   const p=new live.Pipeline(config,r,value=>{
+     if(value.latestTranscript?.sequence===2)english();
+   },undefined,{overlapTranslation:true});
+   const run=p.pump();await started;await fresh;
+   assert.equal(p.latestTranslation,null);assert.equal(p.transcripts,3);assert.equal(p.running,true);
+   assert.equal(api.calls.filter(c=>c.startsWith('translate:')).length,1);
+   assert.equal(p.report().scheduling_policy,'bounded-asr-translation-overlap');
+   release();await run;
+   assert.equal(p.failed,false,p.error);assert.equal(p.translations,3);assert.equal(p.closed,true);
+   assert.equal(p.latestTranslation.value.sequence,2);
+   assert.equal(api.calls.filter(c=>c.startsWith('translate:')).length,3);
+   const restored=new live.Pipeline(config,p.record,()=>{},undefined,{overlapTranslation:true});
+   await restored.pump();assert.equal(api.calls.length,6);assert.equal(restored.translations,3);
+ });
+ await test(async()=>{
+   const api=server();global.fetch=api.fetch;
+   let release,began;const ready=new Promise(r=>{began=r;});
+   api.setHandler(async(url,options,sequence)=>{
+     if(url.includes('/translation')&&options.method==='POST'){
+       api.saved.set(sequence,translated(sequence));began();await new Promise(r=>{release=r;});
+       return Response.json(translated(sequence));
+     }
+   });
+   const p=new live.Pipeline(config,bilingual(),()=>{},undefined,{overlapTranslation:true});
+   const run=p.pump();await ready;p.cancel();assert.equal(p.running,true);
+   await p.retry();assert.equal(p.enabled,false); // No new ownership while old request waits.
+   release();await run;assert.equal(p.running,false);assert.equal(p.latestTranslation,null);
+   api.setHandler(null);await p.retry();
+   assert.equal(p.failed,false,p.error);assert.equal(p.translations,2);
+   assert.equal(api.calls.filter(c=>c==='translate:0').length,1);
+ });
+ await test(async()=>{
+   const api=server(3);global.fetch=api.fetch;
+   api.setHandler((url,options)=>url.includes('/translation')&&options.method==='POST'?Response.json({}, {status:503}):null);
+   const p=new live.Pipeline(config,bilingual(3),()=>{},undefined,{overlapTranslation:true});await p.pump();
+   assert.equal(p.failed,false);assert.ok(p.stageErrors.translation);assert.equal(p.transcripts,3);
+   assert.equal(api.calls.filter(c=>c.startsWith('translate:')).length,1);
+   api.setHandler(null);await p.retry();assert.equal(p.translations,3);assert.equal(p.failed,false,p.error);
+ });
+ await test(async()=>{
+   const api=server();global.fetch=api.fetch;
+   api.setHandler((url,options,sequence)=>{
+     if(url.includes('/translation')&&options.method==='POST'){
+       const value=translated(sequence);value.source_transcript_sha256='f'.repeat(64);
+       return Response.json(value);
+     }
+   });
+   const p=new live.Pipeline(config,bilingual(),()=>{},undefined,{overlapTranslation:true});await p.pump();
+   assert.equal(p.failed,true);assert.equal(p.latestTranslation,null);assert.equal(p.running,false);
+   assert.match(p.error,/来源|原文/);assert.equal(api.calls.filter(c=>c.startsWith('translate:')).length,1);
+ });
+ await test(async()=>{
+   const count=240,api=server(count,240000);global.fetch=api.fetch;
+   const r=bilingual(count);r.live_plan.summarize_chinese=false;r.total_samples=count*240000;
+   r.chunks.forEach(c=>{c.start_sample=c.sequence*240000;c.sample_count=240000;c.size_bytes=480044;});
+   const p=new live.Pipeline(config,r,()=>{},undefined,{overlapTranslation:true});await p.pump();
+   assert.equal(p.failed,false,p.error);assert.equal(p.transcripts,240);assert.equal(p.translations,240);
+   assert.equal(api.calls.length,480);assert.equal(p.latestTranscript.sequence,239);
+   assert.equal(p.latestTranslation.value.sequence,239);
+   assert.equal(p.timings.recent.length,32);
+ });
+
+ await test(async()=>{
+   const api=server(3);global.fetch=api.fetch;
+   let release,began,english;const started=new Promise(r=>{began=r;}),fresh=new Promise(r=>{english=r;});
+   api.setHandler(async(url,options,sequence)=>{
+     if(url.includes('/translation')&&options.method==='POST'&&sequence===0){
+       began();await new Promise(r=>{release=r;});
+     }
+   });
+   const first=bilingual(1);first.live_plan.summarize_chinese=false;
+   const p=new live.Pipeline(config,first,value=>{
+     if(value.latestTranscript?.sequence===2)english();
+   },undefined,{overlapTranslation:true});
+   const run=p.pump();await started;
+   const more=bilingual(3);more.live_plan.summarize_chinese=false;p.update(more);
+   await fresh;assert.equal(p.transcripts,3);assert.equal(p.latestTranslation,null);
+   assert.equal(api.calls.filter(c=>c.startsWith('translate:')).length,1);
+   release();await run;assert.equal(p.failed,false,p.error);assert.equal(p.translations,3);
+ });
+
+ await test(async()=>{
+   const api=server(3);global.fetch=api.fetch;let aborted=false;
+   api.setHandler((url,options,sequence)=>{
+     if(options.method==='POST'&&url.includes('/transcript')&&sequence===1){
+       return new Promise((_,reject)=>{
+         const stop=()=>{aborted=true;reject(new DOMException('cancelled','AbortError'));};
+         if(options.signal.aborted)stop();else options.signal.addEventListener('abort',stop,{once:true});
+       });
+     }
+     if(options.method==='POST'&&url.includes('/translation')){
+       const value=translated(sequence);value.source_transcript_sha256='f'.repeat(64);
+       return Response.json(value);
+     }
+   });
+   const r=bilingual(3);r.live_plan.summarize_chinese=false;
+   const p=new live.Pipeline(config,r,()=>{},undefined,{overlapTranslation:true});await p.pump();
+   assert.equal(aborted,true);assert.equal(p.failed,true);assert.equal(p.running,false);
+   assert.equal(p.latestTranslation,null);assert.equal(p.latestTranscript.sequence,0);
+   assert.equal(api.calls.includes('asr:2'),false);
  });
  console.log(`${passed} live checks passed`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

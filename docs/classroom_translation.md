@@ -110,7 +110,10 @@ both require this opt-in, the fixed ASR language, and a full committed 30-second
 Closing preserves saved translations and admits any recognized short tail. Closed manual
 translation remains available for recordings without a live translation opt-in.
 
-One browser pipeline serializes recognition, translation and summaries. A ready summary
+By default one browser pipeline serializes recognition, translation and summaries.
+An opt-in bounded overlap mode can recognize later audio while translation waits;
+see [parallel scheduling](classroom_parallel_processing.md). The following ordering
+describes the default serial mode. A ready summary
 gets priority; eligible native transcripts are translated in source order before recognizing
 the next missing chunk. Metadata updates coalesce while jobs run. Before a translation POST
 or cached display, the browser independently loads and validates the raw receipt, expected

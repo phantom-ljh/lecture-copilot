@@ -1,0 +1,158 @@
+{
+  "schema_version": "1",
+  "observed_date": "2026-10-08",
+  "source_corpus_sha256": "75c1ff51fd017137acc73094b48b166c85b455fbbe422c820179c01ae406083c",
+  "audio_seconds": 82.78,
+  "sample_count": 3,
+  "reference_policy": "publisher-caption-accepted",
+  "same_lecture": true,
+  "personal_audio_review_performed": false,
+  "quality_improvement_verified": false,
+  "production_recipe_verified": false,
+  "generated_token_counts": {
+    "1": [
+      106,
+      83,
+      81
+    ],
+    "3": [
+      106,
+      87,
+      77
+    ],
+    "5": [
+      106,
+      87,
+      77
+    ]
+  },
+  "runs": [
+    {
+      "run_id": "tiny-pytorch-beam-1",
+      "engine": "transformers-WhisperForConditionalGeneration",
+      "engine_version": "4.57.1",
+      "model_name": "whisper-tiny.en",
+      "model_sha256": "db59695928ded6043adaef491a53ef4e12da9611184d77c53baa691a60b958ad",
+      "configuration_note": "CPU threads=2; eager; beam=1; attention_mask; no VAD; max_new_tokens=256; native decode only, excludes loading/preprocessing. Same 3 clips, one lecture, single pass. Not production faster-whisper.",
+      "coverage": {
+        "completed": 3,
+        "failed": 0,
+        "timeout": 0,
+        "total": 3,
+        "completion_rate": 1.0
+      },
+      "common_totals": {
+        "sample_count": 3,
+        "wer": {
+          "reference_units": 226,
+          "substitutions": 2,
+          "deletions": 1,
+          "insertions": 8,
+          "error_rate": 0.048672566371681415
+        },
+        "cer": {
+          "reference_units": 870,
+          "substitutions": 1,
+          "deletions": 2,
+          "insertions": 24,
+          "error_rate": 0.03103448275862069
+        },
+        "terms": {
+          "expected": 0,
+          "retained": 0,
+          "recall": null
+        },
+        "audio_seconds": 82.78,
+        "inference_seconds": 6.685442636000062,
+        "real_time_factor": 0.0807615684464854
+      }
+    },
+    {
+      "run_id": "tiny-pytorch-beam-3",
+      "engine": "transformers-WhisperForConditionalGeneration",
+      "engine_version": "4.57.1",
+      "model_name": "whisper-tiny.en",
+      "model_sha256": "db59695928ded6043adaef491a53ef4e12da9611184d77c53baa691a60b958ad",
+      "configuration_note": "CPU threads=2; eager; beam=3; attention_mask; no VAD; max_new_tokens=256; native decode only, excludes loading/preprocessing. Same 3 clips, one lecture, single pass. Not production faster-whisper.",
+      "coverage": {
+        "completed": 3,
+        "failed": 0,
+        "timeout": 0,
+        "total": 3,
+        "completion_rate": 1.0
+      },
+      "common_totals": {
+        "sample_count": 3,
+        "wer": {
+          "reference_units": 226,
+          "substitutions": 2,
+          "deletions": 1,
+          "insertions": 8,
+          "error_rate": 0.048672566371681415
+        },
+        "cer": {
+          "reference_units": 870,
+          "substitutions": 1,
+          "deletions": 2,
+          "insertions": 27,
+          "error_rate": 0.034482758620689655
+        },
+        "terms": {
+          "expected": 0,
+          "retained": 0,
+          "recall": null
+        },
+        "audio_seconds": 82.78,
+        "inference_seconds": 15.154624347999743,
+        "real_time_factor": 0.18307108417491838
+      }
+    },
+    {
+      "run_id": "tiny-pytorch-beam-5",
+      "engine": "transformers-WhisperForConditionalGeneration",
+      "engine_version": "4.57.1",
+      "model_name": "whisper-tiny.en",
+      "model_sha256": "db59695928ded6043adaef491a53ef4e12da9611184d77c53baa691a60b958ad",
+      "configuration_note": "CPU threads=2; eager; beam=5; attention_mask; no VAD; max_new_tokens=256; native decode only, excludes loading/preprocessing. Same 3 clips, one lecture, single pass. Not production faster-whisper.",
+      "coverage": {
+        "completed": 3,
+        "failed": 0,
+        "timeout": 0,
+        "total": 3,
+        "completion_rate": 1.0
+      },
+      "common_totals": {
+        "sample_count": 3,
+        "wer": {
+          "reference_units": 226,
+          "substitutions": 2,
+          "deletions": 1,
+          "insertions": 8,
+          "error_rate": 0.048672566371681415
+        },
+        "cer": {
+          "reference_units": 870,
+          "substitutions": 1,
+          "deletions": 2,
+          "insertions": 27,
+          "error_rate": 0.034482758620689655
+        },
+        "terms": {
+          "expected": 0,
+          "retained": 0,
+          "recall": null
+        },
+        "audio_seconds": 82.78,
+        "inference_seconds": 13.022782395999911,
+        "real_time_factor": 0.1573179801401294
+      }
+    }
+  ],
+  "limitations": [
+    "Single pass on three short clips of one lecture. Timing is descriptive, not statistically validated.",
+    "Transformers CPU decoding; no VAD, model loading/preprocessing, Chinese translation, microphone or browser work included.",
+    "Whisper generation removes end tokens from returned sequences; output counts were below the 256 token budget.",
+    "All three tested beam widths produced WER 11/226; this does not establish equivalent accuracy on other courses or accents.",
+    "Production beam=5 remains unchanged; faster-whisper recipe verification is pending."
+  ]
+}
