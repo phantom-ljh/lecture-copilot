@@ -22,6 +22,7 @@
   function controls() {
     $("classroom-start").disabled = !url || !supported || !!active() || busy || transcriptionBusy || searchBusy || liveBusy || summaryBusy || notesBusy || translationBusy || window.LectureRecorder?.microphoneBusy();
     $("classroom-title").disabled = !!active();
+    $("classroom-segment-seconds").disabled = !!active();
     $("classroom-stop").disabled = !active() || !["starting", "recording"].includes(capture.phase);
     $("classroom-stop").textContent = capture?.phase === "starting" ? "取消启动" : "停止并保存";
     $("classroom-retry").hidden = !active() || !capture.failed;
@@ -160,7 +161,7 @@
     clearAudio(); $("classroom-detail").hidden = true; selected = null;
     window.dispatchEvent(new CustomEvent("classroom-snapshot", {detail: null}));
     const title = $("classroom-title").value.trim() || `课堂录制 ${new Date().toLocaleString()}`;
-    capture = new window.LectureClassroomCapture(url, title, changed, setup); void capture.start(); controls();
+    capture = new window.LectureClassroomCapture(url, title, changed, setup, Number($("classroom-segment-seconds").value)); void capture.start(); controls();
   });
   $("classroom-stop").addEventListener("click", () => void capture?.stop(capture.phase === "starting" ? "interrupted" : "completed"));
   $("classroom-discard").addEventListener("click", () => {

@@ -60,18 +60,20 @@ test("acknowledgements replenish bounded credits during ordinary capture", () =>
   assert.equal(messages.length, 5); assert.equal(processor.stopped, false);
   assert.equal(processor.credits, 3);
 });
-test("one hour PCM passes without loss and retains a fixed-size buffer", () => {
-  const processor = new Processor(), input = new Float32Array(480000).fill(0.25);
+for (const seconds of [15,30]) test(`one hour PCM at ${seconds}s cadence has no loss and fixed buffer`, () => {
+  const size=16000*seconds, count=3600/seconds;
+  const processor = new Processor({processorOptions:{segmentSeconds:seconds}}), input = new Float32Array(size).fill(0.25);
   let samples = 0;
-  for (let n = 0; n < 120; n++) {
+  for (let n = 0; n < count; n++) {
     processor.process([[input]]);
-    assert.equal(messages.length, 1);assert.equal(messages[0].type, "samples");
+    assert.equal(messages.length, seconds===15 && n===count-1 ? 2 : 1);assert.equal(messages[0].type, "samples");
+    if(messages.length===2)assert.equal(messages[1].type,"limit");
     const pcm = new Int16Array(messages[0].buffer);
-    assert.equal(pcm.length, 480000);assert.equal(pcm[0], 8192);assert.equal(pcm.at(-1), 8192);
+    assert.equal(pcm.length, size);assert.equal(pcm[0], 8192);assert.equal(pcm.at(-1), 8192);
     samples += pcm.length;messages.length = 0;
     processor.port.onmessage({data: "saved"});
-    assert.equal(processor.buffer.length, 480000);assert.equal(processor.used, 0);
-    assert.equal(processor.credits, 3);assert.equal(processor.stopped, false);
+    assert.equal(processor.buffer.length, size);assert.equal(processor.used, 0);
+    assert.equal(processor.credits, 3);assert.equal(processor.stopped, seconds===15 && n===count-1);
   }
   processor.port.onmessage({data: "stop"});
   assert.deepEqual(messages.map(m => m.type), ["stopped"]);

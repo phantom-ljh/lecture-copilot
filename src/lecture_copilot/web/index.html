@@ -63,13 +63,14 @@
     <div id="view-classroom" data-workspace-view="classroom">
     <section class="panel audio-panel classroom-panel" aria-labelledby="classroom-heading">
       <p class="eyebrow">01 · 课堂翻译</p><h2 id="classroom-heading">课堂录制与双语翻译</h2>
-      <p>点击开始后自动上传至本地服务，每 30 秒保存一个独立 WAV 音频段，最多两小时采样音频。刷新后可恢复已保存片段；未保存尾部无法恢复。默认停止后再处理文字；主动开启自动处理后，可在录音期间识别已保存音频，并选择翻译或摘要。</p>
+      <p>点击开始后自动上传至本地服务，字幕优先模式每 15 秒保存音频，最长一小时；长课模式每 30 秒保存，最长两小时。刷新后可恢复已保存片段；未保存尾部无法恢复。默认停止后再处理文字；主动开启自动处理后，可在录音期间识别已保存音频，并选择翻译或摘要。</p>
+      <label for="classroom-segment-seconds">录制模式<select id="classroom-segment-seconds"><option value="15">字幕优先 · 15 秒一段 / 最长一小时</option><option value="30">长课录制 · 30 秒一段 / 最长两小时</option></select></label>
       <label for="classroom-title">录制名称<input id="classroom-title" maxlength="120" placeholder="例如：第 3 次课"></label>
       <label class="candidate-option"><input id="classroom-live-enabled" type="checkbox" disabled> 录音期间自动识别已保存音频</label><label for="classroom-live-language">自动处理语言<select id="classroom-live-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label>
       <label class="candidate-option"><input id="classroom-live-summarize" type="checkbox" disabled> 自动生成中文摘要（需本地摘要模型）</label>
       <label class="candidate-option"><input id="classroom-live-translate" type="checkbox" disabled> 同时自动翻译英语原文为中文（需本地翻译模型）</label>
       <label class="candidate-option"><input id="classroom-live-hints" type="checkbox" disabled> 自动英文识别使用当前课程已确认术语</label><p id="classroom-live-config" class="results-footnote"></p>
-      <p class="results-footnote">只处理确认保存的完整 30 秒音频段；选择自动摘要后，四段原文齐全再生成摘要，停止后再处理短尾段。固定语言及术语配置，页面刷新后不会自动重新开启。摘要可能出错，请核对原句和录音。</p>
+      <p class="results-footnote">只处理确认保存的完整 15 或 30 秒音频段；选择自动摘要后，四段原文齐全再生成摘要，停止后再处理短尾段。固定语言及术语配置，页面刷新后不会自动重新开启。摘要可能出错，请核对原句和录音。</p>
       <div class="form-actions"><button id="classroom-start" class="primary" type="button" disabled>开始整堂课录制（自动保存）</button><button id="classroom-stop" class="secondary" type="button" disabled>停止并保存</button><button id="classroom-retry" class="secondary" type="button" hidden>重试保存待确认片段</button><button id="classroom-discard" class="text-button" type="button" hidden>结束本页等待</button></div>
       <div id="classroom-pending" class="form-actions" aria-label="待确认音频下载"></div>
       <p id="classroom-status" role="status" aria-live="polite">待开始。请保持页面打开；系统休眠或麦克风中断会停止采集。</p>

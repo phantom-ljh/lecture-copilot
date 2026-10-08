@@ -23,7 +23,12 @@ function translated(sequence) {
       numeric_review:{policy:'arabic-decimal-presence-v1',requires_review:false,source_numbers:[],target_numbers:[],unmatched_source_numbers:[],unexpected_target_numbers:[]}}};
 }
 function bilingual(count=2) {const r=record(count);r.live_plan.translate_chinese=true;return r;}
-function server(count=2) {
+function server(count=2, samples=480000) {
+  const resize = value => {
+    value.start_sample=value.sequence*samples;value.sample_count=samples;
+    if(value.result.source){value.result.source.size_bytes=44+2*samples;value.result.duration_seconds=samples/16000;}
+    return value;
+  };
   const recognized=new Set(), saved=new Map(), calls=[], skipped=new Map();
   let handler=null;
   const fetch=async(url,options={})=>{
@@ -36,8 +41,8 @@ function server(count=2) {
     const sequence=Number(url.match(/chunks\/(\d+)/)[1]);
     if(options.method==='POST')calls.push(`${url.includes('/translation')?'translate':'asr'}:${sequence}`);
     if(handler){const response=await handler(url,options,sequence);if(response)return response;}
-    if(url.includes('/transcript')){if(options.method==='POST')recognized.add(sequence);return Response.json(receipt(sequence));}
-    if(options.method==='POST'){assert.equal(JSON.parse(options.body).source_transcript_sha256,sha);saved.set(sequence,translated(sequence));}
+    if(url.includes('/transcript')){if(options.method==='POST')recognized.add(sequence);return Response.json(resize(receipt(sequence)));}
+    if(options.method==='POST'){assert.equal(JSON.parse(options.body).source_transcript_sha256,sha);saved.set(sequence,resize(translated(sequence)));}
     return Response.json(saved.get(sequence));
   };
   return {recognized,saved,calls,skipped,fetch,setHandler(fn){handler=fn;}};
@@ -238,22 +243,24 @@ async function test(fn) {await fn();passed++;}
    assert.deepEqual(live.queueStats(p.record,p.recognized,p.translationFinished),
      {asr_chunks:0,asr_audio_seconds:0,translation_chunks:0,translation_audio_seconds:0});
  });
- await test(async()=>{
+ for(const seconds of [15,30]) await test(async()=>{
    // Simulated one-hour arrival sequence: no wall-clock sleeps or native model claim.
-   const api=server(120);global.fetch=api.fetch;
-   const hour = n => {const r=bilingual(n);r.live_plan.summarize_chinese=false;return r;};
+   const count=3600/seconds, samples=seconds*16000;
+   const api=server(count,samples);global.fetch=api.fetch;
+   const hour = n => {const r=bilingual(n);r.live_plan.summarize_chinese=false;
+     r.total_samples=n*samples;r.chunks.forEach(c=>{c.start_sample=c.sequence*samples;c.sample_count=samples;c.size_bytes=44+2*samples;});return r;};
    const p=new live.Pipeline(config,hour(0),()=>{});
-   for(let n=1;n<=120;n++){
+   for(let n=1;n<=count;n++){
      p.update(hour(n));while(p.running)await new Promise(resolve=>setTimeout(resolve,0));
      assert.equal(p.failed,false, `chunk ${n}: ${p.error}`);assert.equal(p.transcripts,n);assert.equal(p.translations,n);
      assert.equal(p.latestTranslation.value.sequence,n-1);
    }
-   const closed=hour(120);closed.state='completed';p.update(closed);
+   const closed=hour(count);closed.state='completed';p.update(closed);
    while(p.running)await new Promise(resolve=>setTimeout(resolve,0));
-   assert.equal(p.closed,true);assert.equal(new Set(api.calls).size,240);assert.equal(api.calls.length,240);
+   assert.equal(p.closed,true);assert.equal(new Set(api.calls).size,count*2);assert.equal(api.calls.length,count*2);
    assert.equal(p.record.total_samples/16000,3600);
    const resumed=new live.Pipeline(config,closed,()=>{});await resumed.pump();
-   assert.equal(resumed.translations,120);assert.equal(api.calls.length,240);
+   assert.equal(resumed.translations,count);assert.equal(api.calls.length,count*2);
  });
  await test(async()=>{
    const api=server(4);global.fetch=api.fetch;
@@ -268,6 +275,18 @@ async function test(fn) {await fn();passed++;}
    api.setHandler((url,options)=>options.method==='POST'?Response.json({}, {status:422}):null);
    const p=new live.Pipeline(config,bilingual(1),()=>{});await p.pump();p.update(bilingual(2));
    assert.equal(api.calls.length,1);assert.equal(p.recoveries,0);assert.equal(p.failed,true);
+ });
+ await test(async()=>{
+   const r=bilingual(1);r.chunks[0].sample_count=240000;r.chunks[0].size_bytes=480044;r.total_samples=240000;
+   assert.equal(live.queueStats(r,new Set(),new Set()).asr_audio_seconds,15);
+   const api=server(1);global.fetch=async(url,options)=>{
+     const response=await api.fetch(url,options), body=await response.json();
+     if(body.sample_count){body.sample_count=240000;body.result.source.size_bytes=480044;body.result.duration_seconds=15;}
+     return Response.json(body);
+   };
+   r.live_plan.translate_chinese=false;r.live_plan.summarize_chinese=false;
+   const p=new live.Pipeline(config,r,()=>{});await p.pump();
+   assert.equal(p.failed,false,p.error);assert.equal(p.transcripts,1);
  });
  console.log(`${passed} live checks passed`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

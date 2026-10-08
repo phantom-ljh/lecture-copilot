@@ -141,3 +141,35 @@ def test_automatic_detection_translation_uses_detected_language_and_api_pins_opt
     finally:
         app.dependency_overrides.pop(get_capture_repository)
         app.dependency_overrides.pop(get_translation_service)
+
+
+def test_fifteen_second_open_transcription_translation_summary_and_restart(repository):
+    from test_capture_summaries import SyntheticSummary
+
+    from lecture_copilot.capture.summaries import generate_summary
+
+    capture = opened(repository)
+    repository.start_live(capture.capture_id, 'en', translate_chinese=True)
+    translator = FakeTranslator()
+    for sequence in range(4):
+        append(repository, capture, sequence, samples=240000)
+        raw = transcribe_chunk(repository, FakeASR(), capture.capture_id, sequence, 'en')
+        translated = translate_chunk(
+            repository, translator, capture.capture_id, sequence, 'en', raw.result_sha256,
+        )
+        assert raw.start_sample == sequence * 240000
+        assert raw.sample_count == translated.sample_count == 240000
+    source = repository.summary_input(capture.capture_id, 3, 'en')
+    summary = generate_summary(repository, SyntheticSummary(), capture.capture_id, 3, 'en', source.sha256)
+    assert sum(s.sample_count for s in summary.source.sources) == 16000 * 60
+    restored = SQLiteCaptureRepository(repository.path)
+    last = restored.transcript(capture.capture_id, 3, 'en')
+    translate_chunk(restored, translator, capture.capture_id, 3, 'en', last.result_sha256)
+    assert len(translator.calls) == 4
+    append(restored, capture, 4, samples=1600)
+    with pytest.raises(SessionConflict):
+        transcribe_chunk(restored, FakeASR(), capture.capture_id, 4, 'en')
+    restored.close(capture.capture_id, CloseCapture(expected_chunks=5, state='completed'))
+    tail = transcribe_chunk(restored, FakeASR(), capture.capture_id, 4, 'en')
+    translate_chunk(restored, translator, capture.capture_id, 4, 'en', tail.result_sha256)
+    assert json.loads(restored.export_translations(capture.capture_id, 'en', 'json'))['counts']['completed'] == 5

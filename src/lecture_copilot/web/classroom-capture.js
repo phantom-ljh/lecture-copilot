@@ -13,7 +13,9 @@
     return new Blob([buffer], {type: "audio/wav"});
   }
   class Capture {
-    constructor(url, title, change, setup = null) {
+    constructor(url, title, change, setup = null, segmentSeconds = 30) {
+      if (![15, 30].includes(segmentSeconds)) throw new Error("录制分段设置无效。");
+      this.segmentSeconds = segmentSeconds;
       this.url = url; this.title = title; this.change = change; this.id = crypto.randomUUID();
       this.queue = []; this.next = 0; this.saved = null; this.phase = "starting";
       this.error = ""; this.failed = false; this.pumping = false; this.flushed = false;
@@ -65,7 +67,7 @@
           new Promise((_, reject) => { this.moduleTimer = setTimeout(() => reject(new Error("音频采集启动超时。")), 10000); })]);
         clearTimeout(this.moduleTimer);
         if (generation !== this.generation || this.cancelled) return;
-        this.node = new AudioWorkletNode(this.context, "classroom-pcm");
+        this.node = new AudioWorkletNode(this.context, "classroom-pcm", {processorOptions: {segmentSeconds: this.segmentSeconds}});
         this.node.port.onmessage = event => {
           if (event.data.type === "samples") {
             const samples = new Int16Array(event.data.buffer);
@@ -74,7 +76,7 @@
             if (this.queue.length >= 3 && this.phase === "recording") void this.stop("interrupted", "上传积压，已停止采集。请保持页面打开并重试保存。");
           } else if (event.data.type === "stopped") this.flushResolve?.();
           else if (event.data.type === "backpressure") void this.stop("interrupted", "上传未及时确认，已停止采集。请保持页面打开并重试保存。");
-          else if (event.data.type === "limit") void this.stop("completed", "已达到两小时采样上限。");
+          else if (event.data.type === "limit") void this.stop("completed", `已达到${this.segmentSeconds === 15 ? "一" : "两"}小时采样上限。`);
         };
         this.processorFailure = () => void this.stop("interrupted", "音频采集器失败，未确认缓冲可能丢失。", false);
         this.node.addEventListener("processorerror", this.processorFailure);

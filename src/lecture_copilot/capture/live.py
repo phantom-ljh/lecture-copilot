@@ -5,6 +5,9 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+# Both current cadence and legacy 30-second recordings remain processable.
+LIVE_SEGMENT_SAMPLES = (240000, 480000)
+
 
 class LivePlan(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -48,7 +51,7 @@ def recipe_sha(hints):
 
 def can_decode_open(capture, sequence, language):
     return (capture.live_plan is not None and capture.live_plan.language == language
-            and capture.chunks[sequence].sample_count == 480000)
+            and capture.chunks[sequence].sample_count in LIVE_SEGMENT_SAMPLES)
 
 
 def can_translate_open(capture, sequence, language):

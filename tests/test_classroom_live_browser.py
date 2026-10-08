@@ -757,3 +757,20 @@ def test_live_review_export_cancelled_by_source_change_cannot_publish_late_file(
     playwright.expect(page.locator('#classroom-review-output')).to_be_hidden()
     assert downloads == []
     stop(page)
+
+
+def test_fifteen_second_mode_is_default_locked_and_processes_open_audio(page):
+    identifier = begin(page, translate=True, summarize=False)
+    playwright.expect(page.locator('#classroom-segment-seconds')).to_have_value('15')
+    playwright.expect(page.locator('#classroom-segment-seconds')).to_be_disabled()
+    assert page.evaluate('window.testCapture.segmentSeconds') == 15
+    inject(page, 240000)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 1 段译文', timeout=20000)
+    raw = page.request.get(page.url.rstrip('/') + f'/api/v1/captures/{identifier}/chunks/0/transcript?language=en').json()
+    assert raw['sample_count'] == 240000
+    stop(page)
+    playwright.expect(page.locator('#classroom-segment-seconds')).to_be_enabled()
+    page.locator('#classroom-segment-seconds').select_option('30')
+    start(page)
+    assert page.evaluate('window.testCapture.segmentSeconds') == 30
+    stop(page)

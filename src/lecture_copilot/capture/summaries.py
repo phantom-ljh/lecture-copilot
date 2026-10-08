@@ -1,10 +1,11 @@
-"""Two-minute snapshots over four committed audio chunks; no recursive summary input."""
+"""Snapshots over four committed audio chunks (up to two minutes); no recursive summary input."""
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
 from pydantic import Field
 
+from lecture_copilot.capture.live import LIVE_SEGMENT_SAMPLES
 from lecture_copilot.sessions.repository import SessionConflict, SessionNotFound
 from lecture_copilot.summaries.models import (
     MAX_INPUT_CHARS,
@@ -66,7 +67,7 @@ def build_input(capture, end_sequence, language, transcripts):
         raise SessionNotFound
     if any(raw is None for raw in transcripts):
         raise SessionConflict
-    if capture.state == 'open' and any(raw.sample_count != 480000 for raw in transcripts):
+    if capture.state == 'open' and any(raw.sample_count not in LIVE_SEGMENT_SAMPLES for raw in transcripts):
         raise SessionConflict
     sources, segments, chars = [], [], 0
     for raw in transcripts:

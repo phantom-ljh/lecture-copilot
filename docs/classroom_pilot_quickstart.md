@@ -1,6 +1,6 @@
 # 课堂测试版：更新并做第一次 5–10 分钟试用
 
-测试分支 `feat/hour-classroom-workspace` 包含 Windows 中文路径修复、短录音字幕恢复、
+测试分支 `feat/fifteen-second-classroom` 包含 Windows 中文路径修复、短录音字幕恢复、
 本地翻译进程复用、课堂积压提示、有限自动恢复和分类界面。它尚未合入 main，也尚未通过 Windows 原生模型、
 浏览器和真实课堂验收。先用已获准录制的短课段试用，不直接依赖它完成整堂课。
 所有推理使用已有免费本地模型，不需要付费 API 或购买硬件。
@@ -8,7 +8,7 @@
 ## 更新现有安装，不搬动模型
 
 1. 在运行软件的 PowerShell 按 Ctrl+C 停止服务。
-2. 登录有仓库权限的 GitHub，在分支 `feat/hour-classroom-workspace` 页面选择
+2. 登录有仓库权限的 GitHub，在分支 `feat/fifteen-second-classroom` 页面选择
    Code → Download ZIP，解压到一个**新的目录**。不要覆盖旧项目。
 3. 在原来的项目目录运行下面命令；第二行选择新目录中的 `pyproject.toml`，
    不要选择旧目录的文件。安装失败时停止，不继续启动。
@@ -24,7 +24,7 @@ $source = Split-Path -Parent $picker.FileName
 if ((Resolve-Path $source).Path -eq (Get-Location).Path) { throw '请选择新解压的测试版，不是旧项目' }
 .\.venv\Scripts\python.exe -m pip install --no-deps --force-reinstall $source
 if ($LASTEXITCODE -ne 0) { throw '更新失败，请保留错误信息' }
-.\.venv\Scripts\python.exe -c "from importlib.resources import files; s=files('lecture_copilot').joinpath('web/classroom-live-client.js').read_text(encoding='utf-8'); assert 'this.recoveries = 0' in s, '安装的不是本轮测试版'; print('CLASSROOM_PILOT_READY')"
+.\.venv\Scripts\python.exe -c "from importlib.resources import files; s=files('lecture_copilot').joinpath('web/classroom-worklet.js').read_text(encoding='utf-8'); assert 'segmentSeconds' in s, '安装的不是本轮测试版'; print('CLASSROOM_PILOT_READY')"
 if ($LASTEXITCODE -ne 0) { throw '测试版校验失败' }
 .\.venv\Scripts\python.exe -m lecture_copilot --profile local.json --require asr --require translation
 ```
@@ -36,11 +36,12 @@ if ($LASTEXITCODE -ne 0) { throw '测试版校验失败' }
 ## 页面上的第一次测试
 
 打开 http://127.0.0.1:8000/ 并强制刷新（Ctrl+F5）。
-在“整堂课”录制区域，录制前勾选“录音期间自动识别已保存音频”，语言选英语，
+在“课堂翻译”分类，选择录制模式，录制前勾选“录音期间自动识别已保存音频”，语言选英语，
 勾选自动英译中，取消自动摘要。点击“开始整堂课录制（自动保存）”。
 本轮不要同时开启另一处短录音字幕、手动识别或其他模型任务，以免争用 CPU。
 
-这个入口每 30 秒保存一段，再依序识别和翻译，因此首段字幕需要等待保存加模型处理；
+默认“字幕优先”每 15 秒保存一段，最长一小时；“长课录制”每 30 秒保存一段，最长两小时。
+首段字幕需要等待保存加模型处理；
 它适合测试持续保存和积压，不是逐词实时字幕。短录音字幕入口是另一个最多五分钟的预览模式。
 
 先录 5–10 分钟，记录：
