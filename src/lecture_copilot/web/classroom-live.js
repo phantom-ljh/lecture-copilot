@@ -21,6 +21,12 @@
   function changed(value) {
     if (pipeline !== value) return;
     controls(); window.dispatchEvent(new CustomEvent("classroom-live-state", {detail: active()}));
+    $("classroom-timing-download").disabled = false;
+    const pair = value.timings.snapshot().latest_pair;
+    $("classroom-timing-status").textContent = pair
+      ? `最近已测双语段：第 ${pair.sequence + 1} 段 / ${pair.audio_seconds.toFixed(1)} 秒音频；识别等待 ${pair.asr_wait_seconds.toFixed(1)} 秒，翻译等待 ${pair.translation_wait_seconds.toFixed(1)} 秒。`
+        + (pair.request_wait_seconds > pair.audio_seconds ? " 本段请求等待已超过音频时长，持续如此会积压。" : " 请结合待处理量观察，单段结果不代表整堂课速度。")
+      : "等待本页完成同一段识别与翻译后显示耗时；历史结果不计作本次测速。";
     const queue = api.queueStats(value.record, value.recognized, value.translationFinished);
     $("classroom-live-status").textContent = `${value.record.title} · 固定语言 ${value.language} · 已保存 ${value.record.chunk_count} 段音频，已有 ${value.transcripts} 段文字`
       + (value.record.live_plan.summarize_chinese !== false ? `、${value.summaryCount} 窗摘要。` : "；自动摘要未开启。")
@@ -28,6 +34,7 @@
       + ` 待识别 ${queue.asr_chunks} 段（${queue.asr_audio_seconds.toFixed(1)} 秒音频）。`
       + (value.record.live_plan.translate_chinese ? ` 已识别、待翻译 ${queue.translation_chunks} 段（${queue.translation_audio_seconds.toFixed(1)} 秒音频）。` : "")
       + " 待处理音频量不等于字幕延迟；未保存尾部尚未计入。"
+      + (api.queueTrend(value.queueObservations) === "growing" ? " 最近三次保存时积压连续增加，当前处理可能跟不上录音。" : "")
       + (value.recoveries ? ` 已自动恢复尝试 ${value.recoveries}/2 次。` : "")
       + Object.entries(value.stageErrors).map(([stage, error]) => ` ${stage === "translation" ? "翻译" : "摘要"}已暂停：${error}${value.enabled && !value.failed ? " 原文识别继续；" : " "}可重试恢复。`).join("")
       + (value.failed ? ` 自动处理已暂停：${value.error} 录音与音频保存不受模型失败影响。`
@@ -112,6 +119,12 @@
   for (const name of ["classroom-workspace-busy", "classroom-transcription-state", "classroom-summary-state", "classroom-notes-state", "classroom-translation-state", "classroom-search-state"]) {
     window.addEventListener(name, event => { blockers.set(name, !!event.detail); controls(); });
   }
+  $("classroom-timing-download").addEventListener("click", () => {
+    if (!pipeline) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(pipeline.report(), null, 2)], {type: "application/json"}));
+    const link = document.createElement("a"); link.href = url; link.download = "classroom-timing-report.json";
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
   $("classroom-live-language").addEventListener("change", () => { if ($("classroom-live-language").value !== "en") $("classroom-live-hints").checked = false; if ($("classroom-live-language").value === "zh") $("classroom-live-translate").checked = false; controls(); });
   $("classroom-live-cancel").addEventListener("click", () => pipeline?.cancel());
   $("classroom-live-retry").addEventListener("click", () => void pipeline?.retry());

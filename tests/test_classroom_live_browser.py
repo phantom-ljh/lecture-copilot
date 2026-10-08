@@ -774,3 +774,24 @@ def test_fifteen_second_mode_is_default_locked_and_processes_open_audio(page):
     start(page)
     assert page.evaluate('window.testCapture.segmentSeconds') == 30
     stop(page)
+
+
+def test_timing_download_has_counts_without_classroom_content(page):
+    import json
+    from pathlib import Path
+
+    identifier = begin(page, translate=True, summarize=False)
+    inject(page, 240000)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 1 段译文', timeout=20000)
+    page.locator('.classroom-timing > summary').click()
+    playwright.expect(page.locator('#classroom-timing-status')).to_contain_text('第 1 段')
+    with page.expect_download() as pending:
+        page.locator('#classroom-timing-download').click()
+    content = Path(pending.value.path()).read_text()
+    report = json.loads(content)
+    assert report['scope'] == 'browser_session_request_wait_only'
+    assert report['timings']['latest_pair']['sequence'] == 0
+    assert report['timings']['counts']['completed'] >= 2
+    assert identifier not in content
+    assert 'source_text' not in content and 'raw_text' not in content
+    stop(page)

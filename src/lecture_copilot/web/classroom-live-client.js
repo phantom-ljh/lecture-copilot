@@ -66,19 +66,77 @@
     return {asr_chunks: waitingRaw.length, asr_audio_seconds: seconds(waitingRaw),
       translation_chunks: waitingTranslation.length, translation_audio_seconds: seconds(waitingTranslation)};
   }
+  function queueTrend(samples) {
+    if (samples.length < 3) return "insufficient";
+    if (samples[0] < samples[1] && samples[1] < samples[2]) return "growing";
+    if (samples[0] > samples[1] && samples[1] > samples[2]) return "shrinking";
+    return "steady_or_mixed";
+  }
+  class TimingLog {
+    constructor(clock = () => performance.now()) {
+      this.clock = clock; this.recent = [];
+      this.counts = {completed: 0, failed: 0, cancelled: 0};
+    }
+    async measure(stage, sequence, audioSeconds, owner, action) {
+      const started = this.clock(); let outcome = "failed";
+      try {
+        const result = await action();
+        outcome = owner.signal.aborted ? "cancelled" : result ? "completed" : "failed";
+        return result;
+      } finally {
+        if (owner.signal.aborted) outcome = "cancelled";
+        const seconds = Math.max(0, (this.clock() - started) / 1000);
+        this.counts[outcome]++;
+        this.recent.push({stage, sequence, audio_seconds: audioSeconds,
+          wait_seconds: Number.isFinite(seconds) ? seconds : null, outcome});
+        if (this.recent.length > 32) this.recent.shift();
+      }
+    }
+    snapshot() {
+      let pair = null;
+      for (const translation of [...this.recent].reverse()) {
+        if (translation.stage !== "translation" || translation.outcome !== "completed") continue;
+        const asr = [...this.recent].reverse().find(e => e.stage === "asr" && e.sequence === translation.sequence
+          && e.outcome === "completed" && e.audio_seconds === translation.audio_seconds);
+        if (asr && asr.wait_seconds !== null && translation.wait_seconds !== null) {
+          pair = {sequence: asr.sequence, audio_seconds: asr.audio_seconds,
+            asr_wait_seconds: asr.wait_seconds, translation_wait_seconds: translation.wait_seconds,
+            request_wait_seconds: asr.wait_seconds + translation.wait_seconds}; break;
+        }
+      }
+      return structuredClone({counts: this.counts, recent: this.recent, latest_pair: pair});
+    }
+  }
   class Pipeline {
-    constructor(config, record, notify) {
+    constructor(config, record, notify, clock) {
       checkRecord(record, record);
       this.config = config; this.record = structuredClone(record); this.language = record.live_plan.language; this.notify = notify;
+      this.timings = new TimingLog(clock); this.queueObservations = [];
       this.recoveries = 0; this.recoverable = false;
       this.recognized = new Set(); this.translationFinished = new Set();
       this.enabled = true; this.running = false; this.failed = false; this.error = ""; this.stageErrors = {}; this.closed = false;
       this.transcripts = 0; this.latestTranscript = null; this.translations = 0; this.translationSkipped = 0; this.latestTranslation = null; this.summaryCount = 0; this.latest = null; this.controller = null; this.dirty = false;
     }
+    report() {
+      return {schema_version: "1", scope: "browser_session_request_wait_only",
+        includes_private_content: false, wall_clock_endurance_verified: false,
+        captured_audio_seconds: this.record.total_samples / this.record.sample_rate,
+        capture_state: this.record.state, processing_active: this.running,
+        processing_failed: this.failed, automatic_recoveries: this.recoveries,
+        queue: queueStats(this.record, this.recognized, this.translationFinished),
+        queue_observations_audio_seconds: [...this.queueObservations], queue_trend: queueTrend(this.queueObservations),
+        timings: this.timings.snapshot(),
+        note: "仅本页请求等待；不含录音、保存前等待、请求前积压等待、摘要或历史恢复读取。不是字幕端到端延迟。"};
+    }
     update(record) {
       checkRecord(this.record, record); const changed = JSON.stringify(record) !== JSON.stringify(this.record);
       const grew = record.chunk_count > this.record.chunk_count;
       this.record = structuredClone(record);
+      if (grew && record.state === "open" && [240000, 480000].includes(record.chunks.at(-1).sample_count)) {
+        const queue = queueStats(record, this.recognized, this.translationFinished);
+        this.queueObservations.push(queue.asr_audio_seconds + queue.translation_audio_seconds);
+        if (this.queueObservations.length > 3) this.queueObservations.shift();
+      }
       // A newly committed audio segment paces recovery; always reread saved progress.
       // Never retry malformed receipts, cancellation, or an unchanged snapshot.
       if (grew && this.enabled && !this.running && this.recoveries < 2
@@ -163,19 +221,26 @@
             this.translationSkipped = translated.entries.filter(e => ["empty", "unsupported_text", "unsupported_language"].includes(e.state)).length;
             const next = translated.entries.find(e => e.state === "pending" && ready.some(c => c.sequence === e.sequence));
             if (next) {
-              const checked = await this.checkedTranslation(record, next, owner, true);
+              const checked = await this.timings.measure("translation", next.sequence,
+                record.chunks[next.sequence].sample_count / record.sample_rate, owner,
+                () => this.checkedTranslation(record, next, owner, true));
               if (!checked) { if (this.stageErrors.translation) continue; return; }
               this.latestTranslation = checked; this.translationFinished.add(next.sequence); this.translations++; this.dirty = true; this.notify(this); continue;
             }
           }
           const missing = ready.find(chunk => !completed.has(chunk.sequence));
           if (missing) {
-            const value = await summaries.request(this.config, record, `/chunks/${missing.sequence}/transcript`, {method: "POST",
-            headers: {"Content-Type": "application/json"}, body: JSON.stringify({language: this.language})}, owner.signal, 2 * 1024 * 1024,
-              (this.config.asr_timeout_seconds + 90) * 1000);
-            if (!this.enabled || owner.signal.aborted) return;
-            raw.result(record, this.language, value);
-            if (value.sequence !== missing.sequence) throw new Error("自动识别音频段顺序不一致。");
+            const value = await this.timings.measure("asr", missing.sequence,
+              missing.sample_count / record.sample_rate, owner, async () => {
+                const result = await summaries.request(this.config, record, `/chunks/${missing.sequence}/transcript`, {method: "POST",
+                  headers: {"Content-Type": "application/json"}, body: JSON.stringify({language: this.language})}, owner.signal,
+                  2 * 1024 * 1024, (this.config.asr_timeout_seconds + 90) * 1000);
+                if (!this.enabled || owner.signal.aborted) return null;
+                raw.result(record, this.language, result);
+                if (result.sequence !== missing.sequence) throw new Error("自动识别音频段顺序不一致。");
+                return result;
+              });
+            if (!value) return;
             this.latestTranscript = value; this.recognized.add(missing.sequence); this.transcripts++; this.dirty = true; this.notify(this); continue;
           }
           if (snapshot.entries.some(e => e.state === "completed")) {
@@ -210,5 +275,5 @@
       }
     }
   }
-  return {checkRecord, rawProgress, summaryProgress, translationProgress, queueStats, Pipeline};
+  return {checkRecord, rawProgress, summaryProgress, translationProgress, queueStats, queueTrend, TimingLog, Pipeline};
 });

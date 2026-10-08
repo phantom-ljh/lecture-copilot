@@ -1,6 +1,6 @@
 # 课堂测试版：更新并做第一次 5–10 分钟试用
 
-测试分支 `feat/fifteen-second-classroom` 包含 Windows 中文路径修复、短录音字幕恢复、
+测试分支 `feat/classroom-timing-report` 包含 Windows 中文路径修复、短录音字幕恢复、
 本地翻译进程复用、课堂积压提示、有限自动恢复和分类界面。它尚未合入 main，也尚未通过 Windows 原生模型、
 浏览器和真实课堂验收。先用已获准录制的短课段试用，不直接依赖它完成整堂课。
 所有推理使用已有免费本地模型，不需要付费 API 或购买硬件。
@@ -8,7 +8,7 @@
 ## 更新现有安装，不搬动模型
 
 1. 在运行软件的 PowerShell 按 Ctrl+C 停止服务。
-2. 登录有仓库权限的 GitHub，在分支 `feat/fifteen-second-classroom` 页面选择
+2. 登录有仓库权限的 GitHub，在分支 `feat/classroom-timing-report` 页面选择
    Code → Download ZIP，解压到一个**新的目录**。不要覆盖旧项目。
 3. 在原来的项目目录运行下面命令；第二行选择新目录中的 `pyproject.toml`，
    不要选择旧目录的文件。安装失败时停止，不继续启动。
@@ -24,7 +24,7 @@ $source = Split-Path -Parent $picker.FileName
 if ((Resolve-Path $source).Path -eq (Get-Location).Path) { throw '请选择新解压的测试版，不是旧项目' }
 .\.venv\Scripts\python.exe -m pip install --no-deps --force-reinstall $source
 if ($LASTEXITCODE -ne 0) { throw '更新失败，请保留错误信息' }
-.\.venv\Scripts\python.exe -c "from importlib.resources import files; s=files('lecture_copilot').joinpath('web/classroom-worklet.js').read_text(encoding='utf-8'); assert 'segmentSeconds' in s, '安装的不是本轮测试版'; print('CLASSROOM_PILOT_READY')"
+.\.venv\Scripts\python.exe -c "from importlib.resources import files; s=files('lecture_copilot').joinpath('web/classroom-live-client.js').read_text(encoding='utf-8'); assert 'class TimingLog' in s, '安装的不是本轮测试版'; print('CLASSROOM_PILOT_READY')"
 if ($LASTEXITCODE -ne 0) { throw '测试版校验失败' }
 .\.venv\Scripts\python.exe -m lecture_copilot --profile local.json --require asr --require translation
 ```
@@ -61,3 +61,5 @@ if ($LASTEXITCODE -ne 0) { throw '测试版校验失败' }
 对照录音检查三句包含专业词、数字、否定的原文和译文。记录错误发生时间及具体差异；
 先反馈上述表格、电脑 CPU/内存、停止后处理耗时。不必上传整堂音频或课程私人资料。
 仅在短测中字幕持续更新、积压可消化、录音可回放后，下一轮才延长到 20–30 分钟。
+
+可在课堂页面展开“处理速度与测试报告”，下载不含课堂文字或录音的 JSON，帮助定位耗时和积压；见[测速含义](classroom_timing.md)。
