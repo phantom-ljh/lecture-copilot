@@ -266,3 +266,9 @@ indexes and whole-audio assembly support the expanded count with existing byte/d
 quotas. This reduces segment collection wait; native throughput, accuracy and actual
 one-hour classroom endurance still require verification. See
 [the current pilot guide](docs/classroom_pilot_quickstart.md).
+
+Local audio replay also supports `--overlap-translation` to compare bounded two-stage
+processing against the default serial benchmark. Both paced modes report ASR and
+final completion waits; overlap reports queue wait separately. This is a local
+service test, distinct from the browser's durable-receipt pipeline. See the
+[comparison guide](docs/local_classroom_benchmark.md).

@@ -47,7 +47,16 @@ def repeat_frames(source_frames, repeat):
     return source_frames * repeat
 
 
-def run(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
+def run(audio, asr, translator, *, overlap_translation=False, **options):
+    if overlap_translation:
+        from lecture_copilot.classroom_overlap_benchmark import run as overlap
+        return overlap(audio, asr, translator, **options)
+    report = _run_serial(audio, asr, translator, **options)
+    report['scheduling_policy'] = 'serial'
+    return report
+
+
+def _run_serial(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
         clock=time.monotonic, wait=time.sleep, progress=None):
     """Services are caller-owned; clock and wait injection supports deterministic tests."""
     if chunk_seconds not in (10, 15, 30):
@@ -89,6 +98,7 @@ def run(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
                     wait(remaining)
             item = {'sequence': len(report['chunks']), 'audio_seconds': count / RATE,
                     'asr_seconds': None, 'translation_seconds': None, 'translation_status': 'not_attempted',
+                    'asr_completion_elapsed_seconds': None, 'observed_asr_completion_delay_seconds': None,
                     'status': 'failed'}
             report['chunks'].append(item)
             job_started = clock()
@@ -97,6 +107,8 @@ def run(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
             try:
                 result = asr.transcribe('benchmark.wav', wav_chunk(pcm), 'en')
                 item['asr_seconds'] = round(clock() - stage_started, 6)
+                item['asr_completion_elapsed_seconds'] = round(clock() - started, 6)
+                item['observed_asr_completion_delay_seconds'] = round(max(0, clock() - started - arrival), 6) if paced else None
                 selected = eligibility(SimpleNamespace(result=result))
                 item['translation_status'] = selected
                 if selected == 'pending':
@@ -123,6 +135,7 @@ def run(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
                         item['translation_status'] = item['status']
                 elapsed = clock() - job_started
                 item['processing_seconds'] = round(elapsed, 6)
+                item['completion_elapsed_seconds'] = round(clock() - started, 6)
                 simulated_finish = max(arrival, simulated_finish) + elapsed
                 item['simulated_completion_delay_seconds'] = round(simulated_finish - arrival, 6)
                 item['observed_completion_delay_seconds'] = round(max(0, clock() - started - arrival), 6) if paced else None
@@ -145,6 +158,9 @@ def run(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
         (c['simulated_completion_delay_seconds'] for c in completed), default=None)
     report['max_observed_completion_delay_seconds'] = max(
         (c['observed_completion_delay_seconds'] for c in completed), default=None) if paced else None
+    report['max_observed_asr_completion_delay_seconds'] = max(
+        (c['observed_asr_completion_delay_seconds'] for c in report['chunks']
+         if c['observed_asr_completion_delay_seconds'] is not None), default=None) if paced else None
     report['translated_chunks'] = sum(c['translation_status'] == 'completed' for c in report['chunks'])
     report['all_chunks_translated'] = (report['status'] == 'completed' and
                                      report['translated_chunks'] == len(report['chunks']))
@@ -172,6 +188,7 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, required=True, help='新 JSON 报告；不覆盖已有文件')
     parser.add_argument('--chunk-seconds', type=int, choices=(10, 15, 30), default=15)
     parser.add_argument('--repeat', type=int, default=1, help='重复录音 1–360 次，总音频最多一小时；非代表性课堂样本')
+    parser.add_argument('--overlap-translation', action='store_true', help='实验：各阶段一个调用，翻译时识别下一段；需本机比较')
     parser.add_argument('--paced', action='store_true', help='按原始时长投放音频；一小时音频至少运行一小时')
     args = parser.parse_args(argv)
     try:
@@ -202,6 +219,7 @@ def execute(config, audio, args):
             with ExitStack() as stack:
                 asr, translator = services(config, stack)
                 report = run(audio, asr, translator, chunk_seconds=args.chunk_seconds, paced=args.paced, repeat=args.repeat,
+                             overlap_translation=args.overlap_translation,
                              progress=lambda n: print(f'已完成 {n} 段。', flush=True))
             report['cleanup_completed'] = True
             report['worker_reuse'] = {'asr': config.asr_reuse_worker,
