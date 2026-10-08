@@ -56,10 +56,21 @@
     return translations.index(record, language, {...value, chunk_count: record.chunk_count,
       entries: value.entries.slice(0, record.chunk_count)});
   }
+  // Counts audio duration waiting at each stage, not wall-clock subtitle latency.
+  function queueStats(record, recognized, translated) {
+    const ready = record.chunks.filter(c => record.state !== "open" || c.sample_count === 480000);
+    const waitingRaw = ready.filter(c => !recognized.has(c.sequence));
+    const waitingTranslation = record.live_plan.translate_chinese
+      ? ready.filter(c => recognized.has(c.sequence) && !translated.has(c.sequence)) : [];
+    const seconds = chunks => chunks.reduce((n, c) => n + c.sample_count, 0) / record.sample_rate;
+    return {asr_chunks: waitingRaw.length, asr_audio_seconds: seconds(waitingRaw),
+      translation_chunks: waitingTranslation.length, translation_audio_seconds: seconds(waitingTranslation)};
+  }
   class Pipeline {
     constructor(config, record, notify) {
       checkRecord(record, record);
       this.config = config; this.record = structuredClone(record); this.language = record.live_plan.language; this.notify = notify;
+      this.recognized = new Set(); this.translationFinished = new Set();
       this.enabled = true; this.running = false; this.failed = false; this.error = ""; this.stageErrors = {}; this.closed = false;
       this.transcripts = 0; this.latestTranscript = null; this.translations = 0; this.translationSkipped = 0; this.latestTranslation = null; this.summaryCount = 0; this.latest = null; this.controller = null; this.dirty = false;
     }
@@ -67,6 +78,7 @@
       checkRecord(this.record, record); const changed = JSON.stringify(record) !== JSON.stringify(this.record);
       this.record = structuredClone(record);
       if (changed) this.dirty = true;
+      this.notify(this);
       if (this.enabled && !this.failed && (!this.running && (changed || this.dirty))) void this.pump();
     }
     cancel() { this.enabled = false; this.dirty = false; this.controller?.abort(); this.notify(this); }
@@ -104,7 +116,7 @@
           this.dirty = false; const record = structuredClone(this.record);
           const progress = rawProgress(record, this.language, await summaries.request(this.config, record, `/transcripts?language=${this.language}`, {}, owner.signal));
           if (!this.enabled || owner.signal.aborted) return;
-          const completed = new Set(progress.completed.map(item => item.sequence)); this.transcripts = completed.size;
+          const completed = new Set(progress.completed.map(item => item.sequence)); this.transcripts = completed.size; this.recognized = completed;
           const ready = record.chunks.filter(chunk => record.state !== "open" || chunk.sample_count === 480000);
           const lastRaw = progress.completed.filter(e => ready.some(c => c.sequence === e.sequence)).at(-1);
           if (lastRaw && (!this.latestTranscript || this.latestTranscript.sequence !== lastRaw.sequence
@@ -137,12 +149,14 @@
               `/translations?language=${this.language}`, {}, owner.signal));
             if (!this.enabled || owner.signal.aborted) return;
             this.translations = translated.entries.filter(e => e.state === "completed").length;
+            this.translationFinished = new Set(translated.entries.filter(e =>
+              ["completed", "empty", "unsupported_text", "unsupported_language"].includes(e.state)).map(e => e.sequence));
             this.translationSkipped = translated.entries.filter(e => ["empty", "unsupported_text", "unsupported_language"].includes(e.state)).length;
             const next = translated.entries.find(e => e.state === "pending" && ready.some(c => c.sequence === e.sequence));
             if (next) {
               const checked = await this.checkedTranslation(record, next, owner, true);
               if (!checked) { if (this.stageErrors.translation) continue; return; }
-              this.latestTranslation = checked; this.translations++; this.dirty = true; this.notify(this); continue;
+              this.latestTranslation = checked; this.translationFinished.add(next.sequence); this.translations++; this.dirty = true; this.notify(this); continue;
             }
           }
           const missing = ready.find(chunk => !completed.has(chunk.sequence));
@@ -153,7 +167,7 @@
             if (!this.enabled || owner.signal.aborted) return;
             raw.result(record, this.language, value);
             if (value.sequence !== missing.sequence) throw new Error("自动识别音频段顺序不一致。");
-            this.latestTranscript = value; this.transcripts++; this.dirty = true; this.notify(this); continue;
+            this.latestTranscript = value; this.recognized.add(missing.sequence); this.transcripts++; this.dirty = true; this.notify(this); continue;
           }
           if (snapshot.entries.some(e => e.state === "completed")) {
             const last = snapshot.entries.filter(e => e.state === "completed").at(-1);
@@ -187,5 +201,5 @@
       }
     }
   }
-  return {checkRecord, rawProgress, summaryProgress, translationProgress, Pipeline};
+  return {checkRecord, rawProgress, summaryProgress, translationProgress, queueStats, Pipeline};
 });
