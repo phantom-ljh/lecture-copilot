@@ -58,7 +58,7 @@
   }
   // Counts audio duration waiting at each stage, not wall-clock subtitle latency.
   function queueStats(record, recognized, translated) {
-    const ready = record.chunks.filter(c => record.state !== "open" || c.sample_count === 480000);
+    const ready = record.chunks.filter(c => record.state !== "open" || [240000, 480000].includes(c.sample_count));
     const waitingRaw = ready.filter(c => !recognized.has(c.sequence));
     const waitingTranslation = record.live_plan.translate_chinese
       ? ready.filter(c => recognized.has(c.sequence) && !translated.has(c.sequence)) : [];
@@ -126,7 +126,7 @@
           const progress = rawProgress(record, this.language, await summaries.request(this.config, record, `/transcripts?language=${this.language}`, {}, owner.signal));
           if (!this.enabled || owner.signal.aborted) return;
           const completed = new Set(progress.completed.map(item => item.sequence)); this.transcripts = completed.size; this.recognized = completed;
-          const ready = record.chunks.filter(chunk => record.state !== "open" || chunk.sample_count === 480000);
+          const ready = record.chunks.filter(chunk => record.state !== "open" || [240000, 480000].includes(chunk.sample_count));
           const lastRaw = progress.completed.filter(e => ready.some(c => c.sequence === e.sequence)).at(-1);
           if (lastRaw && (!this.latestTranscript || this.latestTranscript.sequence !== lastRaw.sequence
             || this.latestTranscript.result_sha256 !== lastRaw.result_sha256)) {

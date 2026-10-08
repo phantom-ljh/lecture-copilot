@@ -1,8 +1,12 @@
 /* Independent PCM segments. The stop acknowledgement follows every captured sample. */
 "use strict";
 class ClassroomPCM extends AudioWorkletProcessor {
-  constructor() {
-    super(); this.buffer = new Int16Array(sampleRate * 30); this.used = 0;
+  constructor(options = {}) {
+    super();
+    const seconds = options.processorOptions?.segmentSeconds ?? 30;
+    if (![15, 30].includes(seconds)) throw new Error("Unsupported segment duration");
+    this.segmentSamples = sampleRate * seconds; this.maxSamples = this.segmentSamples * 240;
+    this.buffer = new Int16Array(this.segmentSamples); this.used = 0;
     this.total = 0; this.stopped = false; this.credits = 3;
     this.port.onmessage = (event) => {
       if (event.data === "saved") this.credits = Math.min(3, this.credits + 1);
@@ -16,7 +20,7 @@ class ClassroomPCM extends AudioWorkletProcessor {
     const buffer = this.used === this.buffer.length ? this.buffer : this.buffer.slice(0, this.used);
     this.credits--;
     this.port.postMessage({type: "samples", buffer: buffer.buffer}, [buffer.buffer]);
-    this.buffer = new Int16Array(sampleRate * 30); this.used = 0;
+    this.buffer = new Int16Array(this.segmentSamples); this.used = 0;
   }
   process(inputs) {
     if (this.stopped) return true;
@@ -34,7 +38,7 @@ class ClassroomPCM extends AudioWorkletProcessor {
           this.stopped = true; this.port.postMessage({type: "backpressure"}); break;
         }
       }
-      if (this.total === sampleRate * 7200) {
+      if (this.total === this.maxSamples) {
         this.stopped = true; this.emit(); this.port.postMessage({type: "limit"}); break;
       }
     }

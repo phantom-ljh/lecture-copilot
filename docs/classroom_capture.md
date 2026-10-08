@@ -11,7 +11,8 @@ ownership within this page; separate tabs/devices are not coordinated.
 - Secure-context microphone access, AudioWorklet and a working 16 kHz AudioContext
   are required. Unsupported formats fail visibly rather than pretending to record.
 - The processor averages input channels, clamps to signed 16-bit PCM and emits
-  independent canonical mono WAV segments of 480,000 samples (30 seconds).
+  independent canonical mono WAV segments of 240,000 samples (15 seconds, default UI)
+  or 480,000 samples (30 seconds, long-class option). The selection is fixed during capture.
   It outputs silence rather than monitoring the microphone.
 - A stop command first stops accepting input, emits all remaining PCM and then
   acknowledges. The main thread closes the graph, releases tracks, saves the
@@ -21,7 +22,8 @@ ownership within this page; separate tabs/devices are not coordinated.
   positions. No silence is invented for unavailable microphone input, operating
   system sleep or browser suspension. Creation/close timestamps are server storage
   timestamps, not exact microphone start/stop times.
-- The processor stops at 115,200,000 samples (two hours). This is an enforced
+- The processor stops after 240 full segments: 57,600,000 samples (one hour) in
+  15-second mode or 115,200,000 samples (two hours) in 30-second mode. This is an enforced
   sample-count limit, not a claim that two hours of classroom endurance was tested.
 - Uploads are sequential, bounded to 15 seconds per request and retried explicitly.
   On failure, the microphone stops, queued WAVs remain in this page and each can

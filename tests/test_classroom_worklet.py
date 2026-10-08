@@ -11,4 +11,4 @@ def test_classroom_worklet_sample_continuity_and_flush():
     result = subprocess.run(["node", "tests/js/classroom_worklet.cjs"],
                             cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "7 classroom worklet checks passed" in result.stdout
+    assert "8 classroom worklet checks passed" in result.stdout
