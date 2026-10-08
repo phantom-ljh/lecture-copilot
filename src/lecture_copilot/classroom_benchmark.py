@@ -1,0 +1,191 @@
+"""Bounded local audio replay through production services, without classroom storage."""
+import argparse
+import io
+import json
+import time
+import wave
+from contextlib import ExitStack, contextmanager
+from pathlib import Path
+from types import SimpleNamespace
+
+from lecture_copilot.capture.translations import eligibility
+
+RATE = 16000
+MAX_FRAMES = RATE * 3600
+MAX_BYTES = MAX_FRAMES * 2 + 1024 * 1024
+
+
+@contextmanager
+def open_audio(path):
+    path = Path(path)
+    if not path.is_file() or path.stat().st_size > MAX_BYTES:
+        raise ValueError('bounded regular WAV required')
+    with wave.open(str(path), 'rb') as audio:
+        if (audio.getnchannels() != 1 or audio.getsampwidth() != 2
+                or audio.getframerate() != RATE or audio.getcomptype() != 'NONE'
+                or not 0 < audio.getnframes() <= MAX_FRAMES):
+            raise ValueError('one hour maximum mono 16 kHz PCM16 WAV required')
+        yield audio
+
+
+def wav_chunk(pcm):
+    stream = io.BytesIO()
+    with wave.open(stream, 'wb') as target:
+        target.setnchannels(1)
+        target.setsampwidth(2)
+        target.setframerate(RATE)
+        target.writeframes(pcm)
+    return stream.getvalue()
+
+
+def run(audio, asr, translator, *, chunk_seconds=15, paced=False,
+        clock=time.monotonic, wait=time.sleep, progress=None):
+    """Services are caller-owned; clock and wait injection supports deterministic tests."""
+    if chunk_seconds not in (15, 30):
+        raise ValueError('unsupported cadence')
+    frames = audio.getnframes()
+    if not 0 < frames <= MAX_FRAMES:
+        raise ValueError("audio duration exceeds budget")
+    report = {'schema_version': '1', 'scope': 'local_service_audio_replay',
+              'paced': paced, 'chunk_seconds': chunk_seconds, 'input_audio_seconds': frames / RATE,
+              'quality_verified': False, 'classroom_endurance_verified': False, 'microphone_tested': False, 'browser_pipeline_tested': False,
+              'status': 'completed', 'chunks': [], 'cleanup_completed': False,
+              'note': '源结束到服务完成的延迟不含浏览器、保存与界面；快速模式延迟为串行到达模拟。'}
+    started = clock()
+    processed = 0
+    simulated_finish = 0.0
+    try:
+        while processed < frames:
+            count = min(chunk_seconds * RATE, frames - processed)
+            pcm = audio.readframes(count)
+            if len(pcm) != count * 2:
+                raise ValueError('truncated audio')
+            arrival = (processed + count) / RATE
+            if paced:
+                remaining = started + arrival - clock()
+                if remaining > 0:
+                    wait(remaining)
+            item = {'sequence': len(report['chunks']), 'audio_seconds': count / RATE,
+                    'asr_seconds': None, 'translation_seconds': None, 'translation_status': 'not_attempted',
+                    'status': 'failed'}
+            report['chunks'].append(item)
+            job_started = clock()
+            stage_started = clock()
+            stage = 'asr'
+            try:
+                result = asr.transcribe('benchmark.wav', wav_chunk(pcm), 'en')
+                item['asr_seconds'] = round(clock() - stage_started, 6)
+                selected = eligibility(SimpleNamespace(result=result))
+                item['translation_status'] = selected
+                if selected == 'pending':
+                    stage = 'translation'
+                    stage_started = clock()
+                    translated = translator.translate(result.raw_text)
+                    if translated.source_text != result.raw_text:
+                        raise ValueError('translation source mismatch')
+                    item['translation_seconds'] = round(clock() - stage_started, 6)
+                    item['translation_status'] = 'completed'
+                    del translated
+                del result
+                item['status'] = 'completed'
+            except KeyboardInterrupt:
+                item['status'] = 'interrupted'
+                report['status'] = 'interrupted'
+            except Exception:  # noqa: BLE001 - no input, path or native diagnostics in report.
+                item['failed_stage'] = stage
+                report['status'] = 'failed'
+            finally:
+                if item['status'] != 'completed':
+                    item[f'{stage}_seconds'] = round(clock() - stage_started, 6)
+                    if stage == 'translation':
+                        item['translation_status'] = item['status']
+                elapsed = clock() - job_started
+                item['processing_seconds'] = round(elapsed, 6)
+                simulated_finish = max(arrival, simulated_finish) + elapsed
+                item['simulated_completion_delay_seconds'] = round(simulated_finish - arrival, 6)
+                item['observed_completion_delay_seconds'] = round(max(0, clock() - started - arrival), 6) if paced else None
+            if item['status'] != 'completed':
+                break
+            processed += count
+            if progress is not None:
+                progress(len(report['chunks']))
+    except KeyboardInterrupt:
+        report['status'] = 'interrupted'
+    except Exception:  # noqa: BLE001 - bounded audio read and safe error classification.
+        report['status'] = 'failed'
+    report['completed_audio_seconds'] = processed / RATE
+    report['elapsed_seconds'] = round(clock() - started, 6)
+    completed = [c for c in report['chunks'] if c['status'] == 'completed']
+    processing = sum(c['processing_seconds'] for c in completed)
+    report['processing_over_audio_ratio'] = round(processing / (processed / RATE), 6) if processed else None
+    report['chunks_slower_than_audio'] = sum(c['processing_seconds'] > c['audio_seconds'] for c in completed)
+    report['max_simulated_completion_delay_seconds'] = max(
+        (c['simulated_completion_delay_seconds'] for c in completed), default=None)
+    report['max_observed_completion_delay_seconds'] = max(
+        (c['observed_completion_delay_seconds'] for c in completed), default=None) if paced else None
+    report['translated_chunks'] = sum(c['translation_status'] == 'completed' for c in report['chunks'])
+    report['all_chunks_translated'] = (report['status'] == 'completed' and
+                                     report['translated_chunks'] == len(report['chunks']))
+    return report
+
+
+def services(config, stack):
+    from lecture_copilot.asr.service import IsolatedTranscriptionService
+    from lecture_copilot.asr.warm_service import WarmTranscriptionService
+    from lecture_copilot.translation.service import IsolatedTranslationService
+    from lecture_copilot.translation.warm_service import WarmTranslationService
+    asr_type = WarmTranscriptionService if config.asr_reuse_worker else IsolatedTranscriptionService
+    translation_type = WarmTranslationService if config.translation_reuse_worker else IsolatedTranslationService
+    asr = asr_type(config.asr_model_path, config.asr_timeout_seconds)
+    stack.callback(asr.close)
+    translator = translation_type(config.translation_model_path, config.translation_timeout_seconds)
+    stack.callback(translator.close)
+    return asr, translator
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='本地录音持续识别/翻译测试；不下载模型、不保存课堂文字。')
+    parser.add_argument('--profile', type=Path, required=True)
+    parser.add_argument('--audio', type=Path, required=True, help='最长一小时、单声道 16 kHz PCM16 WAV')
+    parser.add_argument('--output', type=Path, required=True, help='新 JSON 报告；不覆盖已有文件')
+    parser.add_argument('--chunk-seconds', type=int, choices=(15, 30), default=15)
+    parser.add_argument('--paced', action='store_true', help='按原始时长投放音频；一小时音频至少运行一小时')
+    args = parser.parse_args(argv)
+    try:
+        from lecture_copilot.config import Settings
+        from lecture_copilot.profile import apply
+        from lecture_copilot.setup_checks import build_report
+        config, _ = apply(Settings(), args.profile)
+        prerequisites = [c for c in build_report(config).components if c.id in ('asr', 'translation')]
+        if not all(c.available for c in prerequisites):
+            print(json.dumps({'status': 'blocked', 'issues': {
+                c.id: [i.code for i in c.issues] for c in prerequisites}}, ensure_ascii=False))
+            return 2
+        with open_audio(args.audio) as audio, args.output.open('x', encoding='utf-8') as output:
+            report = {'status': 'failed', 'cleanup_completed': False}
+            try:
+                with ExitStack() as stack:
+                    asr, translator = services(config, stack)
+                    report = run(audio, asr, translator, chunk_seconds=args.chunk_seconds, paced=args.paced,
+                                 progress=lambda n: print(f'已完成 {n} 段。', flush=True))
+                report['cleanup_completed'] = True
+                report['worker_reuse'] = {'asr': config.asr_reuse_worker,
+                                          'translation': config.translation_reuse_worker}
+            except KeyboardInterrupt:
+                report['status'] = 'interrupted'
+            except Exception:  # noqa: BLE001 - worker construction/cleanup is also a private boundary.
+                report['status'] = 'failed'
+            json.dump(report, output, ensure_ascii=False, allow_nan=False, indent=2)
+            output.write('\n')
+        print(json.dumps({'status': report['status'], 'report_saved': True}, ensure_ascii=False))
+        return 130 if report['status'] == 'interrupted' else int(report['status'] != 'completed')
+    except KeyboardInterrupt:
+        print('{"status":"interrupted","report_saved":false}')
+        return 130
+    except Exception:  # noqa: BLE001 - do not print local paths or private configuration.
+        print('{"status":"invalid_input_or_output","report_saved":false}')
+        return 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
