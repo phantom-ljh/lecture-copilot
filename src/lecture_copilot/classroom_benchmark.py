@@ -38,28 +38,50 @@ def wav_chunk(pcm):
     return stream.getvalue()
 
 
-def run(audio, asr, translator, *, chunk_seconds=15, paced=False,
+def repeat_frames(source_frames, repeat):
+    if (type(repeat) is not int or not 1 <= repeat <= 240
+            or not 0 < source_frames <= MAX_FRAMES
+            or source_frames * repeat > MAX_FRAMES
+            or repeat > 1 and source_frames < RATE):
+        raise ValueError('repeat budget or minimum duration invalid')
+    return source_frames * repeat
+
+
+def run(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
         clock=time.monotonic, wait=time.sleep, progress=None):
     """Services are caller-owned; clock and wait injection supports deterministic tests."""
     if chunk_seconds not in (15, 30):
         raise ValueError('unsupported cadence')
-    frames = audio.getnframes()
-    if not 0 < frames <= MAX_FRAMES:
-        raise ValueError("audio duration exceeds budget")
+    source_frames = audio.getnframes()
+    frames = repeat_frames(source_frames, repeat)
     report = {'schema_version': '1', 'scope': 'local_service_audio_replay',
               'paced': paced, 'chunk_seconds': chunk_seconds, 'input_audio_seconds': frames / RATE,
+              'source_audio_seconds': source_frames / RATE, 'repeat_count': repeat,
+              'repeated_input': repeat > 1, 'representative_classroom_verified': False,
               'quality_verified': False, 'classroom_endurance_verified': False, 'microphone_tested': False, 'browser_pipeline_tested': False,
               'status': 'completed', 'chunks': [], 'cleanup_completed': False,
               'note': '源结束到服务完成的延迟不含浏览器、保存与界面；快速模式延迟为串行到达模拟。'}
     started = clock()
     processed = 0
+    input_position = 0
     simulated_finish = 0.0
     try:
         while processed < frames:
             count = min(chunk_seconds * RATE, frames - processed)
-            pcm = audio.readframes(count)
-            if len(pcm) != count * 2:
-                raise ValueError('truncated audio')
+            parts = []
+            remaining = count
+            while remaining:
+                if input_position == source_frames:
+                    audio.rewind()
+                    input_position = 0
+                take = min(remaining, source_frames - input_position)
+                block = audio.readframes(take)
+                if len(block) != take * 2:
+                    raise ValueError('truncated audio')
+                parts.append(block)
+                input_position += take
+                remaining -= take
+            pcm = b''.join(parts)
             arrival = (processed + count) / RATE
             if paced:
                 remaining = started + arrival - clock()
@@ -149,6 +171,7 @@ def main(argv=None):
     parser.add_argument('--audio', type=Path, required=True, help='最长一小时、单声道 16 kHz PCM16 WAV')
     parser.add_argument('--output', type=Path, required=True, help='新 JSON 报告；不覆盖已有文件')
     parser.add_argument('--chunk-seconds', type=int, choices=(15, 30), default=15)
+    parser.add_argument('--repeat', type=int, default=1, help='重复录音 1–240 次，总音频最多一小时；非代表性课堂样本')
     parser.add_argument('--paced', action='store_true', help='按原始时长投放音频；一小时音频至少运行一小时')
     args = parser.parse_args(argv)
     try:
@@ -161,30 +184,36 @@ def main(argv=None):
             print(json.dumps({'status': 'blocked', 'issues': {
                 c.id: [i.code for i in c.issues] for c in prerequisites}}, ensure_ascii=False))
             return 2
-        with open_audio(args.audio) as audio, args.output.open('x', encoding='utf-8') as output:
-            report = {'status': 'failed', 'cleanup_completed': False}
-            try:
-                with ExitStack() as stack:
-                    asr, translator = services(config, stack)
-                    report = run(audio, asr, translator, chunk_seconds=args.chunk_seconds, paced=args.paced,
-                                 progress=lambda n: print(f'已完成 {n} 段。', flush=True))
-                report['cleanup_completed'] = True
-                report['worker_reuse'] = {'asr': config.asr_reuse_worker,
-                                          'translation': config.translation_reuse_worker}
-            except KeyboardInterrupt:
-                report['status'] = 'interrupted'
-            except Exception:  # noqa: BLE001 - worker construction/cleanup is also a private boundary.
-                report['status'] = 'failed'
-            json.dump(report, output, ensure_ascii=False, allow_nan=False, indent=2)
-            output.write('\n')
-        print(json.dumps({'status': report['status'], 'report_saved': True}, ensure_ascii=False))
-        return 130 if report['status'] == 'interrupted' else int(report['status'] != 'completed')
+        with open_audio(args.audio) as audio:
+            repeat_frames(audio.getnframes(), args.repeat)
+            return execute(config, audio, args)
     except KeyboardInterrupt:
         print('{"status":"interrupted","report_saved":false}')
         return 130
     except Exception:  # noqa: BLE001 - do not print local paths or private configuration.
         print('{"status":"invalid_input_or_output","report_saved":false}')
         return 2
+
+
+def execute(config, audio, args):
+    with args.output.open('x', encoding='utf-8') as output:
+        report = {'status': 'failed', 'cleanup_completed': False}
+        try:
+            with ExitStack() as stack:
+                asr, translator = services(config, stack)
+                report = run(audio, asr, translator, chunk_seconds=args.chunk_seconds, paced=args.paced, repeat=args.repeat,
+                             progress=lambda n: print(f'已完成 {n} 段。', flush=True))
+            report['cleanup_completed'] = True
+            report['worker_reuse'] = {'asr': config.asr_reuse_worker,
+                                      'translation': config.translation_reuse_worker}
+        except KeyboardInterrupt:
+            report['status'] = 'interrupted'
+        except Exception:  # noqa: BLE001 - worker construction/cleanup is also a private boundary.
+            report['status'] = 'failed'
+        json.dump(report, output, ensure_ascii=False, allow_nan=False, indent=2)
+        output.write('\n')
+    print(json.dumps({'status': report['status'], 'report_saved': True}, ensure_ascii=False))
+    return 130 if report['status'] == 'interrupted' else int(report['status'] != 'completed')
 
 
 if __name__ == '__main__':

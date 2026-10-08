@@ -1,6 +1,6 @@
 # 课堂测试版：更新并做第一次 5–10 分钟试用
 
-测试分支 `feat/local-classroom-benchmark` 包含 Windows 中文路径修复、短录音字幕恢复、
+测试分支 `feat/repeated-audio-benchmark` 包含 Windows 中文路径修复、短录音字幕恢复、
 本地翻译进程复用、课堂积压提示、有限自动恢复和分类界面。它尚未合入 main，也尚未通过 Windows 原生模型、
 浏览器和真实课堂验收。先用已获准录制的短课段试用，不直接依赖它完成整堂课。
 所有推理使用已有免费本地模型，不需要付费 API 或购买硬件。
@@ -8,7 +8,7 @@
 ## 更新现有安装，不搬动模型
 
 1. 在运行软件的 PowerShell 按 Ctrl+C 停止服务。
-2. 登录有仓库权限的 GitHub，在分支 `feat/local-classroom-benchmark` 页面选择
+2. 登录有仓库权限的 GitHub，在分支 `feat/repeated-audio-benchmark` 页面选择
    Code → Download ZIP，解压到一个**新的目录**。不要覆盖旧项目。
 3. 在原来的项目目录运行下面命令；第二行选择新目录中的 `pyproject.toml`，
    不要选择旧目录的文件。安装失败时停止，不继续启动。

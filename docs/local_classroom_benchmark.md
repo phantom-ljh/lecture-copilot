@@ -31,7 +31,7 @@ ffmpeg -nostdin -i .\sample.webm -map 0:a:0 -vn -ac 1 -ar 16000 -t 3600 -c:a pcm
 一小时录音在 `--paced` 模式至少运行一小时，再加最后一段处理时间。
 每处理完一段显示进度。按 Ctrl+C 停止后，会尝试清理工作进程并保存已完成部分的统计。
 输出文件必须是新文件，已有文件不覆盖；下次更换名称。可用记事本打开 JSON。
-改为 `--chunk-seconds 30` 可比较长课模式。两种测试均最多读取一小时，不自动循环短录音。
+改为 `--chunk-seconds 30` 可比较长课模式。两种测试总音频均最多一小时；默认只处理一次，主动添加 `--repeat` 才会循环。
 
 ## 阅读报告
 
@@ -58,3 +58,18 @@ ffmpeg -nostdin -i .\sample.webm -map 0:a:0 -vn -ac 1 -ar 16000 -t 3600 -c:a pcm
 使用可控时钟和替身服务，测试一小时的 240 个 15 秒段与 120 个 30 秒段，
 并验证短尾、迟到、空文本、翻译来源不符、失败、中断、输出防覆盖和清理失败时仍关闭另一个服务。
 这些是确定性测试，不是原生模型性能数据。用户暂时无需提供真实课堂录音。
+
+## 只有短录音时的循环压力测试
+
+15 秒规范 WAV 可主动重复 240 次，按原始时长投放约一小时：
+
+```powershell
+.\.venv\Scripts\python.exe -m lecture_copilot.classroom_benchmark --profile local.json --audio sample-15s.wav --repeat 240 --chunk-seconds 15 --paced --output benchmark-repeat-hour.json
+```
+
+`--repeat` 范围为 1–240，总音频不超过一小时；重复时原录音至少一秒。
+如果输入为 20 秒，`--repeat 180` 才对应一小时。不要凭文件名判断长度。
+跨重复边界的采样会按顺序接续，因此可能出现人为句子衔接；这种音频只适合压力测试。
+报告保留 `source_audio_seconds`、`repeat_count` 和 `repeated_input`，
+`representative_classroom_verified` 固定为否。重复一种声音不能证明跨学科、口音或
+自然课堂准确率，也不验证麦克风和浏览器链路。
