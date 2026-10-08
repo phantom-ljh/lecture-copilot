@@ -259,3 +259,10 @@ English recognition proceed while Chinese translation waits, including when the
 next audio arrives after translation has started. Each stage owns at most one job;
 source validation, cancellation and saved-result recovery remain enforced. CPU
 contention and real long-session latency need measurement before default adoption.
+
+The classroom recorder now offers opt-in 10-second segments for one hour (360 chunks),
+while keeping the 15-second default and 30-second long-class option. Capture, recovery,
+indexes and whole-audio assembly support the expanded count with existing byte/duration
+quotas. This reduces segment collection wait; native throughput, accuracy and actual
+one-hour classroom endurance still require verification. See
+[the current pilot guide](docs/classroom_pilot_quickstart.md).

@@ -148,7 +148,7 @@ def test_cli_report_exclusive_output_and_both_services_closed(tmp_path, monkeypa
     assert 'private' not in capsys.readouterr().out
 
 
-@pytest.mark.parametrize('cadence,count', [(15, 240), (30, 120)])
+@pytest.mark.parametrize('cadence,count', [(10, 360), (15, 240), (30, 120)])
 def test_hour_replay_is_bounded_and_paced_without_real_sleep(cadence, count):
     class HourAudio:
         def getnframes(self):
@@ -196,7 +196,7 @@ def test_repeat_rewinds_source_without_losing_cross_boundary_samples():
 
 
 @pytest.mark.parametrize('source_frames,repeat', [
-    (16000, 0), (16000, 241), (16000, True), (16000, 1.5),
+    (16000, 0), (16000, 361), (16000, True), (16000, 1.5),
     (15999, 2), (16000*3600, 2), (0, 1),
 ])
 def test_repeat_budget_rejects_invalid_or_excessive_work(source_frames, repeat):

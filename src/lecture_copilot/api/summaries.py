@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Response
 from lecture_copilot.api.capture import Repository
 from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.api.sessions import storage
+from lecture_copilot.capture.limits import MAX_CHUNKS
 from lecture_copilot.capture.summaries import (
     GenerateSummary,
     SavedSummary,
@@ -21,7 +22,7 @@ from lecture_copilot.summaries.service import IsolatedSummaryService
 
 router = APIRouter(prefix='/captures', tags=['cited summaries'], route_class=PrivateRoute)
 limiter = anyio.CapacityLimiter(1)
-End = Annotated[int, Path(ge=0, lt=240)]
+End = Annotated[int, Path(ge=0, lt=MAX_CHUNKS)]
 
 
 def get_summary_service():

@@ -7,6 +7,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from lecture_copilot.capture.limits import MAX_CHUNKS
 from lecture_copilot.capture.models import RATE, CaptureDetail
 from lecture_copilot.capture.transcripts import ChunkTranscript, Language
 from lecture_copilot.notes.models import TimeRange
@@ -43,13 +44,13 @@ class SearchRequest(BaseModel):
 
 
 class SearchChunkStatus(BaseModel):
-    sequence: int = Field(ge=0, lt=240)
+    sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     state: Literal['missing_transcript', 'empty', 'completed']
     result_sha256: str | None = None
 
 
 class SearchHit(BaseModel):
-    sequence: int = Field(ge=0, lt=240)
+    sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     segment_index: int = Field(ge=0, lt=5000)
     source_transcript_sha256: str = Field(pattern=r'^[0-9a-f]{64}$')
     start_seconds: float
@@ -67,7 +68,7 @@ class SearchPage(BaseModel):
     capture: CaptureDetail
     request: SearchRequest
     snapshot_sha256: str = Field(pattern=r'^[0-9a-f]{64}$')
-    coverage: list[SearchChunkStatus] = Field(max_length=240)
+    coverage: list[SearchChunkStatus] = Field(max_length=MAX_CHUNKS)
     total_hits: int = Field(ge=0, le=1_200_000)
     hits: list[SearchHit] = Field(max_length=25)
     sources: list[ChunkTranscript] = Field(max_length=25)

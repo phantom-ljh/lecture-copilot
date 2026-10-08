@@ -11,7 +11,8 @@ ownership within this page; separate tabs/devices are not coordinated.
 - Secure-context microphone access, AudioWorklet and a working 16 kHz AudioContext
   are required. Unsupported formats fail visibly rather than pretending to record.
 - The processor averages input channels, clamps to signed 16-bit PCM and emits
-  independent canonical mono WAV segments of 240,000 samples (15 seconds, default UI)
+  independent canonical mono WAV segments of 160,000 samples (10 seconds, opt-in),
+  240,000 samples (15 seconds, default UI)
   or 480,000 samples (30 seconds, long-class option). The selection is fixed during capture.
   It outputs silence rather than monitoring the microphone.
 - A stop command first stops accepting input, emits all remaining PCM and then
@@ -22,8 +23,9 @@ ownership within this page; separate tabs/devices are not coordinated.
   positions. No silence is invented for unavailable microphone input, operating
   system sleep or browser suspension. Creation/close timestamps are server storage
   timestamps, not exact microphone start/stop times.
-- The processor stops after 240 full segments: 57,600,000 samples (one hour) in
-  15-second mode or 115,200,000 samples (two hours) in 30-second mode. This is an enforced
+- The processor stops at one hour (360 segments at 10 seconds, 240 at 15 seconds) or
+  two hours (240 segments at 30 seconds): 57,600,000 samples (one hour) in
+  10/15-second mode or 115,200,000 samples (two hours) in 30-second mode. This is an enforced
   sample-count limit, not a claim that two hours of classroom endurance was tested.
 - Uploads are sequential, bounded to 15 seconds per request and retried explicitly.
   On failure, the microphone stops, queued WAVs remain in this page and each can
@@ -51,12 +53,12 @@ session database. Completed-transcript JSON schemas and audio attachments are un
 | New segment after close / out of order | 409; no mutation. |
 | `POST /captures/{id}/close` | Expected chunk count plus `completed` or `interrupted`; stale count/state conflicts; identical retry is safe. |
 | `GET /captures` | Paged summaries (default 20, max 50); no audio bytes or chunk arrays. |
-| `GET /captures/{id}` | At most 240 ordered chunk descriptors with SHA-256 and sample metadata. |
+| `GET /captures/{id}` | At most 360 ordered chunk descriptors with SHA-256 and sample metadata. |
 | `GET /captures/{id}/chunks/{sequence}/audio` | Bounded independent WAV; stored bytes/header/hash verified before serving. |
 | `DELETE /captures/{id}?expected_chunks=N` | Count-checked transaction, cascaded segment deletion and UUID tombstone. |
 
 Append, close, create, quota and delete mutations use SQLite `BEGIN IMMEDIATE`.
-Limits: 1,000 captures, 240 segments per capture and 512 MiB of live capture WAVs,
+Limits: 1,000 captures, 360 segments per capture and 512 MiB of live capture WAVs,
 measured from actual BLOB lengths. Existing completed-archive audio has its separate
 512 MiB quota; neither limit guarantees available disk space. All capture API responses,
 including handled errors, use `Cache-Control: no-store`; input validation does not
@@ -114,7 +116,7 @@ not a hash of the whole output. Recreating each original chunk's canonical heade
 plus its output PCM slice allows the recorded source hashes to be checked. No
 new ASR, translation or inference request is made.
 
-Limits are 240 chunks, 480,000 samples per chunk and 115,200,000 total samples
+Limits are 360 chunks, 480,000 samples per chunk and 115,200,000 total samples
 (two hours, 230,400,044 output bytes, approximately 220 MiB). Hashing materializes
 only one bounded source chunk at a time; the full output remains a Blob of verified
 payload parts rather than one whole-file ArrayBuffer. Browser Blob storage still

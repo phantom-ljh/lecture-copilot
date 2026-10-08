@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from lecture_copilot.capture.limits import MAX_CHUNKS
 from lecture_copilot.capture.models import RATE, CaptureDetail
 from lecture_copilot.capture.search import SearchRequest, in_range, literal_key
 from lecture_copilot.capture.transcripts import ChunkTranscript
@@ -16,7 +17,7 @@ MAX_BILINGUAL_OUTPUT_BYTES = 8 * 1024 * 1024
 
 
 class BilingualSearchHit(BaseModel):
-    sequence: int = Field(ge=0, lt=240)
+    sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     source_transcript_sha256: str = Field(pattern=r'^[0-9a-f]{64}$')
     translation_sha256: str = Field(pattern=r'^[0-9a-f]{64}$')
     start_seconds: float
@@ -36,8 +37,8 @@ class BilingualSearchPage(BaseModel):
     capture: CaptureDetail
     request: SearchRequest
     snapshot_sha256: str = Field(pattern=r'^[0-9a-f]{64}$')
-    coverage: list[TranslationStatus] = Field(max_length=240)
-    total_hits: int = Field(ge=0, le=240)
+    coverage: list[TranslationStatus] = Field(max_length=MAX_CHUNKS)
+    total_hits: int = Field(ge=0, le=MAX_CHUNKS)
     hits: list[BilingualSearchHit] = Field(max_length=25)
     sources: list[ChunkTranscript] = Field(max_length=25)
     translations: list[ChunkTranslation] = Field(max_length=25)

@@ -160,8 +160,10 @@ def test_two_hour_and_sequence_bounds(repository):
     for sequence in range(240):
         repository.append(record.capture_id, sequence, data)
     assert repository.load(record.capture_id).total_samples == 115200000
-    with pytest.raises(ValueError):
+    with pytest.raises(SessionQuota):
         repository.append(record.capture_id, 240, data)
+    with pytest.raises(ValueError):
+        repository.append(record.capture_id, 360, data)
 
 
 def test_private_api_recovery_pagination_and_bounded_body(repository):
@@ -248,3 +250,21 @@ def test_wrong_sqlite_blob_type_is_a_private_integrity_failure(repository):
         repository.audio(record.capture_id, 0)
     with pytest.raises(SessionCorrupt):
         repository.append(record.capture_id, 0, wav())
+
+
+def test_ten_second_hour_survives_restart_and_close(repository):
+    record = create(repository)
+    data = wav(160000)
+    for sequence in range(360):
+        repository.append(record.capture_id, sequence, data)
+    fresh = SQLiteCaptureRepository(repository.path)
+    ended = fresh.close(record.capture_id, CloseCapture(expected_chunks=360, state="completed"))
+    assert ended.chunk_count == 360 and ended.total_samples == 16000 * 3600
+    assert ended.chunks[-1].start_sample == 359 * 160000
+    assert fresh.audio(record.capture_id, 359) == data
+    assert fresh.transcript_index(record.capture_id, "en").chunk_count == 360
+    summaries = fresh.summary_index(record.capture_id, "en")
+    assert len(summaries.entries) == 90 and summaries.entries[-1].end_sequence == 359
+    assert fresh.append(record.capture_id, 359, data) == ended
+    with pytest.raises(ValueError):
+        fresh.append(record.capture_id, 360, data)

@@ -5,6 +5,7 @@ from uuid import UUID, uuid5
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from lecture_copilot.capture.limits import MAX_CHUNKS
 from lecture_copilot.capture.transcripts import Language
 from lecture_copilot.notes.models import NotesRequest, NotesResult
 from lecture_copilot.notes.service import validate_notes
@@ -22,7 +23,7 @@ class ExtractChunk(BaseModel):
 
 class ChunkNotes(BaseModel):
     capture_id: UUID
-    sequence: int = Field(ge=0, lt=240)
+    sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     requested_language: Language
     source_transcript_sha256: str = Field(pattern=r'^[0-9a-f]{64}$')
     start_sample: int = Field(ge=0)
@@ -33,7 +34,7 @@ class ChunkNotes(BaseModel):
 
 
 class NotesStatus(BaseModel):
-    sequence: int = Field(ge=0, lt=240)
+    sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     state: State
     source_transcript_sha256: str | None = None
     notes_sha256: str | None = None
@@ -42,8 +43,8 @@ class NotesStatus(BaseModel):
 class NotesIndex(BaseModel):
     capture_id: UUID
     language: Language
-    chunk_count: int = Field(ge=0, le=240)
-    entries: list[NotesStatus] = Field(max_length=240)
+    chunk_count: int = Field(ge=0, le=MAX_CHUNKS)
+    entries: list[NotesStatus] = Field(max_length=MAX_CHUNKS)
 
 
 def notes_request(transcript):

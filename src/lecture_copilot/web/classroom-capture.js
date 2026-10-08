@@ -14,7 +14,7 @@
   }
   class Capture {
     constructor(url, title, change, setup = null, segmentSeconds = 30) {
-      if (![15, 30].includes(segmentSeconds)) throw new Error("录制分段设置无效。");
+      if (![10, 15, 30].includes(segmentSeconds)) throw new Error("录制分段设置无效。");
       this.segmentSeconds = segmentSeconds;
       this.url = url; this.title = title; this.change = change; this.id = crypto.randomUUID();
       this.queue = []; this.next = 0; this.saved = null; this.phase = "starting";
@@ -32,7 +32,7 @@
       if (value.capture_id !== this.id || value.title !== this.title
         || !["open", "completed", "interrupted"].includes(value.state)
         || !Array.isArray(value.chunks) || value.chunks.length !== value.chunk_count
-        || value.chunk_count > 240 || value.sample_rate !== RATE) throw new Error("保存回执无效。");
+        || value.chunk_count > 360 || value.sample_rate !== RATE) throw new Error("保存回执无效。");
       let total = 0;
       for (let i = 0; i < value.chunks.length; i++) {
         const chunk = value.chunks[i];
@@ -76,7 +76,7 @@
             if (this.queue.length >= 3 && this.phase === "recording") void this.stop("interrupted", "上传积压，已停止采集。请保持页面打开并重试保存。");
           } else if (event.data.type === "stopped") this.flushResolve?.();
           else if (event.data.type === "backpressure") void this.stop("interrupted", "上传未及时确认，已停止采集。请保持页面打开并重试保存。");
-          else if (event.data.type === "limit") void this.stop("completed", `已达到${this.segmentSeconds === 15 ? "一" : "两"}小时采样上限。`);
+          else if (event.data.type === "limit") void this.stop("completed", `已达到${this.segmentSeconds !== 30 ? "一" : "两"}小时采样上限。`);
         };
         this.processorFailure = () => void this.stop("interrupted", "音频采集器失败，未确认缓冲可能丢失。", false);
         this.node.addEventListener("processorerror", this.processorFailure);
