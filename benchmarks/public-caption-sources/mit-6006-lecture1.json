@@ -1,0 +1,21 @@
+{
+  "schema_version": "1",
+  "source_id": "mit-6006-s20-lecture1",
+  "title": "Lecture 1: Algorithms and Computation",
+  "page_url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-1-algorithms-and-computation/",
+  "media_url": "https://archive.org/download/MIT6.006S20/MIT6_006S20_02_04_Lecture_1_300k.mp4",
+  "captions_url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/dd0823c3851b5df3a7e0b447eaa76050_ZA-tUyM_y7s.vtt",
+  "license_url": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+  "license_id": "CC-BY-NC-SA-4.0",
+  "attribution": "Jason Ku / MIT OpenCourseWare, 6.006 Introduction to Algorithms, Spring 2020, Lecture 1",
+  "permission_note": "CC BY-NC-SA 4.0; attribution, noncommercial and share-alike conditions apply. Local evaluation only; training and model redistribution not approved by this catalog.",
+  "usage": "noncommercial-local-evaluation",
+  "training_approved": false,
+  "reference_reviewed": false,
+  "language": "en",
+  "subject": "computer-science",
+  "accent": "unverified",
+  "speaker_id": "lecture1-mixed-speakers-unverified",
+  "media_sha256": "6e3bdca7b36e7569594dd4116a324e376d0f9fe9bd5d1b337c9129f8e5584906",
+  "captions_sha256": "d2aba65d36acb3ad61ea8af6197e420a94105dc8f1bd1a05c5a551192b318f2d"
+}

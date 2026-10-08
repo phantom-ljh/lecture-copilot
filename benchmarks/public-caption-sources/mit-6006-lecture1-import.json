@@ -1,0 +1,71 @@
+{
+  "schema_version": "1",
+  "kind": "public_caption_import",
+  "source": {
+    "schema_version": "1",
+    "source_id": "mit-6006-s20-lecture1",
+    "title": "Lecture 1: Algorithms and Computation",
+    "page_url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-1-algorithms-and-computation/",
+    "media_url": "https://archive.org/download/MIT6.006S20/MIT6_006S20_02_04_Lecture_1_300k.mp4",
+    "captions_url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/dd0823c3851b5df3a7e0b447eaa76050_ZA-tUyM_y7s.vtt",
+    "license_url": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+    "license_id": "CC-BY-NC-SA-4.0",
+    "attribution": "Jason Ku / MIT OpenCourseWare, 6.006 Introduction to Algorithms, Spring 2020, Lecture 1",
+    "permission_note": "CC BY-NC-SA 4.0; attribution, noncommercial and share-alike conditions apply. Local evaluation only; training and model redistribution not approved by this catalog.",
+    "usage": "noncommercial-local-evaluation",
+    "training_approved": false,
+    "reference_reviewed": false,
+    "language": "en",
+    "subject": "computer-science",
+    "accent": "unverified",
+    "speaker_id": "lecture1-mixed-speakers-unverified",
+    "media_sha256": "6e3bdca7b36e7569594dd4116a324e376d0f9fe9bd5d1b337c9129f8e5584906",
+    "captions_sha256": "d2aba65d36acb3ad61ea8af6197e420a94105dc8f1bd1a05c5a551192b318f2d"
+  },
+  "ranges": [
+    {
+      "sample_id": "clip-001",
+      "source_start_seconds": 128.34,
+      "source_end_seconds": 155.22,
+      "cue_count": 11,
+      "audio_sha256": "1700306387159035a76b86acc514e76e399d6bca7f4799996033675fc03c6a30"
+    },
+    {
+      "sample_id": "clip-002",
+      "source_start_seconds": 601.33,
+      "source_end_seconds": 628.66,
+      "cue_count": 8,
+      "audio_sha256": "07d6d43f8421b4c6beb793676b82c31ffcf21af7675956bbba6391dfa0a2afd3"
+    },
+    {
+      "sample_id": "clip-003",
+      "source_start_seconds": 1201.92,
+      "source_end_seconds": 1230.49,
+      "cue_count": 8,
+      "audio_sha256": "a8cc5da8934b3a202eeb5470917a1488fab9bdc7fdfacc8a24227e7c876597db"
+    }
+  ],
+  "corpus_sha256": "75c1ff51fd017137acc73094b48b166c85b455fbbe422c820179c01ae406083c",
+  "audio_files_sha256": "f42cd3ec1b2ff138c53e4c1cebe9d52b8ab2a16a087cb2ac19e284da1ec2dd0c",
+  "reference_reviewed": false,
+  "training_performed": false,
+  "quality_verified": false,
+  "split": "evaluation-only",
+  "transformations": [
+    "whole cue selection",
+    "cue text joined with newline",
+    "audio resampled to mono 16000 Hz PCM16"
+  ],
+  "limitations": [
+    "speaker and sound labels retained; manually review before scoring",
+    "single lecture; accent unverified; not classroom endurance evidence"
+  ],
+  "observation": {
+    "date": "2026-10-08",
+    "media_bytes": 107367665,
+    "caption_bytes": 55718,
+    "native_inference_performed": false,
+    "classroom_endurance_verified": false,
+    "ffmpeg_version": "6.1.1-3ubuntu5"
+  }
+}
