@@ -168,3 +168,48 @@ def test_hour_replay_is_bounded_and_paced_without_real_sleep(cadence, count):
     assert report['elapsed_seconds'] == 3610
     assert report['max_observed_completion_delay_seconds'] == 10
     assert report['chunks_slower_than_audio'] == 0
+
+
+def test_repeat_rewinds_source_without_losing_cross_boundary_samples():
+    frames = 20 * 16000
+    import array
+    import sys
+
+    values = array.array('h', (i % 30000 - 15000 for i in range(frames)))
+    if sys.byteorder != 'little':
+        values.byteswap()
+    pcm = values.tobytes()
+    captured = []
+    clock = Clock()
+    class CaptureASR(ASR):
+        def transcribe(self, filename, data, language):
+            with wave.open(io.BytesIO(data)) as part:
+                captured.append(part.readframes(part.getnframes()))
+            return super().transcribe(filename, data, language)
+    with wave.open(io.BytesIO(benchmark.wav_chunk(pcm))) as stream:
+        report = benchmark.run(stream, CaptureASR(clock), Translator(clock), repeat=3, clock=clock.clock)
+    assert b''.join(captured) == pcm * 3
+    assert report['input_audio_seconds'] == 60 and report['source_audio_seconds'] == 20
+    assert report['repeated_input'] and report['repeat_count'] == 3
+    assert not report['representative_classroom_verified']
+    assert len(report['chunks']) == 4
+
+
+@pytest.mark.parametrize('source_frames,repeat', [
+    (16000, 0), (16000, 241), (16000, True), (16000, 1.5),
+    (15999, 2), (16000*3600, 2), (0, 1),
+])
+def test_repeat_budget_rejects_invalid_or_excessive_work(source_frames, repeat):
+    with pytest.raises(ValueError):
+        benchmark.repeat_frames(source_frames, repeat)
+
+
+def test_one_hour_repeat_is_explicit_and_paced():
+    clock = Clock()
+    with audio(15) as source:
+        report = benchmark.run(source, ASR(clock), Translator(clock), repeat=240,
+                               paced=True, clock=clock.clock, wait=clock.wait)
+    assert report['input_audio_seconds'] == 3600 and report['source_audio_seconds'] == 15
+    assert report['repeat_count'] == 240 and report['elapsed_seconds'] == 3610
+    assert len(report['chunks']) == 240 and report['all_chunks_translated']
+    assert not report['classroom_endurance_verified']
