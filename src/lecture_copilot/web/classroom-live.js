@@ -28,6 +28,7 @@
       + ` 待识别 ${queue.asr_chunks} 段（${queue.asr_audio_seconds.toFixed(1)} 秒音频）。`
       + (value.record.live_plan.translate_chinese ? ` 已识别、待翻译 ${queue.translation_chunks} 段（${queue.translation_audio_seconds.toFixed(1)} 秒音频）。` : "")
       + " 待处理音频量不等于字幕延迟；未保存尾部尚未计入。"
+      + (value.recoveries ? ` 已自动恢复尝试 ${value.recoveries}/2 次。` : "")
       + Object.entries(value.stageErrors).map(([stage, error]) => ` ${stage === "translation" ? "翻译" : "摘要"}已暂停：${error}${value.enabled && !value.failed ? " 原文识别继续；" : " "}可重试恢复。`).join("")
       + (value.failed ? ` 自动处理已暂停：${value.error} 录音与音频保存不受模型失败影响。`
         : !value.enabled ? " 已停止自动处理；当前服务端任务可能继续保存，请刷新核查。"
@@ -124,7 +125,7 @@
         || !Number.isFinite(value.asr_timeout_seconds) || value.asr_timeout_seconds < 10 || value.asr_timeout_seconds > 600
         || !Number.isFinite(value.translation_timeout_seconds) || value.translation_timeout_seconds < 10 || value.translation_timeout_seconds > 300
         || !Number.isFinite(value.summary_timeout_seconds) || value.summary_timeout_seconds < 10 || value.summary_timeout_seconds > 300) throw new Error();
-      config = value; $("classroom-live-summarize").checked = !!value.summary_available;
+      config = value; $("classroom-live-summarize").checked = false;
     } catch { $("classroom-live-status").textContent = "无法读取自动处理配置，请刷新。"; }
     controls();
   })();

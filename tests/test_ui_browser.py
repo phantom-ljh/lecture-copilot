@@ -83,6 +83,8 @@ def page(server):
         )
         page = browser.new_page(viewport={"width": 1440, "height": 1100})
         page.on("pageerror", lambda error: errors.append(str(error)))
+        # Existing cross-feature contracts exercise the explicit expanded workspace.
+        page.on("domcontentloaded", lambda: page.locator('[data-workspace-target="all"]').click())
         page.goto(server)
         playwright.expect(page.locator("#build-button")).to_be_enabled()
         yield page
@@ -1299,3 +1301,24 @@ def test_caption_recovery_keeps_recording_and_exports_failed_window_before_any_s
     playwright.expect(page.locator('#live-info')).to_have_attribute('data-request-count', '3')
     page.evaluate("window.releaseCaption(2, 'complete original raw')")
     playwright.expect(page.locator('#transcript-text')).to_have_text('complete original raw')
+
+
+def test_workspace_navigation_default_and_preserved_form(page, server):
+    separate = page.context.new_page()
+    try:
+        separate.goto(server)
+        playwright.expect(separate.locator('#view-classroom')).to_be_visible()
+        playwright.expect(separate.locator('#view-materials')).to_be_hidden()
+        playwright.expect(separate.locator('.workspace-secondary')).not_to_have_attribute('open', '')
+        separate.locator('#classroom-title').fill('Keep this classroom')
+        separate.locator('[data-workspace-target="materials"]').click()
+        playwright.expect(separate.locator('#view-classroom')).to_be_hidden()
+        playwright.expect(separate.locator('#view-materials')).to_be_visible()
+        separate.locator('[data-workspace-target="classroom"]').click()
+        playwright.expect(separate.locator('#classroom-title')).to_have_value('Keep this classroom')
+        separate.locator('[data-workspace-target="all"]').click()
+        playwright.expect(separate.locator('.workspace-secondary')).to_have_attribute('open', '')
+        separate.set_viewport_size({'width': 390, 'height': 844})
+        assert separate.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    finally:
+        separate.close()

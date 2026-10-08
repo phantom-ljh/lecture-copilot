@@ -60,4 +60,21 @@ test("acknowledgements replenish bounded credits during ordinary capture", () =>
   assert.equal(messages.length, 5); assert.equal(processor.stopped, false);
   assert.equal(processor.credits, 3);
 });
+test("one hour PCM passes without loss and retains a fixed-size buffer", () => {
+  const processor = new Processor(), input = new Float32Array(480000).fill(0.25);
+  let samples = 0;
+  for (let n = 0; n < 120; n++) {
+    processor.process([[input]]);
+    assert.equal(messages.length, 1);assert.equal(messages[0].type, "samples");
+    const pcm = new Int16Array(messages[0].buffer);
+    assert.equal(pcm.length, 480000);assert.equal(pcm[0], 8192);assert.equal(pcm.at(-1), 8192);
+    samples += pcm.length;messages.length = 0;
+    processor.port.onmessage({data: "saved"});
+    assert.equal(processor.buffer.length, 480000);assert.equal(processor.used, 0);
+    assert.equal(processor.credits, 3);assert.equal(processor.stopped, false);
+  }
+  processor.port.onmessage({data: "stop"});
+  assert.deepEqual(messages.map(m => m.type), ["stopped"]);
+  assert.equal(samples, 16000 * 3600);assert.equal(processor.total, samples);
+});
 console.log(`${passed} classroom worklet checks passed`);
