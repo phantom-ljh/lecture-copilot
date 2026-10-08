@@ -69,6 +69,8 @@
       <label class="candidate-option"><input id="classroom-live-enabled" type="checkbox" disabled> 录音期间自动识别已保存音频</label><label for="classroom-live-language">自动处理语言<select id="classroom-live-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label>
       <label class="candidate-option"><input id="classroom-live-summarize" type="checkbox" disabled> 自动生成中文摘要（需本地摘要模型）</label>
       <label class="candidate-option"><input id="classroom-live-translate" type="checkbox" disabled> 同时自动翻译英语原文为中文（需本地翻译模型）</label>
+      <label class="candidate-option"><input id="classroom-live-overlap" type="checkbox" disabled> 实验：翻译时继续识别下一段英文</label>
+      <p class="results-footnote">并行模式可减少英文等待中文翻译的时间，但占用更多计算资源；较低配置电脑可能更慢。录音前选择，也可在恢复处理前选择。</p>
       <label class="candidate-option"><input id="classroom-live-hints" type="checkbox" disabled> 自动英文识别使用当前课程已确认术语</label><p id="classroom-live-config" class="results-footnote"></p>
       <p class="results-footnote">只处理确认保存的完整 15 或 30 秒音频段；选择自动摘要后，四段原文齐全再生成摘要，停止后再处理短尾段。固定语言及术语配置，页面刷新后不会自动重新开启。摘要可能出错，请核对原句和录音。</p>
       <div class="form-actions"><button id="classroom-start" class="primary" type="button" disabled>开始整堂课录制（自动保存）</button><button id="classroom-stop" class="secondary" type="button" disabled>停止并保存</button><button id="classroom-retry" class="secondary" type="button" hidden>重试保存待确认片段</button><button id="classroom-discard" class="text-button" type="button" hidden>结束本页等待</button></div>

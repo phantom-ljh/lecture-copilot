@@ -253,3 +253,9 @@ captions through an explicit policy, preserves audio-bound review revisions and
 protects held-out time ranges. An optional CPU last-decoder-layer Whisper trainer
 has completed a two-step native smoke run. The same-lecture held-out WER did not
 improve; no trained model is activated in the classroom application.
+
+[Experimental bounded overlap](docs/classroom_parallel_processing.md) lets new
+English recognition proceed while Chinese translation waits, including when the
+next audio arrives after translation has started. Each stage owns at most one job;
+source validation, cancellation and saved-result recovery remain enforced. CPU
+contention and real long-session latency need measurement before default adoption.

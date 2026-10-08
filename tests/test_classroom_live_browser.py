@@ -795,3 +795,27 @@ def test_timing_download_has_counts_without_classroom_content(page):
     assert identifier not in content
     assert 'source_text' not in content and 'raw_text' not in content
     stop(page)
+
+
+def test_overlap_option_locked_during_recording_and_reported(page):
+    import json
+    from pathlib import Path
+
+    configure(page, translation=True, summary=False)
+    option = page.locator('#classroom-live-overlap')
+    playwright.expect(option).to_be_enabled()
+    playwright.expect(option).not_to_be_checked()
+    option.check()
+    page.locator('#classroom-live-enabled').check()
+    page.locator('#classroom-live-translate').check()
+    start(page)
+    playwright.expect(option).to_be_disabled()
+    inject(page, 480000)
+    playwright.expect(page.locator('#classroom-live-raw-info')).to_contain_text('第 1 段', timeout=20000)
+    with page.expect_download() as information:
+        page.locator('#classroom-timing-download').click()
+    report = json.loads(Path(information.value.path()).read_text(encoding='utf-8'))
+    assert report['scheduling_policy'] == 'bounded-asr-translation-overlap'
+    assert report['includes_private_content'] is False
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)

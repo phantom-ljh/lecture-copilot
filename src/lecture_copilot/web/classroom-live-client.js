@@ -108,10 +108,11 @@
     }
   }
   class Pipeline {
-    constructor(config, record, notify, clock) {
+    constructor(config, record, notify, clock, options = {}) {
       checkRecord(record, record);
       this.config = config; this.record = structuredClone(record); this.language = record.live_plan.language; this.notify = notify;
       this.timings = new TimingLog(clock); this.queueObservations = [];
+      this.overlapTranslation = options.overlapTranslation === true && record.live_plan.translate_chinese === true;
       this.recoveries = 0; this.recoverable = false;
       this.recognized = new Set(); this.translationFinished = new Set();
       this.enabled = true; this.running = false; this.failed = false; this.error = ""; this.stageErrors = {}; this.closed = false;
@@ -119,6 +120,7 @@
     }
     report() {
       return {schema_version: "1", scope: "browser_session_request_wait_only",
+        scheduling_policy: this.overlapTranslation ? "bounded-asr-translation-overlap" : "serial",
         includes_private_content: false, wall_clock_endurance_verified: false,
         captured_audio_seconds: this.record.total_samples / this.record.sample_rate,
         capture_state: this.record.state, processing_active: this.running,
@@ -145,11 +147,18 @@
         this.failed = false; this.error = ""; this.stageErrors = {};
       }
       if (changed) this.dirty = true;
+      if (changed) this.wakePump?.();
       this.notify(this);
       if (this.enabled && !this.failed && (!this.running && (changed || this.dirty))) void this.pump();
     }
-    cancel() { this.enabled = false; this.dirty = false; this.controller?.abort(); this.notify(this); }
+    cancel() { this.enabled = false; this.dirty = false; this.controller?.abort(); this.wakePump?.(); this.notify(this); }
     retry() { if (this.running) return; this.recoverable = false; this.recoveries = 0; this.failed = false; this.error = ""; this.stageErrors = {}; this.enabled = true; this.dirty = true; return this.pump(); }
+    pause(error, owner) {
+      if (owner.signal.aborted || !this.enabled) return;
+      this.recoverable = [502, 503, 504].includes(error.status); this.failed = true;
+      this.error = error.name === "TimeoutError" ? "处理等待超时；服务端当前任务可能继续保存，重试将先读取已保存进度。" : error.message || "自动处理失败。";
+      owner.abort(); this.notify(this);
+    }
     async generate(stage, record, path, options, owner, limit, milliseconds) {
       try { return await summaries.request(this.config, record, path, options, owner.signal, limit, milliseconds); }
       catch (error) {
@@ -178,8 +187,17 @@
     async pump() {
       if (this.running || !this.enabled || this.failed) return;
       this.running = true; this.controller = new AbortController(); const owner = this.controller; this.notify(this);
+      // At most one translation belongs to this pump. Join it before allowing
+      // retry/new ownership; audio upload and each model stage retain their order.
+      let flight = null;
+      const joinTranslation = async () => {
+        if (!flight) return;
+        const task = flight; await task.promise; flight = null;
+        if (task.error) throw task.error;
+      };
       try {
         do {
+          if (flight?.settled) await joinTranslation();
           this.dirty = false; const record = structuredClone(this.record);
           const progress = rawProgress(record, this.language, await summaries.request(this.config, record, `/transcripts?language=${this.language}`, {}, owner.signal));
           if (!this.enabled || owner.signal.aborted) return;
@@ -211,7 +229,7 @@
             this.latest = value; this.summaryCount++; this.dirty = true; this.notify(this); continue;
           }
           let translated = null;
-          if (record.live_plan.translate_chinese && !this.stageErrors.translation) {
+          if (record.live_plan.translate_chinese && !this.stageErrors.translation && !flight) {
             translated = translationProgress(record, this.language, await summaries.request(this.config, record,
               `/translations?language=${this.language}`, {}, owner.signal));
             if (!this.enabled || owner.signal.aborted) return;
@@ -221,11 +239,24 @@
             this.translationSkipped = translated.entries.filter(e => ["empty", "unsupported_text", "unsupported_language"].includes(e.state)).length;
             const next = translated.entries.find(e => e.state === "pending" && ready.some(c => c.sequence === e.sequence));
             if (next) {
-              const checked = await this.timings.measure("translation", next.sequence,
-                record.chunks[next.sequence].sample_count / record.sample_rate, owner,
-                () => this.checkedTranslation(record, next, owner, true));
-              if (!checked) { if (this.stageErrors.translation) continue; return; }
-              this.latestTranslation = checked; this.translationFinished.add(next.sequence); this.translations++; this.dirty = true; this.notify(this); continue;
+              const translate = async () => {
+                const checked = await this.timings.measure("translation", next.sequence,
+                  record.chunks[next.sequence].sample_count / record.sample_rate, owner,
+                  () => this.checkedTranslation(record, next, owner, true));
+                if (!checked) return false;
+                this.latestTranslation = checked; this.translationFinished.add(next.sequence);
+                this.translations++; this.dirty = true; this.notify(this); return true;
+              };
+              if (this.overlapTranslation) {
+                const task = {settled: false, error: null, promise: null};
+                task.promise = translate().then(() => { task.settled = true; this.wakePump?.(); }, error => {
+                  task.error = error; task.settled = true; this.pause(error, owner); this.wakePump?.();
+                });
+                flight = task;
+              } else {
+                if (!await translate()) { if (this.stageErrors.translation) continue; return; }
+                continue;
+              }
             }
           }
           const missing = ready.find(chunk => !completed.has(chunk.sequence));
@@ -242,6 +273,17 @@
               });
             if (!value) return;
             this.latestTranscript = value; this.recognized.add(missing.sequence); this.transcripts++; this.dirty = true; this.notify(this); continue;
+          }
+          // Wake for newly saved audio even while the current translation waits.
+          // A single resolver avoids polling and accumulating promise listeners.
+          if (flight) {
+            if (!this.dirty && !flight.settled) {
+              await new Promise(resolve => { this.wakePump = resolve; });
+              this.wakePump = null;
+            }
+            if (flight.settled) await joinTranslation();
+            if (!this.enabled || owner.signal.aborted) return;
+            this.dirty = true; continue;
           }
           if (snapshot.entries.some(e => e.state === "completed")) {
             const last = snapshot.entries.filter(e => e.state === "completed").at(-1);
@@ -267,9 +309,10 @@
           this.notify(this);
         } while (this.dirty && this.enabled && !owner.signal.aborted);
       } catch (error) {
-        if (!owner.signal.aborted && this.enabled) { this.recoverable = [502, 503, 504].includes(error.status); this.failed = true; this.error = error.name === "TimeoutError" ? "处理等待超时；服务端当前任务可能继续保存，重试将先读取已保存进度。" : error.message || "自动处理失败。"; }
+        this.pause(error, owner);
       } finally {
-        if (this.controller === owner) { this.running = false; this.controller = null; this.notify(this); }
+        if (flight) await flight.promise;
+        if (this.controller === owner) { this.running = false; this.controller = null; this.wakePump = null; this.notify(this); }
         // Handles an update arriving between idle notification and finally.
         if (this.dirty && this.enabled && !this.failed) void this.pump();
       }
