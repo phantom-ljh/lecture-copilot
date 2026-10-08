@@ -28,7 +28,7 @@ function server(count=2) {
   let handler=null;
   const fetch=async(url,options={})=>{
     if(url.includes('/transcripts?'))return Response.json({capture_id:id,language:'en',chunk_count:count,
-      completed:[...recognized].sort().map(sequence=>({sequence,source_sha256:sha,result_sha256:sha}))});
+      completed:[...recognized].sort((a,b)=>a-b).map(sequence=>({sequence,source_sha256:sha,result_sha256:sha}))});
     if(url.includes('/summaries?'))return Response.json({capture_id:id,language:'en',chunk_count:count,window_chunks:4,entries:[]});
     if(url.includes('/translations?'))return Response.json({capture_id:id,language:'en',chunk_count:count,
       entries:Array.from({length:count},(_,sequence)=>({sequence,state:saved.has(sequence)?'completed':recognized.has(sequence)?skipped.get(sequence)??'pending':'missing_transcript',
@@ -82,7 +82,9 @@ async function test(fn) {await fn();passed++;}
      posts++;return Response.json({}, {status:502});
    };
    const pipeline=new live.Pipeline(config,record(1),()=>{});await pipeline.pump();assert.equal(pipeline.failed,true);
-   pipeline.update(record(2));assert.equal(posts,1);await pipeline.retry();assert.equal(posts,2);
+   pipeline.update(record(2));while(pipeline.running)await new Promise(resolve=>setTimeout(resolve,1));
+   assert.equal(posts,2);assert.equal(pipeline.recoveries,1);
+   await pipeline.retry();assert.equal(posts,3);
  });
  await test(async()=>{
    let release,began,posts=0;const ready=new Promise(resolve=>{began=resolve;});
@@ -211,7 +213,8 @@ async function test(fn) {await fn();passed++;}
    const pipeline=new live.Pipeline(config,bilingual(1),()=>{});await pipeline.pump();
    assert.ok(pipeline.stageErrors.translation);assert.equal(pipeline.latestTranslation,null);
    pipeline.update(bilingual(3));while(pipeline.running)await new Promise(resolve=>setTimeout(resolve,1));
-   assert.equal(pipeline.transcripts,3);assert.equal(api.calls.filter(c=>c.startsWith('translate')).length,1);
+   assert.equal(pipeline.transcripts,3);assert.equal(api.calls.filter(c=>c.startsWith('translate')).length,2);
+   assert.equal(pipeline.recoveries,1);assert.equal(api.calls.filter(c=>c==='translate:0').length,1);
    api.setHandler(null);await pipeline.retry();assert.deepEqual(pipeline.stageErrors,{});
    assert.equal(pipeline.translations,3);assert.equal(api.calls.filter(c=>c==='translate:0').length,1);
  });
@@ -234,6 +237,37 @@ async function test(fn) {await fn();passed++;}
    await p.pump();assert.equal(p.failed,false);
    assert.deepEqual(live.queueStats(p.record,p.recognized,p.translationFinished),
      {asr_chunks:0,asr_audio_seconds:0,translation_chunks:0,translation_audio_seconds:0});
+ });
+ await test(async()=>{
+   // Simulated one-hour arrival sequence: no wall-clock sleeps or native model claim.
+   const api=server(120);global.fetch=api.fetch;
+   const hour = n => {const r=bilingual(n);r.live_plan.summarize_chinese=false;return r;};
+   const p=new live.Pipeline(config,hour(0),()=>{});
+   for(let n=1;n<=120;n++){
+     p.update(hour(n));while(p.running)await new Promise(resolve=>setTimeout(resolve,0));
+     assert.equal(p.failed,false, `chunk ${n}: ${p.error}`);assert.equal(p.transcripts,n);assert.equal(p.translations,n);
+     assert.equal(p.latestTranslation.value.sequence,n-1);
+   }
+   const closed=hour(120);closed.state='completed';p.update(closed);
+   while(p.running)await new Promise(resolve=>setTimeout(resolve,0));
+   assert.equal(p.closed,true);assert.equal(new Set(api.calls).size,240);assert.equal(api.calls.length,240);
+   assert.equal(p.record.total_samples/16000,3600);
+   const resumed=new live.Pipeline(config,closed,()=>{});await resumed.pump();
+   assert.equal(resumed.translations,120);assert.equal(api.calls.length,240);
+ });
+ await test(async()=>{
+   const api=server(4);global.fetch=api.fetch;
+   api.setHandler((url,options)=>options.method==='POST'?Response.json({}, {status:502}):null);
+   const p=new live.Pipeline(config,bilingual(1),()=>{});await p.pump();
+   for(let n=2;n<=4;n++){p.update(bilingual(n));while(p.running)await new Promise(resolve=>setTimeout(resolve,0));}
+   assert.equal(api.calls.length,3);assert.equal(p.failed,true);assert.equal(p.recoveries,2);
+   p.update(bilingual(4));assert.equal(api.calls.length,3);
+ });
+ await test(async()=>{
+   const api=server(2);global.fetch=api.fetch;
+   api.setHandler((url,options)=>options.method==='POST'?Response.json({}, {status:422}):null);
+   const p=new live.Pipeline(config,bilingual(1),()=>{});await p.pump();p.update(bilingual(2));
+   assert.equal(api.calls.length,1);assert.equal(p.recoveries,0);assert.equal(p.failed,true);
  });
  console.log(`${passed} live checks passed`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -41,26 +41,28 @@
   <script src="/assets/classroom-review-export-client.js" defer></script>
   <script src="/assets/classroom-live-review.js" defer></script>
   <script src="/assets/setup.js" defer></script>
+  <script src="/assets/workspace-navigation.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳转到课程工作台</a>
   <aside class="sidebar">
     <a class="brand" href="/" aria-label="Lecture Copilot 首页"><span class="brand-icon">LC</span><span>Lecture<br>Copilot</span></a>
     <p class="sidebar-label">学习空间</p>
-    <div class="nav-current"><span aria-hidden="true">▤</span> 课程工作台</div>
-    <div class="nav-future">实时课堂 <span>开发中</span></div>
+    <nav class="workspace-navigation" aria-label="功能分类">
+      <button type="button" data-workspace-target="classroom" aria-controls="view-classroom">课堂翻译<span>持续录音 · 双语字幕</span></button>
+      <button type="button" data-workspace-target="materials" aria-controls="view-materials">课件准备<span>上传资料 · 确认术语</span></button>
+      <button type="button" data-workspace-target="recordings" aria-controls="view-recordings">短录音与存档<span>五分钟测试 · 保存结果</span></button>
+      <button type="button" data-workspace-target="settings" aria-controls="view-settings">本地配置<span>检查模型与依赖</span></button>
+      <button type="button" data-workspace-target="all">展开全部功能</button>
+    </nav>
     <div class="sidebar-note"><span class="status-dot"></span> 本地工作台<br><small>保存后可重新打开课程。<br>资料仅存于本地服务。</small></div>
   </aside>
   <main id="main">
-    <header class="topbar"><span>课程准备 / Course preparation</span><span class="version">基础提取版</span></header>
-    <section class="intro"><p class="eyebrow">先了解课程，再走进课堂</p><h1>把课件变成你的课程地图。</h1><p>上传讲义、幻灯片或笔记，整理章节、术语和缩写。每条结果都能追溯到原文。</p></section>
-    <section class="panel" aria-labelledby="setup-heading"><h2 id="setup-heading">本地功能配置检查</h2>
-    <p>免费本地使用，无需购买 API 额度或订阅。模型下载与安装步骤见仓库 docs/local_setup.md；下载失败不会切换到付费服务。</p>
-    <p>课件解析、识别、翻译和摘要可分别配置；已有课堂内容仍可查看。检查仅确认依赖与配置存在，不会下载或加载模型，也不验证服务在线、准确率或速度。</p>
-    <button id="setup-refresh" class="secondary" type="button">检查本地配置</button><p id="setup-status" role="status" aria-live="polite"></p><div id="setup-results"></div></section>
-    <section class="panel saved-library" aria-label="已保存课程"><label for="saved-courses">已保存课程（最近 100 门）</label><select id="saved-courses"><option value="">选择课程…</option></select><button type="button" class="secondary" id="load-button" disabled>打开课程</button><button type="button" class="text-button" id="refresh-courses">刷新列表</button></section>
+    <header class="topbar"><span>课程助理 / Lecture Copilot</span><span class="version">本地课堂测试版</span></header>
+    <section class="intro"><p class="eyebrow">免费 · 本地处理</p><h1>听课、翻译、回看。</h1><p id="workspace-view-description">选择课堂翻译开始录制；课件可提前上传，帮助识别专业术语。</p></section>
+    <div id="view-classroom" data-workspace-view="classroom">
     <section class="panel audio-panel classroom-panel" aria-labelledby="classroom-heading">
-      <p class="eyebrow">整堂课录制 · 分段保存版</p><h2 id="classroom-heading">边录边保存，保留已采集的声音。</h2>
+      <p class="eyebrow">01 · 课堂翻译</p><h2 id="classroom-heading">课堂录制与双语翻译</h2>
       <p>点击开始后自动上传至本地服务，每 30 秒保存一个独立 WAV 音频段，最多两小时采样音频。刷新后可恢复已保存片段；未保存尾部无法恢复。默认停止后再处理文字；主动开启自动处理后，可在录音期间识别已保存音频，并选择翻译或摘要。</p>
       <label for="classroom-title">录制名称<input id="classroom-title" maxlength="120" placeholder="例如：第 3 次课"></label>
       <label class="candidate-option"><input id="classroom-live-enabled" type="checkbox" disabled> 录音期间自动识别已保存音频</label><label for="classroom-live-language">自动处理语言<select id="classroom-live-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label>
@@ -68,13 +70,14 @@
       <label class="candidate-option"><input id="classroom-live-translate" type="checkbox" disabled> 同时自动翻译英语原文为中文（需本地翻译模型）</label>
       <label class="candidate-option"><input id="classroom-live-hints" type="checkbox" disabled> 自动英文识别使用当前课程已确认术语</label><p id="classroom-live-config" class="results-footnote"></p>
       <p class="results-footnote">只处理确认保存的完整 30 秒音频段；选择自动摘要后，四段原文齐全再生成摘要，停止后再处理短尾段。固定语言及术语配置，页面刷新后不会自动重新开启。摘要可能出错，请核对原句和录音。</p>
+      <div class="form-actions"><button id="classroom-start" class="primary" type="button" disabled>开始整堂课录制（自动保存）</button><button id="classroom-stop" class="secondary" type="button" disabled>停止并保存</button><button id="classroom-retry" class="secondary" type="button" hidden>重试保存待确认片段</button><button id="classroom-discard" class="text-button" type="button" hidden>结束本页等待</button></div>
+      <div id="classroom-pending" class="form-actions" aria-label="待确认音频下载"></div>
+      <p id="classroom-status" role="status" aria-live="polite">待开始。请保持页面打开；系统休眠或麦克风中断会停止采集。</p>
       <p id="classroom-live-status" role="status" aria-live="polite"></p><div class="form-actions"><button id="classroom-live-cancel" type="button" class="text-button" hidden>停止自动处理（继续录音保存）</button><button id="classroom-live-retry" type="button" class="secondary" hidden>重试自动处理</button><button id="classroom-live-resume" type="button" class="secondary" disabled>继续已打开录制的自动处理</button></div>
       <section id="classroom-live-raw" hidden aria-labelledby="classroom-live-raw-heading"><h3 id="classroom-live-raw-heading">录音期间最新识别原文</h3><p id="classroom-live-raw-info"></p><pre id="classroom-live-raw-text"></pre><p class="results-footnote">展示已保存音频的原始识别结果，可能有错词或遗漏；术语未替换原文。此处显示最新音频段；历史回看可在录音期间打开已保存原文，停止后可导出。</p></section>
       <section id="classroom-live-bilingual" hidden aria-labelledby="classroom-live-bilingual-heading"><h3 id="classroom-live-bilingual-heading">录音期间最新中文译文</h3><p id="classroom-live-translation-info"></p><details><summary>对应原始英语</summary><pre id="classroom-live-translation-source"></pre></details><pre id="classroom-live-translation-text"></pre><p id="classroom-live-translation-review" class="results-footnote"></p><p class="results-footnote">原文和译文分别保存；时间按音频段定位，尚无译文句级对齐。历史回看可在录音期间打开已有译文，停止后可导出双语文本。译文可能出错，请对照原文和录音。</p></section>
       <section id="classroom-live-output" hidden aria-labelledby="classroom-live-heading"><h3 id="classroom-live-heading">录音期间最新中文摘要</h3><p id="classroom-live-info"></p><div id="classroom-live-points"></div><p class="results-footnote">已核对引用来自对应识别原句，但不保证归纳正确。原文与摘要均已保存；历史回看可在录音期间打开已有窗口，停止后可回听。</p></section>
-      <div class="form-actions"><button id="classroom-start" class="primary" type="button" disabled>开始整堂课录制（自动保存）</button><button id="classroom-stop" class="secondary" type="button" disabled>停止并保存</button><button id="classroom-retry" class="secondary" type="button" hidden>重试保存待确认片段</button><button id="classroom-discard" class="text-button" type="button" hidden>结束本页等待</button></div>
-      <div id="classroom-pending" class="form-actions" aria-label="待确认音频下载"></div>
-      <p id="classroom-status" role="status" aria-live="polite">待开始。请保持页面打开；系统休眠或麦克风中断会停止采集。</p>
+      <details class="workspace-secondary"><summary>历史课堂：回看、回听、检索与导出</summary>
       <section id="classroom-review" hidden aria-labelledby="classroom-review-heading"><h3 id="classroom-review-heading">课堂历史回看 · 录音可继续</h3>
       <p>选择已保存的原文、译文或独立摘要窗口。回看只读取已有结果，未完成内容不会自动生成；当前查看内容不会被新结果替换。识别、翻译与归纳可能出错。展开原文分句可查看时间；停止并保存后，可从原句或摘要引用定位回听，音频会核验后再提供播放。</p>
       <label for="classroom-review-mode">回看内容<select id="classroom-review-mode"><option value="text">原文与已保存译文</option><option value="summary">摘要与原句引用</option></select></label>
@@ -138,7 +141,61 @@
       <div id="classroom-translation-output" hidden><p id="classroom-bilingual-info"></p><h4>原始转录</h4><pre id="classroom-bilingual-source"></pre><h4>简体中文机器译文</h4><pre id="classroom-bilingual-target"></pre><p id="classroom-bilingual-review"></p><button id="classroom-bilingual-chunk-json" class="secondary" type="button" disabled>下载本段双语 JSON</button></div>
       <p>译文单独保存，不修改原文；数字提示只检查表面写法。双语 JSON 保留完整来源，最大 32 MiB；音频仍需单独下载。刷新后可继续处理尚未完成的片段。</p></section>
       <p class="results-footnote">课堂时间＝本段采样起点＋原始 ASR 时间戳，可能有识别或时间误差。录制中断后的缺失声音不会补入；各段原文分别保留，尚非经过核查的完整讲稿。停止等待不保证服务端立即取消当前识别。</p></section>
+      </details>
     </section>
+    </div>
+    <div id="view-materials" data-workspace-view="materials">
+    <section class="panel saved-library" aria-label="已保存课程"><label for="saved-courses">已保存课程（最近 100 门）</label><select id="saved-courses"><option value="">选择课程…</option></select><button type="button" class="secondary" id="load-button" disabled>打开课程</button><button type="button" class="text-button" id="refresh-courses">刷新列表</button></section>
+    <div class="workspace-grid">
+      <section class="panel preparation" aria-labelledby="prepare-title">
+        <div class="section-heading"><span class="step-number">01</span><div><h2 id="prepare-title">准备课程资料</h2><p>适用于物理、会计及其他专业课程</p></div></div>
+        <form id="course-form">
+          <label for="course-name">课程名称 <span class="required">*</span></label>
+          <input id="course-name" name="course-name" placeholder="例如：Management Accounting" maxlength="200" required autocomplete="off">
+          <div class="drop-zone" id="drop-zone">
+            <span class="upload-mark" aria-hidden="true">↑</span>
+            <h3>拖入课件，或选择文件</h3>
+            <p>PDF · PPTX · DOCX · XLSX</p>
+            <button type="button" class="secondary" id="browse-files">选择课件</button>
+            <input type="file" id="files" accept=".pdf,.pptx,.docx,.xlsx" multiple hidden aria-label="课程文件">
+            <small id="upload-limit">正在读取上传限制…</small>
+          </div>
+          <ul id="file-list" class="file-list" aria-label="已选择的课件"></ul>
+          <div class="capability-note"><strong>关于 PDF</strong><p>当前提取已有文字层。扫描件需要后续 OCR；PDF 表格、公式和阅读顺序可能无法完整识别。</p></div>
+          <div class="form-actions"><button class="primary" id="build-button" disabled type="submit">生成课程上下文 <span aria-hidden="true">→</span></button><button type="button" id="reset-button" class="text-button">清空</button><button type="button" id="cancel-button" class="text-button" hidden>取消等待</button></div>
+        </form>
+      </section>
+      <section class="panel guidance" aria-labelledby="flow-title">
+        <p class="eyebrow">你的准备流程</p><h2 id="flow-title">让课堂内容更有上下文</h2>
+        <ol class="flow-list"><li id="step-upload" class="current"><span>1</span><div><strong>选择课程资料</strong><p>提供术语与章节的来源</p></div></li><li id="step-parse"><span>2</span><div><strong>读取课件内容</strong><p>保留页码与幻灯片位置</p></div></li><li id="step-context"><span>3</span><div><strong>生成课程地图</strong><p>整理术语、缩写与原文引用</p></div></li></ol>
+        <div class="quality-note"><strong>结果需要你的判断</strong><p>提取器依据明确标题和定义生成候选条目。遇到不同定义会同时保留；它不会替你决定哪个正确。</p></div>
+      </section>
+    </div>
+    <div id="status" class="message" role="status" aria-live="polite" hidden></div>
+    <section id="rejections" class="panel rejection-panel" aria-labelledby="rejection-title" hidden><h2 id="rejection-title">部分文件未能处理</h2><ul id="rejection-list"></ul></section>
+    <section id="results" class="panel results" aria-labelledby="results-title" hidden>
+      <div class="results-heading"><div><p class="eyebrow">课程上下文</p><h2 id="results-title"></h2><p id="result-summary"></p></div><div class="form-actions"><button type="button" class="primary" id="save-button" disabled>保存课程</button><button type="button" class="secondary" id="export-button" disabled>导出 JSON</button></div></div>
+      <div id="warnings" class="warnings"></div>
+      <div class="view-controls"><div id="view-tabs" class="view-tabs" role="group" aria-label="结果分类"></div><label class="search-label" for="search">搜索结果<input id="search" type="search" placeholder="搜索术语、定义或引用…"></label></div>
+      <div id="result-list" class="result-list"></div>
+      <section id="retrieval-panel" class="course-retrieval" aria-labelledby="retrieval-title" hidden>
+        <h2 id="retrieval-title">查询课程依据</h2>
+        <p>在已确认术语、缩写、章节和公式中查找相关词语。结果附原文引用；人工修改不会改写原文。</p>
+        <form id="retrieval-form" class="retrieval-form">
+          <label for="retrieval-query">查找词语<input id="retrieval-query" maxlength="300" required placeholder="例如：asset cost、CVP、折旧"></label>
+          <label class="candidate-option"><input id="include-candidates" type="checkbox"> 同时检索待确认候选</label>
+          <button id="retrieval-button" type="submit" class="primary">查询课程</button>
+        </form>
+        <p id="retrieval-summary" role="status" aria-live="polite"></p>
+        <div id="retrieval-results" class="result-list"></div>
+        <div class="form-actions"><button id="phrases-button" type="button" class="secondary">查看当前识别短语</button></div>
+        <p class="results-footnote">当前识别短语来自已确认条目和章节标题。基础提取中的短语仍保留在原始结果中；语音识别接入尚在开发。</p>
+        <div id="current-phrases" class="hint-list"></div>
+      </section>
+      <p class="results-footnote">来源位置缺失时会显示“位置未提供”。请先保存课程，再确认或编辑术语与缩写。原始结果和引用始终保留，导出包含确认历史。</p>
+    </section>
+    </div>
+    <div id="view-recordings" data-workspace-view="recordings">
     <section class="panel audio-panel" aria-labelledby="audio-title">
       <div class="results-heading"><div><p class="eyebrow">课堂音频 · 录音测试版</p><h2 id="audio-title">录下声音，准备转录。</h2><p>音频保留在当前页面，可回放和下载。刷新后清空。默认点击生成文字后才上传。开启周期字幕后，录音期间会自动上传到本地服务，停止后自动生成完整转录。</p></div><span id="audio-clock" class="audio-clock" aria-label="录音时长">00:00</span></div>
       <p id="audio-course">未关联课程；也可以独立录音。</p>
@@ -211,55 +268,14 @@
         <div class="form-actions"><button id="session-rename" type="button" class="secondary" disabled>改名</button><button id="session-delete" type="button" class="text-button" disabled>删除当前存档</button></div>
       </div>
     </section>
-    <div class="workspace-grid">
-      <section class="panel preparation" aria-labelledby="prepare-title">
-        <div class="section-heading"><span class="step-number">01</span><div><h2 id="prepare-title">准备课程资料</h2><p>适用于物理、会计及其他专业课程</p></div></div>
-        <form id="course-form">
-          <label for="course-name">课程名称 <span class="required">*</span></label>
-          <input id="course-name" name="course-name" placeholder="例如：Management Accounting" maxlength="200" required autocomplete="off">
-          <div class="drop-zone" id="drop-zone">
-            <span class="upload-mark" aria-hidden="true">↑</span>
-            <h3>拖入课件，或选择文件</h3>
-            <p>PDF · PPTX · DOCX · XLSX</p>
-            <button type="button" class="secondary" id="browse-files">选择课件</button>
-            <input type="file" id="files" accept=".pdf,.pptx,.docx,.xlsx" multiple hidden aria-label="课程文件">
-            <small id="upload-limit">正在读取上传限制…</small>
-          </div>
-          <ul id="file-list" class="file-list" aria-label="已选择的课件"></ul>
-          <div class="capability-note"><strong>关于 PDF</strong><p>当前提取已有文字层。扫描件需要后续 OCR；PDF 表格、公式和阅读顺序可能无法完整识别。</p></div>
-          <div class="form-actions"><button class="primary" id="build-button" disabled type="submit">生成课程上下文 <span aria-hidden="true">→</span></button><button type="button" id="reset-button" class="text-button">清空</button><button type="button" id="cancel-button" class="text-button" hidden>取消等待</button></div>
-        </form>
-      </section>
-      <section class="panel guidance" aria-labelledby="flow-title">
-        <p class="eyebrow">你的准备流程</p><h2 id="flow-title">让课堂内容更有上下文</h2>
-        <ol class="flow-list"><li id="step-upload" class="current"><span>1</span><div><strong>选择课程资料</strong><p>提供术语与章节的来源</p></div></li><li id="step-parse"><span>2</span><div><strong>读取课件内容</strong><p>保留页码与幻灯片位置</p></div></li><li id="step-context"><span>3</span><div><strong>生成课程地图</strong><p>整理术语、缩写与原文引用</p></div></li></ol>
-        <div class="quality-note"><strong>结果需要你的判断</strong><p>提取器依据明确标题和定义生成候选条目。遇到不同定义会同时保留；它不会替你决定哪个正确。</p></div>
-      </section>
     </div>
-    <div id="status" class="message" role="status" aria-live="polite" hidden></div>
-    <section id="rejections" class="panel rejection-panel" aria-labelledby="rejection-title" hidden><h2 id="rejection-title">部分文件未能处理</h2><ul id="rejection-list"></ul></section>
-    <section id="results" class="panel results" aria-labelledby="results-title" hidden>
-      <div class="results-heading"><div><p class="eyebrow">课程上下文</p><h2 id="results-title"></h2><p id="result-summary"></p></div><div class="form-actions"><button type="button" class="primary" id="save-button" disabled>保存课程</button><button type="button" class="secondary" id="export-button" disabled>导出 JSON</button></div></div>
-      <div id="warnings" class="warnings"></div>
-      <div class="view-controls"><div id="view-tabs" class="view-tabs" role="group" aria-label="结果分类"></div><label class="search-label" for="search">搜索结果<input id="search" type="search" placeholder="搜索术语、定义或引用…"></label></div>
-      <div id="result-list" class="result-list"></div>
-      <section id="retrieval-panel" class="course-retrieval" aria-labelledby="retrieval-title" hidden>
-        <h2 id="retrieval-title">查询课程依据</h2>
-        <p>在已确认术语、缩写、章节和公式中查找相关词语。结果附原文引用；人工修改不会改写原文。</p>
-        <form id="retrieval-form" class="retrieval-form">
-          <label for="retrieval-query">查找词语<input id="retrieval-query" maxlength="300" required placeholder="例如：asset cost、CVP、折旧"></label>
-          <label class="candidate-option"><input id="include-candidates" type="checkbox"> 同时检索待确认候选</label>
-          <button id="retrieval-button" type="submit" class="primary">查询课程</button>
-        </form>
-        <p id="retrieval-summary" role="status" aria-live="polite"></p>
-        <div id="retrieval-results" class="result-list"></div>
-        <div class="form-actions"><button id="phrases-button" type="button" class="secondary">查看当前识别短语</button></div>
-        <p class="results-footnote">当前识别短语来自已确认条目和章节标题。基础提取中的短语仍保留在原始结果中；语音识别接入尚在开发。</p>
-        <div id="current-phrases" class="hint-list"></div>
-      </section>
-      <p class="results-footnote">来源位置缺失时会显示“位置未提供”。请先保存课程，再确认或编辑术语与缩写。原始结果和引用始终保留，导出包含确认历史。</p>
-    </section>
-    <footer>Lecture Copilot <span>课程准备工作台 · 实时转录与翻译仍在开发中</span></footer>
+    <div id="view-settings" data-workspace-view="settings">
+    <section class="panel" aria-labelledby="setup-heading"><h2 id="setup-heading">本地功能配置检查</h2>
+    <p>免费本地使用，无需购买 API 额度或订阅。模型下载与安装步骤见仓库 docs/local_setup.md；下载失败不会切换到付费服务。</p>
+    <p>课件解析、识别、翻译和摘要可分别配置；已有课堂内容仍可查看。检查仅确认依赖与配置存在，不会下载或加载模型，也不验证服务在线、准确率或速度。</p>
+    <button id="setup-refresh" class="secondary" type="button">检查本地配置</button><p id="setup-status" role="status" aria-live="polite"></p><div id="setup-results"></div></section>
+    </div>
+    <footer>Lecture Copilot <span>本地课堂测试版 · 识别与译文请对照原声核查</span></footer>
   </main>
 </body>
 </html>

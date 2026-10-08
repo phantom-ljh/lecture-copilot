@@ -70,19 +70,28 @@
     constructor(config, record, notify) {
       checkRecord(record, record);
       this.config = config; this.record = structuredClone(record); this.language = record.live_plan.language; this.notify = notify;
+      this.recoveries = 0; this.recoverable = false;
       this.recognized = new Set(); this.translationFinished = new Set();
       this.enabled = true; this.running = false; this.failed = false; this.error = ""; this.stageErrors = {}; this.closed = false;
       this.transcripts = 0; this.latestTranscript = null; this.translations = 0; this.translationSkipped = 0; this.latestTranslation = null; this.summaryCount = 0; this.latest = null; this.controller = null; this.dirty = false;
     }
     update(record) {
       checkRecord(this.record, record); const changed = JSON.stringify(record) !== JSON.stringify(this.record);
+      const grew = record.chunk_count > this.record.chunk_count;
       this.record = structuredClone(record);
+      // A newly committed audio segment paces recovery; always reread saved progress.
+      // Never retry malformed receipts, cancellation, or an unchanged snapshot.
+      if (grew && this.enabled && !this.running && this.recoveries < 2
+        && (this.recoverable || (!this.failed && Object.keys(this.stageErrors).length))) {
+        this.recoveries++; this.recoverable = false;
+        this.failed = false; this.error = ""; this.stageErrors = {};
+      }
       if (changed) this.dirty = true;
       this.notify(this);
       if (this.enabled && !this.failed && (!this.running && (changed || this.dirty))) void this.pump();
     }
     cancel() { this.enabled = false; this.dirty = false; this.controller?.abort(); this.notify(this); }
-    retry() { if (this.running) return; this.failed = false; this.error = ""; this.stageErrors = {}; this.enabled = true; this.dirty = true; return this.pump(); }
+    retry() { if (this.running) return; this.recoverable = false; this.recoveries = 0; this.failed = false; this.error = ""; this.stageErrors = {}; this.enabled = true; this.dirty = true; return this.pump(); }
     async generate(stage, record, path, options, owner, limit, milliseconds) {
       try { return await summaries.request(this.config, record, path, options, owner.signal, limit, milliseconds); }
       catch (error) {
@@ -193,7 +202,7 @@
           this.notify(this);
         } while (this.dirty && this.enabled && !owner.signal.aborted);
       } catch (error) {
-        if (!owner.signal.aborted && this.enabled) { this.failed = true; this.error = error.name === "TimeoutError" ? "处理等待超时；服务端当前任务可能继续保存，重试将先读取已保存进度。" : error.message || "自动处理失败。"; }
+        if (!owner.signal.aborted && this.enabled) { this.recoverable = [502, 503, 504].includes(error.status); this.failed = true; this.error = error.name === "TimeoutError" ? "处理等待超时；服务端当前任务可能继续保存，重试将先读取已保存进度。" : error.message || "自动处理失败。"; }
       } finally {
         if (this.controller === owner) { this.running = false; this.controller = null; this.notify(this); }
         // Handles an update arriving between idle notification and finally.

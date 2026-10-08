@@ -14,6 +14,8 @@ def begin(page, enabled=True, *, translate=False, summarize=True):
     playwright.expect(page.locator('#classroom-live-enabled')).to_be_enabled()
     if enabled:
         page.locator('#classroom-live-enabled').check()
+    if summarize:
+        page.locator('#classroom-live-summarize').check()
     if translate:
         page.locator('#classroom-live-translate').check()
     start(page)
@@ -246,7 +248,8 @@ def test_translation_without_summary_model_restores_only_saved_options(page):
     before = len(translation_calls(page))
     # Options for a new recording do not override an opened capture's immutable plan.
     configure(page, translation=True); reopen(page, identifier)
-    assert page.locator('#classroom-live-summarize').is_checked()
+    assert not page.locator('#classroom-live-summarize').is_checked()
+    page.locator('#classroom-live-summarize').check()
     page.locator('#classroom-live-resume').click()
     playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
     playwright.expect(page.locator('#classroom-live-raw')).to_be_visible()
