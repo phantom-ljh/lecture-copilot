@@ -37,8 +37,8 @@ class CaptionSource(StrictModel):
     license_id: str = Field(min_length=1, max_length=80)
     attribution: str = Field(min_length=1, max_length=300)
     permission_note: str = Field(min_length=1, max_length=400)
-    usage: Literal['noncommercial-local-evaluation']
-    training_approved: Literal[False] = False
+    usage: Literal['noncommercial-local-evaluation', 'noncommercial-local-training-and-evaluation']
+    training_approved: bool = Field(default=False, strict=True)
     reference_reviewed: Literal[False] = False
     language: Literal['en'] = 'en'
     subject: str = Field(min_length=1, max_length=80)
