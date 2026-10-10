@@ -1,0 +1,113 @@
+{
+  "schema_version": "1",
+  "scope": "captured_completed_paired_summary",
+  "source_id": "mit-804-s13-lecture2",
+  "page_url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/resources/lecture-2/",
+  "media_url": "https://archive.org/download/MIT8.04S13/MIT8_04S13_lec02_300k.mp4",
+  "captions_url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/120667fbbcb8511696efa6296fa7f55e_U6fI3brP8V4.vtt",
+  "attribution": "Allan Adams / MIT OpenCourseWare, 8.04 Quantum Physics I, Spring 2013, Lecture 2",
+  "license_id": "CC-BY-NC-SA-4.0",
+  "usage": "noncommercial-local-evaluation",
+  "training_performed": false,
+  "acquisition": {
+    "media_bytes": 187266468,
+    "media_duration_seconds": 4811.989333,
+    "extracted_duration_seconds": 3600,
+    "target_samples": 57600000,
+    "sample_rate": 16000,
+    "channels": 1,
+    "sample_width_bytes": 2,
+    "extraction_filter": "aresample=16000,atrim=end_sample=57600000",
+    "media_and_caption_sha256": "computed in scratch source manifest; unavailable after execution transport disconnect; not reproduced or invented here"
+  },
+  "models": {
+    "asr_repo": "Systran/faster-whisper-small",
+    "asr_revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "asr_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+    "translation_repo": "gaudi/opus-mt-en-zh-ctranslate2",
+    "translation_revision": "dcd22168f08b99dd34c62bc2195e31dc2f04e90b",
+    "compute_type": "int8",
+    "asr_beam_size": 5,
+    "cpu_threads": 2,
+    "telemetry_opt_out": "ORT_DISABLE_TELEMETRY=1, HF_HUB_DISABLE_TELEMETRY=1"
+  },
+  "paired_completed": 14,
+  "excluded": 0,
+  "sequences": [
+    0,
+    12,
+    20,
+    40,
+    60,
+    80,
+    100,
+    120,
+    140,
+    160,
+    180,
+    200,
+    220,
+    239
+  ],
+  "chunk_seconds": 15,
+  "warmups_excluded": true,
+  "alternating_order": true,
+  "policies": {
+    "default_fallback": {
+      "counts": {
+        "reference_units": 583,
+        "substitutions": 16,
+        "deletions": 59,
+        "insertions": 62
+      },
+      "segmented_word_error_rate": 0.23499142367066894,
+      "total_seconds": 73.4533301460001,
+      "p95_seconds": 22.010497196000188,
+      "max_seconds": 22.010497196000188,
+      "over_fifteen_seconds": 1
+    },
+    "temperature_zero": {
+      "counts": {
+        "reference_units": 583,
+        "substitutions": 16,
+        "deletions": 59,
+        "insertions": 62
+      },
+      "segmented_word_error_rate": 0.23499142367066894,
+      "total_seconds": 64.5428245100004,
+      "p95_seconds": 12.792062224999881,
+      "max_seconds": 12.792062224999881,
+      "over_fifteen_seconds": 0
+    }
+  },
+  "identical_transcript_hash_pairs": 13,
+  "production_asr_policy_changed": false,
+  "hour_replay": {
+    "initial_status": "failed",
+    "initial_completed_audio_seconds": 180,
+    "failed_sequence": 12,
+    "failed_stage": "translation",
+    "cause": "256 decoded tokens without EOS; repeated generated output rejected",
+    "initial_elapsed_seconds": 52.503324,
+    "last_confirmed_repaired_chunks": 134,
+    "last_confirmed_repaired_audio_seconds": 2010,
+    "final_status": "unverified_after_exec_transport_disconnect",
+    "wall_clock_paced": false,
+    "completed_hour_verified": false
+  },
+  "verified_tests": {
+    "baseline_passed": 934,
+    "baseline_skipped": 20,
+    "baseline_seconds": 77.77,
+    "repair_full_regression_passed": 944,
+    "repair_full_regression_skipped": 20,
+    "repair_full_regression_seconds": 90.64,
+    "additional_benchmark_tests_passed": 17,
+    "additional_benchmark_tests_seconds": 0.27
+  },
+  "native_recovery_test_final_result": "unavailable_after_exec_transport_disconnect",
+  "browser_network_latency_measured": false,
+  "semantic_translation_accuracy_verified": false,
+  "human_audio_reviewed": false,
+  "evidence_note": "This is a condensed transcription of completed tool output, not the inaccessible full raw paired/hour report. Model comparison was concurrent with hour replay and short regression checks on a shared 8-core quota container. Faster processing and caption WER here do not establish network/browser latency, general accuracy, hallucination elimination, or classroom endurance."
+}

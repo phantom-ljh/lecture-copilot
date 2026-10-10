@@ -39,7 +39,8 @@
       || !Array.isArray(result.chunks) || !result.chunks.length || result.chunks.length > 64
       || result.chunks.some(c => typeof c?.source_text !== "string" || !c.source_text || Array.from(c.source_text).length > 400
         || typeof c.translated_text !== "string" || Array.from(c.translated_text).length > 2000
-        || (!c.translated_text.trim() && c.source_text.trim()))
+        || (!c.translated_text.trim() && c.source_text.trim())
+        || (c.decode_recovery != null && c.decode_recovery !== "punctuation_split_after_decode_limit"))
       || result.chunks.map(c => c.source_text).join("") !== result.source_text
       || result.chunks.filter(c => c.translated_text).map(c => c.translated_text).join("\n") !== result.translated_text
       || !result.numeric_review || result.numeric_review.policy !== "arabic-decimal-presence-v1"
@@ -126,5 +127,9 @@
     if (signal.aborted) throw new DOMException("Aborted", "AbortError");
     return payload;
   }
-  return {index, receipt, validate, Queue, labels, eligibility, validateExport};
+  function recoveryWarning(result) {
+    return result.chunks.some(c => c.decode_recovery === "punctuation_split_after_decode_limit")
+      ? "译文已分句恢复，请核对术语和句意。" : "";
+  }
+  return {index, receipt, validate, Queue, labels, eligibility, validateExport, recoveryWarning};
 });

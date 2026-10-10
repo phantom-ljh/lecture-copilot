@@ -115,6 +115,9 @@
     $("session-preview-info").textContent = `版本 ${record.version} · ${b.source_transcript.course?.course_name || "未关联课程"} · ${b.source_transcript.duration_seconds.toFixed(1)} 秒 · 保存于 ${new Date(record.created_at).toLocaleString()}。原音频为可选的独立附件。`;
     $("session-preview-source").textContent = b.source_transcript.raw_text;
     $("session-preview-translation").textContent = b.translation?.translated_text || "未保存译文。";
+    if (b.translation?.chunks.some(c => c.decode_recovery === "punctuation_split_after_decode_limit")) {
+      $("session-preview-info").textContent += "译文已分句恢复，请核对术语和句意。";
+    }
     $("session-preview-notes").textContent = b.notes ? b.notes.highlights.map(h => `${h.start_seconds.toFixed(1)}–${h.end_seconds.toFixed(1)} 秒：${h.text}`).join("\n\n") : "未保存摘录。";
     controls();
   }
