@@ -29,6 +29,11 @@
         + ((value.overlapTranslation ? Math.max(pair.asr_wait_seconds, pair.translation_wait_seconds) : pair.request_wait_seconds) > pair.audio_seconds
           ? " 处理等待已超过输入间隔，请关注积压趋势。" : " 请结合待处理量观察，单段结果不代表整堂课速度。")
       : "等待本页完成同一段识别与翻译后显示耗时；历史结果不计作本次测速。";
+    const waits = value.captionWaits.snapshot().stages;
+    for (const [stage, label] of [["asr", "原文"], ["translation", "中文"]]) {
+      const latest = waits[stage].recent.at(-1);
+      if (latest) $("classroom-timing-status").textContent += ` 第 ${latest.sequence + 1} 段音频确认保存后至${label}核验完成：${latest.wait_seconds.toFixed(1)} 秒（含排队）。`;
+    }
     const queue = api.queueStats(value.record, value.recognized, value.translationFinished);
     $("classroom-live-status").textContent = `${value.record.title} · 固定语言 ${value.language} · 已保存 ${value.record.chunk_count} 段音频，已有 ${value.transcripts} 段文字`
       + (value.record.live_plan.summarize_chinese !== false ? `、${value.summaryCount} 窗摘要。` : "；自动摘要未开启。")

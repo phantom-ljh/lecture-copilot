@@ -107,11 +107,45 @@
       return structuredClone({counts: this.counts, recent: this.recent, latest_pair: pair});
     }
   }
+  // Observe only newly acknowledged chunks, never invent start times for history.
+  // Includes queueing/recovery and validation; excludes microphone/save latency.
+  class CaptionWaitLog {
+    constructor(clock = () => performance.now()) {
+      this.clock = clock; this.observed = new Map();
+      this.stages = {asr: {count: 0, total: 0, max: 0, recent: []},
+        translation: {count: 0, total: 0, max: 0, recent: []}};
+    }
+    observe(sequence) {
+      if (!this.observed.has(sequence) && this.observed.size < 360)
+        this.observed.set(sequence, {started: this.clock(), finished: new Set()});
+    }
+    complete(stage, sequence) {
+      const item = this.observed.get(sequence), stats = this.stages[stage];
+      if (!item || !stats || item.finished.has(stage)) return;
+      const seconds = Math.max(0, (this.clock() - item.started) / 1000);
+      if (!Number.isFinite(seconds)) return;
+      item.finished.add(stage); stats.count++; stats.total += seconds;
+      stats.max = Math.max(stats.max, seconds); stats.recent.push({sequence, wait_seconds: seconds});
+      if (stats.recent.length > 32) stats.recent.shift();
+    }
+    snapshot() {
+      const stages = {};
+      for (const [stage, stats] of Object.entries(this.stages)) {
+        const sorted = stats.recent.map(e => e.wait_seconds).sort((a, b) => a - b);
+        stages[stage] = {count: stats.count, mean_seconds: stats.count ? stats.total / stats.count : null,
+          max_seconds: stats.count ? stats.max : null,
+          recent_p95_seconds: sorted.length ? sorted[Math.ceil(sorted.length * 0.95) - 1] : null,
+          recent: stats.recent};
+      }
+      return structuredClone({scope: "new_chunk_acknowledgement_to_validated_result",
+        observed_chunks: this.observed.size, stages});
+    }
+  }
   class Pipeline {
     constructor(config, record, notify, clock, options = {}) {
       checkRecord(record, record);
       this.config = config; this.record = structuredClone(record); this.language = record.live_plan.language; this.notify = notify;
-      this.timings = new TimingLog(clock); this.queueObservations = [];
+      this.timings = new TimingLog(clock); this.captionWaits = new CaptionWaitLog(clock); this.queueObservations = [];
       this.overlapTranslation = options.overlapTranslation === true && record.live_plan.translate_chinese === true;
       this.recoveries = 0; this.recoverable = false;
       this.recognized = new Set(); this.translationFinished = new Set();
@@ -127,12 +161,13 @@
         processing_failed: this.failed, automatic_recoveries: this.recoveries,
         queue: queueStats(this.record, this.recognized, this.translationFinished),
         queue_observations_audio_seconds: [...this.queueObservations], queue_trend: queueTrend(this.queueObservations),
-        timings: this.timings.snapshot(),
-        note: "仅本页请求等待；不含录音、保存前等待、请求前积压等待、摘要或历史恢复读取。不是字幕端到端延迟。"};
+        timings: this.timings.snapshot(), caption_waits: this.captionWaits.snapshot(),
+        note: "timings 为请求等待；caption_waits 为新片段确认保存至结果核验，含排队和同页恢复。均不含采集、保存前等待和绘制，不是完整字幕端到端延迟。"};
     }
     update(record) {
       checkRecord(this.record, record); const changed = JSON.stringify(record) !== JSON.stringify(this.record);
       const grew = record.chunk_count > this.record.chunk_count;
+      for (const chunk of record.chunks.slice(this.record.chunk_count)) this.captionWaits.observe(chunk.sequence);
       this.record = structuredClone(record);
       if (grew && record.state === "open" && [160000, 240000, 480000].includes(record.chunks.at(-1).sample_count)) {
         const queue = queueStats(record, this.recognized, this.translationFinished);
@@ -210,7 +245,7 @@
             if (!this.enabled || owner.signal.aborted) return;
             raw.result(record, this.language, value);
             if (value.sequence !== lastRaw.sequence || value.result_sha256 !== lastRaw.result_sha256) throw new Error("已保存自动原文回执不一致。");
-            this.latestTranscript = value; this.notify(this);
+            this.latestTranscript = value; this.captionWaits.complete("asr", value.sequence); this.notify(this);
           }
           const snapshot = record.live_plan.summarize_chinese === false || this.stageErrors.summary ? {entries: []}
             : summaryProgress(record, this.language, await summaries.request(this.config, record, `/summaries?language=${this.language}`, {}, owner.signal));
@@ -244,7 +279,7 @@
                   record.chunks[next.sequence].sample_count / record.sample_rate, owner,
                   () => this.checkedTranslation(record, next, owner, true));
                 if (!checked) return false;
-                this.latestTranslation = checked; this.translationFinished.add(next.sequence);
+                this.latestTranslation = checked; this.captionWaits.complete("translation", next.sequence); this.translationFinished.add(next.sequence);
                 this.translations++; this.dirty = true; this.notify(this); return true;
               };
               if (this.overlapTranslation) {
@@ -272,7 +307,7 @@
                 return result;
               });
             if (!value) return;
-            this.latestTranscript = value; this.recognized.add(missing.sequence); this.transcripts++; this.dirty = true; this.notify(this); continue;
+            this.latestTranscript = value; this.captionWaits.complete("asr", missing.sequence); this.recognized.add(missing.sequence); this.transcripts++; this.dirty = true; this.notify(this); continue;
           }
           // Wake for newly saved audio even while the current translation waits.
           // A single resolver avoids polling and accumulating promise listeners.
@@ -301,7 +336,7 @@
               || this.latestTranslation.value.translation_sha256 !== last.translation_sha256)) {
               const checked = await this.checkedTranslation(record, last, owner);
               if (!checked) return;
-              this.latestTranslation = checked;
+              this.latestTranslation = checked; this.captionWaits.complete("translation", last.sequence);
             }
           }
           this.skipped = snapshot.entries.filter(e => e.state === "input_too_large").length;
@@ -318,5 +353,5 @@
       }
     }
   }
-  return {checkRecord, rawProgress, summaryProgress, translationProgress, queueStats, queueTrend, TimingLog, Pipeline};
+  return {checkRecord, rawProgress, summaryProgress, translationProgress, queueStats, queueTrend, TimingLog, CaptionWaitLog, Pipeline};
 });

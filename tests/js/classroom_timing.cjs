@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {TimingLog,queueTrend}=require('../../src/lecture_copilot/web/classroom-live-client.js');
+const {TimingLog,CaptionWaitLog,queueTrend}=require('../../src/lecture_copilot/web/classroom-live-client.js');
 (async()=>{
  let now=0;const log=new TimingLog(()=>now),owner=new AbortController();
  await log.measure('asr',0,15,owner,async()=>{now+=2000;return {raw_text:'PRIVATE'};});
@@ -21,5 +21,21 @@ const {TimingLog,queueTrend}=require('../../src/lecture_copilot/web/classroom-li
  assert.equal(log.snapshot().latest_pair,null); // Evicted timings are not fabricated.
  assert.equal(queueTrend([15,30]),'insufficient');assert.equal(queueTrend([15,30,45]),'growing');
  assert.equal(queueTrend([45,30,15]),'shrinking');assert.equal(queueTrend([15,15,15]),'steady_or_mixed');
+ const waits=new CaptionWaitLog(()=>now);now=0;
+ waits.complete('asr',0);assert.equal(waits.snapshot().stages.asr.count,0);
+ waits.observe(0);now=1000;waits.observe(0); // Repeated snapshots never reset starts.
+ now=3000;waits.complete('asr',0);now=7000;waits.complete('translation',0);
+ waits.complete('translation',0);assert.equal(waits.snapshot().stages.translation.count,1);
+ assert.equal(waits.snapshot().stages.asr.mean_seconds,3);
+ assert.equal(waits.snapshot().stages.translation.mean_seconds,7);
+ const copy=waits.snapshot();copy.stages.asr.recent[0].wait_seconds=999;
+ assert.equal(waits.snapshot().stages.asr.recent[0].wait_seconds,3);
+ for(let n=1;n<360;n++){waits.observe(n);now+=1000;waits.complete('asr',n);}
+ waits.observe(360);assert.equal(waits.observed.size,360);
+ assert.equal(waits.snapshot().stages.asr.count,360);
+ assert.equal(waits.snapshot().stages.asr.recent.length,32);
+ assert.equal(waits.snapshot().stages.asr.recent_p95_seconds,1);
+ assert.equal(waits.snapshot().stages.asr.max_seconds,3);
+ assert.equal(JSON.stringify(waits.snapshot()).includes('PRIVATE'),false);
  console.log('classroom timing checks passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
