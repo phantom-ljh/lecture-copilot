@@ -9,6 +9,7 @@ from typing import Protocol
 
 from lecture_copilot.asr.audio import ASRUnavailable, AudioError
 from lecture_copilot.asr.models import (
+    ASRDecodeTiming,
     ASRDecodingHints,
     AudioSource,
     TimestampRecovery,
@@ -95,6 +96,8 @@ class FasterWhisperProvider:
             TranscriptSegment(start_seconds=item.start, end_seconds=item.end, text=item.text)
             for item in segments
         ]
+        first_finished = time.perf_counter()
+        alignment_seconds = None
         recovery = None
         if any(item.end_seconds > duration + 1 for item in result):
             # Preserve the rejected native decode before one bounded alignment retry.
@@ -115,6 +118,7 @@ class FasterWhisperProvider:
                 TranscriptSegment(start_seconds=item.start, end_seconds=item.end, text=item.text)
                 for item in segments
             ]
+            alignment_seconds = time.perf_counter() - first_finished
         return TranscriptionResult(
             source=source,
             engine="faster-whisper",
@@ -127,5 +131,7 @@ class FasterWhisperProvider:
             segments=result,
             raw_text="".join(item.text for item in result),
             timestamp_recovery=recovery,
+            decode_timing=ASRDecodeTiming(first_pass_seconds=first_finished - started,
+                                        alignment_retry_seconds=alignment_seconds),
             decoding_hints=decoding_hints,
         )

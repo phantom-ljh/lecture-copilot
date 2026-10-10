@@ -1,3 +1,3 @@
 """Shared record count ceiling; duration and byte quotas remain independent."""
 
-MAX_CHUNKS = 360
+MAX_CHUNKS = 720

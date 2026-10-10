@@ -18,6 +18,7 @@
       this.segmentSeconds = segmentSeconds;
       this.url = url; this.title = title; this.change = change; this.id = crypto.randomUUID();
       this.queue = []; this.next = 0; this.saved = null; this.phase = "starting";
+      this.audioQuality = null;
       this.error = ""; this.failed = false; this.pumping = false; this.flushed = false;
       this.finishState = "completed"; this.generation = 0; this.cancelled = false;
       this.stream = null; this.context = null; this.node = null; this.source = null;
@@ -32,7 +33,7 @@
       if (value.capture_id !== this.id || value.title !== this.title
         || !["open", "completed", "interrupted"].includes(value.state)
         || !Array.isArray(value.chunks) || value.chunks.length !== value.chunk_count
-        || value.chunk_count > 360 || value.sample_rate !== RATE) throw new Error("保存回执无效。");
+        || value.chunk_count > 720 || value.sample_rate !== RATE) throw new Error("保存回执无效。");
       let total = 0;
       for (let i = 0; i < value.chunks.length; i++) {
         const chunk = value.chunks[i];
@@ -71,12 +72,18 @@
         this.node.port.onmessage = event => {
           if (event.data.type === "samples") {
             const samples = new Int16Array(event.data.buffer);
+            const quality = event.data.quality;
+            if (quality?.sample_count === samples.length && Number.isFinite(quality.rms)
+              && quality.rms >= 0 && quality.rms <= 1 && Number.isInteger(quality.clipped_samples)
+              && quality.clipped_samples >= 0 && quality.clipped_samples <= samples.length
+              && Number.isInteger(quality.invalid_samples) && quality.invalid_samples >= 0
+              && quality.invalid_samples <= samples.length) this.audioQuality = {...quality};
             this.queue.push({sequence: this.next++, blob: wav(samples), samples: samples.length});
             this.notify(); void this.pump();
             if (this.queue.length >= 3 && this.phase === "recording") void this.stop("interrupted", "上传积压，已停止采集。请保持页面打开并重试保存。");
           } else if (event.data.type === "stopped") this.flushResolve?.();
           else if (event.data.type === "backpressure") void this.stop("interrupted", "上传未及时确认，已停止采集。请保持页面打开并重试保存。");
-          else if (event.data.type === "limit") void this.stop("completed", `已达到${this.segmentSeconds !== 30 ? "一" : "两"}小时采样上限。`);
+          else if (event.data.type === "limit") void this.stop("completed", "已达到两小时采样上限。");
         };
         this.processorFailure = () => void this.stop("interrupted", "音频采集器失败，未确认缓冲可能丢失。", false);
         this.node.addEventListener("processorerror", this.processorFailure);

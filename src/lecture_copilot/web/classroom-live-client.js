@@ -13,7 +13,7 @@
       || (value.live_plan.summarize_chinese !== undefined && typeof value.live_plan.summarize_chinese !== "boolean")
       || (value.live_plan.translate_chinese && value.live_plan.language === "zh") || value.sample_rate !== 16000
       || !["open", "completed", "interrupted"].includes(value.state) || !Array.isArray(value.chunks)
-      || value.chunk_count !== value.chunks.length || value.chunk_count < reference.chunk_count || value.chunk_count > 360
+      || value.chunk_count !== value.chunks.length || value.chunk_count < reference.chunk_count || value.chunk_count > 720
       || JSON.stringify(value.live_plan) !== JSON.stringify(reference.live_plan)
       || JSON.stringify(value.decoding_hints ?? null) !== JSON.stringify(reference.decoding_hints ?? null)) throw new Error("自动处理录制配置已变化。");
     let total = 0;
@@ -27,7 +27,7 @@
     return value;
   }
   function rawProgress(record, language, value) {
-    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 360
+    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 720
       || !Array.isArray(value.completed)) throw new Error("自动识别进度无效。");
     let previous = -1;
     for (const item of value.completed) {
@@ -39,7 +39,7 @@
       completed: value.completed.filter(item => item.sequence < record.chunk_count)});
   }
   function summaryProgress(record, language, value) {
-    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 360
+    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 720
       || !Array.isArray(value.entries)) throw new Error("自动摘要进度无效。");
     let previous = -1;
     for (const item of value.entries) {
@@ -51,7 +51,7 @@
       entries: value.entries.filter(item => ends.includes(item.end_sequence))});
   }
   function translationProgress(record, language, value) {
-    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 360) throw new Error("自动翻译进度无效。");
+    if (!Number.isInteger(value?.chunk_count) || value.chunk_count < record.chunk_count || value.chunk_count > 720) throw new Error("自动翻译进度无效。");
     translations.index({...record, chunk_count: value.chunk_count}, language, value);
     return translations.index(record, language, {...value, chunk_count: record.chunk_count,
       entries: value.entries.slice(0, record.chunk_count)});
@@ -116,7 +116,7 @@
         translation: {count: 0, total: 0, max: 0, recent: []}};
     }
     observe(sequence) {
-      if (!this.observed.has(sequence) && this.observed.size < 360)
+      if (!this.observed.has(sequence) && this.observed.size < 720)
         this.observed.set(sequence, {started: this.clock(), finished: new Set()});
     }
     complete(stage, sequence) {
@@ -142,6 +142,7 @@
     }
   }
   class Pipeline {
+    #translationSource = null;
     constructor(config, record, notify, clock, options = {}) {
       checkRecord(record, record);
       this.config = config; this.record = structuredClone(record); this.language = record.live_plan.language; this.notify = notify;
@@ -204,7 +205,10 @@
       }
     }
     async checkedTranslation(record, entry, owner, create = false) {
-      const original = await summaries.request(this.config, record, `/chunks/${entry.sequence}/transcript?language=${this.language}`, {}, owner.signal, 2 * 1024 * 1024);
+      const cached = create && this.#translationSource?.sequence === entry.sequence
+        && this.#translationSource.result_sha256 === entry.source_transcript_sha256;
+      const original = cached ? structuredClone(this.#translationSource)
+        : await summaries.request(this.config, record, `/chunks/${entry.sequence}/transcript?language=${this.language}`, {}, owner.signal, 2 * 1024 * 1024);
       if (!this.enabled || owner.signal.aborted) return null;
       raw.result(record, this.language, original);
       if (original.sequence !== entry.sequence || original.result_sha256 !== entry.source_transcript_sha256
@@ -245,23 +249,8 @@
             if (!this.enabled || owner.signal.aborted) return;
             raw.result(record, this.language, value);
             if (value.sequence !== lastRaw.sequence || value.result_sha256 !== lastRaw.result_sha256) throw new Error("已保存自动原文回执不一致。");
+            this.#translationSource = structuredClone(value);
             this.latestTranscript = value; this.captionWaits.complete("asr", value.sequence); this.notify(this);
-          }
-          const snapshot = record.live_plan.summarize_chinese === false || this.stageErrors.summary ? {entries: []}
-            : summaryProgress(record, this.language, await summaries.request(this.config, record, `/summaries?language=${this.language}`, {}, owner.signal));
-          if (!this.enabled || owner.signal.aborted) return;
-          if (!this.stageErrors.summary) this.summaryCount = snapshot.entries.filter(e => e.state === "completed").length;
-          // One summary between ASR windows avoids starving summaries on a growing prefix.
-          const pending = snapshot.entries.find(e => e.state === "pending");
-          if (pending) {
-            const value = await this.generate("summary", record, `/summaries/${pending.end_sequence}`, {method: "POST",
-              headers: {"Content-Type": "application/json"}, body: JSON.stringify({language: this.language, input_sha256: pending.input_sha256})}, owner);
-            if (!value) continue;
-            if (!this.enabled || owner.signal.aborted) return;
-            if (value.end_sequence !== pending.end_sequence || value.output?.input_sha256 !== pending.input_sha256) throw new Error("自动摘要来源不一致。");
-            await summaries.checked(this.config, record, this.language, value, owner.signal);
-            if (!this.enabled || owner.signal.aborted) return;
-            this.latest = value; this.summaryCount++; this.dirty = true; this.notify(this); continue;
           }
           let translated = null;
           if (record.live_plan.translate_chinese && !this.stageErrors.translation && !flight) {
@@ -307,6 +296,7 @@
                 return result;
               });
             if (!value) return;
+            this.#translationSource = structuredClone(value);
             this.latestTranscript = value; this.captionWaits.complete("asr", missing.sequence); this.recognized.add(missing.sequence); this.transcripts++; this.dirty = true; this.notify(this); continue;
           }
           // Wake for newly saved audio even while the current translation waits.
@@ -319,6 +309,23 @@
             if (flight.settled) await joinTranslation();
             if (!this.enabled || owner.signal.aborted) return;
             this.dirty = true; continue;
+          }
+          const snapshot = record.live_plan.summarize_chinese === false || this.stageErrors.summary ? {entries: []}
+            : summaryProgress(record, this.language, await summaries.request(this.config, record, `/summaries?language=${this.language}`, {}, owner.signal));
+          if (!this.enabled || owner.signal.aborted) return;
+          if (!this.stageErrors.summary) this.summaryCount = snapshot.entries.filter(e => e.state === "completed").length;
+          // Summaries run only after ready subtitles drain; they never precede a known backlog.
+          if (this.dirty) continue; // A save received during metadata retrieval takes priority.
+          const pending = snapshot.entries.find(e => e.state === "pending");
+          if (pending) {
+            const value = await this.generate("summary", record, `/summaries/${pending.end_sequence}`, {method: "POST",
+              headers: {"Content-Type": "application/json"}, body: JSON.stringify({language: this.language, input_sha256: pending.input_sha256})}, owner);
+            if (!value) continue;
+            if (!this.enabled || owner.signal.aborted) return;
+            if (value.end_sequence !== pending.end_sequence || value.output?.input_sha256 !== pending.input_sha256) throw new Error("自动摘要来源不一致。");
+            await summaries.checked(this.config, record, this.language, value, owner.signal);
+            if (!this.enabled || owner.signal.aborted) return;
+            this.latest = value; this.summaryCount++; this.dirty = true; this.notify(this); continue;
           }
           if (snapshot.entries.some(e => e.state === "completed")) {
             const last = snapshot.entries.filter(e => e.state === "completed").at(-1);
