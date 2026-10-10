@@ -40,6 +40,7 @@ def test_workspace_assets_security_and_current_config(monkeypatch) -> None:
         assert config["notes_url"] == f"{settings.api_prefix}/notes/extract"
         assert set(config) == {
             "network_mode",
+            "caption_progress_available",
             "summary_available",
             "summary_timeout_seconds",
             "notes_url",

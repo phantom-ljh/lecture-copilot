@@ -1,0 +1,27 @@
+{
+  "schema_version": "1",
+  "scope": "synthetic_request_count_comparison",
+  "native_models": false,
+  "real_network": false,
+  "acoustic_accuracy_measured": false,
+  "wall_clock_endurance_verified": false,
+  "fixture_chunks": 4,
+  "fixture_audio_seconds": 40,
+  "separate": {
+    "metadata_requests": 18,
+    "total_requests": 26,
+    "model_requests": 8
+  },
+  "combined": {
+    "metadata_requests": 9,
+    "total_requests": 17,
+    "model_requests": 8
+  },
+  "metadata_request_reduction_fraction": 0.5,
+  "outputs_identical": true,
+  "two_hour_synthetic": {
+    "chunks": 720,
+    "model_requests": 1440,
+    "completed": true
+  }
+}

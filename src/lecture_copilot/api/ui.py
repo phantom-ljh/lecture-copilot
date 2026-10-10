@@ -32,6 +32,7 @@ def workspace() -> FileResponse:
 def workspace_config() -> dict:
     return {
         "network_mode": settings.network_origin is not None,
+        "caption_progress_available": True,
         "captures_url": f"{settings.api_prefix}/captures",
         "summary_available": summary_available(settings.summary_endpoint, settings.summary_model_name),
         "summary_timeout_seconds": settings.summary_timeout_seconds,

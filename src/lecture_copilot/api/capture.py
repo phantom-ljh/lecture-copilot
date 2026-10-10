@@ -33,6 +33,7 @@ from lecture_copilot.capture.notes import (
     extract_chunk,
 )
 from lecture_copilot.capture.overview import OverviewPage, OverviewRequest
+from lecture_copilot.capture.progress import CaptionProgress, caption_progress
 from lecture_copilot.capture.repository import SQLiteCaptureRepository
 from lecture_copilot.capture.search import SearchPage, SearchRequest
 from lecture_copilot.capture.transcription import transcribe_chunk
@@ -121,6 +122,12 @@ def delete_capture(capture_id: UUID, repository: Repository,
 @router.get("/{capture_id}/transcripts", response_model=TranscriptIndex)
 def capture_transcript_index(capture_id: UUID, repository: Repository, language: Language = "en"):
     return storage(lambda: repository.transcript_index(capture_id, language))
+
+
+@router.get("/{capture_id}/progress", response_model=CaptionProgress)
+def capture_caption_progress(capture_id: UUID, repository: Repository, language: Language = "en",
+                             include_translation: bool = False):
+    return storage(lambda: caption_progress(repository, capture_id, language, include_translation))
 
 
 @router.post('/{capture_id}/live-plan', response_model=CaptureDetail)
