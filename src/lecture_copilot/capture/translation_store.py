@@ -64,18 +64,22 @@ class TranslationStore:
             with connection:
                 connection.execute('BEGIN')
                 capture = self._detail(connection, capture_id)
-                entries = []
-                for chunk in capture.chunks:
-                    transcript = self._transcript(connection, capture_id, chunk.sequence, language, capture)
-                    translated = self._translation(connection, transcript)
-                    entries.append(TranslationStatus(sequence=chunk.sequence,
-                        state='completed' if translated else eligibility(transcript),
-                        source_transcript_sha256=transcript.result_sha256 if transcript else None,
-                        translation_sha256=translated.translation_sha256 if translated else None))
-                return TranslationIndex(capture_id=capture_id, language=language,
-                                        chunk_count=capture.chunk_count, entries=entries)
+                return self._translation_index(connection, capture, language)
         finally:
             connection.close()
+
+    def _translation_index(self, connection, capture, language):
+        capture_id = capture.capture_id
+        entries = []
+        for chunk in capture.chunks:
+            transcript = self._transcript(connection, capture_id, chunk.sequence, language, capture)
+            translated = self._translation(connection, transcript)
+            entries.append(TranslationStatus(sequence=chunk.sequence,
+                state='completed' if translated else eligibility(transcript),
+                source_transcript_sha256=transcript.result_sha256 if transcript else None,
+                translation_sha256=translated.translation_sha256 if translated else None))
+        return TranslationIndex(capture_id=capture_id, language=language,
+                                chunk_count=capture.chunk_count, entries=entries)
 
     def save_translation(self, capture_id, sequence, language, source_sha256, result):
         result = TranslationResult.model_validate_json(result.model_dump_json())

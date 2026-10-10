@@ -56,6 +56,25 @@
     return translations.index(record, language, {...value, chunk_count: record.chunk_count,
       entries: value.entries.slice(0, record.chunk_count)});
   }
+  function captionProgress(record, language, value, needsTranslation) {
+    if (value?.schema_version !== "1" || value.capture_id !== record.capture_id
+      || value.language !== language || (!needsTranslation && value.translations !== null))
+      throw new Error("合并字幕进度来源不一致。");
+    const transcripts = rawProgress(record, language, value.transcripts);
+    let translated = null;
+    if (needsTranslation) {
+      if (value.translations?.chunk_count !== value.transcripts.chunk_count)
+        throw new Error("合并字幕进度快照不一致。");
+      translated = translationProgress(record, language, value.translations);
+      const sources = new Map(transcripts.completed.map(e => [e.sequence, e.result_sha256]));
+      for (const entry of translated.entries) {
+        if (entry.source_transcript_sha256 !== (sources.get(entry.sequence) ?? null)
+          || (entry.state === "missing_transcript") !== !sources.has(entry.sequence))
+          throw new Error("合并字幕进度原文绑定不一致。");
+      }
+    }
+    return {transcripts, translations: translated};
+  }
   // Counts audio duration waiting at each stage, not wall-clock subtitle latency.
   function queueStats(record, recognized, translated) {
     const ready = record.chunks.filter(c => record.state !== "open" || [160000, 240000, 480000].includes(c.sample_count));
@@ -238,7 +257,17 @@
         do {
           if (flight?.settled) await joinTranslation();
           this.dirty = false; const record = structuredClone(this.record);
-          const progress = rawProgress(record, this.language, await summaries.request(this.config, record, `/transcripts?language=${this.language}`, {}, owner.signal));
+          const needsTranslation = Boolean(record.live_plan.translate_chinese && !this.stageErrors.translation && !flight);
+          let combined = null;
+          if (this.config.caption_progress_available === true) {
+            combined = await summaries.request(this.config, record,
+              `/progress?language=${this.language}&include_translation=${needsTranslation}`, {}, owner.signal,
+              512 * 1024, 15000);
+            if (!this.enabled || owner.signal.aborted) return;
+            combined = captionProgress(record, this.language, combined, needsTranslation);
+          }
+          const progress = combined ? combined.transcripts : rawProgress(record, this.language,
+            await summaries.request(this.config, record, `/transcripts?language=${this.language}`, {}, owner.signal));
           if (!this.enabled || owner.signal.aborted) return;
           const completed = new Set(progress.completed.map(item => item.sequence)); this.transcripts = completed.size; this.recognized = completed;
           const ready = record.chunks.filter(chunk => record.state !== "open" || [160000, 240000, 480000].includes(chunk.sample_count));
@@ -253,9 +282,9 @@
             this.latestTranscript = value; this.captionWaits.complete("asr", value.sequence); this.notify(this);
           }
           let translated = null;
-          if (record.live_plan.translate_chinese && !this.stageErrors.translation && !flight) {
-            translated = translationProgress(record, this.language, await summaries.request(this.config, record,
-              `/translations?language=${this.language}`, {}, owner.signal));
+          if (needsTranslation) {
+            translated = combined ? combined.translations : translationProgress(record, this.language,
+              await summaries.request(this.config, record, `/translations?language=${this.language}`, {}, owner.signal));
             if (!this.enabled || owner.signal.aborted) return;
             this.translations = translated.entries.filter(e => e.state === "completed").length;
             this.translationFinished = new Set(translated.entries.filter(e =>
@@ -360,5 +389,5 @@
       }
     }
   }
-  return {checkRecord, rawProgress, summaryProgress, translationProgress, queueStats, queueTrend, TimingLog, CaptionWaitLog, Pipeline};
+  return {checkRecord, rawProgress, summaryProgress, translationProgress, captionProgress, queueStats, queueTrend, TimingLog, CaptionWaitLog, Pipeline};
 });

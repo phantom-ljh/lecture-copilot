@@ -47,7 +47,8 @@ def test_configuration_keeps_secret_out_of_repr():
 
 def test_unauthenticated_routes_and_assets_are_private(network):
     assert network.get("/").headers["location"] == "/network/login"
-    for path in ["/ui/config", "/ui/setup", "/api/v1/courses", "/assets/index.html", "/docs"]:
+    for path in ["/ui/config", "/ui/setup", "/api/v1/courses", "/assets/index.html", "/docs",
+                 f"/api/v1/captures/{uuid4()}/progress"]:
         response = network.get(path)
         assert response.status_code == 401
         assert response.headers["cache-control"] == "no-store"
@@ -98,6 +99,10 @@ def test_login_cookie_and_audio_roundtrip_without_client_models(network, monkeyp
     assert translated.json()["result"]["source_text"] == raw.json()["result"]["raw_text"]
     assert network.post(path + "/translation", json=payload, headers=headers).json() == translated.json()
     assert len(asr.calls) == len(translation.calls) == 1
+    progress = network.get(f"/api/v1/captures/{capture}/progress?include_translation=true")
+    assert progress.status_code == 200
+    assert progress.json()["transcripts"]["completed"][0]["result_sha256"] == raw.json()["result_sha256"]
+    assert progress.json()["translations"]["entries"][0]["translation_sha256"] == translated.json()["translation_sha256"]
 
 
 @pytest.mark.parametrize("origin", [None, "https://other.example", "null"])
