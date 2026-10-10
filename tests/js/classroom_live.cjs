@@ -49,11 +49,11 @@ function server(count=2, samples=480000) {
 }
 const config = {captures_url:'/api/v1/captures',asr_timeout_seconds:90,summary_timeout_seconds:90,translation_timeout_seconds:60};
 let passed=0;
-async function test(fn) {
+async function test(fn, budgetMilliseconds=5000) {
   let timer;
   try {
     await Promise.race([fn(),new Promise((_,reject)=>{
-      timer=setTimeout(()=>reject(new Error(`live test ${passed+1} timed out`)),5000);
+      timer=setTimeout(()=>reject(new Error(`live test ${passed+1} timed out`)),budgetMilliseconds);
     })]);passed++;
   } finally {clearTimeout(timer);}
 }
@@ -275,7 +275,7 @@ async function test(fn) {
    assert.equal(resumed.report().timings.latest_pair,null);
    assert.equal(JSON.stringify(report).includes('original'),false);
    assert.equal(JSON.stringify(report).includes(id),false);
- });
+ },30000); // Hundreds of synthetic calls verify continuity, not a 5-second latency SLA.
  await test(async()=>{
    const api=server(4);global.fetch=api.fetch;
    api.setHandler((url,options)=>options.method==='POST'?Response.json({}, {status:502}):null);
@@ -480,7 +480,7 @@ async function test(fn) {
    assert.equal(api.calls.length,1440);await p.retry();assert.equal(api.calls.length,1440);
    const damaged=structuredClone(r);damaged.chunk_count=721;
    assert.throws(()=>live.checkRecord(r,damaged));
- });
+ },30000); // Two-hour functional replay remains bounded; no realtime timing claim.
  await test(async()=>{
    const api=server(6),order=[];let p,grew=false;
    const r=bilingual(5);r.live_plan.summarize_chinese=true;

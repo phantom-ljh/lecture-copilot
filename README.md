@@ -1,5 +1,11 @@
 # Lecture Copilot
 
+## 联网客户端开发进度
+
+用户端无需安装模型：识别和翻译运行在 HTTPS 服务端，浏览器负责音频采集与字幕显示。
+本轮已加入私人工作区登录与联网启动检查；部署和测试边界见 [联网说明](docs/network_browser_client.md)。
+保留原有免费模型、字幕优先调度和两小时采集容量；尚未部署公共服务。
+
 Context-first AI lecture assistant for multilingual, multi-discipline classes and meetings.
 
 ## Product principle
