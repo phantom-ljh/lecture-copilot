@@ -280,3 +280,5 @@ MIT 8.04 video provides continuous one-hour audio; source receipts are in
 `benchmarks/public-caption-sources/mit-804-lecture1*.json`. Native recognition
 disables ONNX telemetry before runtime import. See the [replay guide](docs/local_classroom_benchmark.md)
 and [video-to-microphone pilot steps](docs/real_world_pilot.md).
+
+Canonical capture PCM now passes strict length/format checks and copies without launching FFmpeg; other audio retains normal decoding. A bounded local paired alignment experiment records performance and caption quality together and leaves the default policy unchanged. See [comparison evidence and reproduction](docs/short_asr_alignment_comparison.md).
