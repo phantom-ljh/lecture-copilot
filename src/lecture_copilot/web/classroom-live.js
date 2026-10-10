@@ -64,8 +64,9 @@
       $("classroom-live-translation-info").textContent = `最新译文 · 第 ${receipt.sequence + 1} 段 · 课堂 ${(receipt.start_sample / 16000).toFixed(2)}–${((receipt.start_sample + receipt.sample_count) / 16000).toFixed(2)} 秒`;
       $("classroom-live-translation-source").textContent = receipt.result.source_text;
       $("classroom-live-translation-text").textContent = receipt.result.translated_text;
-      $("classroom-live-translation-review").textContent = receipt.result.numeric_review.requires_review
-        ? "原文与译文的数字存在差异，请对照原文和录音核查。" : "数字表面核查未发现差异；不代表译文含义准确。";
+      $("classroom-live-translation-review").textContent = window.LectureClassroomTranslationClient.recoveryWarning(receipt.result)
+        + (receipt.result.numeric_review.requires_review
+        ? "原文与译文的数字存在差异，请对照原文和录音核查。" : "数字表面核查未发现差异；不代表译文含义准确。");
     }
     if (value.latest && value.latest.summary_sha256 !== latestSha) {
       latestSha = value.latest.summary_sha256; render(value.latest, value.record);

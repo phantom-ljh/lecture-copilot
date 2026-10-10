@@ -25,6 +25,12 @@ function translated(sequence){return {capture_id:id,sequence,requested_language:
  assert.equal(client.eligibility({language:'zh',raw_text:'中文'}),'unsupported_language');
  assert.throws(()=>client.index(record,'en',progress([entry(1),entry(0)])));
  await client.validate(record,'en',entry(0),translated(0),raw(0),rawClient,new AbortController().signal);
+ const recovered=translated(0);recovered.result.chunks[0].decode_recovery='punctuation_split_after_decode_limit';
+ await client.validate(record,'en',entry(0),recovered,raw(0),rawClient,new AbortController().signal);
+ assert.match(client.recoveryWarning(recovered.result),/分句恢复/);
+ assert.equal(client.recoveryWarning(translated(0).result),'');
+ const invalidRecovery=translated(0);invalidRecovery.result.chunks[0].decode_recovery='invented';
+ await assert.rejects(client.validate(record,'en',entry(0),invalidRecovery,raw(0),rawClient,new AbortController().signal));
  const wrong=translated(0);wrong.source_transcript_sha256=sha;
  await assert.rejects(client.validate(record,'en',entry(0),wrong,raw(0),rawClient,new AbortController().signal));
  const calls=[];

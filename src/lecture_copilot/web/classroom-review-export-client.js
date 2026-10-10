@@ -84,7 +84,8 @@
     } else {
       const r = value.original_receipts[0]; lines.push("", "完整识别原文：", r.result.raw_text);
       if (value.translation_receipt) lines.push("", "已保存中文译文（整段对齐）：", value.translation_receipt.result.translated_text,
-        value.translation_receipt.result.numeric_review.requires_review ? "原文与译文数字表面值不同，请核查。" : "数字表面核查未发现差异，不代表译文含义准确。");
+        translations.recoveryWarning(value.translation_receipt.result)
+        + (value.translation_receipt.result.numeric_review.requires_review ? "原文与译文数字表面值不同，请核查。" : "数字表面核查未发现差异，不代表译文含义准确。"));
       else lines.push("", value.translation_state ? translations.labels[value.translation_state] : "本堂课未开启自动翻译。");
       lines.push("", "原文分句与课堂时间：");
       r.result.segments.forEach((s, i) => lines.push(`\n原句 ${r.sequence}:${i} · 课堂 ${r.start_sample / 16000 + s.start_seconds}–${r.start_sample / 16000 + s.end_seconds} 秒`, s.text));

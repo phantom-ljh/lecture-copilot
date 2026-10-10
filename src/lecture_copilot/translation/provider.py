@@ -1,6 +1,7 @@
 import hashlib
 import re
 import time
+from itertools import pairwise
 from pathlib import Path
 
 from lecture_copilot.translation.models import (
@@ -14,6 +15,18 @@ from lecture_copilot.translation.models import (
 
 MODEL_FILES = ("model.bin", "config.json", "shared_vocabulary.json", "source.spm", "target.spm")
 MAX_TOKENIZER_BYTES = 8 * 1024 * 1024
+MAX_RECOVERY_PARTS = 8
+
+
+def recovery_parts(text: str) -> list[str]:
+    """One bounded clause split, retaining punctuation and every whitespace character."""
+    cuts = [match.end() for match in re.finditer(r"[.!?,;]\s+", text)]
+    cuts = [cut for cut in cuts if text[cut:].strip()]
+    if not cuts or len(cuts) >= MAX_RECOVERY_PARTS:
+        raise TranslationFailed("translation cannot be recovered within clause budget")
+    bounds = [0, *cuts, len(text)]
+    return [text[left:right] for left, right in pairwise(bounds)]
+
 
 
 def read_tokenizer(path: Path) -> bytes:
@@ -75,25 +88,40 @@ class MarianTranslationProvider:
             tokenizer_hash.update(data)
         self.tokenizer_sha256 = tokenizer_hash.hexdigest()
 
+    def _decode(self, part: str) -> str:
+        tokens = [">>cmn_Hans<<", *self.source.encode(part, out_type=str), "</s>"]
+        output = self.translator.translate_batch(
+            [tokens], beam_size=2, max_input_length=0,
+            max_decoding_length=256, return_end_token=True,
+        )[0].hypotheses[0]
+        if not output or output[-1] != "</s>":
+            raise DecodeLimitReached()
+        return self.target.decode(output[:-1]).strip()
+
     def translate(self, text: str) -> TranslationResult:
         TranslationRequest(text=text)
         started = time.monotonic()
         parts = split_source(text, lambda part: self.source.encode(part, out_type=str))
         chunks = []
-        for part in parts:
+        for index, part in enumerate(parts):
             translated = ""
             if part.strip():
-                tokens = [">>cmn_Hans<<", *self.source.encode(part, out_type=str), "</s>"]
-                output = self.translator.translate_batch(
-                    [tokens],
-                    beam_size=2,
-                    max_input_length=0,
-                    max_decoding_length=256,
-                    return_end_token=True,
-                )[0].hypotheses[0]
-                if not output or output[-1] != "</s>":
-                    raise TranslationFailed("translation did not reach end token")
-                translated = self.target.decode(output[:-1]).strip()
+                try:
+                    translated = self._decode(part)
+                except DecodeLimitReached:
+                    shorter = recovery_parts(part)
+                    # Reserve space for every unattempted original part. Do not recurse,
+                    # alter decoding accuracy settings, or accept partial native output.
+                    if len(chunks) + len(shorter) + len(parts) - index - 1 > 64:
+                        raise TranslationFailed("translation recovery exceeds chunk budget")
+                    for subpart in shorter:
+                        if len(self.source.encode(subpart, out_type=str)) > 180:
+                            raise TranslationFailed("translation recovery exceeds token budget")
+                        chunks.append(TranslationChunk(
+                            source_text=subpart, translated_text=self._decode(subpart),
+                            decode_recovery="punctuation_split_after_decode_limit",
+                        ))
+                    continue
             chunks.append(TranslationChunk(source_text=part, translated_text=translated))
         return TranslationResult(
             source_text=text,
@@ -105,3 +133,7 @@ class MarianTranslationProvider:
             tokenizer_sha256=self.tokenizer_sha256,
             inference_seconds=time.monotonic() - started,
         )
+
+
+class DecodeLimitReached(TranslationFailed):
+    """Only a missing native end token is eligible for one clause-split recovery."""
