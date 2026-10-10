@@ -113,6 +113,9 @@ def run(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
                 result = asr.transcribe('benchmark.wav', data, 'en')
                 finished = clock()
                 current['asr_seconds'] = round(finished - stage_started, 6)
+                timing = getattr(result, 'decode_timing', None)
+                if timing is not None:
+                    current['native_decode_timing'] = timing.model_dump()
                 current['asr_status'] = 'completed'
                 current['asr_completion_elapsed_seconds'] = round(finished - started, 6)
                 current['observed_asr_completion_delay_seconds'] = round(max(0, finished - started - arrival), 6) if paced else None

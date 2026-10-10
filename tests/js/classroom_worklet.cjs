@@ -4,7 +4,7 @@ let Processor;
 const messages = [];
 class Base { constructor() { this.port = {postMessage: message => messages.push(message)}; } }
 vm.runInNewContext(fs.readFileSync("src/lecture_copilot/web/classroom-worklet.js", "utf8"), {
-  AudioWorkletProcessor: Base, sampleRate: 16000, Int16Array, Math,
+  AudioWorkletProcessor: Base, sampleRate: 16000, Int16Array,
   registerProcessor: (name, Type) => { assert.equal(name, "classroom-pcm"); Processor = Type; }
 });
 let passed = 0;
@@ -60,23 +60,31 @@ test("acknowledgements replenish bounded credits during ordinary capture", () =>
   assert.equal(messages.length, 5); assert.equal(processor.stopped, false);
   assert.equal(processor.credits, 3);
 });
-for (const seconds of [10,15,30]) test(`one hour PCM at ${seconds}s cadence has no loss and fixed buffer`, () => {
-  const size=16000*seconds, count=3600/seconds;
+for (const seconds of [10,15,30]) test(`two hour PCM at ${seconds}s cadence has no loss and fixed buffer`, () => {
+  const size=16000*seconds, count=7200/seconds;
   const processor = new Processor({processorOptions:{segmentSeconds:seconds}}), input = new Float32Array(size).fill(0.25);
   let samples = 0;
   for (let n = 0; n < count; n++) {
     processor.process([[input]]);
-    assert.equal(messages.length, seconds!==30 && n===count-1 ? 2 : 1);assert.equal(messages[0].type, "samples");
+    assert.equal(messages.length, n===count-1 ? 2 : 1);assert.equal(messages[0].type, "samples");
     if(messages.length===2)assert.equal(messages[1].type,"limit");
     const pcm = new Int16Array(messages[0].buffer);
     assert.equal(pcm.length, size);assert.equal(pcm[0], 8192);assert.equal(pcm.at(-1), 8192);
     samples += pcm.length;messages.length = 0;
     processor.port.onmessage({data: "saved"});
     assert.equal(processor.buffer.length, size);assert.equal(processor.used, 0);
-    assert.equal(processor.credits, 3);assert.equal(processor.stopped, seconds!==30 && n===count-1);
+    assert.equal(processor.credits, 3);assert.equal(processor.stopped, n===count-1);
   }
   processor.port.onmessage({data: "stop"});
   assert.deepEqual(messages.map(m => m.type), ["stopped"]);
-  assert.equal(samples, 16000 * 3600);assert.equal(processor.total, samples);
+  assert.equal(samples, 16000 * 7200);assert.equal(processor.total, samples);
+});
+test("input quality flags are numeric, bounded and reset at segment boundaries", () => {
+  const processor = new Processor({processorOptions:{segmentSeconds:10}});
+  processor.process([[new Float32Array([0,0,2,NaN])]]);processor.port.onmessage({data:"stop"});
+  assert.equal(messages[0].quality.sample_count,4);assert.equal(messages[0].quality.clipped_samples,1);
+  assert.equal(messages[0].quality.invalid_samples,1);assert.equal(messages[0].quality.rms,0.5);
+  assert.deepEqual(Array.from(new Int16Array(messages[0].buffer)),[0,0,32767,0]);
+  assert.equal(processor.energy,0);assert.equal(processor.clipped,0);assert.equal(processor.invalid,0);
 });
 console.log(`${passed} classroom worklet checks passed`);

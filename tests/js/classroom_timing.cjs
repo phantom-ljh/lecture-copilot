@@ -30,9 +30,9 @@ const {TimingLog,CaptionWaitLog,queueTrend}=require('../../src/lecture_copilot/w
  assert.equal(waits.snapshot().stages.translation.mean_seconds,7);
  const copy=waits.snapshot();copy.stages.asr.recent[0].wait_seconds=999;
  assert.equal(waits.snapshot().stages.asr.recent[0].wait_seconds,3);
- for(let n=1;n<360;n++){waits.observe(n);now+=1000;waits.complete('asr',n);}
- waits.observe(360);assert.equal(waits.observed.size,360);
- assert.equal(waits.snapshot().stages.asr.count,360);
+ for(let n=1;n<720;n++){waits.observe(n);now+=1000;waits.complete('asr',n);}
+ waits.observe(720);assert.equal(waits.observed.size,720);
+ assert.equal(waits.snapshot().stages.asr.count,720);
  assert.equal(waits.snapshot().stages.asr.recent.length,32);
  assert.equal(waits.snapshot().stages.asr.recent_p95_seconds,1);
  assert.equal(waits.snapshot().stages.asr.max_seconds,3);

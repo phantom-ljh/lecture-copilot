@@ -107,6 +107,9 @@ def _run_serial(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat
             try:
                 result = asr.transcribe('benchmark.wav', wav_chunk(pcm), 'en')
                 item['asr_seconds'] = round(clock() - stage_started, 6)
+                timing = getattr(result, 'decode_timing', None)
+                if timing is not None:
+                    item['native_decode_timing'] = timing.model_dump()
                 item['asr_completion_elapsed_seconds'] = round(clock() - started, 6)
                 item['observed_asr_completion_delay_seconds'] = round(max(0, clock() - started - arrival), 6) if paced else None
                 selected = eligibility(SimpleNamespace(result=result))

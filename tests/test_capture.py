@@ -163,7 +163,7 @@ def test_two_hour_and_sequence_bounds(repository):
     with pytest.raises(SessionQuota):
         repository.append(record.capture_id, 240, data)
     with pytest.raises(ValueError):
-        repository.append(record.capture_id, 360, data)
+        repository.append(record.capture_id, 720, data)
 
 
 def test_private_api_recovery_pagination_and_bounded_body(repository):
@@ -267,4 +267,26 @@ def test_ten_second_hour_survives_restart_and_close(repository):
     assert len(summaries.entries) == 90 and summaries.entries[-1].end_sequence == 359
     assert fresh.append(record.capture_id, 359, data) == ended
     with pytest.raises(ValueError):
-        fresh.append(record.capture_id, 360, data)
+        fresh.append(record.capture_id, 720, data)
+
+
+@pytest.mark.parametrize('seconds,count', [(10, 720), (15, 480)])
+def test_two_hour_short_cadence_survives_restart_and_quota(repository, seconds, count):
+    record = create(repository)
+    data = wav(16000 * seconds)
+    for sequence in range(count):
+        repository.append(record.capture_id, sequence, data)
+    fresh = SQLiteCaptureRepository(repository.path)
+    assert fresh.load(record.capture_id).total_samples == 16000 * 7200
+    assert fresh.audio(record.capture_id, count - 1) == data
+    if count < 720:
+        with pytest.raises(SessionQuota):
+            fresh.append(record.capture_id, count, data)
+    else:
+        with pytest.raises(ValueError):
+            fresh.append(record.capture_id, count, data)
+    ended = fresh.close(record.capture_id, CloseCapture(expected_chunks=count, state="completed"))
+    assert fresh.transcript_index(record.capture_id, 'en').chunk_count == count
+    assert fresh.translation_index(record.capture_id, 'en').chunk_count == count
+    assert len(fresh.summary_index(record.capture_id, 'en').entries) == count // 4
+    assert fresh.append(record.capture_id, count - 1, data) == ended

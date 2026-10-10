@@ -216,3 +216,21 @@ def test_one_hour_repeat_is_explicit_and_paced():
     assert report['repeat_count'] == 240 and report['elapsed_seconds'] == 3610
     assert len(report['chunks']) == 240 and report['all_chunks_translated']
     assert not report['classroom_endurance_verified']
+
+
+@pytest.mark.parametrize('overlap', [False, True])
+def test_decode_stage_diagnostics_export_only_numeric_fields(overlap):
+    from lecture_copilot.asr.models import ASRDecodeTiming
+    clock = Clock()
+    class TimedASR(ASR):
+        def transcribe(self, *args):
+            result = super().transcribe(*args)
+            result.decode_timing = ASRDecodeTiming(first_pass_seconds=3, alignment_retry_seconds=4)
+            return result
+    with audio(15) as source:
+        report = benchmark.run(source, TimedASR(clock), Translator(clock),
+                               overlap_translation=overlap, clock=clock.clock, wait=clock.wait)
+    assert report['status'] == 'completed'
+    assert report['chunks'][0]['native_decode_timing'] == {
+        'first_pass_seconds': 3.0, 'alignment_retry_seconds': 4.0}
+    assert 'PRIVATE' not in json.dumps(report)

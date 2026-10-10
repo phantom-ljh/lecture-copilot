@@ -88,6 +88,13 @@ class TimestampRecovery(BaseModel):
         return self
 
 
+class ASRDecodeTiming(BaseModel):
+    """Numeric native stage diagnostics; no transcript or decoder hints."""
+    model_config = ConfigDict(extra="forbid")
+    first_pass_seconds: float = Field(ge=0, allow_inf_nan=False)
+    alignment_retry_seconds: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+
+
 class TranscriptionResult(BaseModel):
     source: AudioSource
     engine: str
@@ -104,6 +111,7 @@ class TranscriptionResult(BaseModel):
     corrected_text: None = None
     course: CourseBinding | None = None
     timestamp_recovery: TimestampRecovery | None = None
+    decode_timing: ASRDecodeTiming | None = None
     decoding_hints: ASRDecodingHints | None = None
 
     @model_validator(mode="after")
@@ -111,6 +119,13 @@ class TranscriptionResult(BaseModel):
         if (self.decoding_hints is not None and self.course is not None
                 and self.decoding_hints.course != self.course):
             raise ValueError("decoding hints belong to a different course snapshot")
+        if self.decode_timing is not None:
+            retried = self.decode_timing.alignment_retry_seconds is not None
+            if retried != (self.timestamp_recovery is not None):
+                raise ValueError("decode timing must describe the selected recovery")
+            if (self.decode_timing.first_pass_seconds +
+                    (self.decode_timing.alignment_retry_seconds or 0) > self.inference_seconds):
+                raise ValueError("decode stages cannot exceed inference time")
         if self.timestamp_recovery is not None:
             if not any(
                 s.end_seconds > self.duration_seconds + 1

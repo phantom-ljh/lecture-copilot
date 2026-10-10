@@ -45,7 +45,7 @@ async function test(name, fn) { await fn(); passed++; console.log(name); }
     assert.equal(index(bound, "en", {...progress(), decoding_hints: hints}).decoding_hints, hints);
   });
   await test("malformed sources and changed raw text are rejected", () => {
-    for (const mutate of [x => { x.sequence = 360; }, x => { x.start_sample = 0; },
+    for (const mutate of [x => { x.sequence = 720; }, x => { x.start_sample = 0; },
       x => { x.result.source.size_bytes = 10; }, x => { x.result.raw_text = "invention"; },
       x => { x.result.corrected_text = "invention"; }, x => { x.result.course = {}; },
       x => { x.result.duration_seconds = 29; }, x => { x.result.language = "zh"; },
