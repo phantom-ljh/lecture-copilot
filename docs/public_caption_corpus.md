@@ -75,3 +75,15 @@ if (-not (Test-Path "$folder\captions.vtt")) { Invoke-WebRequest -Uri $source.ca
 84 个相关测试通过（含 FFmpeg 真正转换合成音频、collect 读取兼容、损坏/截断拒绝
 及失败清理）。本环境未配置完整原生识别/翻译模型，本轮没有生成真实 WER、吞吐
 结论或微调权重。
+
+## 独立的一小时连续素材（2026-10-10）
+
+新增 MIT OCW 8.04 Spring 2013 第一讲：Allan Adams 的 Introduction to Superposition。
+官方视频约 76 分钟，配套字幕有 1708 条，末条结束于 4561.74 秒。
+视频与字幕已实际下载，保留前 3600 秒连续 PCM，不重复短片段。
+来源及许可清单：`benchmarks/public-caption-sources/mit-804-lecture1.json`；
+实际字节数、哈希和精确采样截取记录：`mit-804-lecture1-acquisition.json`。
+
+新素材仅用于本地非商业测试，未训练或激活新模型。官方字幕作为识别比较参考，
+未声称助手亲自听取整讲。字幕不能验证中文翻译；现场麦克风和一小时墙钟运行
+另行验收。带字幕回放命令与评分限制见 [持续回放指南](local_classroom_benchmark.md)。

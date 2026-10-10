@@ -272,3 +272,11 @@ processing against the default serial benchmark. Both paced modes report ASR and
 final completion waits; overlap reports queue wait separately. This is a local
 service test, distinct from the browser's durable-receipt pipeline. See the
 [comparison guide](docs/local_classroom_benchmark.md).
+
+Replay can compare recognition against hash-bound official WebVTT captions,
+without feeding references to ASR or exporting transcript text. Segmented error
+counts and boundary limitations remain separate from throughput. An independent
+MIT 8.04 video provides continuous one-hour audio; source receipts are in
+`benchmarks/public-caption-sources/mit-804-lecture1*.json`. Native recognition
+disables ONNX telemetry before runtime import. See the [replay guide](docs/local_classroom_benchmark.md)
+and [video-to-microphone pilot steps](docs/real_world_pilot.md).

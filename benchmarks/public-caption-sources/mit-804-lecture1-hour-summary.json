@@ -1,0 +1,122 @@
+{
+  "status": "completed",
+  "input_audio_seconds": 3600.0,
+  "source_audio_seconds": 3600.0,
+  "repeat_count": 1,
+  "paced": false,
+  "scheduling_policy": "serial",
+  "completed_audio_seconds": 3600.0,
+  "elapsed_seconds": 1094.321749,
+  "processing_over_audio_ratio": 0.303949,
+  "translated_chunks": 236,
+  "all_chunks_translated": false,
+  "chunks_slower_than_audio": 7,
+  "max_simulated_completion_delay_seconds": 47.701792,
+  "cleanup_completed": true,
+  "worker_reuse": {
+    "asr": true,
+    "translation": true
+  },
+  "report_sha256": "edc01065e4e46c6943dc7a96ba1c097d4ce6e750ae067a080279639af52c0d41",
+  "source_id": "mit-804-s13-lecture1",
+  "tested_on": "2026-10-10",
+  "single_pass": true,
+  "quality_metric": "segmented_publisher_caption_comparison",
+  "caption_error_counts": {
+    "reference_units": 9566,
+    "substitutions": 252,
+    "deletions": 661,
+    "insertions": 709
+  },
+  "segmented_word_error_rate": 0.16955885427555928,
+  "timings": {
+    "processing_seconds": {
+      "count": 240,
+      "mean_seconds": 4.559237483333334,
+      "p95_seconds": 10.192503,
+      "max_seconds": 47.701792
+    },
+    "asr_seconds": {
+      "count": 240,
+      "mean_seconds": 4.386633220833334,
+      "p95_seconds": 10.002428,
+      "max_seconds": 47.514342
+    },
+    "translation_seconds": {
+      "count": 236,
+      "mean_seconds": 0.1754734618644068,
+      "p95_seconds": 0.33282,
+      "max_seconds": 0.899134
+    }
+  },
+  "translation_outcomes": {
+    "completed": 236,
+    "empty": 4
+  },
+  "slow_sequences": [
+    24,
+    55,
+    100,
+    103,
+    133,
+    156,
+    207
+  ],
+  "scope_limits": {
+    "one_hour_audio_processed": true,
+    "one_hour_wall_clock_endurance_tested": false,
+    "paced_replay_tested": false,
+    "browser_tested": false,
+    "microphone_tested": false,
+    "chinese_semantics_reviewed": false,
+    "global_whole_transcript_wer": false,
+    "independent_human_reference": false,
+    "training_performed": false,
+    "peak_memory_measured": false
+  },
+  "native_api_integration": {
+    "test": "test_native_classroom_capture.py",
+    "status": "passed",
+    "audio_seconds": 30,
+    "chunks": 2,
+    "elapsed_test_seconds": 9.86,
+    "real_asr_and_translation": true,
+    "durable_sqlite": true,
+    "cached_receipts_after_reopen": true,
+    "transport": "FastAPI TestClient in-process HTTP",
+    "browser_tested": false
+  },
+  "validation": {
+    "full_regression_passed": 854,
+    "full_regression_skipped": 18,
+    "full_regression_seconds": 175.34,
+    "additional_native_integration_passed": 1,
+    "browser_installation": "one command failed after damaged/empty downloads; no manual repeat"
+  },
+  "note": "Natural continuous audio; fast serial replay, not one-hour wall clock. Seven windows exceeded arrival cadence. Segmented publisher-caption error includes cue timing/split effects. Shared development container; full regression partially overlapped.",
+  "bottleneck_observation": {
+    "asr_mean_seconds": 4.386633220833334,
+    "translation_mean_seconds": 0.1754734618644068,
+    "inference": "ASR dominates service wait in this run. Independent repeat of the three largest ASR peaks triggered timestamp recovery in all three. This does not attribute all seven slow windows or prove a fix; decode fallback, alignment and host load can contribute.",
+    "selected_peak_rechecks": [
+      {
+        "sequence": 100,
+        "service_seconds": 29.264203867000106,
+        "inference_seconds": 27.449828110999988,
+        "timestamp_recovery_used": true
+      },
+      {
+        "sequence": 103,
+        "service_seconds": 14.975749397000072,
+        "inference_seconds": 14.856780369999797,
+        "timestamp_recovery_used": true
+      },
+      {
+        "sequence": 133,
+        "service_seconds": 29.940979597000023,
+        "inference_seconds": 29.822191068999928,
+        "timestamp_recovery_used": true
+      }
+    ]
+  }
+}

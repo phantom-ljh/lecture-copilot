@@ -1,0 +1,21 @@
+{
+  "schema_version": "1",
+  "source_id": "mit-804-s13-lecture1",
+  "title": "Lecture 1: Introduction to Superposition",
+  "page_url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/resources/lecture-1/",
+  "media_url": "https://archive.org/download/MIT8.04S13/MIT8_04S13_lec01_300k.mp4",
+  "captions_url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/48965c13d74759619d8b8b8a405a3f7b_lZ3bPUKo5zc.vtt",
+  "license_url": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+  "license_id": "CC-BY-NC-SA-4.0",
+  "attribution": "Allan Adams / MIT OpenCourseWare, 8.04 Quantum Physics I, Spring 2013, Lecture 1",
+  "permission_note": "MIT OCW terms reviewed 2026-10-10; noncommercial local evaluation with attribution. Official captions accepted as comparison reference, not personally audio reviewed. Raw media/captions remain local.",
+  "usage": "noncommercial-local-evaluation",
+  "training_approved": false,
+  "reference_reviewed": false,
+  "language": "en",
+  "subject": "quantum-physics",
+  "accent": "unverified",
+  "speaker_id": "allan-adams",
+  "media_sha256": "30a514732ceec62043fdeeaa6077ef4c631f676b6fb30fb18261f830843e71a8",
+  "captions_sha256": "b5351500e4d0062ca48cb7cf5acda8a7c7dd54fd79ae97107c5579a4308c5ff2"
+}
