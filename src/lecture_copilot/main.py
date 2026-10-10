@@ -19,6 +19,7 @@ from lecture_copilot.api.ui import router as ui_router
 from lecture_copilot.asr.service import IsolatedTranscriptionService
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
 from lecture_copilot.config import settings
+from lecture_copilot.network import NetworkWorkspace
 from lecture_copilot.translation.service import IsolatedTranslationService
 from lecture_copilot.translation.warm_service import WarmTranslationService
 
@@ -52,6 +53,7 @@ app = FastAPI(
     version="0.0.1",
     description="Context-first AI lecture copilot API",
 )
+app.add_middleware(NetworkWorkspace)
 
 app.include_router(health_router, prefix=settings.api_prefix)
 app.include_router(ingestion_router, prefix=settings.api_prefix)

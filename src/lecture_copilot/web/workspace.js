@@ -405,6 +405,7 @@
       const response = await fetch("/ui/config", { cache: "no-store", signal: setup.signal });
       if (!response.ok) throw new Error("config");
       config = await response.json();
+      $("network-logout").hidden = config.network_mode !== true;
       if (![config.max_files, config.max_file_bytes, config.parse_timeout_seconds].every((value) => Number.isFinite(value) && value > 0)
           || [config.parse_url, config.context_url, config.courses_url].some((url) => new URL(url, location.href).origin !== location.origin)) throw new Error("config");
       $("upload-limit").textContent = `每次最多 ${config.max_files} 个文件 · 每个文件不超过 ${config.max_file_bytes / 1048576} MB`;

@@ -1,12 +1,14 @@
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     app_name: str = "Lecture Copilot"
     environment: str = "development"
+    network_origin: str | None = None
+    network_access_token: SecretStr | None = Field(default=None, repr=False)
     api_prefix: str = "/api/v1"
     course_database_path: Path = Path("storage/courses.sqlite3")
     session_database_path: Path = Path("storage/sessions.sqlite3")
@@ -24,6 +26,27 @@ class Settings(BaseSettings):
     parse_max_files: int = Field(default=4, ge=1, le=20)
     parse_max_pages: int = Field(default=200, ge=1, le=2000)
     parse_timeout_seconds: int = Field(default=60, ge=1, le=600)
+
+    @model_validator(mode="after")
+    def validate_network(self):
+        from urllib.parse import urlsplit
+
+        if (self.network_origin is None) != (self.network_access_token is None):
+            raise ValueError("network origin and access token must be configured together")
+        if self.network_origin is not None:
+            origin = urlsplit(self.network_origin)
+            if (origin.scheme != "https" or not origin.hostname or origin.username is not None
+                    or origin.password is not None
+                    or self.network_origin != f"https://{origin.netloc}"
+                    or "\\" in origin.netloc
+                    or any(c.isspace() for c in self.network_origin)):
+                raise ValueError("network origin must be an HTTPS origin without a path")
+            # Validate malformed ports as well as origin spelling.
+            _ = origin.port
+            token = self.network_access_token.get_secret_value()
+            if not 32 <= len(token) <= 256 or not token.isascii() or not token.isalnum():
+                raise ValueError("network access token must contain 32–256 ASCII letters/digits")
+        return self
 
     @property
     def max_upload_bytes(self) -> int:
