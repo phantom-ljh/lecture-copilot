@@ -1,0 +1,49 @@
+{
+  "schema_version": "1",
+  "tested_on": "2026-10-10",
+  "branch": "feat/continuous-caption-efficiency",
+  "production_code_commit": "bf6c0f2c8627113dd5f89df32740ce17447b89be",
+  "validation_scope": "deterministic contracts and local regression",
+  "full_regression": {
+    "passed": 864,
+    "skipped": 19,
+    "warnings": 1,
+    "seconds": 65.18,
+    "warning": "existing malformed corrected_text serialization fixture"
+  },
+  "scheduler_scenarios_passed": 40,
+  "pcm_checks_passed": 10,
+  "capture_modes": {
+    "10_seconds": {
+      "max_audio_seconds": 7200,
+      "max_chunks": 720
+    },
+    "15_seconds": {
+      "max_audio_seconds": 7200,
+      "max_chunks": 480
+    },
+    "30_seconds": {
+      "max_audio_seconds": 7200,
+      "max_chunks": 240
+    }
+  },
+  "verified_contracts": [
+    "full 16kHz two-hour PCM sample continuity for all cadences",
+    "fixed per-segment PCM buffer and three upload credits",
+    "SQLite restart, checksum replay, duplicate append and quota checks",
+    "720-chunk ASR/translation fake-service drain and resume",
+    "summary backlog priority including concurrent save during metadata read",
+    "single private transcript cache and source mismatch rejection",
+    "numeric input quality counters and reset",
+    "native timing bounds and legacy result readability"
+  ],
+  "ruff": "passed",
+  "whitespace_check": "passed",
+  "real_model_latency_remeasured": false,
+  "recognition_accuracy_improvement_verified": false,
+  "two_hour_wall_clock_endurance_verified": false,
+  "browser_tested": false,
+  "microphone_tested": false,
+  "model_or_decoding_settings_changed": false,
+  "note": "Capacity and synthetic sample coverage are not wall-clock inference acceptance. Earlier interrupted regression runs are excluded. Tests use host JavaScript built-ins with trusted worklet source and retain all 16kHz samples."
+}

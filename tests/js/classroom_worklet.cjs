@@ -1,12 +1,15 @@
 "use strict";
-const assert = require("node:assert/strict"), fs = require("node:fs"), vm = require("node:vm");
+const assert = require("node:assert/strict"), fs = require("node:fs");
 let Processor;
 const messages = [];
 class Base { constructor() { this.port = {postMessage: message => messages.push(message)}; } }
-vm.runInNewContext(fs.readFileSync("src/lecture_copilot/web/classroom-worklet.js", "utf8"), {
-  AudioWorkletProcessor: Base, sampleRate: 16000, Int16Array,
-  registerProcessor: (name, Type) => { assert.equal(name, "classroom-pcm"); Processor = Type; }
-});
+// Execute trusted repository code with host built-ins, as the worklet does.
+// Keeping the full 16kHz/two-hour sample stream avoids shortcutting endurance bounds.
+new Function("AudioWorkletProcessor", "sampleRate", "registerProcessor",
+  fs.readFileSync("src/lecture_copilot/web/classroom-worklet.js", "utf8"))(
+  Base, 16000, (name, Type) => { assert.equal(name, "classroom-pcm"); Processor = Type; }
+);
+
 let passed = 0;
 function test(name, fn) { messages.length = 0; fn(); passed++; console.log(name); }
 test("exact segment boundary preserves every sample and stereo mixing", () => {
