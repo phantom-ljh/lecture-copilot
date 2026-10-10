@@ -92,6 +92,7 @@ class ASRDecodeTiming(BaseModel):
     """Numeric native stage diagnostics; no transcript or decoder hints."""
     model_config = ConfigDict(extra="forbid")
     first_pass_seconds: float = Field(ge=0, allow_inf_nan=False)
+    first_pass_word_alignment: bool = Field(default=False, strict=True)
     alignment_retry_seconds: float | None = Field(default=None, ge=0, allow_inf_nan=False)
 
 

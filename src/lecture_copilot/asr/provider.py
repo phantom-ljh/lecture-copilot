@@ -28,7 +28,10 @@ class ASRProvider(Protocol):
 
 
 class FasterWhisperProvider:
-    def __init__(self, model_path: Path):
+    def __init__(self, model_path: Path, *, short_first_alignment: bool = False):
+        if type(short_first_alignment) is not bool:
+            raise ValueError("short_first_alignment must be an explicit boolean")
+        self.short_first_alignment = short_first_alignment
         if not model_path.is_dir() or not all(
             (model_path / name).is_file() for name in MODEL_FILES
         ):
@@ -83,6 +86,9 @@ class FasterWhisperProvider:
                 np.frombuffer(handle.readframes(handle.getnframes()), dtype="<i2").astype("float32")
                 / 32768
             )
+        first_alignment = self.short_first_alignment and duration <= 30
+        if first_alignment:
+            options["word_timestamps"] = True
         started = time.perf_counter()
         segments, info = self.model.transcribe(
             samples,
@@ -99,7 +105,7 @@ class FasterWhisperProvider:
         first_finished = time.perf_counter()
         alignment_seconds = None
         recovery = None
-        if any(item.end_seconds > duration + 1 for item in result):
+        if not first_alignment and any(item.end_seconds > duration + 1 for item in result):
             # Preserve the rejected native decode before one bounded alignment retry.
             # Do not clamp timestamps or retry malformed/reordered segment output.
             recovery = TimestampRecovery(
@@ -132,6 +138,7 @@ class FasterWhisperProvider:
             raw_text="".join(item.text for item in result),
             timestamp_recovery=recovery,
             decode_timing=ASRDecodeTiming(first_pass_seconds=first_finished - started,
-                                        alignment_retry_seconds=alignment_seconds),
+                                        alignment_retry_seconds=alignment_seconds,
+                                        first_pass_word_alignment=first_alignment),
             decoding_hints=decoding_hints,
         )

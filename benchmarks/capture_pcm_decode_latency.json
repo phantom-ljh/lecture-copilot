@@ -1,0 +1,54 @@
+{
+  "schema_version": "1",
+  "source_id": "mit-804-s13-lecture1",
+  "source_sequence": 0,
+  "audio_sha256": "dc9a7d4033d40bc999bce1c446cb27cea9e1baf46801ac0070b56c6c32635920",
+  "audio_seconds": 15,
+  "repetitions_per_policy": 16,
+  "warmups_per_policy": 2,
+  "scope": "decoder_only_repeated_fixture",
+  "native_inference_measured": false,
+  "two_hour_endurance_verified": false,
+  "pcm_payload_identical_every_pass": true,
+  "baseline_method": "Temporarily bypass canonical-copy helper in this benchmark only, invoking the unchanged FFmpeg branch on the exact same WAV; restore after every call.",
+  "policies": {
+    "ffmpeg": {
+      "mean_seconds": 0.06431711943749008,
+      "median_seconds": 0.06430094799998187,
+      "p95_seconds": 0.06484029399996416,
+      "max_seconds": 0.06484029399996416
+    },
+    "validated_copy": {
+      "mean_seconds": 0.0005242808124990006,
+      "median_seconds": 0.0003810020000400982,
+      "p95_seconds": 0.001968412999985958,
+      "max_seconds": 0.001968412999985958
+    }
+  },
+  "median_saved_seconds": 0.06391994599994177,
+  "tested_on": "2026-10-10",
+  "paid_services_used": false,
+  "native_fast_path_check": {
+    "status": "passed",
+    "test": "tests/test_native_capture_pcm.py",
+    "sequences": [
+      0,
+      100,
+      103
+    ],
+    "default_decode_policy": true,
+    "source_fingerprint_validated": true,
+    "ffmpeg_not_called": true,
+    "worker_cleanup_completed": true,
+    "pytest_elapsed_seconds": 28.22
+  },
+  "validation": {
+    "full_regression_passed": 907,
+    "full_regression_skipped": 20,
+    "full_regression_seconds": 67.79,
+    "warnings": 2,
+    "separate_native_test_passed": 1,
+    "ruff": "passed",
+    "whitespace_check": "passed"
+  }
+}

@@ -1,5 +1,7 @@
 import hashlib
+import os
 import shutil
+import struct
 import subprocess
 import wave
 from pathlib import Path
@@ -49,7 +51,43 @@ def inspect_audio(filename: str, content: bytes) -> tuple[AudioSource, str]:
     ), format_name
 
 
+def _copy_capture_pcm(source: Path, destination: Path) -> float | None:
+    """Only the exact canonical capture layout; all other containers use FFmpeg."""
+    try:
+        with source.open('rb') as stream:
+            header = stream.read(44)
+            fmt = b'fmt ' + struct.pack('<IHHIIHH', 16, 1, 1, 16000, 32000, 2, 16)
+            if (len(header) != 44 or header[:4] != b'RIFF' or header[8:12] != b'WAVE'
+                    or header[12:36] != fmt or header[36:40] != b'data'):
+                return None
+            size = struct.unpack_from('<I', header, 40)[0]
+            if (not 0 < size <= 300 * 16000 * 2 or size % 2
+                    or struct.unpack_from('<I', header, 4)[0] != size + 36
+                    or os.fstat(stream.fileno()).st_size != size + 44):
+                return None
+            if destination.exists() and source.samefile(destination):
+                raise AudioError('source and decoded destination must differ')
+            with destination.open('wb') as output:
+                output.write(header)
+                remaining = size
+                while remaining:
+                    block = stream.read(min(65536, remaining))
+                    if not block:
+                        raise AudioError('canonical audio changed during decoding')
+                    output.write(block)
+                    remaining -= len(block)
+                if stream.read(1):
+                    raise AudioError('canonical audio changed during decoding')
+            return size / 2 / 16000
+    except OSError as exc:
+        raise AudioError('canonical audio could not be read or saved') from exc
+
+
 def decode_audio(source: Path, destination: Path, format_name: str) -> float:
+    if format_name == 'wav':
+        duration = _copy_capture_pcm(source, destination)
+        if duration is not None:
+            return duration
     executable = shutil.which("ffmpeg")
     if not executable:
         raise ASRUnavailable("install FFmpeg to decode audio")

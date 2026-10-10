@@ -232,5 +232,6 @@ def test_decode_stage_diagnostics_export_only_numeric_fields(overlap):
                                overlap_translation=overlap, clock=clock.clock, wait=clock.wait)
     assert report['status'] == 'completed'
     assert report['chunks'][0]['native_decode_timing'] == {
-        'first_pass_seconds': 3.0, 'alignment_retry_seconds': 4.0}
+        'first_pass_seconds': 3.0, 'alignment_retry_seconds': 4.0,
+        'first_pass_word_alignment': False}
     assert 'PRIVATE' not in json.dumps(report)
