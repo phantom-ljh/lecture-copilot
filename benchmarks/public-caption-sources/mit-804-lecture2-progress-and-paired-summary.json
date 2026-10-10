@@ -109,5 +109,16 @@
   "browser_network_latency_measured": false,
   "semantic_translation_accuracy_verified": false,
   "human_audio_reviewed": false,
-  "evidence_note": "This is a condensed transcription of completed tool output, not the inaccessible full raw paired/hour report. Model comparison was concurrent with hour replay and short regression checks on a shared 8-core quota container. Faster processing and caption WER here do not establish network/browser latency, general accuracy, hallucination elimination, or classroom endurance."
+  "evidence_note": "This is a condensed transcription of completed tool output, not the inaccessible full raw paired/hour report. Model comparison was concurrent with hour replay and short regression checks on a shared 8-core quota container. Faster processing and caption WER here do not establish network/browser latency, general accuracy, hallucination elimination, or classroom endurance.",
+  "post_submit_ci": {
+    "run_id": 38066908540,
+    "run_url": "https://github.com/phantom-ljh/lecture-copilot/actions/runs/38066908540",
+    "status": "completed",
+    "conclusion": "failure",
+    "example_job_steps": [],
+    "example_job_log_status": "404 BlobNotFound",
+    "root_cause": "unavailable from connected read APIs",
+    "submitted_file_content_verified": 18,
+    "pr_draft": true
+  }
 }

@@ -80,3 +80,11 @@ python -m lecture_copilot.replay_metrics repaired-hour.json --output latency-sum
 需要 `--paced`、真实 HTTP 和浏览器显示时间后才能报告实际端到端延迟。
 下一次优先恢复新视频完整报告，补充多次配对、其他学科/口音和中文人工复核；
 不能把选择性片段分数当作整课准确率。
+
+## 提交后 CI 状态
+
+[CI 第 166 次](https://github.com/phantom-ljh/lecture-copilot/actions/runs/38066908540)
+返回 failure，多个任务无执行步骤，示例任务日志读取返回 404 BlobNotFound。
+当前连接未提供明确失败原因，不把它归因为代码、计费或网络中的某一种。
+已核对远端 18 个文件内容与恢复保存内容一致，但 CI 没有通过。
+PR 已返回草稿；需要执行环境和 CI 恢复后补齐验证，禁止以此前本地检查代替最终 CI。
