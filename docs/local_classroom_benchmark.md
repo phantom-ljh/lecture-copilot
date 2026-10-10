@@ -10,7 +10,7 @@
 已符合格式的录音无需转换。下面的转换命令不覆盖已有文件：
 
 ```powershell
-ffmpeg -nostdin -i .\sample.webm -map 0:a:0 -vn -ac 1 -ar 16000 -t 3600 -c:a pcm_s16le -n benchmark.wav
+ffmpeg -nostdin -i .\sample.webm -map 0:a:0 -vn -ac 1 -ar 16000 -af "aresample=16000,atrim=end_sample=57600000" -c:a pcm_s16le -n benchmark.wav
 ```
 
 在原项目目录，停止正在运行的软件后执行，避免争用 CPU。
@@ -114,3 +114,56 @@ Ctrl+C 后需等正在执行的翻译调用结束或触发原有服务超时，�
 
 自动化覆盖慢翻译期间英文推进、来源拒绝、失败/中断后收尾、PCM 重复边界与短尾、
 360 段等量回放和真实 spawn 翻译工作进程在线程中复用及关闭。替身推理不构成真实模型性能结果。
+
+## 带官方字幕的连续视频回放
+
+新参数 `--captions` 和 `--caption-source` 必须成对提供。来源清单沿用
+[公开字幕语料](public_caption_corpus.md) 的 CaptionSource 格式，字幕 SHA256 必须匹配；
+不匹配、字幕时间轴不足、重复输入或超长录音均拒绝。
+
+```powershell
+$env:ORT_DISABLE_TELEMETRY = '1'
+.\.venv\Scripts\python.exe -m lecture_copilot.classroom_benchmark --profile local.json --audio hour.wav --chunk-seconds 15 --captions captions.vtt --caption-source .\benchmarks\public-caption-sources\mit-804-lecture1.json --output hour-caption-report.json
+```
+
+音频若从视频中途开始，追加 `--caption-offset 起点秒数`。转换时用明确的
+采样数上限；部分 FFmpeg 构建的 `-t 3600` 会多输出几个采样，软件仍拒绝超过一小时。
+命令不验证原视频到 WAV 的转换来源，操作者必须保留视频哈希和提取记录；
+报告明确标记原视频哈希只是清单声明，并另记录实际回放 WAV 的哈希。
+
+识别器只接收音频，不读取字幕或用字幕纠正原文。评分包装器在结果返回后按字幕
+中点把字幕归入半开音频分段，使用原有规范化及编辑距离规则生成分段词错率。
+这会受到字幕标签、删改、时间偏移及句子被切开的影响，不能等同于全文全局 WER
+或人工核验准确率。结果保留每段边界跨越数量、成功/失败/未尝试状态，
+失败片段不拿空文本伪造成功评分；平均分必须结合覆盖看。
+
+JSON 不含字幕原文和识别内容，只有来源、哈希、词数、错误数与耗时。
+评分开销包含在 ASR 等待内。英文字幕不提供中文参考，中文完成不代表含义准确。
+快速模式完成一小时真实音频不等于一小时墙钟稳定性；通过后仍需 paced
+服务回放和浏览器麦克风实测，按 [现场实测步骤](real_world_pilot.md) 逐步延长。
+
+识别适配器在导入 faster-whisper/ONNX Runtime 之前设置
+`ORT_DISABLE_TELEMETRY=1`，并关闭已导入运行库的遥测 API。此开关按官方
+[隐私说明](https://github.com/microsoft/onnxruntime/blob/main/docs/Privacy.md)
+阻止 1DS 上传器、事件和持久标识符创建；Windows 的旧 ETW 后端另用 API。
+如果调用方先自行导入并启动 ONNX Runtime，软件不能撤回已经发生的初始化事件；
+因此开发者回放命令也显式在进程启动前设置该变量。
+
+## 原生模型与持久化 API 的短集成测试
+
+开发者有本地素材和模型时可显式执行：
+
+```powershell
+$env:ORT_DISABLE_TELEMETRY = '1'
+$env:RUN_NATIVE_CLASSROOM_TEST = '1'
+$env:NATIVE_CLASSROOM_AUDIO = (Resolve-Path .\hour.wav).Path
+$env:LECTURE_COPILOT_ASR_MODEL_PATH = (Resolve-Path .\storage\models\whisper-small).Path
+$env:LECTURE_COPILOT_TRANSLATION_MODEL_PATH = (Resolve-Path .\storage\models\opus-mt-en-zh).Path
+.\.venv\Scripts\python.exe -m pytest -q tests/test_native_classroom_capture.py
+```
+
+需要开发测试依赖。测试取前 30 秒，两段 15 秒音频，调用正式 ASR/翻译服务
+和 FastAPI 处理函数，使用隔离的临时 SQLite，核查来源、保存、关闭、导出和
+重新打开后的缓存回执；不会下载模型，不把原文/译文加入仓库。
+它通过 TestClient 的进程内 HTTP 传输，不能证明浏览器、TCP 或麦克风行为，
+也不证明原文/中文语义正确。默认普通回归跳过该项，必须主动设置环境变量。

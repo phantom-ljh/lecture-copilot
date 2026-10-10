@@ -1,4 +1,6 @@
 import hashlib
+import os
+import sys
 import time
 import wave
 from importlib.metadata import version
@@ -30,10 +32,16 @@ class FasterWhisperProvider:
             (model_path / name).is_file() for name in MODEL_FILES
         ):
             raise ASRUnavailable("configure a complete local CTranslate2 Whisper model directory")
+        # ONNX VAD can initialize telemetry during import. The environment opt-out
+        # must precede faster-whisper; API-only suppression is too late on Linux.
+        os.environ['ORT_DISABLE_TELEMETRY'] = '1'
         try:
             from faster_whisper import WhisperModel
         except ImportError as exc:
             raise ASRUnavailable("install lecture-copilot[asr]") from exc
+        runtime = sys.modules.get('onnxruntime')
+        if runtime is not None:
+            runtime.disable_telemetry_events()
         self.model_name = model_path.name
         with (model_path / "model.bin").open("rb") as weights:
             self.model_sha256 = hashlib.file_digest(weights, "sha256").hexdigest()

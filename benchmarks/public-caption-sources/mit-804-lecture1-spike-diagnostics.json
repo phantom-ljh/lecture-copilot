@@ -1,0 +1,35 @@
+{
+  "scope": "three_selected_peak_chunks_repeat",
+  "same_production_configuration": true,
+  "paid_services_used": false,
+  "simultaneous_regression": false,
+  "items": [
+    {
+      "sequence": 100,
+      "audio_sha256": "93206fa9bfe1b1ffc02d797e6e4caedcf1033f85cb87128736cddbc69c3c6f41",
+      "service_seconds": 29.264203867000106,
+      "inference_seconds": 27.449828110999988,
+      "timestamp_recovery_used": true,
+      "raw_characters": 321,
+      "segments": 7
+    },
+    {
+      "sequence": 103,
+      "audio_sha256": "e1f656185bcbafbfdb6064f07c3bbbfd5f8142dccaec52f331b061567efa4ff6",
+      "service_seconds": 14.975749397000072,
+      "inference_seconds": 14.856780369999797,
+      "timestamp_recovery_used": true,
+      "raw_characters": 231,
+      "segments": 6
+    },
+    {
+      "sequence": 133,
+      "audio_sha256": "45289a45d21cfc23cbe89314dfdbd0c16fd1790cfc0b457d69f57ff23f15e45d",
+      "service_seconds": 29.940979597000023,
+      "inference_seconds": 29.822191068999928,
+      "timestamp_recovery_used": true,
+      "raw_characters": 200,
+      "segments": 6
+    }
+  ]
+}

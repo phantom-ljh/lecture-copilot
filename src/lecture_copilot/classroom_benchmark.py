@@ -190,6 +190,9 @@ def main(argv=None):
     parser.add_argument('--repeat', type=int, default=1, help='重复录音 1–360 次，总音频最多一小时；非代表性课堂样本')
     parser.add_argument('--overlap-translation', action='store_true', help='实验：各阶段一个调用，翻译时识别下一段；需本机比较')
     parser.add_argument('--paced', action='store_true', help='按原始时长投放音频；一小时音频至少运行一小时')
+    parser.add_argument('--captions', type=Path, help='可选官方英文 WebVTT；不把字幕作为识别提示')
+    parser.add_argument('--caption-source', type=Path, help='字幕来源清单，绑定字幕 SHA256 与署名')
+    parser.add_argument('--caption-offset', type=float, default=0, help='WAV 起点在原字幕中的秒数')
     args = parser.parse_args(argv)
     try:
         from lecture_copilot.config import Settings
@@ -203,6 +206,18 @@ def main(argv=None):
             return 2
         with open_audio(args.audio) as audio:
             repeat_frames(audio.getnframes(), args.repeat)
+            if bool(args.captions) != bool(args.caption_source) or (args.caption_offset and not args.captions):
+                raise ValueError('caption source and captions required together')
+            args.caption_reference = None
+            if args.captions:
+                if args.repeat != 1:
+                    raise ValueError('caption comparison requires natural, unrepeated audio')
+                from lecture_copilot.classroom_caption_reference import load
+                args.caption_reference = load(args.captions, args.caption_source,
+                    audio.getnframes(), args.chunk_seconds, args.caption_offset)
+                import hashlib
+                with args.audio.open('rb') as stream:
+                    args.caption_reference.source['replay_audio_sha256'] = hashlib.file_digest(stream, 'sha256').hexdigest()
             return execute(config, audio, args)
     except KeyboardInterrupt:
         print('{"status":"interrupted","report_saved":false}')
@@ -218,6 +233,10 @@ def execute(config, audio, args):
         try:
             with ExitStack() as stack:
                 asr, translator = services(config, stack)
+                reference = getattr(args, 'caption_reference', None)
+                if reference is not None:
+                    from lecture_copilot.classroom_caption_reference import ScoringASR
+                    asr = ScoringASR(asr, reference)
                 report = run(audio, asr, translator, chunk_seconds=args.chunk_seconds, paced=args.paced, repeat=args.repeat,
                              overlap_translation=args.overlap_translation,
                              progress=lambda n: print(f'已完成 {n} 段。', flush=True))
@@ -228,6 +247,8 @@ def execute(config, audio, args):
             report['status'] = 'interrupted'
         except Exception:  # noqa: BLE001 - worker construction/cleanup is also a private boundary.
             report['status'] = 'failed'
+        if getattr(args, 'caption_reference', None) is not None:
+            report['caption_comparison'] = args.caption_reference.snapshot()
         json.dump(report, output, ensure_ascii=False, allow_nan=False, indent=2)
         output.write('\n')
     print(json.dumps({'status': report['status'], 'report_saved': True}, ensure_ascii=False))
