@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from lecture_copilot.asr.models import TranscriptionResult
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
+from lecture_copilot.capture.preview_audio_buffer import PreviewAudioBuffer
 from lecture_copilot.capture.repository import wav_samples
 from lecture_copilot.translation.models import TranslationResult, text_hash
 from lecture_copilot.translation.quality import review_numbers
@@ -58,6 +59,7 @@ class PreviewRuntime:
         self.translator = WarmTranslationService(config.translation_model_path, 10)
         self._slot = threading.BoundedSemaphore(1)
         self._translation_cache = None
+        self.audio_buffer = PreviewAudioBuffer()
 
     @contextmanager
     def admission(self):
@@ -67,6 +69,17 @@ class PreviewRuntime:
             yield
         finally:
             self._slot.release()
+
+    def prepare_audio(self, content, start, session, expected_sha, base_sha, delta_start):
+        if session is None:
+            if any(value is not None for value in (expected_sha, base_sha, delta_start)):
+                raise ValueError('preview session required')
+            return content
+        if expected_sha is None:
+            raise ValueError('complete window checksum required')
+        if not hasattr(self, 'audio_buffer'):
+            self.audio_buffer = PreviewAudioBuffer()
+        return self.audio_buffer.prepare(content, start, str(session), expected_sha, base_sha, delta_start)
 
     def transcribe(self, content, start_sample):
         count = wav_samples(content)
@@ -110,6 +123,8 @@ class PreviewRuntime:
 
     def close(self):
         self._translation_cache = None
+        if hasattr(self, "audio_buffer"):
+            self.audio_buffer.clear()
         try:
             self.translator.close()
         finally:

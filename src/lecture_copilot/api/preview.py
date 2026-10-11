@@ -1,6 +1,7 @@
 import json
 from functools import partial
 from typing import Annotated
+from uuid import UUID
 
 import anyio
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -9,6 +10,7 @@ from starlette.responses import StreamingResponse
 from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, AudioError
 from lecture_copilot.capture.preview import MAX_PREVIEW_BYTES, PreviewBusy, PreviewResult
+from lecture_copilot.capture.preview_audio_buffer import PreviewBaseMissing
 
 
 class PreviewStreamResponse(StreamingResponse):
@@ -44,7 +46,11 @@ def get_preview_runtime(request: Request):
 @router.post('/preview', response_model=PreviewResult)
 async def preview_audio(request: Request, runtime: Annotated[object, Depends(get_preview_runtime)],
                         start_sample: Annotated[int, Query(ge=0, le=115152000)] = 0,
-                        translate: bool = False, stream: bool = False):
+                        translate: bool = False, stream: bool = False,
+                        preview_session: UUID | None = None,
+                        window_sha256: Annotated[str | None, Query(pattern=r'^[0-9a-f]{64}$')] = None,
+                        base_sha256: Annotated[str | None, Query(pattern=r'^[0-9a-f]{64}$')] = None,
+                        delta_start_sample: Annotated[int | None, Query(ge=0, le=115152000)] = None):
     if request.headers.get('content-type', '').split(';')[0] != 'audio/wav':
         raise HTTPException(415, 'canonical PCM WAV required')
     data = bytearray()
@@ -56,11 +62,15 @@ async def preview_audio(request: Request, runtime: Annotated[object, Depends(get
                 data.extend(block)
         if not stream:
             with runtime.admission():
-                return await anyio.to_thread.run_sync(partial(runtime.process, bytes(data), start_sample, translate))
+                content = runtime.prepare_audio(bytes(data), start_sample, preview_session,
+                                                window_sha256, base_sha256, delta_start_sample)
+                return await anyio.to_thread.run_sync(partial(runtime.process, content, start_sample, translate))
         admission = runtime.admission()
         admission.__enter__()
         try:
-            initial = await anyio.to_thread.run_sync(partial(runtime.transcribe, bytes(data), start_sample))
+            content = runtime.prepare_audio(bytes(data), start_sample, preview_session,
+                                            window_sha256, base_sha256, delta_start_sample)
+            initial = await anyio.to_thread.run_sync(partial(runtime.transcribe, content, start_sample))
 
             async def stages():
                 yield frame('transcript', initial)
@@ -72,6 +82,8 @@ async def preview_audio(request: Request, runtime: Annotated[object, Depends(get
             admission.__exit__(None, None, None)
             raise
         return response
+    except PreviewBaseMissing as exc:
+        raise HTTPException(409, 'preview base unavailable; resend current complete window once') from exc
     except PreviewBusy as exc:
         raise HTTPException(429, 'preview busy; skip stale audio') from exc
     except (ValueError, AudioError) as exc:

@@ -1,0 +1,41 @@
+{
+  "schema_version": "1",
+  "date": "2026-10-11",
+  "scope": "incremental_preview_audio_protocol_validation",
+  "restored_base_tree": "822a0951624efbe1de4c8b81758881518f25aeac",
+  "regression": {
+    "passed": 1034,
+    "skipped": 23,
+    "warnings": 2,
+    "seconds": 75.37,
+    "warning_notes": [
+      "Starlette TestClient httpx deprecation",
+      "Existing deliberately invalid corrected_text serializer fixture"
+    ]
+  },
+  "final_targeted": {
+    "passed": 37,
+    "warnings": 1,
+    "seconds": 1.2,
+    "after_streaming_delta_parameterization_and_older_crypto_fallback": true
+  },
+  "node_preview_cases": 33,
+  "synthetic_evidence": "incremental_preview_audio.json",
+  "max_server_audio_buffer_bytes": 288044,
+  "buffer_reuse_expiry_seconds": 30,
+  "max_full_resends_per_delta_conflict": 1,
+  "native_model_executed": false,
+  "actual_browser_latency_measured": false,
+  "one_hour_model_pipeline_endurance_verified": false,
+  "accuracy_improvement_verified": false,
+  "preview_default_enabled": false,
+  "stable_cadence_changed": false,
+  "new_required_paid_dependency": false,
+  "runtime_versions": {
+    "fastapi": "0.143.0",
+    "starlette": "1.7.0",
+    "pydantic": "2.14.0",
+    "httpx": "0.28.1",
+    "pytest": "8.4.2"
+  }
+}
