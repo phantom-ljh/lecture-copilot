@@ -69,5 +69,72 @@ async function test(name,run){await run();passed++;console.log(name);}
   const states=[];global.fetch=async()=>new Response('x'.repeat(3*1024*1024+1));
   const p=new Preview('/api/v1/audio/preview',true,s=>states.push(s));await p.submit(item());assert.equal(states.at(-1).status,'unavailable');
  });
+ function frames(final) {
+  const initial=structuredClone(final);initial.translation=null;initial.translation_status='not_requested';
+  return [{event:'transcript',value:initial},{event:'completed',value:final}];
+ }
+ function streaming(parts,split=false,terminate=true) {
+  const bytes=new TextEncoder().encode(parts.map(x=>JSON.stringify(x)).join('\n')+(terminate?'\n':''));
+  return new Response(new ReadableStream({start(c){
+   if(split)for(const byte of bytes)c.enqueue(new Uint8Array([byte]));else c.enqueue(bytes);c.close();
+  }}),{headers:{'Content-Type':'application/x-ndjson'}});
+ }
+ await test('English arrives before gated translation, no second job queued',async()=>{
+  let release,seen;const gate=new Promise(r=>release=r),first=new Promise(r=>seen=r),states=[];let calls=0;
+  global.fetch=async(url,o)=>{calls++;assert.equal(new URL(url).searchParams.get('stream'),'true');
+   const parts=frames(await result(url,o));
+   return new Response(new ReadableStream({async start(c){
+    c.enqueue(new TextEncoder().encode(JSON.stringify(parts[0])+'\n'));await gate;
+    c.enqueue(new TextEncoder().encode(JSON.stringify(parts[1])+'\n'));c.close();
+   }}),{headers:{'Content-Type':'application/x-ndjson'}});
+  };
+  const p=new Preview('/api/v1/audio/preview',true,s=>{states.push(s);if(s.status==='translating')seen();});
+  const flight=p.submit(item());await first;
+  assert.equal(states.at(-1).value.translation,null);assert.equal(p.inFlight,true);
+  await p.submit(item(96000));assert.equal(calls,1);
+  release();await flight;assert.equal(states.at(-1).status,'completed');
+  assert.equal(states.at(-1).value.translation.translated_text,'临时中文');
+ });
+ await test('UTF-8 and newline frames may split at every byte',async()=>{
+  const states=[];global.fetch=async(url,o)=>streaming(frames(await result(url,o)),true);
+  await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
+  assert.deepEqual(states.map(s=>s.status),['pending','translating','completed']);
+  assert.equal(states.at(-1).value.translation.translated_text,'临时中文');
+ });
+ for(const damage of ['missing','reverse','third','changed','hash','event','unterminated'])
+  await test(`reject staged ${damage}`,async()=>{
+   const states=[];global.fetch=async(url,o)=>{const parts=frames(await result(url,o));
+    if(damage==='missing')parts.pop();if(damage==='reverse')parts.reverse();
+    if(damage==='third')parts.push(parts[1]);
+    if(damage==='changed')parts[1].value.transcription.segments[0].start_seconds=0.1;
+    if(damage==='hash')parts[0].value.transcription.source.sha256='f'.repeat(64);
+    if(damage==='event')parts[1].event='anything';
+    return streaming(parts,false,damage!=='unterminated');
+   };
+   await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
+   assert.equal(states.some(s=>s.status==='completed'),false);assert.equal(states.at(-1).status,'unavailable');
+   if(damage==='hash')assert.equal(states.some(s=>s.status==='translating'),false);
+  });
+ for(const mode of ['cancel','confirm'])await test(`staged ${mode} suppresses late Chinese`,async()=>{
+  let release,seen;const gate=new Promise(r=>release=r),first=new Promise(r=>seen=r),states=[];
+  global.fetch=async(url,o)=>{const parts=frames(await result(url,o));
+   return new Response(new ReadableStream({async start(c){
+    c.enqueue(new TextEncoder().encode(JSON.stringify(parts[0])+'\n'));await gate;
+    c.enqueue(new TextEncoder().encode(JSON.stringify(parts[1])+'\n'));c.close();
+   }}),{headers:{'Content-Type':'application/x-ndjson'}});
+  };
+  const p=new Preview('/api/v1/audio/preview',true,s=>{states.push(s);if(s.status==='translating')seen();});
+  const flight=p.submit(item());await first;
+  if(mode==='cancel')p.cancel();else p.confirm(240000);release();await flight;
+  assert.equal(states.at(-1).status,mode==='cancel'?'stopped':'confirmed');
+  assert.equal(states.some(s=>s.status==='completed'),false);
+ });
+ await test('staged cumulative decoded response remains bounded',async()=>{
+  const states=[];global.fetch=async()=>new Response(new ReadableStream({start(c){
+   c.enqueue(new Uint8Array(3*1024*1024+1));c.close();
+  }}),{headers:{'Content-Type':'application/x-ndjson'}});
+  await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
+  assert.equal(states.at(-1).status,'unavailable');
+ });
  console.log(`passed ${passed}`);
 })().catch(e=>{console.error(e);process.exit(1);});
