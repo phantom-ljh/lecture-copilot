@@ -41,7 +41,7 @@ def test_workspace_assets_security_and_current_config(monkeypatch) -> None:
         assert set(config) == {
             "network_mode",
             "caption_progress_available",
-            "preview_available",
+            "preview_available", "preview_delta_available",
             "preview_url",
             "summary_available",
             "summary_timeout_seconds",

@@ -4,6 +4,7 @@
 
 新增默认关闭的实验性临时双语字幕，每 3 秒尝试刷新，稳定字幕独立归档。
 临时英文现在可先显示、中文随后补上；实现与开源参考见 [流式设计记录](docs/streaming_design_review.md)。
+新增来源校验的增量预览上传，避免重复发送重叠音频；见 [协议与验证](docs/incremental_preview_audio.md)。
 进度读取改为批量查询并压缩响应，保留来源校验。
 开启方法、原生模型实测与待验证边界见 [临时字幕说明](docs/provisional_captions.md)。
 见 [当前进度](docs/development_status_2026-10-10.md) 与 [合并查询验证](docs/combined_caption_progress.md)。

@@ -136,5 +136,90 @@ async function test(name,run){await run();passed++;console.log(name);}
   await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
   assert.equal(states.at(-1).status,'unavailable');
  });
+ function wavBlob(pcm) {
+  const header=new ArrayBuffer(44),v=new DataView(header);
+  const label=(at,text)=>{for(let i=0;i<text.length;i++)v.setUint8(at+i,text.charCodeAt(i));};
+  label(0,'RIFF');v.setUint32(4,36+pcm.length,true);label(8,'WAVE');label(12,'fmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);
+  v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);label(36,'data');v.setUint32(40,pcm.length,true);
+  return new Blob([header,pcm],{type:'audio/wav'});
+ }
+ function audioItem(count,start=0,damage=false) {
+  const pcm=new Uint8Array(count*2),view=new DataView(pcm.buffer);
+  for(let i=0;i<count;i++)view.setInt16(i*2,1+Math.floor((start+i)/48000),true);
+  if(damage)pcm[0]^=7;
+  return {sample_count:count,start_sample:start,blob:wavBlob(pcm)};
+ }
+ function deltaServer(calls,conflicts=0) {
+  let cached=null;
+  return async(url,o)=>{
+   const u=new URL(url),start=Number(u.searchParams.get('start_sample'));
+   calls.push({size:o.body.size,delta:u.searchParams.has('base_sha256'),session:u.searchParams.get('preview_session')});
+   const uploaded=new Uint8Array(await o.body.arrayBuffer());let blob=o.body;
+   if(u.searchParams.has('base_sha256')) {
+    if(conflicts>0){conflicts--;return new Response('',{status:409});}
+    assert.equal(u.searchParams.get('base_sha256'),cached.hash);
+    assert.equal(Number(u.searchParams.get('delta_start_sample')),cached.end);
+    const old=cached.bytes.subarray(44+(start-cached.start)*2),pcm=new Uint8Array(old.length+uploaded.length-44);
+    pcm.set(old);pcm.set(uploaded.subarray(44),old.length);blob=wavBlob(pcm);
+   }
+   const bytes=new Uint8Array(await blob.arrayBuffer()),hash=await sha(bytes);
+   assert.equal(hash,u.searchParams.get('window_sha256'));
+   cached={bytes,hash,start,end:start+(bytes.length-44)/2};
+   return Response.json(await result(url,{body:blob}));
+  };
+ }
+ await test('incremental growth and rolling window only upload new three seconds',async()=>{
+  const calls=[],states=[];global.fetch=deltaServer(calls);
+  const p=new Preview('/api/v1/audio/preview',true,s=>states.push(s),true);
+  for(const [count,start] of [[48000,0],[96000,0],[144000,0],[144000,48000],[144000,96000]])
+   await p.submit(audioItem(count,start));
+  assert.deepEqual(calls.map(c=>c.size),Array(5).fill(96044));
+  assert.deepEqual(calls.map(c=>c.delta),[false,true,true,true,true]);
+  assert.equal(new Set(calls.map(c=>c.session)).size,1);
+  assert.equal(states.filter(s=>s.status==='completed').length,5);
+  p.cancel();assert.equal(p.uploadBaseline,null);
+ });
+ await test('expired base resends full current window once and resynchronizes',async()=>{
+  const calls=[],states=[];global.fetch=deltaServer(calls,1);
+  const p=new Preview('/api/v1/audio/preview',true,s=>states.push(s),true);
+  await p.submit(audioItem(48000));await p.submit(audioItem(96000));await p.submit(audioItem(144000));
+  assert.deepEqual(calls.map(c=>c.size),[96044,96044,192044,96044]);
+  assert.deepEqual(calls.map(c=>c.delta),[false,true,false,true]);
+  assert.equal(states.filter(s=>s.status==='completed').length,3);
+ });
+ await test('overlap mismatch and gaps force full uploads',async()=>{
+  const calls=[],states=[];global.fetch=deltaServer(calls);
+  const p=new Preview('/api/v1/audio/preview',true,s=>states.push(s),true);
+  await p.submit(audioItem(48000));await p.submit(audioItem(96000,0,true));await p.submit(audioItem(48000,144000));
+  assert.deepEqual(calls.map(c=>c.delta),[false,false,false]);
+  assert.deepEqual(calls.map(c=>c.size),[96044,192044,96044]);
+  assert.equal(states.filter(s=>s.status==='completed').length,3);
+ });
+ await test('full retry failure does not create an infinite request loop',async()=>{
+  const calls=[],states=[];let phase=0;const server=deltaServer(calls);
+  global.fetch=async(url,o)=>{if(phase++===0)return server(url,o);calls.push({size:o.body.size});return new Response('',{status:409});};
+  const p=new Preview('/api/v1/audio/preview',true,s=>states.push(s),true);
+  await p.submit(audioItem(48000));await p.submit(audioItem(96000));
+  assert.equal(calls.length,3);assert.equal(states.at(-1).status,'unavailable');assert.equal(p.uploadBaseline,null);
+ });
+ await test('stop during delta conflict suppresses full retry',async()=>{
+  const calls=[],states=[];const server=deltaServer(calls);let p;
+  global.fetch=async(url,o)=>{if(calls.length===0)return server(url,o);calls.push({size:o.body.size});p.cancel();return new Response('',{status:409});};
+  p=new Preview('/api/v1/audio/preview',true,s=>states.push(s),true);
+  await p.submit(audioItem(48000));await p.submit(audioItem(96000));
+  assert.equal(calls.length,2);assert.equal(states.at(-1).status,'stopped');assert.equal(p.uploadBaseline,null);
+ });
+ await test('older crypto capability uses full uploads without failing preview',async()=>{
+  const original=crypto.randomUUID,calls=[],states=[];
+  try {
+   crypto.randomUUID=undefined;
+   global.fetch=async(url,o)=>{assert.equal(new URL(url).searchParams.has('preview_session'),false);calls.push(o.body.size);return Response.json(await result(url,o));};
+   const p=new Preview('/api/v1/audio/preview',true,s=>states.push(s),true);
+   await p.submit(audioItem(48000));await p.submit(audioItem(96000));
+   assert.equal(p.incremental,false);assert.deepEqual(calls,[96044,192044]);
+   assert.equal(states.filter(s=>s.status==='completed').length,2);
+  } finally { crypto.randomUUID=original; }
+ });
  console.log(`passed ${passed}`);
 })().catch(e=>{console.error(e);process.exit(1);});

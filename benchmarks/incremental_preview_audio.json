@@ -1,0 +1,20 @@
+{
+  "schema_version": "1",
+  "scope": "synthetic_one_hour_preview_upload_shape_only",
+  "date": "2026-10-11",
+  "audio_timeline_seconds": 3600,
+  "preview_windows": 960,
+  "legacy_wav_bytes": 207402240,
+  "delta_wav_bytes": 92202240,
+  "saved_fraction": 0.555442409879469,
+  "source_reconstruction_matches": 960,
+  "aggregate_window_digest": "a852306789b5c83b9e98744f8cc7765616d043800ed13bbbc7c0992322f87d22",
+  "max_buffer_wav_bytes": 288044,
+  "processing_seconds": 0.5598260359998903,
+  "actual_network_latency_measured": false,
+  "native_model_executed": false,
+  "browser_tested": false,
+  "one_hour_pipeline_endurance_verified": false,
+  "accuracy_improvement_verified": false,
+  "cadence": "Stable 15s; previews at 3/6/9/12s of each stable segment; all previews admitted"
+}

@@ -36,11 +36,23 @@
       if (pending) throw new Error("incomplete preview frame");
     } finally { await reader.cancel(); }
   }
+  function deltaBody(item, bytes, base) {
+    const end = item.start_sample + item.sample_count;
+    if (!base || item.start_sample < base.start || item.start_sample >= base.end
+      || end <= base.end || ![48000,96000,144000].includes(end - base.end)) return null;
+    const overlap = base.end - item.start_sample, previousOffset = item.start_sample - base.start;
+    for (let at = 0; at < overlap * 2; at++)
+      if (bytes[44 + at] !== base.bytes[44 + previousOffset * 2 + at]) return null;
+    const pcm = bytes.subarray(44 + overlap * 2), header = bytes.slice(0, 44);
+    const view = new DataView(header.buffer); view.setUint32(4, 36 + pcm.length, true); view.setUint32(40, pcm.length, true);
+    return new Blob([header, pcm], {type:"audio/wav"});
+  }
   class Preview {
-    constructor(url, translate, change) {
+    constructor(url, translate, change, incremental = false) {
       this.url = new URL(url, location.href);
       if (this.url.origin !== location.origin || this.url.username || this.url.password || this.url.search || this.url.hash)
         throw new Error("临时字幕地址无效。");
+      this.incremental = incremental === true && typeof crypto.randomUUID === "function"; this.session = this.incremental ? crypto.randomUUID() : null; this.uploadBaseline = null;
       this.translate = translate === true; this.change = change; this.closed = false;
       this.inFlight = false; this.generation = 0; this.lastEnd = -1; this.committedEnd = 0; this.latestEnd = 0;
     }
@@ -55,11 +67,27 @@
       const timer = setTimeout(() => controller.abort(), 30000);
       this.change({status:"pending", value:null});
       try {
-        const hash = await sha(await item.blob.arrayBuffer());
+        const bytes = new Uint8Array(await item.blob.arrayBuffer()), hash = await sha(bytes);
         if (this.closed || generation !== this.generation) return;
         const url = new URL(this.url); url.searchParams.set("start_sample", item.start_sample); url.searchParams.set("translate", this.translate); url.searchParams.set("stream", "true");
-        const response = await fetch(url, {method:"POST", body:item.blob, headers:{"Content-Type":"audio/wav"},
+        let body = item.blob, delta = null;
+        if (this.incremental) {
+          url.searchParams.set("preview_session", this.session); url.searchParams.set("window_sha256", hash);
+          delta = deltaBody(item, bytes, this.uploadBaseline);
+          if (delta) {
+            body = delta; url.searchParams.set("base_sha256", this.uploadBaseline.hash);
+            url.searchParams.set("delta_start_sample", this.uploadBaseline.end);
+          }
+        }
+        const send = payload => fetch(url, {method:"POST", body:payload, headers:{"Content-Type":"audio/wav"},
           credentials:"same-origin", cache:"no-store", redirect:"error", signal:controller.signal});
+        let response = await send(body);
+        if (delta && response.status === 409) {
+          await response.body?.cancel(); this.uploadBaseline = null;
+          if (this.closed || generation !== this.generation) return;
+          url.searchParams.delete("base_sha256"); url.searchParams.delete("delta_start_sample");
+          response = await send(item.blob);
+        }
         if (!response.ok) throw new Error("preview unavailable");
         const validate = async (value, requested) => {
         const raw = value.transcription;
@@ -106,9 +134,11 @@
           value = await read(response); await validate(value, this.translate);
         }
         if (!this.closed && generation === this.generation && this.lastEnd > this.committedEnd) {
+          if (this.incremental) this.uploadBaseline = {bytes, hash, start:item.start_sample, end:this.lastEnd};
           this.latestEnd = this.lastEnd; this.change({status:"completed", value});
         }
       } catch {
+        this.uploadBaseline = null;
         if (!this.closed && generation === this.generation && this.lastEnd > this.committedEnd)
           this.change({status:"unavailable", value:null});
       } finally {
@@ -121,7 +151,7 @@
       if (this.latestEnd <= end) this.change({status:"confirmed", value:null});
     }
     cancel() {
-      this.closed = true; this.generation++; this.controller?.abort(); this.change({status:"stopped", value:null});
+      this.closed = true; this.uploadBaseline = null; this.generation++; this.controller?.abort(); this.change({status:"stopped", value:null});
     }
   }
   window.LectureClassroomPreviewClient = Preview;
