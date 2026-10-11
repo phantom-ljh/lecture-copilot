@@ -1,6 +1,7 @@
 """Ephemeral provisional captions; separate workers, admission and no archive writes."""
 import hashlib
 import threading
+import time
 from contextlib import contextmanager
 from typing import Literal
 
@@ -14,6 +15,8 @@ from lecture_copilot.translation.quality import review_numbers
 from lecture_copilot.translation.warm_service import WarmTranslationService
 
 MAX_PREVIEW_BYTES = 44 + 144000 * 2
+MAX_TRANSLATION_CACHE_BYTES = 64 * 1024
+TRANSLATION_CACHE_SECONDS = 6
 
 
 class PreviewBusy(Exception):
@@ -54,6 +57,7 @@ class PreviewRuntime:
         self.asr = WarmTranscriptionService(config.asr_model_path, 15)
         self.translator = WarmTranslationService(config.translation_model_path, 10)
         self._slot = threading.BoundedSemaphore(1)
+        self._translation_cache = None
 
     @contextmanager
     def admission(self):
@@ -64,28 +68,48 @@ class PreviewRuntime:
         finally:
             self._slot.release()
 
-    def process(self, content, start_sample, translate):
+    def transcribe(self, content, start_sample):
         count = wav_samples(content)
         if count not in (48000, 96000, 144000) or start_sample + count > 115200000:
             raise ValueError('preview requires three, six or nine seconds')
         raw = self.asr.transcribe('preview.wav', content, 'en')
         if raw.source.sha256 != hashlib.sha256(content).hexdigest():
             raise ValueError('preview checksum mismatch')
+        return PreviewResult(start_sample=start_sample, sample_count=count,
+            transcription=raw, translation_status='not_requested')
+
+    def translate(self, initial, requested):
+        raw = initial.transcription
         translated = None
         state = 'not_requested'
-        if translate:
+        cached = getattr(self, '_translation_cache', None)
+        now = time.monotonic()
+        if cached is not None and now - cached[1] >= TRANSLATION_CACHE_SECONDS:
+            self._translation_cache = cached = None
+        if requested:
             state = 'empty' if not raw.raw_text.strip() else 'failed'
             if state != 'empty':
                 try:
-                    translated = self.translator.translate(raw.raw_text)
+                    translated = (TranslationResult.model_validate_json(cached[2])
+                                  if cached is not None and cached[0] == raw.raw_text
+                                  else self.translator.translate(raw.raw_text))
                     translated.numeric_review = review_numbers(raw.raw_text, translated.translated_text)
                     state = 'completed'
                 except Exception:  # noqa: BLE001 - preview failure must not damage stable captions.
                     translated = None
-        return PreviewResult(start_sample=start_sample, sample_count=count,
+        result = PreviewResult(start_sample=initial.start_sample, sample_count=initial.sample_count,
             transcription=raw, translation=translated, translation_status=state)
+        if translated is not None and (cached is None or cached[0] != raw.raw_text):
+            encoded = translated.model_dump_json()
+            self._translation_cache = ((raw.raw_text, time.monotonic(), encoded)
+                if len(encoded.encode('utf-8')) + len(raw.raw_text.encode('utf-8')) <= MAX_TRANSLATION_CACHE_BYTES else None)
+        return result
+
+    def process(self, content, start_sample, translate):
+        return self.translate(self.transcribe(content, start_sample), translate)
 
     def close(self):
+        self._translation_cache = None
         try:
             self.translator.close()
         finally:

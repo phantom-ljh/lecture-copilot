@@ -1,12 +1,35 @@
+import json
 from functools import partial
 from typing import Annotated
 
 import anyio
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from starlette.responses import StreamingResponse
 
 from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, AudioError
 from lecture_copilot.capture.preview import MAX_PREVIEW_BYTES, PreviewBusy, PreviewResult
+
+
+class PreviewStreamResponse(StreamingResponse):
+    """Keep admission through disconnect and the shielded translation worker."""
+
+    def __init__(self, content, admission):
+        super().__init__(content, media_type='application/x-ndjson',
+                         headers={'X-Accel-Buffering': 'no'})
+        self.admission = admission
+
+    async def __call__(self, scope, receive, send):
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            self.admission.__exit__(None, None, None)
+
+
+def frame(event, value):
+    return json.dumps({'event': event, 'value': value.model_dump(mode='json')},
+                      ensure_ascii=False, separators=(',', ':')) + '\n'
+
 
 router = APIRouter(prefix='/audio', tags=['provisional captions'], route_class=PrivateRoute)
 
@@ -21,7 +44,7 @@ def get_preview_runtime(request: Request):
 @router.post('/preview', response_model=PreviewResult)
 async def preview_audio(request: Request, runtime: Annotated[object, Depends(get_preview_runtime)],
                         start_sample: Annotated[int, Query(ge=0, le=115152000)] = 0,
-                        translate: bool = False):
+                        translate: bool = False, stream: bool = False):
     if request.headers.get('content-type', '').split(';')[0] != 'audio/wav':
         raise HTTPException(415, 'canonical PCM WAV required')
     data = bytearray()
@@ -31,8 +54,24 @@ async def preview_audio(request: Request, runtime: Annotated[object, Depends(get
                 if len(data) + len(block) > MAX_PREVIEW_BYTES:
                     raise HTTPException(413, 'provisional audio exceeds budget')
                 data.extend(block)
-        with runtime.admission():
-            return await anyio.to_thread.run_sync(partial(runtime.process, bytes(data), start_sample, translate))
+        if not stream:
+            with runtime.admission():
+                return await anyio.to_thread.run_sync(partial(runtime.process, bytes(data), start_sample, translate))
+        admission = runtime.admission()
+        admission.__enter__()
+        try:
+            initial = await anyio.to_thread.run_sync(partial(runtime.transcribe, bytes(data), start_sample))
+
+            async def stages():
+                yield frame('transcript', initial)
+                final = await anyio.to_thread.run_sync(partial(runtime.translate, initial, translate))
+                yield frame('completed', final)
+
+            response = PreviewStreamResponse(stages(), admission)
+        except BaseException:
+            admission.__exit__(None, None, None)
+            raise
+        return response
     except PreviewBusy as exc:
         raise HTTPException(429, 'preview busy; skip stale audio') from exc
     except (ValueError, AudioError) as exc:

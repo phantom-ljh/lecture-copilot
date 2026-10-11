@@ -122,12 +122,12 @@
             if (state.value) shown = state.value;
             if (panel.hidden) shown = null;
             $("classroom-preview-info").textContent = shown
-              ? `临时预览 · ${(shown.start_sample/16000).toFixed(1)}–${((shown.start_sample+shown.sample_count)/16000).toFixed(1)} 秒 · 可能改写，以保存字幕为准${use ? "；本预览未使用课程术语" : ""}${state.status === "pending" ? "；更新中" : state.status === "unavailable" ? "；预览暂缓" : ""}`
+              ? `临时预览 · ${(shown.start_sample/16000).toFixed(1)}–${((shown.start_sample+shown.sample_count)/16000).toFixed(1)} 秒 · 可能改写，以保存字幕为准${use ? "；本预览未使用课程术语" : ""}${state.status === "translating" ? "；中文翻译中" : state.status === "pending" ? "；更新中" : state.status === "unavailable" ? "；预览暂缓" : ""}`
               : state.status === "pending" ? "临时预览处理中，正式字幕继续保存…" : "临时预览暂缓，正式字幕继续保存。";
             if (state.value || panel.hidden) {
               $("classroom-preview-raw").textContent = state.value?.transcription.raw_text ?? "";
               $("classroom-preview-translation").textContent = state.value?.translation?.translated_text
-                ?? (state.value?.translation_status === "failed" ? "临时翻译暂不可用。" : "");
+                ?? (state.status === "translating" ? "中文翻译中…" : state.value?.translation_status === "failed" ? "临时翻译暂不可用。" : "");
             }
           });
           previewSession = {capture:prepared.capture_id, client:owner.preview};

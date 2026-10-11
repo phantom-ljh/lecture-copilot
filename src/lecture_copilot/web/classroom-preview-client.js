@@ -17,6 +17,25 @@
     for (const part of parts) { bytes.set(part, at); at += part.length; }
     return JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(bytes));
   }
+  async function* lines(response) {
+    const reader = response.body.getReader(), decoder = new TextDecoder("utf-8", {fatal:true});
+    let size = 0, pending = "";
+    try {
+      while (true) {
+        const {done, value} = await reader.read();
+        if (done) { pending += decoder.decode(); break; }
+        size += value.length; if (size > MAX_BYTES) throw new Error("preview budget");
+        pending += decoder.decode(value, {stream:true});
+        let at;
+        while ((at = pending.indexOf("\n")) >= 0) {
+          const line = pending.slice(0, at); pending = pending.slice(at + 1);
+          if (!line) throw new Error("empty preview frame");
+          yield JSON.parse(line);
+        }
+      }
+      if (pending) throw new Error("incomplete preview frame");
+    } finally { await reader.cancel(); }
+  }
   class Preview {
     constructor(url, translate, change) {
       this.url = new URL(url, location.href);
@@ -38,11 +57,12 @@
       try {
         const hash = await sha(await item.blob.arrayBuffer());
         if (this.closed || generation !== this.generation) return;
-        const url = new URL(this.url); url.searchParams.set("start_sample", item.start_sample); url.searchParams.set("translate", this.translate);
+        const url = new URL(this.url); url.searchParams.set("start_sample", item.start_sample); url.searchParams.set("translate", this.translate); url.searchParams.set("stream", "true");
         const response = await fetch(url, {method:"POST", body:item.blob, headers:{"Content-Type":"audio/wav"},
           credentials:"same-origin", cache:"no-store", redirect:"error", signal:controller.signal});
         if (!response.ok) throw new Error("preview unavailable");
-        const value = await read(response), raw = value.transcription;
+        const validate = async (value, requested) => {
+        const raw = value.transcription;
         if (value.scope !== "provisional-caption-v1" || value.stable !== false || value.start_sample !== item.start_sample
           || value.sample_count !== item.sample_count || raw?.source?.sha256 !== hash || raw.source.filename !== "preview.wav"
           || raw.source.size_bytes !== item.blob.size || raw.duration_seconds !== item.sample_count/16000 || raw.language !== "en"
@@ -51,14 +71,39 @@
           || raw.segments.map(s => s.text).join("") !== raw.raw_text
           || !["not_requested","empty","completed","failed"].includes(value.translation_status)
           || (value.translation_status === "completed") !== (value.translation != null)
-          || (!this.translate && value.translation_status !== "not_requested")
-          || (this.translate && value.translation_status === "not_requested")) throw new Error("preview source mismatch");
+          || (!requested && value.translation_status !== "not_requested")
+          || (requested && value.translation_status === "not_requested")) throw new Error("preview source mismatch");
         if (value.translation) {
           const tr = value.translation;
           if (tr.source_text !== raw.raw_text || tr.source_sha256 !== await sha(new TextEncoder().encode(raw.raw_text))
             || !Array.isArray(tr.chunks) || tr.chunks.length > 64 || tr.chunks.map(c => c.source_text).join("") !== raw.raw_text
             || tr.chunks.filter(c => c.translated_text).map(c => c.translated_text).join("\n") !== tr.translated_text
             || typeof tr.translated_text !== "string") throw new Error("preview translation mismatch");
+        }
+        };
+        let value;
+        if (response.headers.get("content-type")?.split(";")[0] === "application/x-ndjson") {
+          let count = 0, initial;
+          for await (const part of lines(response)) {
+            count++;
+            if (count > 2 || part.event !== (count === 1 ? "transcript" : "completed")
+              || !part.value || Object.keys(part).length !== 2) throw new Error("preview frame sequence");
+            await validate(part.value, count === 1 ? false : this.translate);
+            if (count === 1) {
+              initial = part.value;
+              if (!this.closed && generation === this.generation && this.lastEnd > this.committedEnd) {
+                this.latestEnd = this.lastEnd;
+                this.change({status:this.translate ? "translating" : "recognized", value:initial});
+              }
+            } else {
+              if (JSON.stringify(initial.transcription) !== JSON.stringify(part.value.transcription))
+                throw new Error("preview transcript changed during translation");
+              value = part.value;
+            }
+          }
+          if (count !== 2) throw new Error("preview completion missing");
+        } else {
+          value = await read(response); await validate(value, this.translate);
         }
         if (!this.closed && generation === this.generation && this.lastEnd > this.committedEnd) {
           this.latestEnd = this.lastEnd; this.change({status:"completed", value});
