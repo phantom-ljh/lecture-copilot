@@ -1,0 +1,98 @@
+{
+  "schema_version": "1",
+  "scope": "synthetic_720_record_progress_storage_and_wire_comparison",
+  "records": 720,
+  "trials": [
+    {
+      "trial": 1,
+      "policy": "legacy",
+      "seconds": 0.05119135200038727,
+      "select_queries": 1448,
+      "json_bytes": 289586,
+      "payload_sha256": "1804c2d4edc0c04a82dcfedcbc8fd5281ab5bfc1fdffdad8fb297b14078c3500"
+    },
+    {
+      "trial": 1,
+      "policy": "batch",
+      "seconds": 0.0536479109996435,
+      "select_queries": 98,
+      "json_bytes": 289586,
+      "payload_sha256": "1804c2d4edc0c04a82dcfedcbc8fd5281ab5bfc1fdffdad8fb297b14078c3500"
+    },
+    {
+      "trial": 2,
+      "policy": "batch",
+      "seconds": 0.050047490999531874,
+      "select_queries": 98,
+      "json_bytes": 289586,
+      "payload_sha256": "1804c2d4edc0c04a82dcfedcbc8fd5281ab5bfc1fdffdad8fb297b14078c3500"
+    },
+    {
+      "trial": 2,
+      "policy": "legacy",
+      "seconds": 0.07685769699946832,
+      "select_queries": 1448,
+      "json_bytes": 289586,
+      "payload_sha256": "1804c2d4edc0c04a82dcfedcbc8fd5281ab5bfc1fdffdad8fb297b14078c3500"
+    },
+    {
+      "trial": 3,
+      "policy": "legacy",
+      "seconds": 0.047574125999744865,
+      "select_queries": 1448,
+      "json_bytes": 289586,
+      "payload_sha256": "1804c2d4edc0c04a82dcfedcbc8fd5281ab5bfc1fdffdad8fb297b14078c3500"
+    },
+    {
+      "trial": 3,
+      "policy": "batch",
+      "seconds": 0.04756510300012451,
+      "select_queries": 98,
+      "json_bytes": 289586,
+      "payload_sha256": "1804c2d4edc0c04a82dcfedcbc8fd5281ab5bfc1fdffdad8fb297b14078c3500"
+    },
+    {
+      "trial": 4,
+      "policy": "batch",
+      "seconds": 0.047898342999360466,
+      "select_queries": 98,
+      "json_bytes": 289586,
+      "payload_sha256": "1804c2d4edc0c04a82dcfedcbc8fd5281ab5bfc1fdffdad8fb297b14078c3500"
+    },
+    {
+      "trial": 4,
+      "policy": "legacy",
+      "seconds": 0.0473896949997652,
+      "select_queries": 1448,
+      "json_bytes": 289586,
+      "payload_sha256": "1804c2d4edc0c04a82dcfedcbc8fd5281ab5bfc1fdffdad8fb297b14078c3500"
+    },
+    {
+      "trial": 5,
+      "policy": "legacy",
+      "seconds": 0.046406360999753815,
+      "select_queries": 1448,
+      "json_bytes": 289586,
+      "payload_sha256": "1804c2d4edc0c04a82dcfedcbc8fd5281ab5bfc1fdffdad8fb297b14078c3500"
+    },
+    {
+      "trial": 5,
+      "policy": "batch",
+      "seconds": 0.048101190000124916,
+      "select_queries": 98,
+      "json_bytes": 289586,
+      "payload_sha256": "1804c2d4edc0c04a82dcfedcbc8fd5281ab5bfc1fdffdad8fb297b14078c3500"
+    }
+  ],
+  "wire": {
+    "identity_bytes": 289586,
+    "gzip_bytes": 123105,
+    "decoded_payload_equal": true,
+    "cache_control": "no-store"
+  },
+  "batch_size": 8,
+  "source_checks_preserved": true,
+  "native_asr_measured": false,
+  "browser_network_latency_measured": false,
+  "note": "Five alternating query-policy passes over the same synthetic, fully populated indexed SQLite database. Timings include validation and JSON serialization, exclude connection/schema setup. Legacy method loaded from parent commit; payload hashes must match. HTTPS/browser RTT and native inference not measured. Eight-row batches bound live BLOB pairs; immutable source, checksum, size and semantic checks retained."
+}

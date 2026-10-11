@@ -10,6 +10,7 @@ from lecture_copilot.api.courses import router as courses_router
 from lecture_copilot.api.health import router as health_router
 from lecture_copilot.api.ingestion import router as ingestion_router
 from lecture_copilot.api.notes import router as notes_router
+from lecture_copilot.api.preview import router as preview_router
 from lecture_copilot.api.sessions import router as sessions_router
 from lecture_copilot.api.summaries import router as summaries_router
 from lecture_copilot.api.transcription import router as transcription_router
@@ -18,6 +19,8 @@ from lecture_copilot.api.ui import WEB_DIRECTORY
 from lecture_copilot.api.ui import router as ui_router
 from lecture_copilot.asr.service import IsolatedTranscriptionService
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
+from lecture_copilot.capture.preview import PreviewRuntime
+from lecture_copilot.capture.progress_compression import CaptionProgressCompression
 from lecture_copilot.config import settings
 from lecture_copilot.network import NetworkWorkspace
 from lecture_copilot.translation.service import IsolatedTranslationService
@@ -33,18 +36,25 @@ async def lifespan(application: FastAPI):
     translation = translation_type(settings.translation_model_path, settings.translation_timeout_seconds)
     application.state.transcription_service = service
     application.state.translation_service = translation
+    preview = PreviewRuntime(settings) if settings.enable_live_preview else None
+    application.state.preview_runtime = preview
     try:
         yield
     finally:
         try:
             with anyio.CancelScope(shield=True):
                 try:
-                    await anyio.to_thread.run_sync(translation.close)
+                    if preview is not None:
+                        await anyio.to_thread.run_sync(preview.close)
                 finally:
-                    await anyio.to_thread.run_sync(service.close)
+                    try:
+                        await anyio.to_thread.run_sync(translation.close)
+                    finally:
+                        await anyio.to_thread.run_sync(service.close)
         finally:
             application.state.transcription_service = None
             application.state.translation_service = None
+            application.state.preview_runtime = None
 
 
 app = FastAPI(
@@ -53,6 +63,7 @@ app = FastAPI(
     version="0.0.1",
     description="Context-first AI lecture copilot API",
 )
+app.add_middleware(CaptionProgressCompression, prefix=settings.api_prefix)
 app.add_middleware(NetworkWorkspace)
 
 app.include_router(health_router, prefix=settings.api_prefix)
@@ -60,6 +71,7 @@ app.include_router(ingestion_router, prefix=settings.api_prefix)
 app.include_router(context_router, prefix=settings.api_prefix)
 app.include_router(courses_router, prefix=settings.api_prefix)
 app.include_router(transcription_router, prefix=settings.api_prefix)
+app.include_router(preview_router, prefix=settings.api_prefix)
 app.include_router(translation_router, prefix=settings.api_prefix)
 app.include_router(notes_router, prefix=settings.api_prefix)
 app.include_router(sessions_router, prefix=settings.api_prefix)

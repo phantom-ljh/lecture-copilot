@@ -90,4 +90,32 @@ test("input quality flags are numeric, bounded and reset at segment boundaries",
   assert.deepEqual(Array.from(new Int16Array(messages[0].buffer)),[0,0,32767,0]);
   assert.equal(processor.energy,0);assert.equal(processor.clipped,0);assert.equal(processor.invalid,0);
 });
+
+test('preview copies bounded windows, preserves stable PCM and has independent credits', () => {
+  const processor=new Processor({processorOptions:{segmentSeconds:15,preview:true}}), block=new Float32Array(48000).fill(0.25);
+  for(let n=0;n<5;n++){
+    processor.process([[block]]);
+    const preview=messages.at(-1);
+    if(preview.type==='preview'){
+      assert.equal(preview.start_sample,[0,0,0,48000][n]);
+      assert.equal(new Int16Array(preview.buffer).length,Math.min((n+1)*48000,144000));
+      new Int16Array(preview.buffer).fill(-32768);
+      processor.port.onmessage({data:'preview-done'});
+    }
+  }
+  const stable=messages.find(m=>m.type==='samples');
+  assert.equal(new Int16Array(stable.buffer).length,240000);
+  assert.ok(new Int16Array(stable.buffer).every(v=>v===8192));
+  assert.equal(messages.filter(m=>m.type==='preview').length,4);
+  assert.equal(processor.credits,2);
+  processor.port.onmessage({data:'stop'});const before=messages.length;
+  processor.process([[block]]);assert.equal(messages.length,before);
+});
+test('unacknowledged preview does not block durable sample emission',()=>{
+  const processor=new Processor({processorOptions:{segmentSeconds:15,preview:true}});
+  processor.process([[new Float32Array(240000*3).fill(0.25)]]);
+  assert.equal(messages.filter(m=>m.type==='preview').length,1);
+  assert.equal(messages.filter(m=>m.type==='samples').length,3);
+  assert.equal(messages.at(-1).type,'backpressure');
+});
 console.log(`${passed} classroom worklet checks passed`);

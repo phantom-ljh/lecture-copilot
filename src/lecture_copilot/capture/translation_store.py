@@ -3,6 +3,7 @@ import hashlib
 from datetime import UTC, datetime
 
 from lecture_copilot.capture.live import can_translate_open
+from lecture_copilot.capture.transcripts import MAX_RESULT_BYTES as MAX_TRANSCRIPT_BYTES
 from lecture_copilot.capture.translations import (
     MAX_TRANSLATION_STORAGE_BYTES,
     ChunkTranslation,
@@ -19,6 +20,9 @@ from lecture_copilot.sessions.repository import (
 from lecture_copilot.translation.models import MAX_RESULT_BYTES, TranslationResult
 from lecture_copilot.translation.quality import review_numbers
 
+# At most eight bounded ASR/translation BLOB pairs are held at a time.
+PROGRESS_BATCH_SIZE = 8
+
 
 class TranslationStore:
     def _translation(self, connection, transcript):
@@ -31,6 +35,13 @@ class TranslationStore:
             (MAX_RESULT_BYTES, str(transcript.capture_id), transcript.sequence,
              transcript.requested_language),
         ).fetchone()
+        return self._translation_row(transcript, row)
+
+    @staticmethod
+    def _translation_row(transcript, row):
+        """Do not bypass source, size, checksum or semantic checks in batch reads."""
+        if transcript is None:
+            return None
         if row is None:
             return None
         try:
@@ -71,13 +82,31 @@ class TranslationStore:
     def _translation_index(self, connection, capture, language):
         capture_id = capture.capture_id
         entries = []
-        for chunk in capture.chunks:
-            transcript = self._transcript(connection, capture_id, chunk.sequence, language, capture)
-            translated = self._translation(connection, transcript)
-            entries.append(TranslationStatus(sequence=chunk.sequence,
-                state='completed' if translated else eligibility(transcript),
-                source_transcript_sha256=transcript.result_sha256 if transcript else None,
-                translation_sha256=translated.translation_sha256 if translated else None))
+        for start in range(0, capture.chunk_count, PROGRESS_BATCH_SIZE):
+            end = min(start + PROGRESS_BATCH_SIZE, capture.chunk_count)
+            rows = connection.execute(
+                'SELECT t.sequence,t.created_at,'
+                'CASE WHEN length(t.data) BETWEEN 1 AND ? THEN t.data ELSE NULL END,'
+                't.result_sha256,length(t.data),m.created_at,m.source_sha256,m.result_sha256,'
+                'CASE WHEN length(m.data) BETWEEN 1 AND ? THEN m.data ELSE NULL END,length(m.data) '
+                'FROM capture_transcripts t LEFT JOIN capture_translations m '
+                'ON m.capture_id=t.capture_id AND m.sequence=t.sequence AND m.language=t.language '
+                'WHERE t.capture_id=? AND t.language=? AND t.sequence>=? AND t.sequence<? '
+                'ORDER BY t.sequence LIMIT ?',
+                (MAX_TRANSCRIPT_BYTES, MAX_RESULT_BYTES, str(capture_id), language,
+                 start, end, PROGRESS_BATCH_SIZE),
+            ).fetchall()
+            indexed = {row[0]: row for row in rows}
+            for chunk in capture.chunks[start:end]:
+                row = indexed.get(chunk.sequence)
+                transcript = self._transcript_row(capture, chunk.sequence, language,
+                                                  row[1:5] if row else None)
+                translated = self._translation_row(transcript,
+                    row[5:] if row and row[9] is not None else None)
+                entries.append(TranslationStatus(sequence=chunk.sequence,
+                    state='completed' if translated else eligibility(transcript),
+                    source_transcript_sha256=transcript.result_sha256 if transcript else None,
+                    translation_sha256=translated.translation_sha256 if translated else None))
         return TranslationIndex(capture_id=capture_id, language=language,
                                 chunk_count=capture.chunk_count, entries=entries)
 

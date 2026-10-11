@@ -68,7 +68,7 @@
           new Promise((_, reject) => { this.moduleTimer = setTimeout(() => reject(new Error("音频采集启动超时。")), 10000); })]);
         clearTimeout(this.moduleTimer);
         if (generation !== this.generation || this.cancelled) return;
-        this.node = new AudioWorkletNode(this.context, "classroom-pcm", {processorOptions: {segmentSeconds: this.segmentSeconds}});
+        this.node = new AudioWorkletNode(this.context, "classroom-pcm", {processorOptions: {segmentSeconds: this.segmentSeconds, preview: !!this.preview}});
         this.node.port.onmessage = event => {
           if (event.data.type === "samples") {
             const samples = new Int16Array(event.data.buffer);
@@ -81,6 +81,13 @@
             this.queue.push({sequence: this.next++, blob: wav(samples), samples: samples.length});
             this.notify(); void this.pump();
             if (this.queue.length >= 3 && this.phase === "recording") void this.stop("interrupted", "上传积压，已停止采集。请保持页面打开并重试保存。");
+          } else if (event.data.type === "preview") {
+            if (this.preview && this.phase === "recording") {
+              const samples = new Int16Array(event.data.buffer);
+              void this.preview.submit({start_sample: event.data.start_sample,
+                sample_count: samples.length, blob: wav(samples)})
+                .finally(() => this.node?.port.postMessage("preview-done"));
+            } else this.node?.port.postMessage("preview-done");
           } else if (event.data.type === "stopped") this.flushResolve?.();
           else if (event.data.type === "backpressure") void this.stop("interrupted", "上传未及时确认，已停止采集。请保持页面打开并重试保存。");
           else if (event.data.type === "limit") void this.stop("completed", "已达到两小时采样上限。");
@@ -109,6 +116,7 @@
       }
     }
     release() {
+      this.preview?.cancel();
       clearTimeout(this.moduleTimer); clearTimeout(this.resumeTimer);
       this.stream?.getTracks().forEach(track => { track.onended = null; track.stop(); }); this.stream = null;
       if (this.context) this.context.onstatechange = null;
