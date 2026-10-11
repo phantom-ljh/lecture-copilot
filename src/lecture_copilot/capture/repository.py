@@ -107,6 +107,8 @@ class SQLiteCaptureRepository(LiveStore, SummaryStore, DecodingStore, OverviewSt
             data BLOB NOT NULL, PRIMARY KEY(capture_id,sequence,language),
             FOREIGN KEY(capture_id,sequence,language)
                 REFERENCES capture_transcripts(capture_id,sequence,language) ON DELETE CASCADE)""")
+        connection.execute("CREATE INDEX IF NOT EXISTS capture_transcripts_language_sequence "
+                           "ON capture_transcripts(capture_id,language,sequence)")
         return connection
 
     @staticmethod
@@ -288,6 +290,12 @@ class SQLiteCaptureRepository(LiveStore, SummaryStore, DecodingStore, OverviewSt
             "WHERE capture_id=? AND sequence=? AND language=?",
             (MAX_RESULT_BYTES, str(capture_id), sequence, language),
         ).fetchone()
+        return self._transcript_row(saved, sequence, language, row)
+
+    @staticmethod
+    def _transcript_row(saved, sequence, language, row):
+        """Shared validation for individual and bounded batch reads."""
+        capture_id = saved.capture_id
         if row is None:
             return None
         try:

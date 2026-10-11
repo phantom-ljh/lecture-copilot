@@ -1,0 +1,161 @@
+{
+  "scope": "selected_pause_cadence_native_probe",
+  "source_id": "mit-804-s13-lecture2",
+  "audio_seconds": 120,
+  "algorithm": {
+    "quantum_samples": 128,
+    "minimum_samples": 80000,
+    "maximum_samples": 240000,
+    "quiet_samples": 6400,
+    "rms_threshold": 0.006
+  },
+  "items": [
+    {
+      "start_sample": 0,
+      "sample_count": 156032,
+      "asr_seconds": 2.4197661429998334,
+      "translation_seconds": 0.12761851799996293,
+      "simulated_first_sample_wait": 12.299384660999797,
+      "source_sha256": "5257b67529c6ab42033c1d9c782a06ee1c4f9b214166b2396fba1dcd43c34d9f",
+      "transcript_sha256": "4a8561b7382899907d70a197f6b83b780f9b392ff6468be75ce44d6d00e6264f",
+      "source_binding_valid": true
+    },
+    {
+      "start_sample": 156032,
+      "sample_count": 80000,
+      "asr_seconds": 1.9367955180000536,
+      "translation_seconds": 0.08336064500008433,
+      "simulated_first_sample_wait": 7.02015616300014,
+      "source_sha256": "26021b9f313c0346b81adc5a4a560cdbe94aa1e031d861d6fd7c645ed6329524",
+      "transcript_sha256": "8c57be1e08ed71f2f97e6e7e1b46f5127df9f81850f83ef9f7b2e9a38bf8f49c",
+      "source_binding_valid": true
+    },
+    {
+      "start_sample": 236032,
+      "sample_count": 80000,
+      "asr_seconds": 1.915047704999779,
+      "translation_seconds": 0.1354968339996958,
+      "simulated_first_sample_wait": 7.050544538999473,
+      "source_sha256": "f7b920909f99b027ee218a82f9e83e749b677637aa23ed515fbe8615d8b6aaf0",
+      "transcript_sha256": "7eb889cae7c14298d04a1ef40359363252fb62baf7b6c367545e9e0e342c2910",
+      "source_binding_valid": true
+    },
+    {
+      "start_sample": 316032,
+      "sample_count": 80000,
+      "asr_seconds": 0.012921487000312482,
+      "translation_seconds": 3.063999884034274e-06,
+      "simulated_first_sample_wait": 5.0129245510001965,
+      "source_sha256": "83167083ff1ca84b18ad9fb9a4d0d88d4de0c6065bb1357b69fd2e4b6cb1ee66",
+      "transcript_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_binding_valid": true
+    },
+    {
+      "start_sample": 396032,
+      "sample_count": 240000,
+      "asr_seconds": 2.616534947999753,
+      "translation_seconds": 0.13197073199989973,
+      "simulated_first_sample_wait": 17.748505679999656,
+      "source_sha256": "acf67186dd8d697341ded6991ddb5697409d7b1f16f0749507fb74fc2a24ba29",
+      "transcript_sha256": "7ed4f76bdc4c50392b1b4acb5e52faa69e75af337e8bbfb1cf3dbf0c9db6c681",
+      "source_binding_valid": true
+    },
+    {
+      "start_sample": 636032,
+      "sample_count": 240000,
+      "asr_seconds": 2.9386284919996797,
+      "translation_seconds": 0.19953267299979416,
+      "simulated_first_sample_wait": 18.138161164999474,
+      "source_sha256": "74ac0abbd3335cdae9a730e3f876f98b5162ab0858f860062d95a8fab5387af9",
+      "transcript_sha256": "89f20a1baf20735c2fbec3a43590bdb24cf64bceafcde253f917ef5b903f92b8",
+      "source_binding_valid": true
+    },
+    {
+      "start_sample": 876032,
+      "sample_count": 158848,
+      "asr_seconds": 5.237951678999707,
+      "translation_seconds": 0.1383364910002456,
+      "simulated_first_sample_wait": 15.304288169999957,
+      "source_sha256": "e09f20daa3ae74a0ff5fb6eccb6d8429f8ee06831a9f689e285bc501cd5fbf12",
+      "transcript_sha256": "c740e7c588975cc6086edd74bf078dae499801a1a96a5faaee3cf4ed3ab3b233",
+      "source_binding_valid": true
+    },
+    {
+      "start_sample": 1034880,
+      "sample_count": 166400,
+      "asr_seconds": 2.0627445760001137,
+      "translation_seconds": 0.0915915949999544,
+      "simulated_first_sample_wait": 12.55433617100006,
+      "source_sha256": "1d3c0865885e795ec82d7b70bc5efe76c010b1c03c8482f66f3033b3599150b1",
+      "transcript_sha256": "4d2df23d2800464707e5a41d641f7c0d100d784f60fbca14334deb086c58f062",
+      "source_binding_valid": true
+    },
+    {
+      "start_sample": 1201280,
+      "sample_count": 223360,
+      "asr_seconds": 9.944048444000146,
+      "translation_seconds": 0.2593392290000338,
+      "simulated_first_sample_wait": 24.163387673000187,
+      "source_sha256": "526adf54c4060cb0ccfb390e9e2fb0236d103de69ae326fe89bb509cb1228ec4",
+      "transcript_sha256": "877e433485b0e27b3c238d31822d7fdea5b310deafa06b321bb1fafae9b6fafe",
+      "source_binding_valid": true
+    },
+    {
+      "start_sample": 1424640,
+      "sample_count": 122624,
+      "asr_seconds": 2.559649375999925,
+      "translation_seconds": 0.1393143240002246,
+      "simulated_first_sample_wait": 12.902351373000329,
+      "source_sha256": "1668356b0983e85a118b354d6d902a090408673b81b8e8a7f1bbe21243b41028",
+      "transcript_sha256": "67959a939f29d2489023d2834a60cd75c3031facc92edda1afaa2b1aaf8a1084",
+      "source_binding_valid": true
+    },
+    {
+      "start_sample": 1547264,
+      "sample_count": 99200,
+      "asr_seconds": 1.851992447000157,
+      "translation_seconds": 0.04479936000007001,
+      "simulated_first_sample_wait": 8.09679180700023,
+      "source_sha256": "785f5d5f1af39c49707ed1332f137c065f00bdac6b4c06bab4fd8141e4052e3e",
+      "transcript_sha256": "028262f20cb9919b6d65e58535d8b4c1ef52b043fff0d45473c2bdb14c599f21",
+      "source_binding_valid": true
+    },
+    {
+      "start_sample": 1646464,
+      "sample_count": 89216,
+      "asr_seconds": 1.9480795170002239,
+      "translation_seconds": 0.03308070899993254,
+      "simulated_first_sample_wait": 7.557160226000164,
+      "source_sha256": "598068e8fb94f99772eb1f68f9078f1f124f2775f3b8769edb1322882a320606",
+      "transcript_sha256": "2bf5c8ace7416c725d84d3bd4c2fe8ff7426480f03bd85f37d77d8e1017c77b8",
+      "source_binding_valid": true
+    },
+    {
+      "start_sample": 1735680,
+      "sample_count": 184320,
+      "asr_seconds": 2.8046875850000106,
+      "translation_seconds": 0.22556885900030466,
+      "simulated_first_sample_wait": 14.550256444000311,
+      "source_sha256": "4b7dfe48bdf230353dc72b763273aad54735490e99fe4f4d99ca000483f2b907",
+      "transcript_sha256": "feb49b77db00826f2da0e939c2417b112701c663f31ab55f5d194c75e42aaf8e",
+      "source_binding_valid": true
+    }
+  ],
+  "whole_window_word_errors": {
+    "reference_units": 315,
+    "substitutions": 5,
+    "deletions": 2,
+    "insertions": 17,
+    "error_rate": 0.0761904761904762
+  },
+  "first_sample_wait": {
+    "p50": 12.55433617100006,
+    "p95": 24.163387673000187,
+    "max": 24.163387673000187
+  },
+  "hypothesis_sha256": "ccb34c6f6bd438366b43e99354d28f8ce85978a5b3e4585ee6eccc95338a54b8",
+  "cleanup_completed": true,
+  "production_default_changed": false,
+  "human_accuracy_verified": false,
+  "browser_tested": false
+}

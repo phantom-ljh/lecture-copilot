@@ -1,0 +1,92 @@
+"""Ephemeral provisional captions; separate workers, admission and no archive writes."""
+import hashlib
+import threading
+from contextlib import contextmanager
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from lecture_copilot.asr.models import TranscriptionResult
+from lecture_copilot.asr.warm_service import WarmTranscriptionService
+from lecture_copilot.capture.repository import wav_samples
+from lecture_copilot.translation.models import TranslationResult, text_hash
+from lecture_copilot.translation.quality import review_numbers
+from lecture_copilot.translation.warm_service import WarmTranslationService
+
+MAX_PREVIEW_BYTES = 44 + 144000 * 2
+
+
+class PreviewBusy(Exception):
+    pass
+
+
+class PreviewResult(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    scope: Literal['provisional-caption-v1'] = 'provisional-caption-v1'
+    stable: Literal[False] = False
+    start_sample: int = Field(ge=0, le=115200000)
+    sample_count: int = Field(ge=48000, le=144000)
+    transcription: TranscriptionResult
+    translation: TranslationResult | None = None
+    translation_status: Literal['not_requested', 'empty', 'completed', 'failed']
+
+    @model_validator(mode='after')
+    def binding(self):
+        raw = self.transcription
+        if (self.sample_count not in (48000, 96000, 144000)
+                or self.start_sample + self.sample_count > 115200000
+                or raw.source.filename != 'preview.wav'
+                or raw.source.size_bytes != 44 + self.sample_count * 2
+                or raw.duration_seconds != self.sample_count / 16000
+                or raw.language != 'en' or raw.course is not None or raw.decoding_hints is not None
+                or raw.corrected_text is not None
+                or (self.translation_status == 'completed') != (self.translation is not None)):
+            raise ValueError('provisional caption source mismatch')
+        if self.translation is not None and (
+                self.translation.source_text != raw.raw_text
+                or self.translation.source_sha256 != text_hash(raw.raw_text)):
+            raise ValueError('provisional translation source mismatch')
+        return self
+
+
+class PreviewRuntime:
+    def __init__(self, config):
+        self.asr = WarmTranscriptionService(config.asr_model_path, 15)
+        self.translator = WarmTranslationService(config.translation_model_path, 10)
+        self._slot = threading.BoundedSemaphore(1)
+
+    @contextmanager
+    def admission(self):
+        if not self._slot.acquire(blocking=False):
+            raise PreviewBusy()
+        try:
+            yield
+        finally:
+            self._slot.release()
+
+    def process(self, content, start_sample, translate):
+        count = wav_samples(content)
+        if count not in (48000, 96000, 144000) or start_sample + count > 115200000:
+            raise ValueError('preview requires three, six or nine seconds')
+        raw = self.asr.transcribe('preview.wav', content, 'en')
+        if raw.source.sha256 != hashlib.sha256(content).hexdigest():
+            raise ValueError('preview checksum mismatch')
+        translated = None
+        state = 'not_requested'
+        if translate:
+            state = 'empty' if not raw.raw_text.strip() else 'failed'
+            if state != 'empty':
+                try:
+                    translated = self.translator.translate(raw.raw_text)
+                    translated.numeric_review = review_numbers(raw.raw_text, translated.translated_text)
+                    state = 'completed'
+                except Exception:  # noqa: BLE001 - preview failure must not damage stable captions.
+                    translated = None
+        return PreviewResult(start_sample=start_sample, sample_count=count,
+            transcription=raw, translation=translated, translation_status=state)
+
+    def close(self):
+        try:
+            self.translator.close()
+        finally:
+            self.asr.close()

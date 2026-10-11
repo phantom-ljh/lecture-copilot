@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const $ = id => document.getElementById(id), api = window.LectureClassroomLiveClient;
-  let config = null, course = null, pipeline = null, candidate = null, recording = false, latestSha = null, translationSha = null, rawKey = null;
+  let config = null, course = null, pipeline = null, candidate = null, recording = false, latestSha = null, translationSha = null, rawKey = null, previewSession = null;
   const blockers = new Map();
   function active() { return !!pipeline && pipeline.enabled && !pipeline.failed && (pipeline.running || (!pipeline.closed && pipeline.record.state === "open")); }
   function controls() {
@@ -12,6 +12,8 @@
     $("classroom-live-summarize").disabled = recording || active() || !config?.summary_available;
     $("classroom-live-translate").disabled = recording || active() || !config?.translation_available || $("classroom-live-language").value === "zh";
     $("classroom-live-overlap").disabled = recording || active() || !config?.translation_available;
+    if ($("classroom-live-preview")) $("classroom-live-preview").disabled = recording || active() || !config?.preview_available
+      || !$("classroom-live-enabled").checked || $("classroom-live-language").value !== "en";
     $("classroom-live-cancel").hidden = !active() && !pipeline?.running;
     $("classroom-live-retry").hidden = (!pipeline?.failed && !Object.keys(pipeline?.stageErrors ?? {}).length) || pipeline.running;
     $("classroom-live-resume").disabled = recording || active() || !!pipeline?.running || [...blockers.values()].some(Boolean) || !candidate?.live_plan || !enabled || (candidate.live_plan.translate_chinese && !config?.translation_available)
@@ -51,6 +53,8 @@
         : value.running ? " 正在依序处理已确认音频…" : (value.record.live_plan.summarize_chinese !== false ? " 等待下一段已确认音频；每四段原文生成摘要。" : " 等待下一段已确认音频；自动摘要未开启。"));
     if (value.latestTranscript) {
       const receipt = value.latestTranscript, key = `${receipt.sequence}:${receipt.result_sha256}`;
+      if (previewSession?.capture === value.record.capture_id)
+        previewSession.client.confirm(receipt.start_sample + receipt.sample_count);
       if (key !== rawKey) {
         rawKey = key; $("classroom-live-raw").hidden = false;
         $("classroom-live-raw-info").textContent = `最新原文 · 第 ${receipt.sequence + 1} 段 · 课堂 ${(receipt.start_sample / 16000).toFixed(2)}–${((receipt.start_sample + receipt.sample_count) / 16000).toFixed(2)} 秒 · 检测语言 ${receipt.result.language}${window.LectureClassroomTranslationClient.eligibility(receipt.result) !== "empty" ? "" : " · 识别未返回可读文字，请核对录音。"}`;
@@ -104,11 +108,30 @@
       const translate = $("classroom-live-translate").checked;
       if (translate && (language === "zh" || !config.translation_available)) throw new Error("请配置本地英译中模型，或取消自动翻译。");
       const summarize = $("classroom-live-summarize").checked;
+      const preview = $("classroom-live-preview")?.checked === true;
+      if (preview && (!config.preview_available || language !== "en")) throw new Error("服务器尚未启用英文临时字幕。");
       if (summarize && !config.summary_available) throw new Error("请配置本地摘要模型，或取消自动摘要。");
       const plan = {language, summarize_chinese: summarize, translate_chinese: translate, use_course_hints: use, ...(use ? {course_id: course.course_id, course_version: course.course_version} : {})};
       return async owner => {
         const prepared = await owner.json(`/${owner.id}/live-plan`, plan);
         if (!prepared.live_plan || prepared.live_plan.language !== language || prepared.live_plan.summarize_chinese !== summarize || prepared.live_plan.translate_chinese !== translate || !!prepared.decoding_hints !== use) throw new Error("自动处理配置回执不一致。");
+        if (preview && !owner.cancelled && !owner.abandoned) {
+          let shown = null;
+          owner.preview = new window.LectureClassroomPreviewClient(config.preview_url, translate, state => {
+            const panel = $("classroom-preview"); panel.hidden = ["stopped", "confirmed"].includes(state.status);
+            if (state.value) shown = state.value;
+            if (panel.hidden) shown = null;
+            $("classroom-preview-info").textContent = shown
+              ? `临时预览 · ${(shown.start_sample/16000).toFixed(1)}–${((shown.start_sample+shown.sample_count)/16000).toFixed(1)} 秒 · 可能改写，以保存字幕为准${use ? "；本预览未使用课程术语" : ""}${state.status === "pending" ? "；更新中" : state.status === "unavailable" ? "；预览暂缓" : ""}`
+              : state.status === "pending" ? "临时预览处理中，正式字幕继续保存…" : "临时预览暂缓，正式字幕继续保存。";
+            if (state.value || panel.hidden) {
+              $("classroom-preview-raw").textContent = state.value?.transcription.raw_text ?? "";
+              $("classroom-preview-translation").textContent = state.value?.translation?.translated_text
+                ?? (state.value?.translation_status === "failed" ? "临时翻译暂不可用。" : "");
+            }
+          });
+          previewSession = {capture:prepared.capture_id, client:owner.preview};
+        }
         if (!owner.cancelled && !owner.abandoned) start(prepared);
         return prepared;
       };
@@ -135,7 +158,8 @@
     const link = document.createElement("a"); link.href = url; link.download = "classroom-timing-report.json";
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
-  $("classroom-live-language").addEventListener("change", () => { if ($("classroom-live-language").value !== "en") $("classroom-live-hints").checked = false; if ($("classroom-live-language").value === "zh") $("classroom-live-translate").checked = false; controls(); });
+  $("classroom-live-enabled").addEventListener("change", controls);
+  $("classroom-live-language").addEventListener("change", () => { if ($("classroom-live-language").value !== "en") { $("classroom-live-hints").checked = false; if ($("classroom-live-preview")) $("classroom-live-preview").checked = false; } if ($("classroom-live-language").value === "zh") $("classroom-live-translate").checked = false; controls(); });
   $("classroom-live-cancel").addEventListener("click", () => pipeline?.cancel());
   $("classroom-live-retry").addEventListener("click", () => void pipeline?.retry());
   $("classroom-live-resume").addEventListener("click", () => { if (!$("classroom-live-resume").disabled) start(candidate); });

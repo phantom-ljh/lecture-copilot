@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     session_database_path: Path = Path("storage/sessions.sqlite3")
     asr_model_path: Path | None = None
     asr_reuse_worker: bool = True
+    enable_live_preview: bool = False
     asr_timeout_seconds: int = Field(default=180, ge=10, le=600)
     translation_model_path: Path | None = None
     translation_reuse_worker: bool = True
