@@ -235,3 +235,22 @@ def test_decode_stage_diagnostics_export_only_numeric_fields(overlap):
         'first_pass_seconds': 3.0, 'alignment_retry_seconds': 4.0,
         'first_pass_word_alignment': False}
     assert 'PRIVATE' not in json.dumps(report)
+
+
+@pytest.mark.parametrize('overlap', [False, True])
+@pytest.mark.parametrize('recovered', [False, True])
+def test_replay_reports_text_free_translation_recovery(overlap, recovered):
+    clock = Clock()
+    class RecoveryTranslator(Translator):
+        def translate(self, text):
+            result = super().translate(text)
+            result.chunks = [SimpleNamespace(source_text='PRIVATE',
+                decode_recovery='punctuation_split_after_decode_limit' if recovered else None),
+                SimpleNamespace(source_text='PRIVATE', decode_recovery=None)]
+            return result
+    with audio(15) as source:
+        report = benchmark.run(source, ASR(clock), RecoveryTranslator(clock),
+            overlap_translation=overlap, clock=clock.clock)
+    assert report['status'] == 'completed'
+    assert report['chunks'][0]['translation_decode_recovery_chunks'] == int(recovered)
+    assert 'PRIVATE' not in json.dumps(report)

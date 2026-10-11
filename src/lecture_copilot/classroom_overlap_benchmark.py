@@ -32,16 +32,20 @@ def chunks(audio, seconds, repeat):
 def translate(translator, text, clock):
     started = clock()
     state = 'completed'
+    recovered = None
     try:
         value = translator.translate(text)
         if value.source_text != text:
             raise ValueError('translation source mismatch')
+        if hasattr(value, 'chunks'):
+            recovered = sum(getattr(chunk, 'decode_recovery', None) is not None
+                            for chunk in value.chunks)
     except KeyboardInterrupt:
         state = 'interrupted'
     except Exception:  # noqa: BLE001 - never export text or exception diagnostics.
         state = 'failed'
     finished = clock()
-    return state, finished - started, started, finished
+    return state, finished - started, started, finished, recovered
 
 
 def run(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
@@ -68,11 +72,13 @@ def run(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
         if flight is None:
             return
         future, item, arrival = flight
-        state, seconds, stage_started, finished = future.result()
+        state, seconds, stage_started, finished, recovered = future.result()
         flight = None
         item['translation_seconds'] = round(seconds, 6)
         item['translation_queue_wait_seconds'] = round(max(0, stage_started - started - item['asr_completion_elapsed_seconds']), 6)
         item['translation_status'] = item['status'] = state
+        if state == 'completed' and recovered is not None:
+            item['translation_decode_recovery_chunks'] = recovered
         item['service_work_seconds'] = round(item['asr_seconds'] + seconds, 6)
         item['completion_elapsed_seconds'] = round(finished - started, 6)
         item['observed_completion_delay_seconds'] = round(max(0, finished - started - arrival), 6) if paced else None

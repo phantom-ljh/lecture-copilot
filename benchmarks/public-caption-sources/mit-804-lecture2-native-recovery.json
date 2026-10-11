@@ -1,0 +1,27 @@
+{
+  "scope": "native_production_sequence12_recovery",
+  "asr_seconds": 4.354426017999913,
+  "translation_seconds": 2.397074807000081,
+  "source_sha256": "e1ed119e362daa4358adf7979e0960132fa38996ed4e3d7090572863afa53a26",
+  "output_sha256": "ddd4c803c700fd5f1429fc66f881b983de7b27b123e2f8c05b9dbc5ebad3ba48",
+  "chunks": 5,
+  "recovered_chunks": 5,
+  "source_preserved": true,
+  "source_binding_valid": true,
+  "decode_timing": {
+    "first_pass_seconds": 3.0530541839998477,
+    "first_pass_word_alignment": false,
+    "alignment_retry_seconds": null
+  },
+  "human_accuracy_verified": false,
+  "cleanup_completed": true,
+  "schema_version": "1",
+  "tested_on": "2026-10-11",
+  "source_id": "mit-804-s13-lecture2",
+  "sequence": 12,
+  "audio_seconds": 15,
+  "audio_sha256": "5c189eafc17881a4867291277f820a2b1dc428aa3c16b7e55e3b257ab325f4ee",
+  "model_receipt": "mit-804-lecture2-acquisition.json",
+  "browser_tested": false,
+  "microphone_tested": false
+}

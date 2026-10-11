@@ -1,0 +1,103 @@
+{
+  "schema_version": "1",
+  "scope": "repeated_selected_temperature_policy_comparison",
+  "source_id": "mit-804-s13-lecture2",
+  "unique_windows": 14,
+  "sequences": [
+    0,
+    12,
+    20,
+    40,
+    60,
+    80,
+    100,
+    120,
+    140,
+    160,
+    180,
+    200,
+    220,
+    239
+  ],
+  "trials": [
+    {
+      "trial": 1,
+      "report_sha256": "2b1860b7f74b07720bb2bfde9cf51fe8c4b40c4efc8b565977164439bddc9566",
+      "paired_completed": 14,
+      "excluded": 0,
+      "policies": {
+        "default_fallback": {
+          "counts": {
+            "reference_units": 583,
+            "substitutions": 16,
+            "deletions": 59,
+            "insertions": 62
+          },
+          "segmented_word_error_rate": 0.23499142367066894,
+          "total_seconds": 59.65344662000007,
+          "p95_seconds": 19.637192787000004,
+          "max_seconds": 19.637192787000004,
+          "over_fifteen_seconds": 1
+        },
+        "temperature_zero": {
+          "counts": {
+            "reference_units": 583,
+            "substitutions": 16,
+            "deletions": 59,
+            "insertions": 62
+          },
+          "segmented_word_error_rate": 0.23499142367066894,
+          "total_seconds": 49.9938425119999,
+          "p95_seconds": 9.771331189000193,
+          "max_seconds": 9.771331189000193,
+          "over_fifteen_seconds": 0
+        }
+      },
+      "production_policy_changed": false,
+      "identical_transcript_hash_pairs": 14,
+      "processing_seconds_reduction_fraction": 0.16192868401272864
+    },
+    {
+      "trial": 2,
+      "report_sha256": "0ac35675fb74f1bfb7a6cb07c6746f0f5d913f2c45b934fa3515c11cadd26e8b",
+      "paired_completed": 14,
+      "excluded": 0,
+      "policies": {
+        "default_fallback": {
+          "counts": {
+            "reference_units": 583,
+            "substitutions": 16,
+            "deletions": 59,
+            "insertions": 62
+          },
+          "segmented_word_error_rate": 0.23499142367066894,
+          "total_seconds": 64.22062510800015,
+          "p95_seconds": 23.86290645500003,
+          "max_seconds": 23.86290645500003,
+          "over_fifteen_seconds": 1
+        },
+        "temperature_zero": {
+          "counts": {
+            "reference_units": 583,
+            "substitutions": 16,
+            "deletions": 59,
+            "insertions": 62
+          },
+          "segmented_word_error_rate": 0.23499142367066894,
+          "total_seconds": 49.54092912199894,
+          "p95_seconds": 9.77093983199984,
+          "max_seconds": 9.77093983199984,
+          "over_fifteen_seconds": 0
+        }
+      },
+      "production_policy_changed": false,
+      "identical_transcript_hash_pairs": 14,
+      "processing_seconds_reduction_fraction": 0.2285822656088179
+    }
+  ],
+  "same_audio_sha256": "65b50a077c3b5883ed817cfecbffb811b98fbf72bfb97800230249777da2cea1",
+  "production_policy_changed": false,
+  "human_accuracy_verified": false,
+  "browser_network_latency_measured": false,
+  "note": "Two sequential passes on the same predefined 14 windows, warmups excluded and per-window policy order alternated. No other native workload ran concurrently. Repetition is not independent video/speaker coverage or a confidence interval. Same segmented word error counts do not establish semantic equivalence or accuracy improvement."
+}
