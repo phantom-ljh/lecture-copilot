@@ -125,6 +125,10 @@ def _run_serial(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat
                         raise ValueError('translation source mismatch')
                     item['translation_seconds'] = round(clock() - stage_started, 6)
                     item['translation_status'] = 'completed'
+                    if hasattr(translated, 'chunks'):
+                        item['translation_decode_recovery_chunks'] = sum(
+                            getattr(chunk, 'decode_recovery', None) is not None
+                            for chunk in translated.chunks)
                     del translated
                 del result
                 item['status'] = 'completed'

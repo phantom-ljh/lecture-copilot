@@ -1,0 +1,21 @@
+{
+  "schema_version": "1",
+  "source_id": "mit-804-s13-lecture2",
+  "title": "Lecture 2: Experimental Facts of Life",
+  "page_url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/resources/lecture-2/",
+  "media_url": "https://archive.org/download/MIT8.04S13/MIT8_04S13_lec02_300k.mp4",
+  "captions_url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/120667fbbcb8511696efa6296fa7f55e_U6fI3brP8V4.vtt",
+  "license_url": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+  "license_id": "CC-BY-NC-SA-4.0",
+  "attribution": "Allan Adams / MIT OpenCourseWare, 8.04 Quantum Physics I, Spring 2013, Lecture 2",
+  "permission_note": "MIT OCW terms reviewed 2026-10-11; noncommercial local evaluation with attribution. Official captions used as comparison reference; not personally audio reviewed. No model training.",
+  "usage": "noncommercial-local-evaluation",
+  "training_approved": false,
+  "reference_reviewed": false,
+  "language": "en",
+  "subject": "quantum-physics",
+  "accent": "unverified",
+  "speaker_id": "allan-adams",
+  "media_sha256": "28869f04314368d3721a567aa6c2c08984285d4995c2d360fcae57ee814dc91a",
+  "captions_sha256": "7d5e4fe7f841a986f9c97ca6b8287b5fae78656022d64fb05db0469bc7ca3b87"
+}

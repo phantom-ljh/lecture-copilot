@@ -290,6 +290,10 @@ MIT 8.04 video provides continuous one-hour audio; source receipts are in
 disables ONNX telemetry before runtime import. See the [replay guide](docs/local_classroom_benchmark.md)
 and [video-to-microphone pilot steps](docs/real_world_pilot.md).
 
+The second MIT video now has a completed 240-chunk native hour replay, bounded
+translation recovery receipts and two repeated ASR policy comparisons. See
+[measured results and their limits](docs/public_video_native_validation.md).
+
 Canonical capture PCM now passes strict length/format checks and copies without launching FFmpeg; other audio retains normal decoding. A bounded local paired alignment experiment records performance and caption quality together and leaves the default policy unchanged. See [comparison evidence and reproduction](docs/short_asr_alignment_comparison.md).
 
 Long server replay runs optionally accept `--checkpoint-dir NEW_DIRECTORY` to retain

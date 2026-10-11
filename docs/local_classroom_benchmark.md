@@ -45,6 +45,7 @@ ffmpeg -nostdin -i .\sample.webm -map 0:a:0 -vn -ac 1 -ar 16000 -af "aresample=1
 | max_simulated_completion_delay_seconds | 按串行处理和定时到达计算的最大延迟 |
 | max_observed_completion_delay_seconds | 仅 paced 模式：音频段应到达时刻至服务完成的最大实测等待 |
 | cleanup_completed | 两个服务的清理是否正常返回 |
+| chunks[].translation_decode_recovery_chunks | 成功翻译中使用分句恢复的子段数量；0 表示未恢复。失败、跳过或不提供该元数据的服务不填此字段 |
 
 首条结果还要加上收集首段音频的 10、15 或 30 秒。较低的平均处理比不代表每段低延迟；
 应同时看最大等待、失败、跳过片段以及识别/译文质量。报告不含浏览器保存、HTTP 调度、
