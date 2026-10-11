@@ -45,7 +45,7 @@ def translate(translator, text, clock):
 
 
 def run(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
-        clock=time.monotonic, wait=time.sleep, progress=None):
+        clock=time.monotonic, wait=time.sleep, progress=None, checkpoint=None):
     from lecture_copilot.classroom_benchmark import RATE, repeat_frames
     if chunk_seconds not in (10, 15, 30):
         raise ValueError('unsupported cadence')
@@ -80,10 +80,14 @@ def run(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
             item['failed_stage'] = 'translation'
             if report['status'] == 'completed':
                 report['status'] = state
-        elif progress is not None:
+        if checkpoint is not None:
+            checkpoint(report)
+        if state == 'completed' and progress is not None:
             progress(sum(c['status'] == 'completed' for c in report['chunks']))
 
     try:
+        if checkpoint is not None:
+            checkpoint(report)
         for duration, arrival, data in chunks(audio, chunk_seconds, repeat):
             if flight is not None and flight[0].done():
                 finish()
@@ -130,6 +134,8 @@ def run(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
                 current['failed_stage'] = 'asr'
                 current['asr_seconds'] = round(clock() - stage_started, 6)
                 break
+            if checkpoint is not None:
+                checkpoint(report)
             # Holding this result applies backpressure instead of queueing all raw text.
             finish()
             if report['status'] != 'completed':
@@ -143,6 +149,8 @@ def run(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
                 current['service_work_seconds'] = current['asr_seconds']
                 current['completion_elapsed_seconds'] = round(clock() - started, 6)
                 current['observed_completion_delay_seconds'] = round(max(0, clock() - started - arrival), 6) if paced else None
+                if checkpoint is not None:
+                    checkpoint(report)
                 if progress is not None:
                     progress(sum(c['status'] == 'completed' for c in report['chunks']))
             del result

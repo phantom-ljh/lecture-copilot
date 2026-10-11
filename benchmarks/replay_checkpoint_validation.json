@@ -1,0 +1,26 @@
+{
+  "schema_version": "1",
+  "date": "2026-10-11",
+  "scope": "deterministic_replay_checkpoint_validation",
+  "restored_base_tree": "ccbb585fdad276aad0a03ce8e61862caeb175288",
+  "tests": {
+    "full_passed": 977,
+    "skipped": 20,
+    "warnings": 2,
+    "seconds": 75.38,
+    "checkpoint_cases": 16
+  },
+  "checks": [
+    "SIGKILL preserves last settled JSON",
+    "English state saved before pending translation completes",
+    "atomic fsync and replace failures preserve previous JSON",
+    "input hash rechecked before finalization",
+    "cleanup failure prevents measurement_complete",
+    "360-chunk serial and overlap snapshots remain bounded"
+  ],
+  "native_model_speed_measured": false,
+  "browser_network_latency_measured": false,
+  "wall_clock_endurance_verified": false,
+  "resume_supported": false,
+  "private_content_included": false
+}

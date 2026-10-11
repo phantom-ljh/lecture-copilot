@@ -57,13 +57,14 @@ def run(audio, asr, translator, *, overlap_translation=False, **options):
 
 
 def _run_serial(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat=1,
-        clock=time.monotonic, wait=time.sleep, progress=None):
+        clock=time.monotonic, wait=time.sleep, progress=None, checkpoint=None):
     """Services are caller-owned; clock and wait injection supports deterministic tests."""
     if chunk_seconds not in (10, 15, 30):
         raise ValueError('unsupported cadence')
     source_frames = audio.getnframes()
     frames = repeat_frames(source_frames, repeat)
     report = {'schema_version': '1', 'scope': 'local_service_audio_replay',
+              'scheduling_policy': 'serial',
               'paced': paced, 'chunk_seconds': chunk_seconds, 'input_audio_seconds': frames / RATE,
               'source_audio_seconds': source_frames / RATE, 'repeat_count': repeat,
               'repeated_input': repeat > 1, 'representative_classroom_verified': False,
@@ -75,6 +76,8 @@ def _run_serial(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat
     input_position = 0
     simulated_finish = 0.0
     try:
+        if checkpoint is not None:
+            checkpoint(report)
         while processed < frames:
             count = min(chunk_seconds * RATE, frames - processed)
             parts = []
@@ -142,6 +145,8 @@ def _run_serial(audio, asr, translator, *, chunk_seconds=15, paced=False, repeat
                 simulated_finish = max(arrival, simulated_finish) + elapsed
                 item['simulated_completion_delay_seconds'] = round(simulated_finish - arrival, 6)
                 item['observed_completion_delay_seconds'] = round(max(0, clock() - started - arrival), 6) if paced else None
+            if checkpoint is not None:
+                checkpoint(report)
             if item['status'] != 'completed':
                 break
             processed += count
@@ -196,6 +201,7 @@ def main(argv=None):
     parser.add_argument('--captions', type=Path, help='可选官方英文 WebVTT；不把字幕作为识别提示')
     parser.add_argument('--caption-source', type=Path, help='字幕来源清单，绑定字幕 SHA256 与署名')
     parser.add_argument('--caption-offset', type=float, default=0, help='WAV 起点在原字幕中的秒数')
+    parser.add_argument('--checkpoint-dir', type=Path, help='新目录：逐段原子保存无文字进度；不支持断点续跑')
     args = parser.parse_args(argv)
     try:
         from lecture_copilot.config import Settings
@@ -209,6 +215,9 @@ def main(argv=None):
             return 2
         with open_audio(args.audio) as audio:
             repeat_frames(audio.getnframes(), args.repeat)
+            if args.checkpoint_dir is not None and (args.checkpoint_dir.exists()
+                    or args.output.resolve().is_relative_to(args.checkpoint_dir.resolve())):
+                raise ValueError('new checkpoint directory separate from output required')
             if bool(args.captions) != bool(args.caption_source) or (args.caption_offset and not args.captions):
                 raise ValueError('caption source and captions required together')
             args.caption_reference = None
@@ -233,7 +242,12 @@ def main(argv=None):
 def execute(config, audio, args):
     with args.output.open('x', encoding='utf-8') as output:
         report = {'status': 'failed', 'cleanup_completed': False}
+        checkpoint = None
         try:
+            if getattr(args, 'checkpoint_dir', None) is not None:
+                from lecture_copilot.replay_checkpoint import ReplayCheckpoint
+                checkpoint = ReplayCheckpoint(args.checkpoint_dir, args.audio,
+                    reference=getattr(args, 'caption_reference', None))
             with ExitStack() as stack:
                 asr, translator = services(config, stack)
                 reference = getattr(args, 'caption_reference', None)
@@ -242,6 +256,7 @@ def execute(config, audio, args):
                     asr = ScoringASR(asr, reference)
                 report = run(audio, asr, translator, chunk_seconds=args.chunk_seconds, paced=args.paced, repeat=args.repeat,
                              overlap_translation=args.overlap_translation,
+                             checkpoint=checkpoint,
                              progress=lambda n: print(f'已完成 {n} 段。', flush=True))
             report['cleanup_completed'] = True
             report['worker_reuse'] = {'asr': config.asr_reuse_worker,
@@ -252,6 +267,15 @@ def execute(config, audio, args):
             report['status'] = 'failed'
         if getattr(args, 'caption_reference', None) is not None:
             report['caption_comparison'] = args.caption_reference.snapshot()
+        if checkpoint is not None:
+            report['replay_audio_sha256'] = checkpoint.audio_sha256
+            report['checkpoint_write_failed'] = checkpoint.failed
+            try:
+                checkpoint.save(report, final=True)
+            except (OSError, ValueError, TypeError):
+                report['checkpoint_write_failed'] = True
+                report['status'] = 'failed'
+            report['checkpoint_audio_verified'] = checkpoint.audio_verified
         json.dump(report, output, ensure_ascii=False, allow_nan=False, indent=2)
         output.write('\n')
     print(json.dumps({'status': report['status'], 'report_saved': True}, ensure_ascii=False))

@@ -291,3 +291,9 @@ disables ONNX telemetry before runtime import. See the [replay guide](docs/local
 and [video-to-microphone pilot steps](docs/real_world_pilot.md).
 
 Canonical capture PCM now passes strict length/format checks and copies without launching FFmpeg; other audio retains normal decoding. A bounded local paired alignment experiment records performance and caption quality together and leaves the default policy unchanged. See [comparison evidence and reproduction](docs/short_asr_alignment_comparison.md).
+
+Long server replay runs optionally accept `--checkpoint-dir NEW_DIRECTORY` to retain
+atomic, text-free progress snapshots if the process stops. Snapshots bind the WAV
+hash and distinguish pending, partial and finalized measurements. They do not
+resume inference or establish classroom endurance. See
+[checkpoint usage and evidence limits](docs/replay_checkpoints.md).
