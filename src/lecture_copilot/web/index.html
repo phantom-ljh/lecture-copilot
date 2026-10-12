@@ -74,7 +74,7 @@
       <p class="results-footnote">并行模式可减少英文等待中文翻译的时间，但占用更多计算资源；服务端资源不足时可能更慢。录音前选择，也可在恢复处理前选择。</p>
       <label class="candidate-option"><input id="classroom-live-hints" type="checkbox" disabled> 自动英文识别使用当前课程已确认术语</label><p id="classroom-live-config" class="results-footnote"></p>
       <label class="candidate-option"><input id="classroom-live-preview" type="checkbox" disabled> 实验：临时字幕预览（可能改写，不作为保存字幕）</label>
-      <div id="classroom-preview" hidden><p id="classroom-preview-info" role="status"></p><p id="classroom-preview-raw"></p><p id="classroom-preview-translation"></p></div>
+      <div id="classroom-preview" hidden><p id="classroom-preview-info" role="status"></p><p id="classroom-preview-raw"><strong id="classroom-preview-prefix" title="两次识别一致，仍可能有误"></strong><span id="classroom-preview-pending" title="临时内容，可能改写"></span></p><p id="classroom-preview-translation"></p></div>
       <p class="results-footnote">只处理确认保存的完整 10、15 或 30 秒音频段；选择自动摘要后，字幕积压处理完后再生成四段摘要，停止后再处理短尾段。10 秒模式减少分段等待，但更短的语音上下文可能影响识别，处理速度不足时仍会积压。固定语言及术语配置，页面刷新后不会自动重新开启。摘要可能出错，请核对原句和录音。</p>
       <div class="form-actions"><button id="classroom-start" class="primary" type="button" disabled>开始整堂课录制（自动保存）</button><button id="classroom-stop" class="secondary" type="button" disabled>停止并保存</button><button id="classroom-retry" class="secondary" type="button" hidden>重试保存待确认片段</button><button id="classroom-discard" class="text-button" type="button" hidden>结束本页等待</button></div>
       <div id="classroom-pending" class="form-actions" aria-label="待确认音频下载"></div>

@@ -36,3 +36,27 @@
 
 下一步应在固定公开音频上比较开启前后的首帧延迟、词错误率及尾句改写次数，
 再决定是否利用一致前缀裁剪音频；裁剪前必须验证不会漏词或重复翻译。
+
+## 连续窗口测速
+
+`tools/benchmark_preview_stream.py` 现在支持 `--word-agreement`，为连续窗口
+发送会话和已收到原文的哈希，并独立复算服务器的一致性证据。
+同一个十二秒以上的标准 WAV 和固定模型目录可分别运行：
+
+```bash
+python tools/benchmark_preview_stream.py --audio sample.wav --asr-model models/asr --translation-model models/translation --source-id public-clip --output baseline.json
+python tools/benchmark_preview_stream.py --audio sample.wav --asr-model models/asr --translation-model models/translation --source-id public-clip --output aligned.json --word-agreement
+```
+
+每次独立启动服务，显式关闭或开启对齐，避免环境中已有设置污染基线。
+两轮应交替重复，分别比较冷启动与热启动，不能把第一次加载时间当作稳态延迟。
+工具通过 HTTP 回环测量英文首帧和双语完成时间，不包括浏览器、TLS、公网和采集等待。
+
+对齐报告只保存词数、一致词数、待定词数、假设是否变化和原文哈希，不保存口述原文。
+增长或滚动窗口出现 `hypothesis_text_changed` 很正常，不能把这个字段当成错误率或尾句改写率。
+第五次发送完全相同窗口用于检查重复处理；它没有前移，故一致前缀必须重新置零。
+没有正确来源、词证据或阶段回执时测速失败，不能把失败响应计为快速成功。
+无语音窗口的 `empty` 翻译也是有效完成，不再假设每次一定存在译文。
+
+界面现以粗体显示两次一致的前缀，普通文本显示待定尾句，拼接后仍为完整原文。
+粗体仅表示重复识别一致；可能共同识别错，仍以独立保存字幕及录音复核为准。
