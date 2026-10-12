@@ -221,5 +221,61 @@ async function test(name,run){await run();passed++;console.log(name);}
    assert.equal(states.filter(s=>s.status==='completed').length,2);
   } finally { crypto.randomUUID=original; }
  });
+ async function aligned(url,o,expected,prior,count=0) {
+  const r=await result(url,{body:expected.blob});
+  r.transcription.words=[{text:'Hello',start_seconds:0.3,end_seconds:0.6,probability:0.9},
+   {text:' <script>PRIVATE</script>',start_seconds:0.7,end_seconds:1,probability:0.9}];
+  r.agreement={policy:'two-window-prefix-v1',matched_word_count:count,
+   consistent_prefix:count===2?r.transcription.raw_text:'',pending_text:count===2?'':r.transcription.raw_text,
+   previous_source_sha256:prior?.transcription.source.sha256??null,
+   previous_text_sha256:prior?await sha(new TextEncoder().encode(prior.transcription.raw_text)):null};
+  return r;
+ }
+ await test('word agreement is independently checked and prior receipt acknowledged',async()=>{
+  const inputs=[audioItem(48000),audioItem(96000)],states=[];let previous,index=0;
+  global.fetch=async(url,o)=>{
+   if(previous){assert.equal(new URL(url).searchParams.get('previous_source_sha256'),previous.transcription.source.sha256);
+    assert.equal(new URL(url).searchParams.get('previous_text_sha256'),await sha(new TextEncoder().encode(previous.transcription.raw_text)));}
+   const r=await aligned(url,o,inputs[index++],previous,previous?2:0);previous=r;return Response.json(r);
+  };
+  const p=new Preview('/api/v1/audio/preview',true,s=>states.push(s),true);
+  for(const i of inputs)await p.submit(i);
+  assert.equal(states.at(-1).status,'completed');assert.equal(states.at(-1).value.agreement.matched_word_count,2);
+  assert.equal(states.at(-1).value.agreement.consistent_prefix,previous.transcription.raw_text);
+  p.cancel();assert.equal(p.hypothesis,null);
+ });
+ for(const damage of ['word_text','range','probability','prior','count','prefix','no_evidence'])
+  await test(`reject aligned ${damage}`,async()=>{
+   const inputs=[audioItem(48000),audioItem(96000)],states=[];let previous,index=0;
+   global.fetch=async(url,o)=>{const r=await aligned(url,o,inputs[index++],previous,previous?2:0);
+    if(previous){
+     if(damage==='word_text')r.transcription.words[0].text='invented';
+     if(damage==='range')r.transcription.words[0].end_seconds=7;
+     if(damage==='probability')r.transcription.words[0].probability=2;
+     if(damage==='prior')r.agreement.previous_source_sha256='f'.repeat(64);
+     if(damage==='count')r.agreement.matched_word_count=1;
+     if(damage==='prefix')r.agreement.consistent_prefix='invented';
+     if(damage==='no_evidence'){r.agreement.previous_source_sha256=null;r.agreement.previous_text_sha256=null;}
+    }
+    previous=r;return Response.json(r);
+   };
+   const p=new Preview('/api/v1/audio/preview',true,s=>states.push(s),true);
+   for(const i of inputs)await p.submit(i);
+   assert.equal(states.at(-1).status,'unavailable');assert.equal(states.filter(s=>s.status==='completed').length,1);
+  });
+ await test('unacknowledged lost server hypothesis may reset evidence without blocking preview',async()=>{
+  const inputs=[audioItem(48000),audioItem(96000)],states=[];let index=0;
+  global.fetch=async(url,o)=>Response.json(await aligned(url,o,inputs[index++],null,0));
+  const p=new Preview('/api/v1/audio/preview',true,s=>states.push(s),true);
+  for(const i of inputs)await p.submit(i);
+  assert.equal(states.at(-1).status,'completed');assert.equal(states.at(-1).value.agreement.matched_word_count,0);
+ });
+ await test('staged translation cannot change agreement evidence',async()=>{
+  const states=[];global.fetch=async(url,o)=>{const r=await aligned(url,o,item(),null,0),parts=frames(r);
+   parts[1].value.agreement.pending_text='changed';return streaming(parts);
+  };
+  await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
+  assert.equal(states.at(-1).status,'unavailable');assert.equal(states.some(s=>s.status==='completed'),false);
+ });
  console.log(`passed ${passed}`);
 })().catch(e=>{console.error(e);process.exit(1);});

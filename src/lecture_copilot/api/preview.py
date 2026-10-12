@@ -50,7 +50,9 @@ async def preview_audio(request: Request, runtime: Annotated[object, Depends(get
                         preview_session: UUID | None = None,
                         window_sha256: Annotated[str | None, Query(pattern=r'^[0-9a-f]{64}$')] = None,
                         base_sha256: Annotated[str | None, Query(pattern=r'^[0-9a-f]{64}$')] = None,
-                        delta_start_sample: Annotated[int | None, Query(ge=0, le=115152000)] = None):
+                        delta_start_sample: Annotated[int | None, Query(ge=0, le=115152000)] = None,
+                        previous_source_sha256: Annotated[str | None, Query(pattern=r'^[0-9a-f]{64}$')] = None,
+                        previous_text_sha256: Annotated[str | None, Query(pattern=r'^[0-9a-f]{64}$')] = None):
     if request.headers.get('content-type', '').split(';')[0] != 'audio/wav':
         raise HTTPException(415, 'canonical PCM WAV required')
     data = bytearray()
@@ -63,13 +65,15 @@ async def preview_audio(request: Request, runtime: Annotated[object, Depends(get
         if not stream:
             with runtime.admission():
                 content = runtime.prepare_audio(bytes(data), start_sample, preview_session,
-                                                window_sha256, base_sha256, delta_start_sample)
+                                                window_sha256, base_sha256, delta_start_sample,
+                                                previous_source_sha256, previous_text_sha256)
                 return await anyio.to_thread.run_sync(partial(runtime.process, content, start_sample, translate))
         admission = runtime.admission()
         admission.__enter__()
         try:
             content = runtime.prepare_audio(bytes(data), start_sample, preview_session,
-                                            window_sha256, base_sha256, delta_start_sample)
+                                            window_sha256, base_sha256, delta_start_sample,
+                                                previous_source_sha256, previous_text_sha256)
             initial = await anyio.to_thread.run_sync(partial(runtime.transcribe, content, start_sample))
 
             async def stages():

@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     asr_model_path: Path | None = None
     asr_reuse_worker: bool = True
     enable_live_preview: bool = False
+    enable_preview_word_agreement: bool = False
     asr_timeout_seconds: int = Field(default=180, ge=10, le=600)
     translation_model_path: Path | None = None
     translation_reuse_worker: bool = True

@@ -52,7 +52,7 @@
       this.url = new URL(url, location.href);
       if (this.url.origin !== location.origin || this.url.username || this.url.password || this.url.search || this.url.hash)
         throw new Error("临时字幕地址无效。");
-      this.incremental = incremental === true && typeof crypto.randomUUID === "function"; this.session = this.incremental ? crypto.randomUUID() : null; this.uploadBaseline = null;
+      this.incremental = incremental === true && typeof crypto.randomUUID === "function"; this.session = this.incremental ? crypto.randomUUID() : null; this.uploadBaseline = null; this.hypothesis = null;
       this.translate = translate === true; this.change = change; this.closed = false;
       this.inFlight = false; this.generation = 0; this.lastEnd = -1; this.committedEnd = 0; this.latestEnd = 0;
     }
@@ -62,6 +62,7 @@
         || ![48000,96000,144000].includes(item.sample_count) || item.start_sample + item.sample_count > 115200000
         || item.start_sample + item.sample_count <= Math.max(this.lastEnd, this.committedEnd)
         || !(item.blob instanceof Blob) || item.blob.size !== 44 + item.sample_count * 2) return;
+      const prior = this.hypothesis;
       this.inFlight = true; this.lastEnd = item.start_sample + item.sample_count; const generation = this.generation;
       const controller = new AbortController(); this.controller = controller;
       const timer = setTimeout(() => controller.abort(), 30000);
@@ -73,6 +74,10 @@
         let body = item.blob, delta = null;
         if (this.incremental) {
           url.searchParams.set("preview_session", this.session); url.searchParams.set("window_sha256", hash);
+          if (prior) {
+            url.searchParams.set("previous_source_sha256", prior.raw.source.sha256);
+            url.searchParams.set("previous_text_sha256", prior.textHash);
+          }
           delta = deltaBody(item, bytes, this.uploadBaseline);
           if (delta) {
             body = delta; url.searchParams.set("base_sha256", this.uploadBaseline.hash);
@@ -101,6 +106,41 @@
           || (value.translation_status === "completed") !== (value.translation != null)
           || (!requested && value.translation_status !== "not_requested")
           || (requested && value.translation_status === "not_requested")) throw new Error("preview source mismatch");
+        if (raw.words != null) {
+          if (!Array.isArray(raw.words) || raw.words.length > 10000
+            || raw.words.map(w => w.text).join("") !== raw.raw_text) throw new Error("word source mismatch");
+          let previousStart = 0;
+          for (const w of raw.words) {
+            if (typeof w.text !== "string" || !w.text.trim() || w.text.length > 512
+              || !Number.isFinite(w.start_seconds) || !Number.isFinite(w.end_seconds)
+              || w.start_seconds < previousStart || w.end_seconds < w.start_seconds || w.end_seconds > raw.duration_seconds
+              || !Number.isFinite(w.probability) || w.probability < 0 || w.probability > 1) throw new Error("word range mismatch");
+            previousStart = w.start_seconds;
+          }
+        }
+        if (value.agreement != null) {
+          const a = value.agreement; let count = 0;
+          if (a.policy !== "two-window-prefix-v1" || !raw.words || !Number.isInteger(a.matched_word_count)
+            || a.matched_word_count < 0 || a.matched_word_count > 256
+            || (a.previous_source_sha256 == null) !== (a.previous_text_sha256 == null)) throw new Error("agreement evidence mismatch");
+          if (a.previous_source_sha256 != null) {
+            if (!prior || prior.raw.source.sha256 !== a.previous_source_sha256 || prior.textHash !== a.previous_text_sha256
+              || !(prior.start <= item.start_sample && item.start_sample < prior.end && prior.end < this.lastEnd))
+              throw new Error("agreement prior mismatch");
+            const old = prior.raw.words.filter(w => prior.start/16000 + w.start_seconds >= item.start_sample/16000);
+            for (let i = 0; i < Math.min(raw.words.length, old.length); i++) {
+              const w = raw.words[i], p = old[i], start = item.start_sample/16000 + w.start_seconds, end = item.start_sample/16000 + w.end_seconds;
+              if (w.text !== p.text || Math.min(w.probability,p.probability) < 0.5
+                || Math.abs(start - (prior.start/16000 + p.start_seconds)) > 0.5
+                || Math.abs(end - (prior.start/16000 + p.end_seconds)) > 0.5
+                || end > prior.end/16000 || w.end_seconds > raw.duration_seconds - 0.4) break;
+              count++;
+            }
+          }
+          if (count !== a.matched_word_count || a.consistent_prefix !== raw.words.slice(0,count).map(w=>w.text).join("")
+            || typeof a.pending_text !== "string" || a.consistent_prefix + a.pending_text !== raw.raw_text)
+            throw new Error("agreement prefix mismatch");
+        }
         if (value.translation) {
           const tr = value.translation;
           if (tr.source_text !== raw.raw_text || tr.source_sha256 !== await sha(new TextEncoder().encode(raw.raw_text))
@@ -119,12 +159,15 @@
             await validate(part.value, count === 1 ? false : this.translate);
             if (count === 1) {
               initial = part.value;
+              const textHash = initial.transcription.words != null ? await sha(new TextEncoder().encode(initial.transcription.raw_text)) : null;
               if (!this.closed && generation === this.generation && this.lastEnd > this.committedEnd) {
+                if (textHash != null) this.hypothesis = {raw:initial.transcription, textHash, start:item.start_sample, end:this.lastEnd};
                 this.latestEnd = this.lastEnd;
                 this.change({status:this.translate ? "translating" : "recognized", value:initial});
               }
             } else {
-              if (JSON.stringify(initial.transcription) !== JSON.stringify(part.value.transcription))
+              if (JSON.stringify(initial.transcription) !== JSON.stringify(part.value.transcription)
+                || JSON.stringify(initial.agreement) !== JSON.stringify(part.value.agreement))
                 throw new Error("preview transcript changed during translation");
               value = part.value;
             }
@@ -133,7 +176,10 @@
         } else {
           value = await read(response); await validate(value, this.translate);
         }
+        const textHash = value.transcription.words != null ? await sha(new TextEncoder().encode(value.transcription.raw_text)) : null;
         if (!this.closed && generation === this.generation && this.lastEnd > this.committedEnd) {
+          if (textHash != null)
+            this.hypothesis = {raw:value.transcription, textHash, start:item.start_sample, end:this.lastEnd};
           if (this.incremental) this.uploadBaseline = {bytes, hash, start:item.start_sample, end:this.lastEnd};
           this.latestEnd = this.lastEnd; this.change({status:"completed", value});
         }
@@ -151,7 +197,7 @@
       if (this.latestEnd <= end) this.change({status:"confirmed", value:null});
     }
     cancel() {
-      this.closed = true; this.uploadBaseline = null; this.generation++; this.controller?.abort(); this.change({status:"stopped", value:null});
+      this.closed = true; this.uploadBaseline = null; this.hypothesis = null; this.generation++; this.controller?.abort(); this.change({status:"stopped", value:null});
     }
   }
   window.LectureClassroomPreviewClient = Preview;
