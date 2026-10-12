@@ -131,7 +131,7 @@
               $("classroom-preview-translation").textContent = state.value?.translation?.translated_text
                 ?? (state.status === "translating" ? "中文翻译中…" : state.value?.translation_status === "failed" ? "临时翻译暂不可用。" : "");
             }
-          }, config.preview_delta_available === true);
+          }, config.preview_delta_available === true, true);
           previewSession = {capture:prepared.capture_id, client:owner.preview};
         }
         if (!owner.cancelled && !owner.abandoned) start(prepared);
