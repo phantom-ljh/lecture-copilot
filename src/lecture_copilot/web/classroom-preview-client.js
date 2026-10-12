@@ -48,20 +48,27 @@
     return new Blob([header, pcm], {type:"audio/wav"});
   }
   class Preview {
-    constructor(url, translate, change, incremental = false) {
+    constructor(url, translate, change, incremental = false, latestOnly = false) {
       this.url = new URL(url, location.href);
       if (this.url.origin !== location.origin || this.url.username || this.url.password || this.url.search || this.url.hash)
         throw new Error("临时字幕地址无效。");
       this.incremental = incremental === true && typeof crypto.randomUUID === "function"; this.session = this.incremental ? crypto.randomUUID() : null; this.uploadBaseline = null; this.hypothesis = null;
       this.translate = translate === true; this.change = change; this.closed = false;
+      this.latestOnly = latestOnly === true; this.pendingWindow = null;
       this.inFlight = false; this.generation = 0; this.lastEnd = -1; this.committedEnd = 0; this.latestEnd = 0;
     }
     async submit(item) {
-      if (this.closed || this.inFlight) return;
+      if (this.closed) return;
       if (!Number.isInteger(item.start_sample) || item.start_sample < 0
         || ![48000,96000,144000].includes(item.sample_count) || item.start_sample + item.sample_count > 115200000
         || item.start_sample + item.sample_count <= Math.max(this.lastEnd, this.committedEnd)
         || !(item.blob instanceof Blob) || item.blob.size !== 44 + item.sample_count * 2) return;
+      if (this.inFlight) {
+        if (this.latestOnly && item.start_sample + item.sample_count > (this.pendingWindow?.end ?? -1))
+          this.pendingWindow = {item:{start_sample:item.start_sample, sample_count:item.sample_count, blob:item.blob},
+            end:item.start_sample + item.sample_count, received:performance.now()};
+        return;
+      }
       const prior = this.hypothesis;
       this.inFlight = true; this.lastEnd = item.start_sample + item.sample_count; const generation = this.generation;
       const controller = new AbortController(); this.controller = controller;
@@ -191,15 +198,20 @@
           this.change({status:"unavailable", value:null});
       } finally {
         clearTimeout(timer); this.inFlight = false; if (this.controller === controller) this.controller = null;
+        const next = this.pendingWindow; this.pendingWindow = null;
+        if (next && !this.closed && generation === this.generation
+          && next.end > Math.max(this.lastEnd, this.committedEnd) && performance.now() - next.received < 3000)
+          void this.submit(next.item);
       }
     }
     confirm(end) {
       if (!Number.isInteger(end) || end < this.committedEnd || end > 115200000 || this.closed) return;
       this.committedEnd = end;
+      if (this.pendingWindow?.end <= end) this.pendingWindow = null;
       if (this.latestEnd <= end) this.change({status:"confirmed", value:null});
     }
     cancel() {
-      this.closed = true; this.uploadBaseline = null; this.hypothesis = null; this.generation++; this.controller?.abort(); this.change({status:"stopped", value:null});
+      this.closed = true; this.pendingWindow = null; this.uploadBaseline = null; this.hypothesis = null; this.generation++; this.controller?.abort(); this.change({status:"stopped", value:null});
     }
   }
   window.LectureClassroomPreviewClient = Preview;

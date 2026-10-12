@@ -289,5 +289,64 @@ async function test(name,run){await run();passed++;console.log(name);}
   await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
   assert.equal(states.at(-1).status,'unavailable');
  });
+ await test('latest-only retains one newest window and immediately drains after completion',async()=>{
+  let release,entered,complete;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r),done=new Promise(r=>complete=r),calls=[];
+  global.fetch=async(url,o)=>{calls.push(o.body.size);if(calls.length===1){entered();await gate;}return Response.json(await result(url,o));};
+  const p=new Preview('/api/v1/audio/preview',true,s=>{if(s.status==='completed'&&s.value.sample_count===144000)complete();},false,true);
+  const flight=p.submit(item());await started;
+  await p.submit(item(96000));const latest=item(144000);await p.submit(latest);latest.start_sample=999999;
+  assert.equal(calls.length,1);assert.equal(p.pendingWindow.end,144000);
+  release();await flight;await done;
+  assert.deepEqual(calls,[96044,288044]);assert.equal(p.pendingWindow,null);
+ });
+ for(const mode of ['cancel','confirm'])await test(`latest-only ${mode} clears buffered window`,async()=>{
+  let release,entered;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r);let calls=0;
+  global.fetch=async(url,o)=>{calls++;entered();await gate;return Response.json(await result(url,o));};
+  const p=new Preview('/api/v1/audio/preview',true,()=>{},false,true),flight=p.submit(item());await started;
+  await p.submit(item(96000));if(mode==='cancel')p.cancel();else p.confirm(96000);
+  assert.equal(p.pendingWindow,null);release();await flight;assert.equal(calls,1);
+ });
+ await test('latest-only expired buffered window is discarded',async()=>{
+  const original=global.performance;let now=0;global.performance={now:()=>now};
+  try {
+   let release,entered;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r);let calls=0;
+   global.fetch=async(url,o)=>{calls++;entered();await gate;return Response.json(await result(url,o));};
+   const p=new Preview('/api/v1/audio/preview',true,()=>{},false,true),flight=p.submit(item());await started;
+   await p.submit(item(96000));now=3000;release();await flight;assert.equal(calls,1);assert.equal(p.pendingWindow,null);
+  } finally {global.performance=original;}
+ });
+ await test('latest-only failure processes fresh audio without retrying failed input',async()=>{
+  let release,entered,complete;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r),done=new Promise(r=>complete=r),calls=[];
+  global.fetch=async(url,o)=>{calls.push(o.body.size);if(calls.length===1){entered();await gate;return new Response('',{status:429});}return Response.json(await result(url,o));};
+  const p=new Preview('/api/v1/audio/preview',true,s=>{if(s.status==='completed')complete();},false,true),flight=p.submit(item());await started;
+  await p.submit(item(96000));release();await flight;await done;assert.deepEqual(calls,[96044,192044]);
+ });
+ await test('latest-only rejects invalid and older windows without replacing fresh pending audio',async()=>{
+  let release,entered,complete;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r),done=new Promise(r=>complete=r);
+  global.fetch=async(url,o)=>{entered();await gate;return Response.json(await result(url,o));};
+  const p=new Preview('/api/v1/audio/preview',true,s=>{if(s.status==='completed'&&s.value.sample_count===144000)complete();},false,true),flight=p.submit(item());await started;
+  await p.submit(item(144000));await p.submit(item(96000));await p.submit(item(48000));
+  await p.submit({...item(144000,48000),blob:new Blob(['invalid'])});assert.equal(p.pendingWindow.end,144000);
+  release();await flight;await done;
+ });
+ await test('one-hour-equivalent producer burst keeps only one latest window',async()=>{
+  let release,entered,complete;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r),done=new Promise(r=>complete=r),calls=[];
+  global.fetch=async(url,o)=>{const start=Number(new URL(url).searchParams.get('start_sample'));calls.push(start);
+   if(calls.length===1){entered();await gate;}return Response.json(await result(url,o));};
+  const p=new Preview('/api/v1/audio/preview',true,s=>{if(s.status==='completed'&&s.value.start_sample===1199*48000)complete();},false,true);
+  const blob=item().blob,flight=p.submit({start_sample:0,sample_count:48000,blob});await started;
+  for(let n=1;n<1200;n++)await p.submit({start_sample:n*48000,sample_count:48000,blob});
+  assert.equal(p.pendingWindow.end,3600*16000);assert.equal(calls.length,1);
+  release();await flight;await done;assert.deepEqual(calls,[0,1199*48000]);assert.equal(p.pendingWindow,null);
+ });
+ await test('latest-only incremental upload derives its base after active request completes',async()=>{
+  let release,entered,complete;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r),done=new Promise(r=>complete=r),calls=[];
+  const server=deltaServer(calls);let first=true;
+  global.fetch=async(url,o)=>{if(first){first=false;entered();await gate;}return server(url,o);};
+  const p=new Preview('/api/v1/audio/preview',true,s=>{if(s.status==='completed'&&s.value.sample_count===144000)complete();},true,true);
+  const flight=p.submit(audioItem(48000));await started;await p.submit(audioItem(96000));await p.submit(audioItem(144000));
+  release();await flight;await done;assert.deepEqual(calls.map(c=>c.size),[96044,192044]);
+  assert.deepEqual(calls.map(c=>c.delta),[false,true]);
+ });
  console.log(`passed ${passed}`);
 })().catch(e=>{console.error(e);process.exit(1);});
