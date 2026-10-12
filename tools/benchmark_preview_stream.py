@@ -29,6 +29,7 @@ def inspect_frames(parts, content, start, session, tracker, previous, agreement_
     first, final = [PreviewResult.model_validate(part['value']) for _, part in parts]
     raw = final.transcription
     if (first.transcription != raw or first.agreement != final.agreement
+            or first.transcription_reused != final.transcription_reused
             or raw.source.sha256 != hashlib.sha256(content).hexdigest()
             or raw.source.size_bytes != len(content)
             or final.start_sample != start
@@ -38,7 +39,8 @@ def inspect_frames(parts, content, start, session, tracker, previous, agreement_
             or final.translation_status not in ('completed', 'empty')
             or first.translation_status != 'not_requested'):
         raise ValueError('preview stage source mismatch')
-    metrics = {'word_agreement_enabled': agreement_enabled}
+    metrics = {'word_agreement_enabled': agreement_enabled,
+               'transcription_reused': final.transcription_reused}
     if agreement_enabled:
         if raw.words is None or final.agreement is None:
             raise ValueError('aligned preview evidence unavailable')
