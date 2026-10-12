@@ -277,5 +277,17 @@ async function test(name,run){await run();passed++;console.log(name);}
   await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
   assert.equal(states.at(-1).status,'unavailable');assert.equal(states.some(s=>s.status==='completed'),false);
  });
+ await test('reject invalid reuse metadata',async()=>{
+  const states=[];global.fetch=async(url,o)=>{const r=await result(url,o);r.transcription_reused='true';return Response.json(r);};
+  await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
+  assert.equal(states.at(-1).status,'unavailable');
+ });
+ await test('staged frames preserve reuse metadata',async()=>{
+  const states=[];global.fetch=async(url,o)=>{const r=await result(url,o),parts=frames(r);
+   parts[0].value.transcription_reused=false;parts[1].value.transcription_reused=true;return streaming(parts);
+  };
+  await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
+  assert.equal(states.at(-1).status,'unavailable');
+ });
  console.log(`passed ${passed}`);
 })().catch(e=>{console.error(e);process.exit(1);});

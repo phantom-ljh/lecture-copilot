@@ -102,6 +102,7 @@
           || raw.course != null || raw.decoding_hints != null || raw.corrected_text != null || typeof raw.raw_text !== "string"
           || raw.raw_text.length > 200000 || !Array.isArray(raw.segments) || raw.segments.length > 5000
           || raw.segments.map(s => s.text).join("") !== raw.raw_text
+          || (Object.hasOwn(value, "transcription_reused") && typeof value.transcription_reused !== "boolean")
           || !["not_requested","empty","completed","failed"].includes(value.translation_status)
           || (value.translation_status === "completed") !== (value.translation != null)
           || (!requested && value.translation_status !== "not_requested")
@@ -166,7 +167,8 @@
                 this.change({status:this.translate ? "translating" : "recognized", value:initial});
               }
             } else {
-              if (JSON.stringify(initial.transcription) !== JSON.stringify(part.value.transcription)
+              if (initial.transcription_reused !== part.value.transcription_reused
+                || JSON.stringify(initial.transcription) !== JSON.stringify(part.value.transcription)
                 || JSON.stringify(initial.agreement) !== JSON.stringify(part.value.agreement))
                 throw new Error("preview transcript changed during translation");
               value = part.value;

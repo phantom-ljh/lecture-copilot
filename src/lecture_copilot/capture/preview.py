@@ -20,6 +20,8 @@ from lecture_copilot.translation.warm_service import WarmTranslationService
 MAX_PREVIEW_BYTES = 44 + 144000 * 2
 MAX_TRANSLATION_CACHE_BYTES = 64 * 1024
 TRANSLATION_CACHE_SECONDS = 6
+MAX_ASR_CACHE_BYTES = 64 * 1024
+ASR_CACHE_SECONDS = 6
 
 
 class PreviewBusy(Exception):
@@ -36,6 +38,7 @@ class PreviewResult(BaseModel):
     translation: TranslationResult | None = None
     translation_status: Literal['not_requested', 'empty', 'completed', 'failed']
     agreement: WordAgreement | None = None
+    transcription_reused: bool = Field(default=False, strict=True)
 
     @model_validator(mode='after')
     def binding(self):
@@ -72,6 +75,7 @@ class PreviewRuntime:
         self.translator = WarmTranslationService(config.translation_model_path, 10)
         self._slot = threading.BoundedSemaphore(1)
         self._translation_cache = None
+        self._asr_cache = None
         self.audio_buffer = PreviewAudioBuffer()
 
     @contextmanager
@@ -104,17 +108,34 @@ class PreviewRuntime:
         count = wav_samples(content)
         if count not in (48000, 96000, 144000) or start_sample + count > 115200000:
             raise ValueError('preview requires three, six or nine seconds')
-        raw = self.asr.transcribe('preview.wav', content, 'en')
-        if raw.source.sha256 != hashlib.sha256(content).hexdigest():
+        recipe = getattr(self, '_agreement_input', None)
+        digest = hashlib.sha256(content).hexdigest()
+        key = (self.asr, recipe[0], start_sample, digest) if recipe is not None else None
+        cached = getattr(self, '_asr_cache', None)
+        now = time.monotonic()
+        if cached is not None and now - cached[1] >= ASR_CACHE_SECONDS:
+            self._asr_cache = cached = None
+        reused = cached is not None and key is not None and cached[0] == key
+        raw = (TranscriptionResult.model_validate_json(cached[2]) if reused else
+               self.asr.transcribe('preview.wav', content, 'en'))
+        # Freeze and fully validate native output before it can enter reusable state.
+        if not reused:
+            raw = TranscriptionResult.model_validate_json(raw.model_dump_json())
+        if raw.source.sha256 != digest:
             raise ValueError('preview checksum mismatch')
         agreement = None
-        recipe = getattr(self, '_agreement_input', None)
         if getattr(self, 'agreement_enabled', False) and recipe is not None:
             if raw.words is None:
                 raise ValueError('native aligned words required for agreement')
             agreement = self.agreement_tracker.observe(raw, start_sample, *recipe)
-        return PreviewResult(start_sample=start_sample, sample_count=count,
-            transcription=raw, translation_status='not_requested', agreement=agreement)
+        result = PreviewResult(start_sample=start_sample, sample_count=count,
+            transcription=raw, translation_status='not_requested', agreement=agreement,
+            transcription_reused=reused)
+        if not reused:
+            encoded = raw.model_dump_json()
+            self._asr_cache = ((key, time.monotonic(), encoded)
+                if key is not None and len(encoded.encode('utf-8')) <= MAX_ASR_CACHE_BYTES else None)
+        return result
 
     def translate(self, initial, requested):
         raw = initial.transcription
@@ -136,7 +157,8 @@ class PreviewRuntime:
                 except Exception:  # noqa: BLE001 - preview failure must not damage stable captions.
                     translated = None
         result = PreviewResult(start_sample=initial.start_sample, sample_count=initial.sample_count,
-            transcription=raw, translation=translated, translation_status=state, agreement=initial.agreement)
+            transcription=raw, translation=translated, translation_status=state, agreement=initial.agreement,
+            transcription_reused=initial.transcription_reused)
         if translated is not None and (cached is None or cached[0] != raw.raw_text):
             encoded = translated.model_dump_json()
             self._translation_cache = ((raw.raw_text, time.monotonic(), encoded)
@@ -148,6 +170,7 @@ class PreviewRuntime:
 
     def close(self):
         self._translation_cache = None
+        self._asr_cache = None
         if hasattr(self, "agreement_tracker"):
             self.agreement_tracker.clear()
         self._agreement_input = None

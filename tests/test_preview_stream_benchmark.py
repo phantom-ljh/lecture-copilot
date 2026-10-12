@@ -103,4 +103,4 @@ def test_probe_accepts_empty_translation_and_does_not_require_alignment_when_dis
     parts = stages(current)
     parts[1][1]['value'].update(translation_status='empty', translation=None)
     _, metrics = module().inspect_frames(parts, wav(48000), 0, 'one', WordAgreementTracker(), None, False)
-    assert metrics == {'word_agreement_enabled': False}
+    assert metrics == {'word_agreement_enabled': False, 'transcription_reused': False}
