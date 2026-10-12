@@ -27,3 +27,80 @@ def test_probe_invalid_input_never_starts_server_or_overwrites_report(tmp_path, 
     with pytest.raises(ValueError):
         value.main()
     assert output.read_text() == 'KEEP' if case == 'existing' else not output.exists()
+
+
+def stages(raw, agreement=None, start=0):
+    from test_capture_translations import FakeTranslator
+
+    from lecture_copilot.capture.preview import PreviewResult
+    first = PreviewResult(start_sample=start, sample_count=round(raw.duration_seconds * 16000),
+                          transcription=raw, translation_status='not_requested', agreement=agreement)
+    final = first.model_copy(update={'translation_status': 'completed' if raw.raw_text.strip() else 'empty',
+                                    'translation': FakeTranslator().translate(raw.raw_text) if raw.raw_text.strip() else None})
+    return [(1.0, {'event': 'transcript', 'value': first.model_dump()}),
+            (1.2, {'event': 'completed', 'value': final.model_dump()})]
+
+
+def test_probe_checks_acknowledged_prefix_and_saves_only_counts():
+    from test_word_agreement import raw
+
+    from lecture_copilot.capture.word_agreement import WordAgreementTracker
+    from lecture_copilot.translation.models import text_hash
+    value = module()
+    server, client = WordAgreementTracker(), WordAgreementTracker()
+    previous = None
+    for seconds in (3, 6):
+        current = raw(seconds)
+        a = server.observe(current, 0, 'one', previous.source.sha256 if previous else None,
+                           text_hash(previous.raw_text) if previous else None)
+        result, metrics = value.inspect_frames(stages(current, a), wav(seconds*16000), 0,
+                                              'one', client, previous, True)
+        assert result == current
+        assert metrics['matched_word_count'] == (0 if previous is None else 3)
+        assert metrics['pending_word_count'] == (3 if previous is None else 0)
+        assert current.raw_text not in str(metrics)
+        previous = result
+
+
+@pytest.mark.parametrize('damage', ['hash', 'start', 'stage', 'missing_words', 'invented_agreement', 'changed_frame'])
+def test_probe_rejects_unbound_or_invented_agreement(damage):
+    from test_word_agreement import raw
+
+    from lecture_copilot.capture.word_agreement import WordAgreementTracker
+    value = module()
+    current = raw()
+    tracker = WordAgreementTracker()
+    a = tracker.observe(current, 0, 'one')
+    parts = stages(current, a)
+    if damage == 'hash':
+        parts[1][1]['value']['transcription']['source']['sha256'] = 'f'*64
+    if damage == 'start':
+        parts = stages(current, a, start=48000)
+    if damage == 'stage':
+        parts.reverse()
+    if damage == 'missing_words':
+        for _, frame in parts:
+            frame['value']['transcription']['words'] = None
+            frame['value']['agreement'] = None
+    if damage == 'invented_agreement':
+        for _, frame in parts:
+            frame['value']['agreement'].update(matched_word_count=1, consistent_prefix=' Revenue',
+                pending_text=' increased today', previous_source_sha256='f'*64, previous_text_sha256='e'*64)
+    if damage == 'changed_frame':
+        parts[1][1]['value']['agreement']['previous_source_sha256'] = 'f'*64
+        parts[1][1]['value']['agreement']['previous_text_sha256'] = 'e'*64
+    with pytest.raises(ValueError):
+        value.inspect_frames(parts, wav(48000), 0, 'one', WordAgreementTracker(), None, True)
+
+
+def test_probe_accepts_empty_translation_and_does_not_require_alignment_when_disabled():
+    from test_capture_transcripts import FakeASR
+
+    from lecture_copilot.capture.word_agreement import WordAgreementTracker
+    current = FakeASR().transcribe('preview.wav', wav(48000), 'en')
+    current.raw_text = ''
+    current.segments = []
+    parts = stages(current)
+    parts[1][1]['value'].update(translation_status='empty', translation=None)
+    _, metrics = module().inspect_frames(parts, wav(48000), 0, 'one', WordAgreementTracker(), None, False)
+    assert metrics == {'word_agreement_enabled': False}

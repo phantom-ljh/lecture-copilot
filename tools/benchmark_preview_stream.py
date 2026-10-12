@@ -12,10 +12,51 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from uuid import uuid4
 
 import httpx
 
+from lecture_copilot.capture.preview import PreviewResult
+from lecture_copilot.capture.word_agreement import WordAgreementTracker
 from lecture_copilot.classroom_benchmark import open_audio, wav_chunk
+from lecture_copilot.translation.models import text_hash
+
+
+def inspect_frames(parts, content, start, session, tracker, previous, agreement_enabled):
+    """Check source and agreement; emit counts/hashes without saving spoken text."""
+    if [part['event'] for _, part in parts] != ['transcript', 'completed']:
+        raise ValueError('invalid preview stage sequence')
+    first, final = [PreviewResult.model_validate(part['value']) for _, part in parts]
+    raw = final.transcription
+    if (first.transcription != raw or first.agreement != final.agreement
+            or raw.source.sha256 != hashlib.sha256(content).hexdigest()
+            or raw.source.size_bytes != len(content)
+            or final.start_sample != start
+            or first.start_sample != start
+            or final.sample_count != (len(content) - 44) // 2
+            or first.sample_count != final.sample_count
+            or final.translation_status not in ('completed', 'empty')
+            or first.translation_status != 'not_requested'):
+        raise ValueError('preview stage source mismatch')
+    metrics = {'word_agreement_enabled': agreement_enabled}
+    if agreement_enabled:
+        if raw.words is None or final.agreement is None:
+            raise ValueError('aligned preview evidence unavailable')
+        a = final.agreement
+        # Null evidence means the server conservatively discarded its previous state.
+        if a.previous_source_sha256 is None:
+            tracker.clear()
+        expected = tracker.observe(raw, start, session,
+            previous.source.sha256 if previous else None,
+            text_hash(previous.raw_text) if previous else None)
+        if a != expected:
+            raise ValueError('preview agreement evidence mismatch')
+        metrics.update(aligned_word_count=len(raw.words),
+            matched_word_count=a.matched_word_count,
+            pending_word_count=len(raw.words) - a.matched_word_count,
+            hypothesis_text_changed=(previous.raw_text != raw.raw_text) if previous else None,
+            agreement_source_binding_valid=True)
+    return raw, metrics
 
 
 def main():
@@ -26,6 +67,8 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--source-id", required=True)
     parser.add_argument("--model-versions-reference")
+    parser.add_argument("--word-agreement", action="store_true",
+                        help="Enable and independently verify native aligned preview agreement")
     args = parser.parse_args()
     if args.output.exists():
         raise ValueError("new output required")
@@ -53,12 +96,14 @@ def main():
         "model_versions_reference": args.model_versions_reference,
         "platform": platform.platform(),
         "asr_compute": "CPU int8, two threads, existing beam_size=5",
+        "word_agreement_enabled": args.word_agreement,
     }
     with tempfile.TemporaryDirectory() as directory:
         data = Path(directory)
         env = dict(
             os.environ,
             LECTURE_COPILOT_ENABLE_LIVE_PREVIEW="true",
+            LECTURE_COPILOT_ENABLE_PREVIEW_WORD_AGREEMENT=str(args.word_agreement).lower(),
             LECTURE_COPILOT_ASR_MODEL_PATH=str(args.asr_model.resolve()),
             LECTURE_COPILOT_TRANSLATION_MODEL_PATH=str(args.translation_model.resolve()),
             LECTURE_COPILOT_SESSION_DATABASE_PATH=str(data / "sessions.sqlite3"),
@@ -101,32 +146,36 @@ def main():
                         if time.monotonic() > deadline:
                             raise RuntimeError("startup budget exceeded")
                         time.sleep(0.05)
+                    session = str(uuid4())
+                    tracker = WordAgreementTracker()
+                    previous = None
                     for i, end in enumerate((3, 6, 9, 12, 12)):
                         count = min(end, 9)
                         start = end - count
                         content = wav_chunk(pcm[start * 32000 : end * 32000])
                         at = time.monotonic()
                         parts = []
+                        params = {'stream': 'true', 'translate': 'true',
+                                  'start_sample': start * 16000}
+                        if args.word_agreement:
+                            params.update(preview_session=session,
+                                          window_sha256=hashlib.sha256(content).hexdigest())
+                            if previous is not None:
+                                params.update(previous_source_sha256=previous.source.sha256,
+                                              previous_text_sha256=text_hash(previous.raw_text))
                         with client.stream(
                             "POST",
                             "/api/v1/audio/preview",
-                            params={
-                                "stream": "true",
-                                "translate": "true",
-                                "start_sample": start * 16000,
-                            },
+                            params=params,
                             content=content,
                             headers={"Content-Type": "audio/wav"},
                         ) as response:
                             response.raise_for_status()
                             for line in response.iter_lines():
                                 parts.append((time.monotonic() - at, json.loads(line)))
-                        assert [part["event"] for _, part in parts] == ["transcript", "completed"]
-                        first, final = [part["value"] for _, part in parts]
-                        assert first["transcription"] == final["transcription"]
-                        raw = final["transcription"]
-                        assert raw["source"]["sha256"] == hashlib.sha256(content).hexdigest()
-                        assert final["translation"]["source_text"] == raw["raw_text"]
+                        raw, metrics = inspect_frames(parts, content, start * 16000, session,
+                                                      tracker, previous, args.word_agreement)
+                        previous = raw
                         item = {
                             "end_seconds": end,
                             "window_seconds": count,
@@ -137,9 +186,10 @@ def main():
                             "english_wait_avoided_seconds": parts[1][0] - parts[0][0],
                             "input_sha256": hashlib.sha256(content).hexdigest(),
                             "transcript_sha256": hashlib.sha256(
-                                raw["raw_text"].encode()
+                                raw.raw_text.encode()
                             ).hexdigest(),
                             "source_binding_valid": True,
+                            **metrics,
                         }
                         report["items"].append(item)
                         print(
