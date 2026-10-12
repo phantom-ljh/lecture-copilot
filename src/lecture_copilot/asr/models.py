@@ -70,6 +70,20 @@ class TranscriptSegment(BaseModel):
         return self
 
 
+class TranscriptWord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    start_seconds: float = Field(ge=0, allow_inf_nan=False)
+    end_seconds: float = Field(ge=0, allow_inf_nan=False)
+    text: str = Field(min_length=1, max_length=512)
+    probability: float = Field(ge=0, le=1, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.end_seconds < self.start_seconds or not self.text.strip():
+            raise ValueError("invalid aligned word")
+        return self
+
+
 class TimestampRecovery(BaseModel):
     reason: Literal["segment_exceeds_duration"] = "segment_exceeds_duration"
     selected_method: Literal["word_alignment"] = "word_alignment"
@@ -109,6 +123,7 @@ class TranscriptionResult(BaseModel):
     inference_seconds: float = Field(ge=0, allow_inf_nan=False)
     segments: list[TranscriptSegment] = Field(max_length=5000)
     raw_text: str = Field(max_length=200000)
+    words: list[TranscriptWord] | None = Field(default=None, max_length=10000)
     corrected_text: None = None
     course: CourseBinding | None = None
     timestamp_recovery: TimestampRecovery | None = None
@@ -137,6 +152,14 @@ class TranscriptionResult(BaseModel):
                 raise ValueError("timestamp recovery cannot discard all detected speech")
         if self.raw_text != "".join(segment.text for segment in self.segments):
             raise ValueError("raw text must preserve segment text exactly")
+        if self.words is not None:
+            if "".join(word.text for word in self.words) != self.raw_text:
+                raise ValueError("aligned words must preserve raw text exactly")
+            previous_word = 0.0
+            for word in self.words:
+                if word.start_seconds < previous_word or word.end_seconds > self.duration_seconds:
+                    raise ValueError("aligned word range exceeds audio or order")
+                previous_word = word.start_seconds
         previous = 0.0
         for segment in self.segments:
             if not math.isfinite(segment.start_seconds) or segment.start_seconds < previous:

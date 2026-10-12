@@ -9,8 +9,10 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from lecture_copilot.asr.models import TranscriptionResult
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
+from lecture_copilot.asr.warm_worker import serve_aligned_preview_worker
 from lecture_copilot.capture.preview_audio_buffer import PreviewAudioBuffer
 from lecture_copilot.capture.repository import wav_samples
+from lecture_copilot.capture.word_agreement import WordAgreement, WordAgreementTracker
 from lecture_copilot.translation.models import TranslationResult, text_hash
 from lecture_copilot.translation.quality import review_numbers
 from lecture_copilot.translation.warm_service import WarmTranslationService
@@ -33,6 +35,7 @@ class PreviewResult(BaseModel):
     transcription: TranscriptionResult
     translation: TranslationResult | None = None
     translation_status: Literal['not_requested', 'empty', 'completed', 'failed']
+    agreement: WordAgreement | None = None
 
     @model_validator(mode='after')
     def binding(self):
@@ -46,6 +49,12 @@ class PreviewResult(BaseModel):
                 or raw.corrected_text is not None
                 or (self.translation_status == 'completed') != (self.translation is not None)):
             raise ValueError('provisional caption source mismatch')
+        if self.agreement is not None:
+            a = self.agreement
+            if (raw.words is None or a.matched_word_count > len(raw.words)
+                    or a.consistent_prefix != ''.join(w.text for w in raw.words[:a.matched_word_count])
+                    or a.consistent_prefix + a.pending_text != raw.raw_text):
+                raise ValueError('agreement must preserve the aligned raw hypothesis')
         if self.translation is not None and (
                 self.translation.source_text != raw.raw_text
                 or self.translation.source_sha256 != text_hash(raw.raw_text)):
@@ -55,7 +64,11 @@ class PreviewResult(BaseModel):
 
 class PreviewRuntime:
     def __init__(self, config):
-        self.asr = WarmTranscriptionService(config.asr_model_path, 15)
+        self.agreement_enabled = getattr(config, 'enable_preview_word_agreement', False)
+        options = {'worker_target': serve_aligned_preview_worker} if self.agreement_enabled else {}
+        self.asr = WarmTranscriptionService(config.asr_model_path, 15, **options)
+        self.agreement_tracker = WordAgreementTracker()
+        self._agreement_input = None
         self.translator = WarmTranslationService(config.translation_model_path, 10)
         self._slot = threading.BoundedSemaphore(1)
         self._translation_cache = None
@@ -70,16 +83,22 @@ class PreviewRuntime:
         finally:
             self._slot.release()
 
-    def prepare_audio(self, content, start, session, expected_sha, base_sha, delta_start):
+    def prepare_audio(self, content, start, session, expected_sha, base_sha, delta_start,
+                      previous_source=None, previous_text=None):
+        self._agreement_input = None
+        if (previous_source is None) != (previous_text is None):
+            raise ValueError('complete hypothesis acknowledgement required')
         if session is None:
-            if any(value is not None for value in (expected_sha, base_sha, delta_start)):
+            if any(value is not None for value in (expected_sha, base_sha, delta_start, previous_source, previous_text)):
                 raise ValueError('preview session required')
             return content
         if expected_sha is None:
             raise ValueError('complete window checksum required')
         if not hasattr(self, 'audio_buffer'):
             self.audio_buffer = PreviewAudioBuffer()
-        return self.audio_buffer.prepare(content, start, str(session), expected_sha, base_sha, delta_start)
+        complete = self.audio_buffer.prepare(content, start, str(session), expected_sha, base_sha, delta_start)
+        self._agreement_input = (str(session), previous_source, previous_text)
+        return complete
 
     def transcribe(self, content, start_sample):
         count = wav_samples(content)
@@ -88,8 +107,14 @@ class PreviewRuntime:
         raw = self.asr.transcribe('preview.wav', content, 'en')
         if raw.source.sha256 != hashlib.sha256(content).hexdigest():
             raise ValueError('preview checksum mismatch')
+        agreement = None
+        recipe = getattr(self, '_agreement_input', None)
+        if getattr(self, 'agreement_enabled', False) and recipe is not None:
+            if raw.words is None:
+                raise ValueError('native aligned words required for agreement')
+            agreement = self.agreement_tracker.observe(raw, start_sample, *recipe)
         return PreviewResult(start_sample=start_sample, sample_count=count,
-            transcription=raw, translation_status='not_requested')
+            transcription=raw, translation_status='not_requested', agreement=agreement)
 
     def translate(self, initial, requested):
         raw = initial.transcription
@@ -111,7 +136,7 @@ class PreviewRuntime:
                 except Exception:  # noqa: BLE001 - preview failure must not damage stable captions.
                     translated = None
         result = PreviewResult(start_sample=initial.start_sample, sample_count=initial.sample_count,
-            transcription=raw, translation=translated, translation_status=state)
+            transcription=raw, translation=translated, translation_status=state, agreement=initial.agreement)
         if translated is not None and (cached is None or cached[0] != raw.raw_text):
             encoded = translated.model_dump_json()
             self._translation_cache = ((raw.raw_text, time.monotonic(), encoded)
@@ -123,6 +148,9 @@ class PreviewRuntime:
 
     def close(self):
         self._translation_cache = None
+        if hasattr(self, "agreement_tracker"):
+            self.agreement_tracker.clear()
+        self._agreement_input = None
         if hasattr(self, "audio_buffer"):
             self.audio_buffer.clear()
         try:

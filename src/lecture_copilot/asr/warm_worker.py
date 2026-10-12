@@ -2,6 +2,7 @@
 
 import json
 import os
+from functools import partial
 from multiprocessing.connection import Connection
 from pathlib import Path
 
@@ -63,3 +64,9 @@ def serve_worker(connection: Connection, model_path: Path, provider_factory=Fast
         return
     finally:
         connection.close()
+
+
+def serve_aligned_preview_worker(connection: Connection, model_path: Path):
+    """Only experimental preview opts into native words; stable workers stay unchanged."""
+    serve_worker(connection, model_path,
+                 provider_factory=partial(FasterWhisperProvider, include_words=True))

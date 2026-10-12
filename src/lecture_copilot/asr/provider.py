@@ -15,6 +15,7 @@ from lecture_copilot.asr.models import (
     TimestampRecovery,
     TranscriptionResult,
     TranscriptSegment,
+    TranscriptWord,
 )
 
 MODEL_FILES = ("model.bin", "config.json", "tokenizer.json")
@@ -28,9 +29,13 @@ class ASRProvider(Protocol):
 
 
 class FasterWhisperProvider:
-    def __init__(self, model_path: Path, *, short_first_alignment: bool = False):
+    def __init__(self, model_path: Path, *, short_first_alignment: bool = False,
+                 include_words: bool = False):
         if type(short_first_alignment) is not bool:
             raise ValueError("short_first_alignment must be an explicit boolean")
+        if type(include_words) is not bool:
+            raise ValueError("include_words must be an explicit boolean")
+        self.include_words = include_words
         self.short_first_alignment = short_first_alignment
         if not model_path.is_dir() or not all(
             (model_path / name).is_file() for name in MODEL_FILES
@@ -86,7 +91,7 @@ class FasterWhisperProvider:
                 np.frombuffer(handle.readframes(handle.getnframes()), dtype="<i2").astype("float32")
                 / 32768
             )
-        first_alignment = self.short_first_alignment and duration <= 30
+        first_alignment = self.include_words or (self.short_first_alignment and duration <= 30)
         if first_alignment:
             options["word_timestamps"] = True
         started = time.perf_counter()
@@ -98,9 +103,10 @@ class FasterWhisperProvider:
             condition_on_previous_text=False,
             **options,
         )
+        native_segments = list(segments)
         result = [
             TranscriptSegment(start_seconds=item.start, end_seconds=item.end, text=item.text)
-            for item in segments
+            for item in native_segments
         ]
         first_finished = time.perf_counter()
         alignment_seconds = None
@@ -125,6 +131,15 @@ class FasterWhisperProvider:
                 for item in segments
             ]
             alignment_seconds = time.perf_counter() - first_finished
+        words = None
+        if self.include_words:
+            words = []
+            for segment in native_segments:
+                if segment.words is None:
+                    raise ValueError("native alignment words unavailable")
+                words.extend(TranscriptWord(start_seconds=w.start, end_seconds=w.end,
+                                            text=w.word, probability=w.probability)
+                             for w in segment.words)
         return TranscriptionResult(
             source=source,
             engine="faster-whisper",
@@ -136,6 +151,7 @@ class FasterWhisperProvider:
             inference_seconds=time.perf_counter() - started,
             segments=result,
             raw_text="".join(item.text for item in result),
+            words=words,
             timestamp_recovery=recovery,
             decode_timing=ASRDecodeTiming(first_pass_seconds=first_finished - started,
                                         alignment_retry_seconds=alignment_seconds,
