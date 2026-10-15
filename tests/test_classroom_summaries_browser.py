@@ -19,6 +19,8 @@ def configure(page, *, translation=False, summary=True, asr=True):
     page.unroute('**/ui/config')
     page.route('**/ui/config', route_config)
     page.reload()
+    # These cross-feature tests explicitly exercise advanced classroom controls.
+    page.locator('#classroom-options > summary').click()
 
 
 def setup(page, count=5, silence=False):

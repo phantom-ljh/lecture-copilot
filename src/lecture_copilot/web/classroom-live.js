@@ -10,7 +10,7 @@
     $("classroom-live-language").disabled = recording || active();
     $("classroom-live-hints").disabled = recording || active() || !course || $("classroom-live-language").value !== "en";
     $("classroom-live-summarize").disabled = recording || active() || !config?.summary_available;
-    $("classroom-live-translate").disabled = recording || active() || !config?.translation_available || $("classroom-live-language").value === "zh";
+    $("classroom-live-translate").disabled = recording || active() || !enabled || !config?.translation_available || $("classroom-live-language").value === "zh";
     $("classroom-live-overlap").disabled = recording || active() || !config?.translation_available;
     if ($("classroom-live-preview")) $("classroom-live-preview").disabled = recording || active() || !config?.preview_available
       || !$("classroom-live-enabled").checked || $("classroom-live-language").value !== "en";
@@ -18,8 +18,10 @@
     $("classroom-live-retry").hidden = (!pipeline?.failed && !Object.keys(pipeline?.stageErrors ?? {}).length) || pipeline.running;
     $("classroom-live-resume").disabled = recording || active() || !!pipeline?.running || [...blockers.values()].some(Boolean) || !candidate?.live_plan || !enabled || (candidate.live_plan.translate_chinese && !config?.translation_available)
       || (candidate.live_plan.summarize_chinese !== false && !config?.summary_available);
-    $("classroom-live-config").textContent = enabled ? "自动识别需录音前主动开启；翻译、摘要可分别选择，需对应本地模型。模型慢时会积压，已保存音频仍保留。"
-      : "需先配置本地 ASR 才能开启；已有文字、译文和摘要仍可查看。";
+    $("classroom-live-config").textContent = enabled ? "原文和中文按保存的音频逐段更新；更多选项可调整语言、摘要和预览。"
+      : "当前可录音保存。自动识别尚不可用，请在设置中检查服务器。";
+    if (!pipeline && $("classroom-live-summary")) $("classroom-live-summary").textContent = $("classroom-live-enabled").checked
+      ? "已选自动识别；开始录音后处理保存的音频。" : "尚未开始。未开启自动识别时，只录音保存。";
   }
   function changed(value) {
     if (pipeline !== value) return;
@@ -37,6 +39,17 @@
       if (latest) $("classroom-timing-status").textContent += ` 第 ${latest.sequence + 1} 段音频确认保存后至${label}核验完成：${latest.wait_seconds.toFixed(1)} 秒（含排队）。`;
     }
     const queue = api.queueStats(value.record, value.recognized, value.translationFinished);
+    if ($("classroom-live-summary")) {
+      const state = value.failed ? `自动处理已暂停：${value.error}` : !value.enabled ? "自动处理已停止"
+        : Object.keys(value.stageErrors ?? {}).length ? "部分处理已暂停"
+        : value.closed && !value.running ? "自动处理完成" : "课堂处理中";
+      const paused = Object.keys(value.stageErrors ?? {}).map(stage => stage === "translation" ? "中文翻译暂停" : "摘要暂停");
+      $("classroom-live-summary").textContent = `${state} · 原文 ${value.transcripts} 段`
+        + (value.record.live_plan.translate_chinese ? ` · 中文 ${value.translations} 段` : "")
+        + (queue.asr_chunks ? ` · 待识别 ${queue.asr_chunks} 段` : "")
+        + (queue.translation_chunks ? ` · 待翻译 ${queue.translation_chunks} 段` : "")
+        + (paused.length ? ` · ${paused.join("、")}，可重试` : "");
+    }
     $("classroom-live-status").textContent = `${value.record.title} · 固定语言 ${value.language} · 已保存 ${value.record.chunk_count} 段音频，已有 ${value.transcripts} 段文字`
       + (value.record.live_plan.summarize_chinese !== false ? `、${value.summaryCount} 窗摘要。` : "；自动摘要未开启。")
       + (value.record.live_plan.translate_chinese ? ` 已有 ${value.translations} 段译文，${value.translationSkipped} 段原文不适用于翻译。` : "")
@@ -102,15 +115,15 @@
   window.LectureClassroomLive = {
     setup() {
       if (!$("classroom-live-enabled").checked) return null;
-      if (!config?.asr_available) throw new Error("本地自动处理模型未配置。");
+      if (!config?.asr_available) throw new Error("服务器尚未配置自动识别，请在设置中检查。");
       const language = $("classroom-live-language").value, use = $("classroom-live-hints").checked;
       if (use && (language !== "en" || !course)) throw new Error("请先打开已确认术语的保存课程，或取消术语提示。");
       const translate = $("classroom-live-translate").checked;
-      if (translate && (language === "zh" || !config.translation_available)) throw new Error("请配置本地英译中模型，或取消自动翻译。");
+      if (translate && (language === "zh" || !config.translation_available)) throw new Error("请配置服务端英译中模型，或取消自动翻译。");
       const summarize = $("classroom-live-summarize").checked;
       const preview = $("classroom-live-preview")?.checked === true;
       if (preview && (!config.preview_available || language !== "en")) throw new Error("服务器尚未启用英文临时字幕。");
-      if (summarize && !config.summary_available) throw new Error("请配置本地摘要模型，或取消自动摘要。");
+      if (summarize && !config.summary_available) throw new Error("请配置服务端摘要模型，或取消自动摘要。");
       const plan = {language, summarize_chinese: summarize, translate_chinese: translate, use_course_hints: use, ...(use ? {course_id: course.course_id, course_version: course.course_version} : {})};
       return async owner => {
         const prepared = await owner.json(`/${owner.id}/live-plan`, plan);
@@ -160,7 +173,19 @@
     const link = document.createElement("a"); link.href = url; link.download = "classroom-timing-report.json";
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
-  $("classroom-live-enabled").addEventListener("change", controls);
+  $("classroom-live-enabled").addEventListener("change", () => {
+    if (!$("classroom-live-enabled").checked) {
+      $("classroom-live-translate").checked = false;
+      $("classroom-live-summarize").checked = false;
+      if ($("classroom-live-preview")) $("classroom-live-preview").checked = false;
+    }
+    controls();
+  });
+  $("classroom-live-translate").addEventListener("change", () => {
+    if ($("classroom-live-translate").checked && !$("classroom-live-enabled").disabled)
+      $("classroom-live-enabled").checked = true;
+    controls();
+  });
   $("classroom-live-language").addEventListener("change", () => { if ($("classroom-live-language").value !== "en") { $("classroom-live-hints").checked = false; if ($("classroom-live-preview")) $("classroom-live-preview").checked = false; } if ($("classroom-live-language").value === "zh") $("classroom-live-translate").checked = false; controls(); });
   $("classroom-live-cancel").addEventListener("click", () => pipeline?.cancel());
   $("classroom-live-retry").addEventListener("click", () => void pipeline?.retry());
