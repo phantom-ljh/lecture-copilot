@@ -9,7 +9,11 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from lecture_copilot.asr.models import TranscriptionResult
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
-from lecture_copilot.asr.warm_worker import serve_aligned_preview_worker
+from lecture_copilot.asr.warm_worker import (
+    serve_aligned_preview_worker,
+    serve_fast_aligned_preview_worker,
+    serve_fast_preview_worker,
+)
 from lecture_copilot.capture.preview_audio_buffer import PreviewAudioBuffer
 from lecture_copilot.capture.repository import wav_samples
 from lecture_copilot.capture.word_agreement import WordAgreement, WordAgreementTracker
@@ -39,6 +43,7 @@ class PreviewResult(BaseModel):
     translation_status: Literal['not_requested', 'empty', 'completed', 'failed']
     agreement: WordAgreement | None = None
     transcription_reused: bool = Field(default=False, strict=True)
+    decoding_policy: Literal['native_fallback', 'temperature_zero'] = 'native_fallback'
 
     @model_validator(mode='after')
     def binding(self):
@@ -68,7 +73,10 @@ class PreviewResult(BaseModel):
 class PreviewRuntime:
     def __init__(self, config):
         self.agreement_enabled = getattr(config, 'enable_preview_word_agreement', False)
-        options = {'worker_target': serve_aligned_preview_worker} if self.agreement_enabled else {}
+        self.temperature_zero = getattr(config, 'enable_preview_temperature_zero', False)
+        worker = (serve_fast_aligned_preview_worker if self.agreement_enabled else serve_fast_preview_worker)
+        options = ({'worker_target': worker} if self.temperature_zero else
+                   {'worker_target': serve_aligned_preview_worker} if self.agreement_enabled else {})
         self.asr = WarmTranscriptionService(config.asr_model_path, 15, **options)
         self.agreement_tracker = WordAgreementTracker()
         self._agreement_input = None
@@ -130,7 +138,8 @@ class PreviewRuntime:
             agreement = self.agreement_tracker.observe(raw, start_sample, *recipe)
         result = PreviewResult(start_sample=start_sample, sample_count=count,
             transcription=raw, translation_status='not_requested', agreement=agreement,
-            transcription_reused=reused)
+            transcription_reused=reused,
+            decoding_policy='temperature_zero' if getattr(self, 'temperature_zero', False) else 'native_fallback')
         if not reused:
             encoded = raw.model_dump_json()
             self._asr_cache = ((key, time.monotonic(), encoded)
@@ -158,7 +167,7 @@ class PreviewRuntime:
                     translated = None
         result = PreviewResult(start_sample=initial.start_sample, sample_count=initial.sample_count,
             transcription=raw, translation=translated, translation_status=state, agreement=initial.agreement,
-            transcription_reused=initial.transcription_reused)
+            transcription_reused=initial.transcription_reused, decoding_policy=initial.decoding_policy)
         if translated is not None and (cached is None or cached[0] != raw.raw_text):
             encoded = translated.model_dump_json()
             self._translation_cache = ((raw.raw_text, time.monotonic(), encoded)

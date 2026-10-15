@@ -30,11 +30,14 @@ class ASRProvider(Protocol):
 
 class FasterWhisperProvider:
     def __init__(self, model_path: Path, *, short_first_alignment: bool = False,
-                 include_words: bool = False):
+                 include_words: bool = False, temperature_zero: bool = False):
         if type(short_first_alignment) is not bool:
             raise ValueError("short_first_alignment must be an explicit boolean")
         if type(include_words) is not bool:
             raise ValueError("include_words must be an explicit boolean")
+        if type(temperature_zero) is not bool:
+            raise ValueError("temperature_zero must be an explicit boolean")
+        self.temperature_zero = temperature_zero
         self.include_words = include_words
         self.short_first_alignment = short_first_alignment
         if not model_path.is_dir() or not all(
@@ -72,6 +75,8 @@ class FasterWhisperProvider:
         if language != "auto" and language not in self.model.supported_languages:
             raise AudioError("selected language is not supported by the configured model")
         options = {}
+        if self.temperature_zero:
+            options['temperature'] = (0.0,)
         if decoding_hints is not None:
             decoding_hints = ASRDecodingHints.model_validate_json(decoding_hints.model_dump_json())
             if language != "en":

@@ -389,5 +389,16 @@ async function test(name,run){await run();passed++;console.log(name);}
   await p.submit(audioItem(48000));await p.submit(audioItem(96000));
   assert.equal(calls.length,2);assert.equal(states.at(-1).status,'confirmed');
  });
+ await test('reject unknown preview decoding policy',async()=>{
+  const states=[];global.fetch=async(url,o)=>{const r=await result(url,o);r.decoding_policy='unknown';return Response.json(r);};
+  await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
+  assert.equal(states.at(-1).status,'unavailable');
+ });
+ await test('reject decoding policy changes between staged frames',async()=>{
+  const states=[];global.fetch=async(url,o)=>{const parts=frames(await result(url,o));
+   parts[0].value.decoding_policy='native_fallback';parts[1].value.decoding_policy='temperature_zero';return streaming(parts);};
+  await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
+  assert.equal(states.at(-1).status,'unavailable');
+ });
  console.log(`passed ${passed}`);
 })().catch(e=>{console.error(e);process.exit(1);});
