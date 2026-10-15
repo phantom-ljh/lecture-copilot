@@ -348,5 +348,46 @@ async function test(name,run){await run();passed++;console.log(name);}
   release();await flight;await done;assert.deepEqual(calls.map(c=>c.size),[96044,192044]);
   assert.deepEqual(calls.map(c=>c.delta),[false,true]);
  });
+ await test('confirmation during audio preparation suppresses obsolete upload',async()=>{
+  let release,entered;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r);let calls=0;
+  class SlowBlob extends Blob {async arrayBuffer(){entered();await gate;return super.arrayBuffer();}}
+  const audio=item();audio.blob=new SlowBlob([audio.blob]);
+  global.fetch=async()=>{calls++;throw new Error('obsolete upload');};
+  const states=[],p=new Preview('/api/v1/audio/preview',true,s=>states.push(s));
+  const flight=p.submit(audio);await started;p.confirm(48000);release();await flight;
+  assert.equal(calls,0);assert.equal(states.at(-1).status,'confirmed');assert.equal(p.inFlight,false);
+ });
+ await test('confirmation aborts only covered work and drains newer pending audio',async()=>{
+  let entered,complete;const started=new Promise(r=>entered=r),done=new Promise(r=>complete=r),calls=[],states=[];
+  global.fetch=async(url,o)=>{calls.push(o);if(calls.length===1){entered();return new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(new DOMException('aborted','AbortError')),{once:true}));}return Response.json(await result(url,o));};
+  const p=new Preview('/api/v1/audio/preview',true,s=>{states.push(s);if(s.status==='completed')complete();},false,true);
+  const flight=p.submit(item());await started;await p.submit(item(96000));p.confirm(48000);
+  assert.equal(calls[0].signal.aborted,true);await flight;await done;
+  assert.equal(calls.length,2);assert.equal(states.filter(s=>s.status==='completed').length,1);
+  assert.equal(states.at(-1).value.sample_count,96000);assert.equal(p.closed,false);
+ });
+ await test('partial confirmation does not abort an uncovered active window',async()=>{
+  let release,entered;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r);let signal;
+  global.fetch=async(url,o)=>{signal=o.signal;entered();await gate;return Response.json(await result(url,o));};
+  const states=[],p=new Preview('/api/v1/audio/preview',true,s=>states.push(s)),flight=p.submit(item());
+  await started;p.confirm(24000);assert.equal(signal.aborted,false);release();await flight;
+  assert.equal(states.at(-1).status,'completed');
+ });
+ await test('confirmation clears covered audio and hypothesis receipts before fresh upload',async()=>{
+  const inputs=[audioItem(48000),audioItem(96000)],urls=[];let index=0;
+  global.fetch=async(url,o)=>{urls.push(new URL(url));return Response.json(await aligned(url,o,inputs[index++],null,0));};
+  const p=new Preview('/api/v1/audio/preview',true,()=>{},true,true);
+  await p.submit(inputs[0]);assert.ok(p.uploadBaseline&&p.hypothesis);p.confirm(48000);
+  assert.equal(p.uploadBaseline,null);assert.equal(p.hypothesis,null);await p.submit(inputs[1]);
+  assert.equal(urls[1].searchParams.has('previous_source_sha256'),false);
+  assert.equal(urls[1].searchParams.has('base_sha256'),false);
+ });
+ await test('confirmation during delta conflict suppresses obsolete full resend',async()=>{
+  const calls=[],server=deltaServer(calls);let p;
+  global.fetch=async(url,o)=>{if(!calls.length)return server(url,o);calls.push({});p.confirm(96000);return new Response('',{status:409});};
+  const states=[];p=new Preview('/api/v1/audio/preview',true,s=>states.push(s),true,true);
+  await p.submit(audioItem(48000));await p.submit(audioItem(96000));
+  assert.equal(calls.length,2);assert.equal(states.at(-1).status,'confirmed');
+ });
  console.log(`passed ${passed}`);
 })().catch(e=>{console.error(e);process.exit(1);});
