@@ -29,6 +29,7 @@ def inspect_frames(parts, content, start, session, tracker, previous, agreement_
     first, final = [PreviewResult.model_validate(part['value']) for _, part in parts]
     raw = final.transcription
     if (first.transcription != raw or first.agreement != final.agreement
+            or first.decoding_policy != final.decoding_policy
             or first.transcription_reused != final.transcription_reused
             or raw.source.sha256 != hashlib.sha256(content).hexdigest()
             or raw.source.size_bytes != len(content)
@@ -40,7 +41,8 @@ def inspect_frames(parts, content, start, session, tracker, previous, agreement_
             or first.translation_status != 'not_requested'):
         raise ValueError('preview stage source mismatch')
     metrics = {'word_agreement_enabled': agreement_enabled,
-               'transcription_reused': final.transcription_reused}
+               'transcription_reused': final.transcription_reused,
+               'decoding_policy': final.decoding_policy}
     if agreement_enabled:
         if raw.words is None or final.agreement is None:
             raise ValueError('aligned preview evidence unavailable')
@@ -71,6 +73,8 @@ def main():
     parser.add_argument("--model-versions-reference")
     parser.add_argument("--word-agreement", action="store_true",
                         help="Enable and independently verify native aligned preview agreement")
+    parser.add_argument("--temperature-zero", action="store_true",
+                        help="Disable native temperature fallback for preview only")
     args = parser.parse_args()
     if args.output.exists():
         raise ValueError("new output required")
@@ -99,12 +103,14 @@ def main():
         "platform": platform.platform(),
         "asr_compute": "CPU int8, two threads, existing beam_size=5",
         "word_agreement_enabled": args.word_agreement,
+        "decoding_policy": "temperature_zero" if args.temperature_zero else "native_fallback",
     }
     with tempfile.TemporaryDirectory() as directory:
         data = Path(directory)
         env = dict(
             os.environ,
             LECTURE_COPILOT_ENABLE_LIVE_PREVIEW="true",
+            LECTURE_COPILOT_ENABLE_PREVIEW_TEMPERATURE_ZERO=str(args.temperature_zero).lower(),
             LECTURE_COPILOT_ENABLE_PREVIEW_WORD_AGREEMENT=str(args.word_agreement).lower(),
             LECTURE_COPILOT_ASR_MODEL_PATH=str(args.asr_model.resolve()),
             LECTURE_COPILOT_TRANSLATION_MODEL_PATH=str(args.translation_model.resolve()),
@@ -177,6 +183,8 @@ def main():
                                 parts.append((time.monotonic() - at, json.loads(line)))
                         raw, metrics = inspect_frames(parts, content, start * 16000, session,
                                                       tracker, previous, args.word_agreement)
+                        if metrics["decoding_policy"] != report["decoding_policy"]:
+                            raise ValueError("configured preview decoding policy mismatch")
                         previous = raw
                         item = {
                             "end_seconds": end,

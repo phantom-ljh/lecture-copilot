@@ -70,3 +70,13 @@ def serve_aligned_preview_worker(connection: Connection, model_path: Path):
     """Only experimental preview opts into native words; stable workers stay unchanged."""
     serve_worker(connection, model_path,
                  provider_factory=partial(FasterWhisperProvider, include_words=True))
+
+
+def serve_fast_preview_worker(connection: Connection, model_path: Path):
+    serve_worker(connection, model_path,
+                 provider_factory=partial(FasterWhisperProvider, temperature_zero=True))
+
+
+def serve_fast_aligned_preview_worker(connection: Connection, model_path: Path):
+    serve_worker(connection, model_path,
+                 provider_factory=partial(FasterWhisperProvider, temperature_zero=True, include_words=True))
