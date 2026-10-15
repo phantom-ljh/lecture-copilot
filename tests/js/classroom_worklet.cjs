@@ -95,9 +95,9 @@ test('preview copies bounded windows, preserves stable PCM and has independent c
   const processor=new Processor({processorOptions:{segmentSeconds:15,preview:true}}), block=new Float32Array(48000).fill(0.25);
   for(let n=0;n<5;n++){
     processor.process([[block]]);
-    const preview=messages.at(-1);
+    const preview=messages.filter(m=>m.type==='preview').at(-1);
     if(preview.type==='preview'){
-      assert.equal(preview.start_sample,[0,0,0,48000][n]);
+      assert.equal(preview.start_sample,[0,0,0,48000,96000][n]);
       assert.equal(new Int16Array(preview.buffer).length,Math.min((n+1)*48000,144000));
       new Int16Array(preview.buffer).fill(-32768);
       processor.port.onmessage({data:'preview-done'});
@@ -106,7 +106,7 @@ test('preview copies bounded windows, preserves stable PCM and has independent c
   const stable=messages.find(m=>m.type==='samples');
   assert.equal(new Int16Array(stable.buffer).length,240000);
   assert.ok(new Int16Array(stable.buffer).every(v=>v===8192));
-  assert.equal(messages.filter(m=>m.type==='preview').length,4);
+  assert.equal(messages.filter(m=>m.type==='preview').length,5);
   assert.equal(processor.credits,2);
   processor.port.onmessage({data:'stop'});const before=messages.length;
   processor.process([[block]]);assert.equal(messages.length,before);
@@ -117,5 +117,35 @@ test('unacknowledged preview does not block durable sample emission',()=>{
   assert.equal(messages.filter(m=>m.type==='preview').length,1);
   assert.equal(messages.filter(m=>m.type==='samples').length,3);
   assert.equal(messages.at(-1).type,'backpressure');
+});
+for(const seconds of [10,15,30])test(`rolling preview preserves exact PCM across ${seconds}s durable boundaries`,()=>{
+ const processor=new Processor({processorOptions:{segmentSeconds:seconds,preview:true}});
+ const expected=new Int16Array(93*16000);let prior=0,stable=0;
+ for(let second=0;second<93;second++){
+  const block=new Float32Array(16000);
+  for(let i=0;i<block.length;i++){
+   block[i]=((second*17+i)%101-50)/64;
+   expected[second*16000+i]=Math.round(block[i]*(block[i]<0?32768:32767));
+  }
+  processor.process([[block]]);
+  const previews=messages.filter(m=>m.type==='preview');
+  if(previews.length>prior){
+   const preview=previews.at(-1),count=Math.min((second+1)*16000,144000);
+   assert.equal(preview.start_sample,(second+1)*16000-count);
+   assert.deepEqual(new Int16Array(preview.buffer),expected.slice(preview.start_sample,preview.start_sample+count));
+   assert.equal(previews.length,(second+1)/3);prior=previews.length;
+   processor.port.onmessage({data:'preview-done'});
+  }
+  const chunks=messages.filter(m=>m.type==='samples');
+  if(chunks.length>stable){
+   assert.deepEqual(new Int16Array(chunks.at(-1).buffer),expected.slice(stable*seconds*16000,(stable+1)*seconds*16000));
+   stable++;processor.port.onmessage({data:'saved'});
+  }
+ }
+ assert.equal(prior,31);assert.equal(processor.previewBuffer.length,144000);
+ processor.port.onmessage({data:'stop'});
+});
+test('disabled preview allocates no rolling PCM buffer',()=>{
+ const processor=new Processor();assert.equal(processor.previewBuffer,null);
 });
 console.log(`${passed} classroom worklet checks passed`);
