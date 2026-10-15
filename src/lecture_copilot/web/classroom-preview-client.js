@@ -76,7 +76,8 @@
       this.change({status:"pending", value:null});
       try {
         const bytes = new Uint8Array(await item.blob.arrayBuffer()), hash = await sha(bytes);
-        if (this.closed || generation !== this.generation) return;
+        if (this.closed || generation !== this.generation || controller.signal.aborted
+          || this.lastEnd <= this.committedEnd) return;
         const url = new URL(this.url); url.searchParams.set("start_sample", item.start_sample); url.searchParams.set("translate", this.translate); url.searchParams.set("stream", "true");
         let body = item.blob, delta = null;
         if (this.incremental) {
@@ -96,7 +97,8 @@
         let response = await send(body);
         if (delta && response.status === 409) {
           await response.body?.cancel(); this.uploadBaseline = null;
-          if (this.closed || generation !== this.generation) return;
+          if (this.closed || generation !== this.generation || controller.signal.aborted
+            || this.lastEnd <= this.committedEnd) return;
           url.searchParams.delete("base_sha256"); url.searchParams.delete("delta_start_sample");
           response = await send(item.blob);
         }
@@ -208,6 +210,9 @@
       if (!Number.isInteger(end) || end < this.committedEnd || end > 115200000 || this.closed) return;
       this.committedEnd = end;
       if (this.pendingWindow?.end <= end) this.pendingWindow = null;
+      if (this.uploadBaseline?.end <= end) this.uploadBaseline = null;
+      if (this.hypothesis?.end <= end) this.hypothesis = null;
+      if (this.inFlight && this.lastEnd <= end) this.controller?.abort();
       if (this.latestEnd <= end) this.change({status:"confirmed", value:null});
     }
     cancel() {
