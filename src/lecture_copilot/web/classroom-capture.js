@@ -86,7 +86,10 @@
               const samples = new Int16Array(event.data.buffer);
               void this.preview.submit({start_sample: event.data.start_sample,
                 sample_count: samples.length, blob: wav(samples)})
-                .finally(() => this.node?.port.postMessage("preview-done"));
+                .catch(() => {}); // Preview failure must not interrupt durable audio capture.
+              // The client has bounded admission (one active, one newest pending).
+              // Return the worklet credit after handing off PCM, not after network inference.
+              this.node?.port.postMessage("preview-done");
             } else this.node?.port.postMessage("preview-done");
           } else if (event.data.type === "stopped") this.flushResolve?.();
           else if (event.data.type === "backpressure") void this.stop("interrupted", "上传未及时确认，已停止采集。请保持页面打开并重试保存。");
