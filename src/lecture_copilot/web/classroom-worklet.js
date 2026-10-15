@@ -8,6 +8,7 @@ class ClassroomPCM extends AudioWorkletProcessor {
     this.segmentSamples = sampleRate * seconds; this.maxSamples = sampleRate * 7200;
     this.previewEnabled = options.processorOptions?.preview === true;
     this.previewCredits = 1;
+    this.previewBuffer = this.previewEnabled ? new Int16Array(sampleRate * 9) : null;
     this.buffer = new Int16Array(this.segmentSamples); this.used = 0;
     this.energy = 0; this.clipped = 0; this.invalid = 0;
     this.total = 0; this.stopped = false; this.credits = 3;
@@ -42,10 +43,14 @@ class ClassroomPCM extends AudioWorkletProcessor {
       value = Math.max(-1, Math.min(1, value));
       this.energy += value * value;
       this.buffer[this.used++] = Math.round(value * (value < 0 ? 32768 : 32767));
+      if (this.previewBuffer) this.previewBuffer[this.total % this.previewBuffer.length] = this.buffer[this.used - 1];
       this.total++;
-      if (this.previewEnabled && this.used < this.buffer.length
-          && this.used % (sampleRate * 3) === 0 && this.previewCredits > 0) {
-        const count = Math.min(this.used, sampleRate * 9), preview = this.buffer.slice(this.used - count, this.used);
+      if (this.previewEnabled && this.total % (sampleRate * 3) === 0 && this.previewCredits > 0) {
+        const count = Math.min(this.total, this.previewBuffer.length), preview = new Int16Array(count);
+        const start = (this.total - count) % this.previewBuffer.length;
+        const first = Math.min(count, this.previewBuffer.length - start);
+        preview.set(this.previewBuffer.subarray(start, start + first));
+        if (first < count) preview.set(this.previewBuffer.subarray(0, count - first), first);
         this.previewCredits--;
         this.port.postMessage({type: "preview", start_sample: this.total - count,
           buffer: preview.buffer}, [preview.buffer]);
