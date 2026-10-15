@@ -53,41 +53,55 @@
       <button type="button" data-workspace-target="classroom" aria-controls="view-classroom">课堂翻译<span>持续录音 · 双语字幕</span></button>
       <button type="button" data-workspace-target="materials" aria-controls="view-materials">课件准备<span>上传资料 · 确认术语</span></button>
       <button type="button" data-workspace-target="recordings" aria-controls="view-recordings">短录音与存档<span>五分钟测试 · 保存结果</span></button>
-      <button type="button" data-workspace-target="settings" aria-controls="view-settings">服务配置<span>检查模型与依赖</span></button>
+      <button type="button" data-workspace-target="settings" aria-controls="view-settings">设置<span>服务状态与检查</span></button>
       <button type="button" data-workspace-target="all">展开全部功能</button>
     </nav>
     <div class="sidebar-note"><span class="status-dot"></span> 课堂工作台<br><small>保存后可重新打开课程。<br>保存位置：当前服务端。</small></div>
   </aside>
   <main id="main">
     <header class="topbar"><span>课程助理 / Lecture Copilot</span><span class="version">课堂翻译测试版</span><form id="network-logout" method="post" action="/network/logout" hidden><button class="text-button" type="submit">退出登录</button></form></header>
-    <section class="intro"><p class="eyebrow">简约 · 服务端处理</p><h1>听课、翻译、回看。</h1><p id="workspace-view-description">选择课堂翻译开始录制；课件可提前上传，帮助识别专业术语。</p></section>
+    <section class="intro"><p class="eyebrow">LECTURE COPILOT</p><h1>专注听课，随时回看。</h1><p id="workspace-view-description">选择课堂翻译开始录制；课件可提前上传，帮助识别专业术语。</p></section>
     <div id="view-classroom" data-workspace-view="classroom">
     <section class="panel audio-panel classroom-panel" aria-labelledby="classroom-heading">
-      <p class="eyebrow">01 · 课堂翻译</p><h2 id="classroom-heading">课堂录制与双语翻译</h2>
-      <p>点击开始即同意将课堂音频上传并保存在当前服务端；识别和翻译在服务端运行。快速字幕模式每 10 秒保存音频，字幕优先模式每 15 秒保存，均最长两小时；长课模式每 30 秒保存，最长两小时。刷新后可恢复已保存片段；未保存尾部无法恢复。默认停止后再处理文字；主动开启自动处理后，可在录音期间识别已保存音频，并选择翻译或摘要。</p>
-      <label for="classroom-segment-seconds">录制模式<select id="classroom-segment-seconds"><option value="10">快速字幕 · 10 秒一段 / 最长两小时</option><option value="15" selected>字幕优先 · 15 秒一段 / 最长两小时</option><option value="30">长课录制 · 30 秒一段 / 最长两小时</option></select></label>
-      <label for="classroom-title">录制名称<input id="classroom-title" maxlength="120" placeholder="例如：第 3 次课"></label>
-      <label class="candidate-option"><input id="classroom-live-enabled" type="checkbox" disabled> 录音期间自动识别已保存音频</label><label for="classroom-live-language">自动处理语言<select id="classroom-live-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label>
-      <label class="candidate-option"><input id="classroom-live-summarize" type="checkbox" disabled> 自动生成中文摘要（需服务端摘要模型）</label>
-      <label class="candidate-option"><input id="classroom-live-translate" type="checkbox" disabled> 同时自动翻译英语原文为中文（需服务端翻译模型）</label>
-      <label class="candidate-option"><input id="classroom-live-overlap" type="checkbox" disabled> 实验：翻译时继续识别下一段英文</label>
-      <p class="results-footnote">并行模式可减少英文等待中文翻译的时间，但占用更多计算资源；服务端资源不足时可能更慢。录音前选择，也可在恢复处理前选择。</p>
-      <label class="candidate-option"><input id="classroom-live-hints" type="checkbox" disabled> 自动英文识别使用当前课程已确认术语</label><p id="classroom-live-config" class="results-footnote"></p>
-      <label class="candidate-option"><input id="classroom-live-preview" type="checkbox" disabled> 实验：临时字幕预览（可能改写，不作为保存字幕）</label>
-      <div id="classroom-preview" hidden><p id="classroom-preview-info" role="status"></p><p id="classroom-preview-raw"><strong id="classroom-preview-prefix" title="两次识别一致，仍可能有误"></strong><span id="classroom-preview-pending" title="临时内容，可能改写"></span></p><p id="classroom-preview-translation"></p></div>
-      <p class="results-footnote">只处理确认保存的完整 10、15 或 30 秒音频段；选择自动摘要后，字幕积压处理完后再生成四段摘要，停止后再处理短尾段。10 秒模式减少分段等待，但更短的语音上下文可能影响识别，处理速度不足时仍会积压。固定语言及术语配置，页面刷新后不会自动重新开启。摘要可能出错，请核对原句和录音。</p>
-      <div class="form-actions"><button id="classroom-start" class="primary" type="button" disabled>开始整堂课录制（自动保存）</button><button id="classroom-stop" class="secondary" type="button" disabled>停止并保存</button><button id="classroom-retry" class="secondary" type="button" hidden>重试保存待确认片段</button><button id="classroom-discard" class="text-button" type="button" hidden>结束本页等待</button></div>
+      <p class="eyebrow">课堂工作台</p><h2 id="classroom-heading">课堂翻译</h2>
+      <p class="classroom-lead">录下课堂，按需生成原文和中文译文。</p>
+      <p class="classroom-privacy">音频会上传并保存在当前服务端。请保持页面打开；刷新或休眠可能丢失尚未保存的音频。</p>
+      <label for="classroom-title">课堂名称<input id="classroom-title" maxlength="120" placeholder="例如：管理会计 · 第 3 课"></label>
+      <div class="classroom-quick-options" aria-label="课堂功能">
+        <label class="candidate-option"><input id="classroom-live-enabled" type="checkbox" disabled> 边录音，边显示原文</label>
+        <label class="candidate-option"><input id="classroom-live-translate" type="checkbox" disabled> 同时显示中文译文</label>
+      </div>
+      <p id="classroom-live-config" class="results-footnote"></p>
+      <details id="classroom-options" class="classroom-options"><summary>更多选项</summary>
+        <div class="classroom-option-grid">
+      <label for="classroom-segment-seconds">音频保存间隔<select id="classroom-segment-seconds"><option value="10">每 10 秒</option><option value="15" selected>每 15 秒（默认）</option><option value="30">每 30 秒</option></select></label>
+<label for="classroom-live-language">识别语言<select id="classroom-live-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label>
+        </div>
+<label class="candidate-option"><input id="classroom-live-hints" type="checkbox" disabled> 使用当前课程的已确认术语</label>
+      <label class="candidate-option"><input id="classroom-live-summarize" type="checkbox" disabled> 自动生成中文摘要</label>
+      <label class="candidate-option"><input id="classroom-live-overlap" type="checkbox" disabled> 实验：识别与翻译并行</label>
+      <label class="candidate-option"><input id="classroom-live-preview" type="checkbox" disabled> 实验：更早显示临时字幕（可能改写）</label>
+        <p class="results-footnote">选项需在录音前设置。临时字幕可能改写；并行处理效果取决于服务器负载。</p>
+      </details>
+      <details class="classroom-help"><summary>录音与字幕说明</summary>
+        <p>各模式最长录制两小时。默认只录音保存，开启自动识别后才处理已保存音频；未保存的尾部会在停止后处理。摘要每四段生成一次，优先处理字幕。</p>
+        <p>保存间隔越短，等待音频的时间越少，但上下文可能不足；实际字幕速度还取决于网络和服务器。临时字幕不归档，正式原文和译文分别保存，内容可能有误，请结合录音核对。</p>
+        <p>刷新后可重新打开已保存内容，但不会自动重新开启识别、翻译或摘要。</p>
+      </details>
+      <div class="form-actions"><button id="classroom-start" class="primary" type="button" disabled>开始录音</button><button id="classroom-stop" class="secondary" type="button" disabled>结束并保存</button><button id="classroom-retry" class="secondary" type="button" hidden>重试保存待确认片段</button><button id="classroom-discard" class="text-button" type="button" hidden>结束本页等待</button></div>
       <div id="classroom-pending" class="form-actions" aria-label="待确认音频下载"></div>
       <p id="classroom-status" role="status" aria-live="polite">待开始。请保持页面打开；系统休眠或麦克风中断会停止采集。</p>
-      <p id="classroom-live-status" role="status" aria-live="polite"></p><div class="form-actions"><button id="classroom-live-cancel" type="button" class="text-button" hidden>停止自动处理（继续录音保存）</button><button id="classroom-live-retry" type="button" class="secondary" hidden>重试自动处理</button><button id="classroom-live-resume" type="button" class="secondary" disabled>继续已打开录制的自动处理</button></div>
+      <p id="classroom-live-summary" class="classroom-processing-summary" role="status" aria-live="polite">准备好后，点击开始录音。</p>
+      <div id="classroom-preview" hidden><p id="classroom-preview-info" role="status"></p><p id="classroom-preview-raw"><strong id="classroom-preview-prefix" title="两次识别一致，仍可能有误"></strong><span id="classroom-preview-pending" title="临时内容，可能改写"></span></p><p id="classroom-preview-translation"></p></div>
+      <details class="classroom-processing-details"><summary>查看处理详情</summary><p id="classroom-live-status" role="status" aria-live="polite"></p></details><div class="form-actions"><button id="classroom-live-cancel" type="button" class="text-button" hidden>停止自动处理（继续录音保存）</button><button id="classroom-live-retry" type="button" class="secondary" hidden>重试自动处理</button><button id="classroom-live-resume" type="button" class="secondary" disabled>继续已打开录制的自动处理</button></div>
       <details class="classroom-timing"><summary>处理速度与测试报告</summary>
         <p id="classroom-timing-status" role="status">开始自动识别和翻译后显示本页处理耗时。</p>
         <p class="results-footnote">请求等待包含服务调用和结果校验，不含录音、保存前等待、排队或摘要；不是字幕总延迟。报告仅包含数量、耗时和状态，不包含录音、原文、译文或课程名称。刷新后重新统计。</p>
         <button id="classroom-timing-download" type="button" class="secondary" disabled>下载不含课堂内容的测速报告</button>
       </details>
-      <section id="classroom-live-raw" hidden aria-labelledby="classroom-live-raw-heading"><h3 id="classroom-live-raw-heading">录音期间最新识别原文</h3><p id="classroom-live-raw-info"></p><pre id="classroom-live-raw-text"></pre><p class="results-footnote">展示已保存音频的原始识别结果，可能有错词或遗漏；术语未替换原文。此处显示最新音频段；历史回看可在录音期间打开已保存原文，停止后可导出。</p></section>
-      <section id="classroom-live-bilingual" hidden aria-labelledby="classroom-live-bilingual-heading"><h3 id="classroom-live-bilingual-heading">录音期间最新中文译文</h3><p id="classroom-live-translation-info"></p><details><summary>对应原始英语</summary><pre id="classroom-live-translation-source"></pre></details><pre id="classroom-live-translation-text"></pre><p id="classroom-live-translation-review" class="results-footnote"></p><p class="results-footnote">原文和译文分别保存；时间按音频段定位，尚无译文句级对齐。历史回看可在录音期间打开已有译文，停止后可导出双语文本。译文可能出错，请对照原文和录音。</p></section>
-      <section id="classroom-live-output" hidden aria-labelledby="classroom-live-heading"><h3 id="classroom-live-heading">录音期间最新中文摘要</h3><p id="classroom-live-info"></p><div id="classroom-live-points"></div><p class="results-footnote">已核对引用来自对应识别原句，但不保证归纳正确。原文与摘要均已保存；历史回看可在录音期间打开已有窗口，停止后可回听。</p></section>
+      <section id="classroom-live-raw" hidden aria-labelledby="classroom-live-raw-heading"><h3 id="classroom-live-raw-heading">最新原文</h3><p id="classroom-live-raw-info"></p><pre id="classroom-live-raw-text"></pre><p class="results-footnote">展示已保存音频的原始识别结果，可能有错词或遗漏；术语未替换原文。此处显示最新音频段；历史回看可在录音期间打开已保存原文，停止后可导出。</p></section>
+      <section id="classroom-live-bilingual" hidden aria-labelledby="classroom-live-bilingual-heading"><h3 id="classroom-live-bilingual-heading">最新中文</h3><p id="classroom-live-translation-info"></p><details><summary>对应原始英语</summary><pre id="classroom-live-translation-source"></pre></details><pre id="classroom-live-translation-text"></pre><p id="classroom-live-translation-review" class="results-footnote"></p><p class="results-footnote">原文和译文分别保存；时间按音频段定位，尚无译文句级对齐。历史回看可在录音期间打开已有译文，停止后可导出双语文本。译文可能出错，请对照原文和录音。</p></section>
+      <section id="classroom-live-output" hidden aria-labelledby="classroom-live-heading"><h3 id="classroom-live-heading">课堂摘要</h3><p id="classroom-live-info"></p><div id="classroom-live-points"></div><p class="results-footnote">已核对引用来自对应识别原句，但不保证归纳正确。原文与摘要均已保存；历史回看可在录音期间打开已有窗口，停止后可回听。</p></section>
       <details class="workspace-secondary"><summary>历史课堂：回看、回听、检索与导出</summary>
       <section id="classroom-review" hidden aria-labelledby="classroom-review-heading"><h3 id="classroom-review-heading">课堂历史回看 · 录音可继续</h3>
       <p>选择已保存的原文、译文或独立摘要窗口。回看只读取已有结果，未完成内容不会自动生成；当前查看内容不会被新结果替换。识别、翻译与归纳可能出错。展开原文分句可查看时间；停止并保存后，可从原句或摘要引用定位回听，音频会核验后再提供播放。</p>
