@@ -1,5 +1,7 @@
 # Preview tail-latency diagnosis and revision — 2026-10-17
 
+Subsequent work: [formal/preview contention and admission priority](preview_formal_priority_20261017.md).
+
 ## What the additional tests found
 
 The native preview probe now separates client-observed first-English and bilingual

@@ -1,0 +1,24 @@
+{
+  "scope": "preview_contention_runtime",
+  "date_utc": "2026-10-17",
+  "python": "3.12.14",
+  "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.8.3",
+    "sentencepiece": "0.2.2",
+    "numpy": "2.5.4",
+    "onnxruntime": "1.31.0",
+    "av": "19.0.1",
+    "tokenizers": "0.23.3",
+    "httpx": "0.28.1",
+    "httpcore": "1.0.9"
+  },
+  "cpu_quota": "800000 100000",
+  "memory_limit_bytes": 8589934592,
+  "source_manifest_reference": "mit-804-lecture2-acquisition.json",
+  "video_hashes_reverified": true,
+  "model_hashes_reverified": true,
+  "canonical_audio_frames": 57600000,
+  "canonical_audio_sha256": "33185168fdf51f6b1a74c9cafc818d85e7127239caa1f01e38ce41e1e7caaeb5"
+}
