@@ -23,9 +23,11 @@ def acquire(url, target, expected_hash, expected_bytes, *, opener=None):
     try:
         if opener is None:
             # Enforce connection and wall-clock budgets outside proxy/socket libraries.
+            # Small redirect responses can exceed a tiny final config.json.
+            # Keep a bounded transport allowance, then require the exact final size/hash.
             subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location',
-                '--proto', '=https', '--proto-redir', '=https', '--connect-timeout', '5',
-                '--max-time', '180', '--max-filesize', str(expected_bytes),
+                '--proto', '=https', '--proto-redir', '=https', '--connect-timeout', '15',
+                '--max-time', '180', '--max-filesize', str(max(expected_bytes, 1024 * 1024)),
                 '--output', str(partial), url], check=True, timeout=185,
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             with partial.open('rb') as stream:

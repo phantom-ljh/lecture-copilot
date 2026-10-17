@@ -5,7 +5,6 @@ import json
 import math
 import time
 from contextlib import ExitStack
-from functools import partial
 from pathlib import Path
 
 from lecture_copilot.asr.benchmark import errors, normalize
@@ -21,8 +20,7 @@ POLICIES = ('default_fallback', 'temperature_zero')
 
 class TemperatureZeroProvider(FasterWhisperProvider):
     def __init__(self, model_path):
-        super().__init__(model_path)
-        self.model.transcribe = partial(self.model.transcribe, temperature=0.0)
+        super().__init__(model_path, temperature_zero=True)
 
 
 def zero_worker(connection, model_path):
