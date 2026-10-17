@@ -7,6 +7,7 @@
 新增来源校验的增量预览上传，避免重复发送重叠音频；见 [协议与验证](docs/incremental_preview_audio.md)。
 正式识别或翻译繁忙时，临时预览会暂缓并在后续窗口恢复；见 [并发实测与优先策略](docs/preview_formal_priority_20261017.md)。
 短暂断线后先核查已保存字幕再恢复，中文预览中断时保留已核验英文；见 [网络波动恢复验证](docs/network_jitter_recovery_20261017.md)。
+已修复多次独立断网耗尽整场恢复次数的问题；见 [连续使用中的重复断网测试](docs/repeated_network_outages_20261017.md)。
 进度读取改为批量查询并压缩响应，保留来源校验。
 开启方法、原生模型实测与待验证边界见 [临时字幕说明](docs/provisional_captions.md)。
 见 [当前进度](docs/development_status_2026-10-10.md) 与 [合并查询验证](docs/combined_caption_progress.md)。

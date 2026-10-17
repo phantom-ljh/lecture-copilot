@@ -168,6 +168,7 @@
       this.timings = new TimingLog(clock); this.captionWaits = new CaptionWaitLog(clock); this.queueObservations = [];
       this.overlapTranslation = options.overlapTranslation === true && record.live_plan.translate_chinese === true;
       this.recoveries = 0; this.recoverable = false; this.networkFailure = false; this.recoveryTimer = null;
+      this.networkRecoveries = 0; this.networkRecoveryAttempts = 0;
       this.recognized = new Set(); this.translationFinished = new Set();
       this.enabled = true; this.running = false; this.failed = false; this.error = ""; this.stageErrors = {}; this.closed = false;
       this.transcripts = 0; this.latestTranscript = null; this.translations = 0; this.translationSkipped = 0; this.latestTranslation = null; this.summaryCount = 0; this.latest = null; this.controller = null; this.dirty = false;
@@ -179,6 +180,8 @@
         captured_audio_seconds: this.record.total_samples / this.record.sample_rate,
         capture_state: this.record.state, processing_active: this.running,
         processing_failed: this.failed, automatic_recoveries: this.recoveries,
+        automatic_network_recoveries: this.networkRecoveries,
+        consecutive_network_recoveries: this.networkRecoveryAttempts,
         queue: queueStats(this.record, this.recognized, this.translationFinished),
         queue_observations_audio_seconds: [...this.queueObservations], queue_trend: queueTrend(this.queueObservations),
         timings: this.timings.snapshot(), caption_waits: this.captionWaits.snapshot(),
@@ -196,9 +199,9 @@
       }
       // A newly committed audio segment paces recovery; always reread saved progress.
       // Never retry malformed receipts, cancellation, or an unchanged snapshot.
-      if (grew && this.enabled && !this.running && this.recoveries < 2
+      if (grew && this.enabled && !this.running && this.recoveryAvailable()
         && (this.recoverable || (!this.failed && Object.keys(this.stageErrors).length))) {
-        this.recoveries++; this.recoverable = false;
+        this.countRecovery(); this.recoverable = false;
         clearTimeout(this.recoveryTimer); this.recoveryTimer = null; this.networkFailure = false;
         this.failed = false; this.error = ""; this.stageErrors = {};
       }
@@ -208,24 +211,31 @@
       if (this.enabled && !this.failed && (!this.running && (changed || this.dirty))) void this.pump();
     }
     cancel() { clearTimeout(this.recoveryTimer); this.recoveryTimer = null; this.networkFailure = false; this.enabled = false; this.dirty = false; this.controller?.abort(); this.wakePump?.(); this.notify(this); }
-    retry() { if (this.running) return; clearTimeout(this.recoveryTimer); this.recoveryTimer = null; this.networkFailure = false; this.recoverable = false; this.recoveries = 0; this.failed = false; this.error = ""; this.stageErrors = {}; this.enabled = true; this.dirty = true; return this.pump(); }
+    retry() { if (this.running) return; clearTimeout(this.recoveryTimer); this.recoveryTimer = null; this.networkFailure = false; this.recoverable = false; this.recoveries = 0; this.networkRecoveries = 0; this.networkRecoveryAttempts = 0; this.failed = false; this.error = ""; this.stageErrors = {}; this.enabled = true; this.dirty = true; return this.pump(); }
+    recoveryAvailable() {
+      return this.networkFailure ? this.networkRecoveryAttempts < 2 : this.recoveries - this.networkRecoveries < 2;
+    }
+    countRecovery() {
+      this.recoveries++;
+      if (this.networkFailure) { this.networkRecoveries++; this.networkRecoveryAttempts++; }
+    }
     scheduleNetworkRecovery() {
       if (this.recoveryTimer !== null || this.running || !this.enabled || !this.failed
-        || !this.networkFailure || this.recoveries >= 2) return;
+        || !this.networkFailure || !this.recoveryAvailable()) return;
       this.recoveryTimer = setTimeout(() => {
         this.recoveryTimer = null;
-        if (!this.enabled || this.running || !this.failed || !this.networkFailure || this.recoveries >= 2) return;
-        this.recoveries++; this.recoverable = false; this.networkFailure = false;
+        if (!this.enabled || this.running || !this.failed || !this.networkFailure || !this.recoveryAvailable()) return;
+        this.countRecovery(); this.recoverable = false; this.networkFailure = false;
         this.failed = false; this.error = ""; this.stageErrors = {}; this.dirty = true;
         void this.pump(); // Always reread saved progress; never blindly repeat a lost POST.
-      }, 1000 * 2 ** this.recoveries);
+      }, 1000 * 2 ** this.networkRecoveryAttempts);
     }
     pause(error, owner) {
       if (owner.signal.aborted || !this.enabled) return;
       this.networkFailure = error.networkFailure === true;
       this.recoverable = this.networkFailure || [502, 503, 504].includes(error.status); this.failed = true;
       this.error = error.name === "TimeoutError" ? "处理等待超时；服务端当前任务可能继续保存，重试将先读取已保存进度。" : error.message || "自动处理失败。";
-      if (this.networkFailure && this.recoveries < 2) this.error = "网络波动，稍后自动核查已保存进度。";
+      if (this.networkFailure && this.recoveryAvailable()) this.error = "网络波动，稍后自动核查已保存进度。";
       owner.abort(); this.notify(this);
     }
     async generate(stage, record, path, options, owner, limit, milliseconds) {
@@ -393,6 +403,9 @@
           this.closed = record.state !== "open" && !this.dirty;
           this.notify(this);
         } while (this.dirty && this.enabled && !owner.signal.aborted);
+        // Renew only after the full pump succeeds, including receipt validation.
+        // A successful fetch/header alone must not rearm a persistent outage loop.
+        if (this.enabled && !owner.signal.aborted && !this.failed) this.networkRecoveryAttempts = 0;
       } catch (error) {
         this.pause(error, owner);
       } finally {

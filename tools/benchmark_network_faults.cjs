@@ -19,17 +19,26 @@ async function fragmented(response, text) {
 async function until(check){const end=performance.now()+5000;while(!check()){if(performance.now()>end)throw Error('recovery deadline');await sleep(5);}}
 async function main(){
   const output=process.argv[2];if(!output||fs.existsSync(output))throw Error('new output path required');
-  let saved=false,posts=0,progressReads=0,previewRequests=0,serverFailure=null;
+  let posts=0,progressReads=0,previewRequests=0,serverFailure=null,formalChunks=1,repeated=false;
+  const saved=new Set(),postCounts=new Map(),lost=new Set(),outages=new Set([0,2,4,6]);
+  const makeRecord=(count,state='open')=>({...structuredClone(record),state,chunk_count:count,total_samples:count*480000,
+    chunks:Array.from({length:count},(_,sequence)=>({...record.chunks[0],sequence,start_sample:sequence*480000}))});
+  const makeReceipt=sequence=>{const value=structuredClone(receipt);value.sequence=sequence;value.start_sample=sequence*480000;
+    value.result.source.filename=`classroom-${id}-${String(sequence).padStart(3,'0')}.wav`;return value;};
   const server=http.createServer((request,response)=>{void(async()=>{
     const url=new URL(request.url,'http://localhost');
     const chunks=[];for await(const block of request)chunks.push(block);const content=Buffer.concat(chunks);
     if(url.pathname.endsWith('/transcripts')){
       progressReads++;response.writeHead(200,{'Content-Type':'application/json'});
-      return fragmented(response,JSON.stringify({capture_id:id,language:'en',chunk_count:1,completed:saved?[{sequence:0,source_sha256:hash,result_sha256:hash}]:[]}));
+      return fragmented(response,JSON.stringify({capture_id:id,language:'en',chunk_count:formalChunks,completed:[...saved].map(sequence=>({sequence,source_sha256:hash,result_sha256:hash}))}));
     }
     if(url.pathname.endsWith('/transcript')){
-      if(request.method==='POST'){posts++;saved=true;request.socket.destroy();return;}
-      response.writeHead(200,{'Content-Type':'application/json'});return fragmented(response,JSON.stringify(receipt));
+      const sequence=Number(url.pathname.match(/chunks\/(\d+)/)[1]);
+      if(request.method==='POST'){
+        posts++;postCounts.set(sequence,(postCounts.get(sequence)??0)+1);saved.add(sequence);
+        if(!repeated||(outages.has(sequence)&&!lost.has(sequence))){lost.add(sequence);request.socket.destroy();return;}
+      }
+      response.writeHead(200,{'Content-Type':'application/json'});return fragmented(response,JSON.stringify(makeReceipt(sequence)));
     }
     if(url.pathname.endsWith('/preview')){
       previewRequests++;const count=(content.length-44)/2,text='source-bound English';
@@ -77,6 +86,26 @@ async function main(){
     assert.equal(states.at(-1).status,'completed');assert.equal(states.at(-1).value.start_sample,48000);
     report.items.push({fault:'preview_connection_stalls_after_valid_English',english_retained:true,
       stalled_request_seconds:stalledSeconds,next_window_completed:true,source_validation_passed:true});preview.cancel();
+    repeated=true;saved.clear();postCounts.clear();lost.clear();posts=0;
+    const recoveryTimes=[],repeatedPipeline=new live.Pipeline({captures_url:origin+'/api/v1/captures',asr_timeout_seconds:180,summary_timeout_seconds:60},makeRecord(1),()=>{});
+    for(formalChunks=1;formalChunks<=8;formalChunks++){
+      const before=performance.now();
+      if(formalChunks===1)await repeatedPipeline.pump();
+      else repeatedPipeline.update(makeRecord(formalChunks));
+      await until(()=>!repeatedPipeline.running);
+      if(repeatedPipeline.failed){const failureAt=performance.now();
+        await until(()=>!repeatedPipeline.failed&&!repeatedPipeline.running);
+        recoveryTimes.push((performance.now()-failureAt)/1000);
+      }
+      assert.equal(repeatedPipeline.transcripts,formalChunks);
+      assert.ok(performance.now()-before<5000);
+    }
+    formalChunks=8;repeatedPipeline.update(makeRecord(8,'completed'));await until(()=>!repeatedPipeline.running);
+    assert.equal(repeatedPipeline.closed,true);assert.equal(posts,8);assert.equal(lost.size,4);
+    assert.ok([...postCounts.values()].every(n=>n===1));assert.equal(repeatedPipeline.recoveries,4);
+    report.items.push({fault:'four_separated_saved_acknowledgement_resets',formal_chunks:8,audio_timeline_seconds:240,
+      recovered_outages:recoveryTimes.length,recovery_seconds:recoveryTimes,formal_posts:posts,duplicate_posts:0,
+      source_validation_passed:true,final_capture_closed:true});repeatedPipeline.cancel();
     assert.equal(serverFailure,null);
   }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
   fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));

@@ -65,7 +65,7 @@ function stream(parts,signal,delay,fail=false) {
     signal.addEventListener('abort',()=>{clearTimeout(timer);c.error(signal.reason);},{once:true});
   }}),{headers:{'Content-Type':'application/x-ndjson'}});
 }
-let passed=0;
+let passed=0;const studies=[];
 async function test(name,run){const clock=new Clock();clock.install();try{await run(clock);passed++;console.log(name);}finally{clock.restore();}}
 (async()=>{
   for(const kind of ['fetch','body','timeout'])await test(`formal ${kind} interruption recovers saved progress without new chunks`,async clock=>{
@@ -150,5 +150,71 @@ async function test(name,run){const clock=new Clock();clock.install();try{await 
     await flight;await clock.tick(60000);assert.equal(states.some(s=>s.status==='partial'),false);
     assert.equal(states.at(-1).status,action==='cancel'?'stopped':'confirmed');p.cancel();
   });
+  await test('one-hour audio timeline survives six separated lost acknowledgements',async clock=>{
+    let current=1;const outages=new Set([5,25,45,65,85,105]),lost=new Set(),posts=new Map();
+    const server=api((url,o,saved)=>{
+      if(url.includes('/transcripts?'))return Response.json({capture_id:id,language:'en',chunk_count:current,completed:[...saved].map(sequence=>({sequence,source_sha256:hash,result_sha256:hash}))});
+      if(o.method==='POST'){
+        const sequence=Number(url.match(/chunks\/(\d+)/)[1]);posts.set(sequence,(posts.get(sequence)??0)+1);
+        if(outages.has(sequence)&&!lost.has(sequence)){lost.add(sequence);saved.add(sequence);throw new TypeError('lost acknowledgement');}
+      }
+    });global.fetch=server.fetch;
+    const first=record();first.state='open';const p=new live.Pipeline(config,first,()=>{});await p.pump();
+    for(current=2;current<=120;current++){
+      const next=record(current);next.state='open';p.update(next);await until(()=>!p.running);
+      if(p.failed){await clock.tick(3000);await until(()=>!p.running);}
+      assert.equal(p.failed,false,`stuck after ${lost.size} separate outages at chunk ${current}`);
+    }
+    const final=record(120);p.update(final);await until(()=>!p.running);
+    assert.equal(p.transcripts,120);assert.equal(p.recoveries,6);assert.equal(lost.size,6);
+    assert.equal(posts.size,120);assert.ok([...posts.values()].every(n=>n===1));assert.equal(p.closed,true);
+    assert.equal(p.report().automatic_network_recoveries,6);assert.equal(p.report().consecutive_network_recoveries,0);
+    studies.push({case:'one_hour_audio_timeline_six_outages',audio_timeline_seconds:3600,formal_chunks:120,
+      simulated_outages:lost.size,recovered_outages:p.networkRecoveries,formal_posts:posts.size,duplicate_posts:0,
+      final_capture_closed:p.closed,source_validation_passed:true});p.cancel();
+  });
+  await test('successful progress alone cannot rearm a failing receipt connection',async clock=>{
+    let rawReads=0;
+    const server=api(url=>{if(!url.includes('/transcripts?')){rawReads++;throw new TypeError('receipt socket reset');}});
+    server.saved.add(0);global.fetch=server.fetch;
+    const p=new live.Pipeline(config,record(),()=>{});await p.pump();
+    await clock.tick(1000);await clock.tick(2000);await clock.tick(60000);
+    assert.equal(rawReads,3);assert.equal(p.failed,true);assert.equal(p.networkRecoveryAttempts,2);
+    assert.equal(p.networkRecoveries,2);p.cancel();
+  });
+  await test('network recoveries do not consume the service error recovery budget',async clock=>{
+    let current=1,serviceFailed=false;const lost=new Set();
+    const server=api((url,o,saved)=>{
+      if(url.includes('/transcripts?'))return Response.json({capture_id:id,language:'en',chunk_count:current,completed:[...saved].map(sequence=>({sequence,source_sha256:hash,result_sha256:hash}))});
+      if(o.method==='POST'){
+        const sequence=Number(url.match(/chunks\/(\d+)/)[1]);
+        if(sequence<3&&!lost.has(sequence)){lost.add(sequence);saved.add(sequence);throw new TypeError('lost ack');}
+        if(sequence===3&&!serviceFailed){serviceFailed=true;return Response.json({}, {status:502});}
+      }
+    });global.fetch=server.fetch;
+    const first=record();first.state='open';const p=new live.Pipeline(config,first,()=>{});
+    for(current=1;current<=3;current++){
+      if(current===1)await p.pump();else{const next=record(current);next.state='open';p.update(next);await until(()=>!p.running);}
+      await clock.tick(1000);await until(()=>!p.running);assert.equal(p.failed,false);
+    }
+    current=4;const fourth=record(4);fourth.state='open';p.update(fourth);await until(()=>!p.running);
+    assert.equal(p.failed,true);assert.equal(p.networkFailure,false);
+    current=5;const fifth=record(5);fifth.state='open';p.update(fifth);await until(()=>!p.running);
+    assert.equal(p.failed,false);assert.equal(p.transcripts,5);assert.equal(p.recoveries,4);assert.equal(p.networkRecoveries,3);p.cancel();
+  });
+  await test('manual retry clears outage counters and leaves no scheduled reconnect',async clock=>{
+    global.fetch=async()=>{throw new TypeError('offline');};
+    const p=new live.Pipeline(config,record(),()=>{});await p.pump();await clock.tick(3000);
+    assert.equal(p.networkRecoveryAttempts,2);
+    const server=api();global.fetch=server.fetch;await p.retry();
+    assert.equal(p.failed,false);assert.equal(p.recoveries,0);assert.equal(p.networkRecoveries,0);
+    const calls=server.calls.length;await clock.tick(60000);assert.equal(server.calls.length,calls);p.cancel();
+  });
+  if(process.argv[2]){
+    if(fs.existsSync(process.argv[2]))throw Error('new report required');
+    fs.writeFileSync(process.argv[2],JSON.stringify({scope:'controlled_virtual_clock_repeated_outages',checks_passed:passed,
+      native_model_executed:false,actual_browser_measured:false,wall_clock_hour_verified:false,
+      accuracy_improvement_verified:false,studies},null,2)+'\n');
+  }
   console.log(`passed ${passed} controlled network checks`);
 })().catch(error=>{Object.assign(global,original);console.error(error);process.exit(1);});
