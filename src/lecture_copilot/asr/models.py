@@ -103,10 +103,11 @@ class TimestampRecovery(BaseModel):
 
 
 class ASRDecodeTiming(BaseModel):
-    """Numeric native stage diagnostics; no transcript or decoder hints."""
+    """Native stage timing and decode-mode receipts; no transcript or hints."""
     model_config = ConfigDict(extra="forbid")
     first_pass_seconds: float = Field(ge=0, allow_inf_nan=False)
     first_pass_word_alignment: bool = Field(default=False, strict=True)
+    text_token_decode: bool = Field(default=False, strict=True)
     alignment_retry_seconds: float | None = Field(default=None, ge=0, allow_inf_nan=False)
 
 
@@ -136,6 +137,9 @@ class TranscriptionResult(BaseModel):
                 and self.decoding_hints.course != self.course):
             raise ValueError("decoding hints belong to a different course snapshot")
         if self.decode_timing is not None:
+            if self.decode_timing.text_token_decode and (
+                    self.language != 'en' or self.duration_seconds > 15):
+                raise ValueError('text-token decode requires a short English window')
             retried = self.decode_timing.alignment_retry_seconds is not None
             if retried != (self.timestamp_recovery is not None):
                 raise ValueError("decode timing must describe the selected recovery")

@@ -109,3 +109,13 @@ def serve_alignment_first_preview_worker(connection: Connection, model_path: Pat
     serve_worker(connection, model_path, provider_factory=partial(FasterWhisperProvider,
         preview_alignment_first=True, cpu_threads=cpu_threads, beam_size=beam_size,
         include_words=include_words, temperature_zero=temperature_zero))
+
+
+def serve_text_preview_worker(connection: Connection, model_path: Path, *,
+                              beam_size=3, cpu_threads=2, include_words=False,
+                              temperature_zero=False, alignment_first=True):
+    """Opt-in short English text decoding; aligned words remain independently selected."""
+    serve_worker(connection, model_path, provider_factory=partial(FasterWhisperProvider,
+        short_text_decode=True, preview_alignment_first=alignment_first,
+        cpu_threads=cpu_threads, beam_size=beam_size, include_words=include_words,
+        temperature_zero=temperature_zero))

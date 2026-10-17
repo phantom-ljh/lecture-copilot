@@ -44,8 +44,7 @@ class AuditService:
         return result
 
 
-def add_audit(report, services, reference):
-    policies = ('original', 'reuse')
+def add_audit(report, services, reference, *, policies=('original', 'reuse')):
     for index, item in enumerate(report['items']):
         for policy in policies:
             if index in services[policy].segment_hashes:
@@ -53,7 +52,7 @@ def add_audit(report, services, reference):
     paired = [item for item in report['items']
               if all(item[p]['status'] == 'completed' for p in policies)]
     report['paired_identical_segments'] = sum(
-        item['original']['segments_sha256'] == item['reuse']['segments_sha256']
+        item[policies[0]]['segments_sha256'] == item[policies[1]]['segments_sha256']
         for item in paired)
     sequences = report['sequences']
     if (report['status'] == 'completed' and len(paired) == len(sequences)

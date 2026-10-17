@@ -1,0 +1,35 @@
+{
+  "scope": "native_short_text_decode_audit",
+  "date": "2026-10-17",
+  "base_remote_commit": "b227e925b81478751acafa54006b4571c39a0748",
+  "source_id": "mit-804-s13-lecture3",
+  "new_source_downloaded": false,
+  "paired_asr_calls_including_warmups": 78,
+  "paired_asr_unique_audio_seconds": 270,
+  "completed_http_preview_requests": 22,
+  "failed_http_preview_requests": 1,
+  "native_default_changed": false,
+  "preview_mode_opt_in": true,
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.8.3",
+    "onnxruntime": "1.31.0",
+    "numpy": "2.5.4"
+  },
+  "preview_alignment_scope_note": "Raw pilot receipts retain the pre-fix configured alignment_scope label. Per-request native_first_pass_word_alignment is authoritative: text-only requests without agreement are unaligned coarse spans; agreement requests align every window. The probe now emits the correct effective top-level label.",
+  "human_accuracy_verified": false,
+  "browser_latency_measured": false,
+  "chinese_semantic_quality_measured": false,
+  "report_sha256": {
+    "mit-804-lecture3-short-text-distil-intro-20261017.json": "fdfece7c07ff44532f57b05d60309c0609337e38e264f2f3a40de4a75d7b3206",
+    "mit-804-lecture3-short-text-preview-text-0-20261017.json": "a25afe2030697b5be6761f99adc378e1d7c653a22166e73bdfbf70161bea875c",
+    "mit-804-lecture3-short-text-preview-text-900-20261017.json": "8344b374f9945249d495dce89ee71042718da1d9b46e6f41fdfc91901e206fd8",
+    "mit-804-lecture3-short-text-preview-text-900-words-20261017.json": "1a9f927266cb8228001d6015554e9d7e6f3f6f452bf1bfb48c8958198695012d",
+    "mit-804-lecture3-short-text-preview-timestamped-0-20261017.json": "b6af13f97dda87635a3d31cd02003b3002056df2aa1b942c617451614c75d17f",
+    "mit-804-lecture3-short-text-preview-timestamped-900-20261017.json": "b3ae8d816ed8131227b9e545700d988143177bc81c34a632b5836f6731f8963b",
+    "mit-804-lecture3-short-text-small-intro-20261017.json": "58f3b0295ecae59a9178f98d642fe3929ac90c157c0b4cca7153f2020dcdbc00",
+    "mit-804-lecture3-short-text-small-intro-repeat-20261017.json": "a717459ba38be8875ba1db8f81cb2b16825f6f612407d03a9d07ec29ee8397c8",
+    "mit-804-lecture3-short-text-small-middle-20261017.json": "b852f13cd036bbcba0d19e9fe0fa03099d549a75792ef14d988ce484c106bfbd",
+    "mit-804-lecture3-short-text-small-sparse-20261017.json": "715f11dbaefe1e86850ac39561922d106d95c0fd5a3fcd05a1f425fb22b7b857"
+  }
+}

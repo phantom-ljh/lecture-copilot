@@ -35,7 +35,11 @@ class FasterWhisperProvider:
     def __init__(self, model_path: Path, *, short_first_alignment: bool = False,
                  include_words: bool = False, temperature_zero: bool = False,
                  beam_size: int = 5, cpu_threads: int = 2,
-                 preview_alignment_first: bool = False, reuse_retry_encoder: bool = True):
+                 preview_alignment_first: bool = False, reuse_retry_encoder: bool = True,
+                 short_text_decode: bool = False):
+        if type(short_text_decode) is not bool:
+            raise ValueError("short_text_decode must be an explicit boolean")
+        self.short_text_decode = short_text_decode
         if type(reuse_retry_encoder) is not bool:
             raise ValueError("reuse_retry_encoder must be an explicit boolean")
         self.reuse_retry_encoder = reuse_retry_encoder
@@ -90,13 +94,18 @@ class FasterWhisperProvider:
         *, decoding_hints: ASRDecodingHints | None = None,
         preview_start_sample: int | None = None,
     ) -> TranscriptionResult:
-        can_retry = not (self.include_words or self.short_first_alignment
-                         or (self.preview_alignment_first and preview_start_sample is not None))
+        can_retry = not self._first_alignment(duration, language, preview_start_sample)
         with encoder_scope(self.model, enabled=self.reuse_retry_encoder and duration <= 30
                            and can_retry):
             return self._transcribe(audio, source, duration, language,
                                     decoding_hints=decoding_hints,
                                     preview_start_sample=preview_start_sample)
+
+    def _first_alignment(self, duration, language, preview_start_sample):
+        text_only = self.short_text_decode and language == 'en' and duration <= 15
+        return self.include_words or (not text_only and (
+            (self.short_first_alignment and duration <= 30)
+            or (self.preview_alignment_first and preview_start_sample is not None)))
 
     def _transcribe(
         self, audio: Path, source: AudioSource, duration: float, language: str,
@@ -112,6 +121,10 @@ class FasterWhisperProvider:
                 or duration != 9 or language != "en" or source.filename != "preview.wav"):
             raise ValueError("invalid rolling preview alignment context")
         options = {}
+        if self.short_text_decode and language == 'en' and duration <= 15:
+            # Upstream short-form text-token decoding. Native VAD restores source
+            # timing; do not invent per-word precision or change longer recordings.
+            options['without_timestamps'] = True
         if self.temperature_zero:
             options['temperature'] = (0.0,)
         if decoding_hints is not None:
@@ -133,8 +146,7 @@ class FasterWhisperProvider:
                 np.frombuffer(handle.readframes(handle.getnframes()), dtype="<i2").astype("float32")
                 / 32768
             )
-        first_alignment = (self.include_words or (self.short_first_alignment and duration <= 30)
-                           or (self.preview_alignment_first and preview_start_sample is not None))
+        first_alignment = self._first_alignment(duration, language, preview_start_sample)
         if first_alignment:
             options["word_timestamps"] = True
         started = time.perf_counter()
@@ -198,6 +210,7 @@ class FasterWhisperProvider:
             words=words,
             timestamp_recovery=recovery,
             decode_timing=ASRDecodeTiming(first_pass_seconds=first_finished - started,
+                                        text_token_decode=options.get('without_timestamps', False),
                                         alignment_retry_seconds=alignment_seconds,
                                         first_pass_word_alignment=first_alignment),
             decoding_hints=decoding_hints,
