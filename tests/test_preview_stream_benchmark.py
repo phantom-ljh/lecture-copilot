@@ -103,7 +103,7 @@ def test_probe_accepts_empty_translation_and_does_not_require_alignment_when_dis
     parts = stages(current)
     parts[1][1]['value'].update(translation_status='empty', translation=None)
     _, metrics = module().inspect_frames(parts, wav(48000), 0, 'one', WordAgreementTracker(), None, False)
-    assert metrics == {'word_agreement_enabled': False, 'transcription_reused': False, 'decoding_policy': 'native_fallback'}
+    assert metrics == {'word_agreement_enabled': False, 'transcription_reused': False, 'decoding_policy': 'native_fallback', 'beam_size': 5}
 
 
 def test_probe_preserves_temperature_policy_and_rejects_stage_mismatch():
@@ -117,5 +117,14 @@ def test_probe_preserves_temperature_policy_and_rejects_stage_mismatch():
     _, metrics = module().inspect_frames(parts, wav(48000), 0, 'one', WordAgreementTracker(), None, False)
     assert metrics['decoding_policy'] == 'temperature_zero'
     parts[0][1]['value']['decoding_policy'] = 'native_fallback'
+    with pytest.raises(ValueError, match='stage source mismatch'):
+        module().inspect_frames(parts, wav(48000), 0, 'one', WordAgreementTracker(), None, False)
+
+
+def test_probe_rejects_beam_change_between_frames():
+    from test_capture_transcripts import FakeASR
+    from lecture_copilot.capture.word_agreement import WordAgreementTracker
+    parts = stages(FakeASR().transcribe('preview.wav', wav(48000), 'en'))
+    parts[0][1]['value']['beam_size'] = 3
     with pytest.raises(ValueError, match='stage source mismatch'):
         module().inspect_frames(parts, wav(48000), 0, 'one', WordAgreementTracker(), None, False)

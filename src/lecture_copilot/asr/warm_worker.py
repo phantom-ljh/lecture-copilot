@@ -80,3 +80,11 @@ def serve_fast_preview_worker(connection: Connection, model_path: Path):
 def serve_fast_aligned_preview_worker(connection: Connection, model_path: Path):
     serve_worker(connection, model_path,
                  provider_factory=partial(FasterWhisperProvider, temperature_zero=True, include_words=True))
+
+
+
+def serve_balanced_preview_worker(connection: Connection, model_path: Path, *,
+                                  include_words=False, temperature_zero=False):
+    """Preview-only beam3, preserving independently selected alignment/fallback policy."""
+    serve_worker(connection, model_path, provider_factory=partial(FasterWhisperProvider,
+        beam_size=3, include_words=include_words, temperature_zero=temperature_zero))

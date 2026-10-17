@@ -6,7 +6,7 @@ Preview has an operator-only candidate for reducing repeated native decoding:
 LECTURE_COPILOT_ENABLE_PREVIEW_TEMPERATURE_ZERO=true
 ```
 
-It is disabled by default. Restart the server after changing it. The separate preview worker passes `temperature=(0.0,)` to faster-whisper, disabling its higher-temperature fallback attempts. Beam size 5, VAD and independent windows remain unchanged. Timestamp overrun recovery still permits one bounded alignment retry with the same temperature policy. Word agreement can be enabled independently; both options work together.
+It is disabled by default. Restart the server after changing it. The separate preview worker passes `temperature=(0.0,)` to faster-whisper, disabling its higher-temperature fallback attempts. The separately configured preview beam width, VAD and independent windows remain unchanged by this flag. Preview now defaults to beam 3; formal transcription remains beam 5 (see [beam policy](balanced_preview_decoding.md)). Timestamp overrun recovery still permits one bounded alignment retry with the same temperature policy. Word agreement can be enabled independently; both options work together.
 
 Formal transcription keeps native fallback and its existing defaults. Preview remains provisional, preserves raw text and source bindings, and never writes archive transcripts. No course context overwrites uncertain speech. No paid service or extra client model is introduced.
 
@@ -18,7 +18,7 @@ The existing MIT 8.04 lecture 2 temperature comparison is recorded in
 `benchmarks/public-caption-sources/mit-804-lecture2-temperature-summary.json`.
 Two trials of the same 14 windows showed identical text hashes between policies and about 16–23% lower ASR processing time with temperature zero. These are repeated trials on a small shared sample, not independent courses, word-error acceptance, or browser end-to-end measurements.
 
-This change adds wiring and protocol tests using fixtures. It adds no new native timing or accuracy evidence. Disabling fallback may reduce recognition quality on other accents, noise or difficult speech; keep the candidate off until representative paired evaluation supports enabling it.
+The initial wiring used fixture tests. A fresh native retest on 2026-10-17 did not reproduce the earlier speedup: 42.50 versus 42.39 seconds over the same fourteen windows, with identical text. See [retest evidence](public_native_retest_20261017.md). Disabling fallback may reduce recognition quality on other accents, noise or difficult speech; keep this temperature candidate off.
 
 ## Paired staged timing
 

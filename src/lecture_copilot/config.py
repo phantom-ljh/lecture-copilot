@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     enable_live_preview: bool = False
     enable_preview_word_agreement: bool = False
     enable_preview_temperature_zero: bool = False
+    preview_beam_size: int = Field(default=3, ge=3, le=5)
     asr_timeout_seconds: int = Field(default=180, ge=10, le=600)
     translation_model_path: Path | None = None
     translation_reuse_worker: bool = True
@@ -29,6 +30,15 @@ class Settings(BaseSettings):
     parse_max_files: int = Field(default=4, ge=1, le=20)
     parse_max_pages: int = Field(default=200, ge=1, le=2000)
     parse_timeout_seconds: int = Field(default=60, ge=1, le=600)
+
+    @field_validator("preview_beam_size", mode="before")
+    @classmethod
+    def bounded_preview_beam(cls, value):
+        if type(value) is str and value in ("3", "5"):
+            value = int(value)
+        if type(value) is not int or value not in (3, 5):
+            raise ValueError("preview_beam_size must be 3 or 5")
+        return value
 
     @model_validator(mode="after")
     def validate_network(self):

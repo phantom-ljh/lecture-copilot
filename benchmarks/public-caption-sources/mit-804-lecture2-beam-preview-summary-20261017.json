@@ -1,0 +1,56 @@
+{
+  "scope": "preview_beam_ABBA_native_tcp",
+  "date_utc": "2026-10-17",
+  "source_id": "mit-804-s13-lecture2",
+  "audio_seconds": 12,
+  "unique_windows": 4,
+  "order": [
+    5,
+    3,
+    3,
+    5
+  ],
+  "trials": [
+    {
+      "trial": 1,
+      "policies": {
+        "baseline": {
+          "beam_size": 5,
+          "warm_fresh_windows": 3,
+          "english_first_frame_mean_seconds": 2.1297407196666427,
+          "bilingual_completed_mean_seconds": 2.252517111333342
+        },
+        "balanced": {
+          "beam_size": 3,
+          "warm_fresh_windows": 3,
+          "english_first_frame_mean_seconds": 2.019470375333261,
+          "bilingual_completed_mean_seconds": 2.2179535529999916
+        }
+      },
+      "identical_transcript_hash_pairs": 4
+    },
+    {
+      "trial": 2,
+      "policies": {
+        "baseline": {
+          "beam_size": 5,
+          "warm_fresh_windows": 3,
+          "english_first_frame_mean_seconds": 2.0111605636667114,
+          "bilingual_completed_mean_seconds": 2.12149337533333
+        },
+        "balanced": {
+          "beam_size": 3,
+          "warm_fresh_windows": 3,
+          "english_first_frame_mean_seconds": 2.436067449999958,
+          "bilingual_completed_mean_seconds": 2.533029538333267
+        }
+      },
+      "identical_transcript_hash_pairs": 4
+    }
+  ],
+  "aligned_beam3_completed": true,
+  "cold_and_duplicate_excluded_from_means": true,
+  "actual_browser_latency_measured": false,
+  "accuracy_improvement_verified": false,
+  "note": "Native ASR/translation through loopback TCP. Same tiny sample repeated, not independent coverage. No consistent warm preview timing benefit: one run faster, one slower. Full pytest completed before these runs; a small probe test overlapped baseline cold startup only, excluded from warm means. Aligned duplicate cache reuse is not fresh inference."
+}

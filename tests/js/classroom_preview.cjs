@@ -400,5 +400,21 @@ async function test(name,run){await run();passed++;console.log(name);}
   await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
   assert.equal(states.at(-1).status,'unavailable');
  });
+ for(const beam of [null,4,'3',false])await test('reject malformed preview beam '+beam,async()=>{
+  const states=[];global.fetch=async(url,o)=>{const r=await result(url,o);r.beam_size=beam;return Response.json(r);};
+  await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
+  assert.equal(states.at(-1).status,'unavailable');
+ });
+ await test('reject different beam widths in staged results',async()=>{
+  const states=[];global.fetch=async(url,o)=>{const parts=frames(await result(url,o));
+   parts[0].value.beam_size=3;parts[1].value.beam_size=5;return streaming(parts);};
+  await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
+  assert.equal(states.at(-1).status,'unavailable');
+ });
+ await test('accept balanced beam3 staged results',async()=>{
+  const states=[];global.fetch=async(url,o)=>{const r=await result(url,o);r.beam_size=3;return streaming(frames(r));};
+  await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
+  assert.equal(states.at(-1).status,'completed');assert.equal(states.at(-1).value.beam_size,3);
+ });
  console.log(`passed ${passed}`);
 })().catch(e=>{console.error(e);process.exit(1);});
