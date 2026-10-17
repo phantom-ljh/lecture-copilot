@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     enable_preview_word_agreement: bool = False
     enable_preview_temperature_zero: bool = False
     enable_preview_text_decode: bool = False
+    enable_preview_startup_warmup: bool = False
     preview_beam_size: int = Field(default=3, ge=3, le=5)
     preview_cpu_threads: int = Field(default=2, ge=2, le=4)
     enable_preview_alignment_first: bool = True
@@ -58,6 +59,10 @@ class Settings(BaseSettings):
     def validate_network(self):
         from urllib.parse import urlsplit
 
+        if self.enable_preview_startup_warmup and (
+                not self.enable_live_preview or self.translation_model_path is None
+                or (self.preview_asr_model_path or self.asr_model_path) is None):
+            raise ValueError('preview startup warmup requires enabled preview and server ASR/MT models')
         if (self.network_origin is None) != (self.network_access_token is None):
             raise ValueError("network origin and access token must be configured together")
         if self.network_origin is not None:

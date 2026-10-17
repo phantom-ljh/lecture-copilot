@@ -52,6 +52,8 @@ def inspect_frames(parts, content, start, session, tracker, previous, agreement_
         raise ValueError('preview stage source mismatch')
     metrics = {'word_agreement_enabled': agreement_enabled,
                'asr_model_name': raw.model_name, 'asr_weights_sha256': raw.model_sha256,
+               'translated_text_sha256': (text_hash(final.translation.translated_text)
+                                           if final.translation else None),
                'transcription_reused': final.transcription_reused,
                'decoding_policy': final.decoding_policy, 'beam_size': final.beam_size,
                'cpu_threads': final.cpu_threads,
@@ -117,6 +119,8 @@ def main():
     parser.add_argument("--alignment-first", action="store_true")
     parser.add_argument('--text-decode', action='store_true',
                         help='Opt into native short-English text-token decoding')
+    parser.add_argument('--startup-warmup', action='store_true',
+                        help='Preload preview ASR/MT before readiness; record startup separately')
     args = parser.parse_args()
     if args.output.exists():
         raise ValueError("new output required")
@@ -149,6 +153,7 @@ def main():
         "asr_compute": f"CPU int8, threads={args.cpu_threads}, beam_size={args.beam_size}",
         "word_agreement_enabled": args.word_agreement,
         "text_token_decode_enabled": args.text_decode,
+        "startup_warmup_enabled": args.startup_warmup,
         "beam_size": args.beam_size,
         "cpu_threads": args.cpu_threads,
         "alignment_first_9s_enabled": args.alignment_first,
@@ -168,6 +173,7 @@ def main():
             LECTURE_COPILOT_ENABLE_PREVIEW_ALIGNMENT_FIRST=str(args.alignment_first).lower(),
             LECTURE_COPILOT_ENABLE_PREVIEW_TEMPERATURE_ZERO=str(args.temperature_zero).lower(),
             LECTURE_COPILOT_ENABLE_PREVIEW_TEXT_DECODE=str(args.text_decode).lower(),
+            LECTURE_COPILOT_ENABLE_PREVIEW_STARTUP_WARMUP=str(args.startup_warmup).lower(),
             LECTURE_COPILOT_ENABLE_PREVIEW_WORD_AGREEMENT=str(args.word_agreement).lower(),
             LECTURE_COPILOT_ASR_MODEL_PATH=str(args.asr_model.resolve()),
             LECTURE_COPILOT_PREVIEW_ASR_MODEL_PATH=str((args.preview_asr_model or args.asr_model).resolve()),
@@ -178,6 +184,7 @@ def main():
         env.pop("LECTURE_COPILOT_NETWORK_ORIGIN", None)
         env.pop("LECTURE_COPILOT_NETWORK_ACCESS_TOKEN", None)
         with (data / "server.log").open("w") as log:
+            startup_started = time.monotonic()
             server = subprocess.Popen(
                 [
                     sys.executable,
@@ -201,7 +208,7 @@ def main():
                 with httpx.Client(
                     base_url=f"http://127.0.0.1:{port}", timeout=35, trust_env=False
                 ) as client:
-                    deadline = time.monotonic() + 10
+                    deadline = time.monotonic() + (45 if args.startup_warmup else 10)
                     while True:
                         if server.poll() is not None:
                             raise RuntimeError("server startup failed")
@@ -213,6 +220,7 @@ def main():
                         if time.monotonic() > deadline:
                             raise RuntimeError("startup budget exceeded")
                         time.sleep(0.05)
+                    report['startup_ready_seconds'] = time.monotonic() - startup_started
                     session = str(uuid4())
                     tracker = WordAgreementTracker()
                     previous = None
@@ -260,7 +268,8 @@ def main():
                             "end_seconds": end,
                             "audio_end_seconds": args.offset_seconds + end,
                             "window_seconds": count,
-                            "cold": i == 0,
+                            "cold": i == 0 and not args.startup_warmup,
+                            "first_request": i == 0,
                             "identical_previous_window": i == 4,
                             "english_first_frame_seconds": parts[0][0],
                             "bilingual_completed_seconds": parts[1][0],

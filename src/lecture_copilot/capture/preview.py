@@ -9,6 +9,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from lecture_copilot.asr.models import TranscriptionResult
+from lecture_copilot.asr.audio import ASRFailed
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
 from lecture_copilot.asr.warm_worker import (
     serve_aligned_preview_worker,
@@ -19,7 +20,7 @@ from lecture_copilot.asr.warm_worker import (
     serve_threaded_preview_worker,
     serve_text_preview_worker,
 )
-from lecture_copilot.capture.preview_audio_buffer import PreviewAudioBuffer
+from lecture_copilot.capture.preview_audio_buffer import PreviewAudioBuffer, canonical_wav
 from lecture_copilot.capture.repository import wav_samples
 from lecture_copilot.capture.word_agreement import WordAgreement, WordAgreementTracker
 from lecture_copilot.translation.models import TranslationResult, text_hash
@@ -221,6 +222,15 @@ class PreviewRuntime:
 
     def process(self, content, start_sample, translate):
         return self.translate(self.transcribe(content, start_sample), translate)
+
+    def warmup(self):
+        """Preload preview workers using public synthetic input, outside session state."""
+        with self.admission():
+            content = canonical_wav(b'\0\0' * 48000)
+            raw = self.asr.transcribe('startup-silence.wav', content, 'en')
+            if raw.raw_text.strip():
+                raise ASRFailed('preview startup silence produced speech')
+            self.translator.translate('Hello.')
 
     def close(self):
         self._translation_cache = None

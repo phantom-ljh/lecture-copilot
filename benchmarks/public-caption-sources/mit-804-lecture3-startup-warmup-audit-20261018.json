@@ -1,0 +1,51 @@
+{
+  "scope": "native_preview_startup_preload_comparison",
+  "date": "2026-10-18",
+  "base_remote_commit": "1a9787cce819ec39e5062d00946cb4190f714b93",
+  "profile_order": [
+    "cold1",
+    "preloaded1",
+    "preloaded2",
+    "cold2"
+  ],
+  "summary": {
+    "lazy": {
+      "startup_ready_mean_seconds": 0.5176088235000407,
+      "first_english_mean_seconds": 3.3916979804999983,
+      "first_bilingual_mean_seconds": 4.079388055499976,
+      "steady_bilingual_mean_seconds": 2.575235016333295,
+      "startup_plus_first_bilingual_mean_seconds": 4.596996879000017
+    },
+    "preloaded": {
+      "startup_ready_mean_seconds": 2.2082750925000028,
+      "first_english_mean_seconds": 1.8841981470000064,
+      "first_bilingual_mean_seconds": 1.9488475219999373,
+      "steady_bilingual_mean_seconds": 2.6354276305000135,
+      "startup_plus_first_bilingual_mean_seconds": 4.15712261449994
+    }
+  },
+  "completed_http_requests": 20,
+  "unique_source_audio_seconds": 12,
+  "matching_asr_and_mt_output_groups": 5,
+  "synthetic_asr_warmup_calls": 2,
+  "fixed_public_mt_warmup_calls": 2,
+  "default_changed": false,
+  "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
+  "python": "3.12.14",
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.8.3",
+    "onnxruntime": "1.31.0",
+    "sentencepiece": "0.2.2",
+    "numpy": "2.5.4"
+  },
+  "report_sha256": {
+    "mit-804-lecture3-startup-warmup-preloaded2-20261018.json": "60188fdd7492da17870b448b190a27d2598ef48e9d78e371636e21ac338e34ef",
+    "mit-804-lecture3-startup-warmup-mt-acquisition-20261018.json": "7bfbbaa25abc6a90a81deb6d6d92de42ff2c359116d127edda705f320139fd3f",
+    "mit-804-lecture3-startup-warmup-cold2-20261018.json": "063af940634977b2b6425cc87b6b61fa7b1a5de5f8bc9c8866eeba501fa4ebab",
+    "mit-804-lecture3-startup-warmup-preloaded1-20261018.json": "6acc22bcec52d807b1a9d859fe93eb76651d40fe02285a2610e8049a6503efd1",
+    "mit-804-lecture3-startup-warmup-cold1-20261018.json": "0bc10915066be138b768253f72b42f7cf4667b637c8a3f891699bb1eedbf55ea"
+  },
+  "browser_latency_measured": false,
+  "recognition_accuracy_improvement_claimed": false
+}

@@ -39,6 +39,8 @@ async def lifespan(application: FastAPI):
     preview = PreviewRuntime(settings) if settings.enable_live_preview else None
     application.state.preview_runtime = preview
     try:
+        if preview is not None and settings.enable_preview_startup_warmup:
+            await anyio.to_thread.run_sync(preview.warmup)
         yield
     finally:
         try:
