@@ -3,6 +3,7 @@ import hashlib
 import threading
 import time
 from contextlib import contextmanager
+from functools import partial
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -11,6 +12,7 @@ from lecture_copilot.asr.models import TranscriptionResult
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
 from lecture_copilot.asr.warm_worker import (
     serve_aligned_preview_worker,
+    serve_balanced_preview_worker,
     serve_fast_aligned_preview_worker,
     serve_fast_preview_worker,
 )
@@ -43,10 +45,13 @@ class PreviewResult(BaseModel):
     translation_status: Literal['not_requested', 'empty', 'completed', 'failed']
     agreement: WordAgreement | None = None
     transcription_reused: bool = Field(default=False, strict=True)
+    beam_size: int = Field(default=5, strict=True, ge=3, le=5)
     decoding_policy: Literal['native_fallback', 'temperature_zero'] = 'native_fallback'
 
     @model_validator(mode='after')
     def binding(self):
+        if self.beam_size not in (3, 5):
+            raise ValueError("unsupported preview beam width")
         raw = self.transcription
         if (self.sample_count not in (48000, 96000, 144000)
                 or self.start_sample + self.sample_count > 115200000
@@ -74,9 +79,15 @@ class PreviewRuntime:
     def __init__(self, config):
         self.agreement_enabled = getattr(config, 'enable_preview_word_agreement', False)
         self.temperature_zero = getattr(config, 'enable_preview_temperature_zero', False)
+        self.beam_size = getattr(config, 'preview_beam_size', 5)
+        if type(self.beam_size) is not int or self.beam_size not in (3, 5):
+            raise ValueError('unsupported preview beam width')
         worker = (serve_fast_aligned_preview_worker if self.agreement_enabled else serve_fast_preview_worker)
         options = ({'worker_target': worker} if self.temperature_zero else
                    {'worker_target': serve_aligned_preview_worker} if self.agreement_enabled else {})
+        if self.beam_size == 3:
+            options = {'worker_target': partial(serve_balanced_preview_worker,
+                include_words=self.agreement_enabled, temperature_zero=self.temperature_zero)}
         self.asr = WarmTranscriptionService(config.asr_model_path, 15, **options)
         self.agreement_tracker = WordAgreementTracker()
         self._agreement_input = None
@@ -139,6 +150,7 @@ class PreviewRuntime:
         result = PreviewResult(start_sample=start_sample, sample_count=count,
             transcription=raw, translation_status='not_requested', agreement=agreement,
             transcription_reused=reused,
+            beam_size=getattr(self, 'beam_size', 5),
             decoding_policy='temperature_zero' if getattr(self, 'temperature_zero', False) else 'native_fallback')
         if not reused:
             encoded = raw.model_dump_json()
@@ -167,7 +179,8 @@ class PreviewRuntime:
                     translated = None
         result = PreviewResult(start_sample=initial.start_sample, sample_count=initial.sample_count,
             transcription=raw, translation=translated, translation_status=state, agreement=initial.agreement,
-            transcription_reused=initial.transcription_reused, decoding_policy=initial.decoding_policy)
+            transcription_reused=initial.transcription_reused, decoding_policy=initial.decoding_policy,
+            beam_size=initial.beam_size)
         if translated is not None and (cached is None or cached[0] != raw.raw_text):
             encoded = translated.model_dump_json()
             self._translation_cache = ((raw.raw_text, time.monotonic(), encoded)

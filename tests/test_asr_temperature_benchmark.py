@@ -85,3 +85,25 @@ def test_candidate_uses_the_same_provider_option_as_live_preview(monkeypatch):
                         lambda self, path, **options: calls.append((path, options)))
     benchmark.TemperatureZeroProvider(Path('model'))
     assert calls == [(Path('model'), {'temperature_zero': True})]
+
+
+def test_generic_paired_probe_preserves_distinct_beam_labels():
+    clock = Clock()
+    original, reference = setup(clock)
+    services = dict(zip(('beam5', 'beam3'), original.values()))
+    with audio(30) as source:
+        report = benchmark.run(source, reference, [0, 1], services, clock=clock.clock,
+            policies=('beam5', 'beam3'), scope='selected_beam_width_comparison', note='beam probe')
+    assert report['scope'] == 'selected_beam_width_comparison' and report['note'] == 'beam probe'
+    assert set(report['summary']['policies']) == {'beam5', 'beam3'}
+    assert report['summary']['paired_completed'] == 2
+    assert report['summary']['policies']['beam3']['counts']['reference_units'] == 4
+
+
+@pytest.mark.parametrize('policies', [(), ('one',), ('one', 'one'), ['one', 'two']])
+def test_invalid_policy_pairs_rejected_before_inference(policies):
+    clock = Clock()
+    services, reference = setup(clock)
+    with audio(30) as source, pytest.raises(ValueError):
+        benchmark.run(source, reference, [0], services, clock=clock.clock, policies=policies)
+    assert all(not service.calls for service in services.values())

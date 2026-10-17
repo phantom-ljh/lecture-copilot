@@ -27,10 +27,10 @@ def zero_worker(connection, model_path):
     serve_worker(connection, model_path, TemperatureZeroProvider)
 
 
-def aggregate(items):
-    paired = [item for item in items if all(item[p]['status'] == 'completed' for p in POLICIES)]
+def aggregate(items, policy_names=POLICIES):
+    paired = [item for item in items if all(item[p]['status'] == 'completed' for p in policy_names)]
     policies = {}
-    for policy in POLICIES:
+    for policy in policy_names:
         samples = [item[policy] for item in paired]
         counts = {k: sum(item['errors'][k] for item in samples)
                   for k in ('reference_units', 'substitutions', 'deletions', 'insertions')}
@@ -49,14 +49,18 @@ def aggregate(items):
             'policies': policies, 'production_policy_changed': False}
 
 
-def run(audio, reference, sequences, services, *, clock=time.monotonic, budget=900):
-    if (set(services) != set(POLICIES) or type(budget) not in (int, float)
+def run(audio, reference, sequences, services, *, clock=time.monotonic, budget=900,
+        policies=POLICIES, scope="selected_temperature_policy_comparison", note=None):
+    if (not isinstance(policies, tuple) or len(policies) != 2
+            or any(not isinstance(p, str) or not p for p in policies) or len(set(policies)) != 2):
+        raise ValueError('two distinct policy names required')
+    if (set(services) != set(policies) or type(budget) not in (int, float)
             or not math.isfinite(budget) or not 0 < budget <= 1800):
         raise ValueError('bounded service policy comparison required')
     if (not 1 <= len(sequences) <= 16 or len(set(sequences)) != len(sequences)
             or any(type(s) is not int or not 0 <= s < len(reference.items) for s in sequences)):
         raise ValueError('select distinct existing fifteen-second windows')
-    report = {'scope': 'selected_temperature_policy_comparison', 'status': 'completed',
+    report = {'scope': scope, 'status': 'completed',
         'sequences': sequences, 'caption_source': reference.source, 'items': [],
         'human_accuracy_verified': False, 'translation_tested': False,
         'production_policy_changed': False, 'cleanup_completed': False,
@@ -64,6 +68,8 @@ def run(audio, reference, sequences, services, *, clock=time.monotonic, budget=9
         'note': 'Identical weights, beam=5, VAD and timestamp recovery. Alternating paired order. '
                 'Native wall-clock service waits, not browser/network timing. '
                 'Default can sample at higher temperatures; one pass is not a confidence interval.'}
+    if note is not None:
+        report["note"] = note
     started = clock()
 
     def data(sequence):
@@ -74,7 +80,7 @@ def run(audio, reference, sequences, services, *, clock=time.monotonic, budget=9
             raise ValueError('truncated selected audio')
         return wav_chunk(block)
 
-    for policy in POLICIES:
+    for policy in policies:
         if clock() - started >= budget:
             report['status'] = 'budget_exhausted'
             return report
@@ -84,19 +90,19 @@ def run(audio, reference, sequences, services, *, clock=time.monotonic, budget=9
         except Exception:  # noqa: BLE001 - preserve a text-free failure report.
             report['status'] = 'warmup_failed'
             report['failed_warmup_policy'] = policy
-            report['summary'] = aggregate([])
+            report['summary'] = aggregate([], policies)
             return report
         report['warmup_calls'] += 1
         report['warmup_seconds'][policy] = clock() - at
     for index, sequence in enumerate(sequences):
-        item = {'sequence': sequence, **{p: {'status': 'not_attempted'} for p in POLICIES}}
+        item = {'sequence': sequence, **{p: {'status': 'not_attempted'} for p in policies}}
         report['items'].append(item)
         content = data(sequence)
-        order = POLICIES if index % 2 == 0 else POLICIES[::-1]
+        order = policies if index % 2 == 0 else policies[::-1]
         for policy in order:
             if clock() - started >= budget:
                 report['status'] = 'budget_exhausted'
-                report['summary'] = aggregate(report['items'])
+                report['summary'] = aggregate(report['items'], policies)
                 return report
             sample, at = item[policy], clock()
             try:
@@ -112,7 +118,7 @@ def run(audio, reference, sequences, services, *, clock=time.monotonic, budget=9
                 report['status'] = 'failed'
             sample['service_seconds'] = clock() - at
         print(f'paired {index + 1}/{len(sequences)}', flush=True)
-    report['summary'] = aggregate(report['items'])
+    report['summary'] = aggregate(report['items'], policies)
     report['elapsed_seconds'] = clock() - started
     return report
 

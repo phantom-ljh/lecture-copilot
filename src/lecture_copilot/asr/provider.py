@@ -30,13 +30,17 @@ class ASRProvider(Protocol):
 
 class FasterWhisperProvider:
     def __init__(self, model_path: Path, *, short_first_alignment: bool = False,
-                 include_words: bool = False, temperature_zero: bool = False):
+                 include_words: bool = False, temperature_zero: bool = False,
+                 beam_size: int = 5):
         if type(short_first_alignment) is not bool:
             raise ValueError("short_first_alignment must be an explicit boolean")
         if type(include_words) is not bool:
             raise ValueError("include_words must be an explicit boolean")
         if type(temperature_zero) is not bool:
             raise ValueError("temperature_zero must be an explicit boolean")
+        if type(beam_size) is not int or beam_size not in (1, 3, 5):
+            raise ValueError("beam_size must be one of 1, 3 or 5")
+        self.beam_size = beam_size
         self.temperature_zero = temperature_zero
         self.include_words = include_words
         self.short_first_alignment = short_first_alignment
@@ -103,7 +107,7 @@ class FasterWhisperProvider:
         segments, info = self.model.transcribe(
             samples,
             language=None if language == "auto" else language,
-            beam_size=5,
+            beam_size=self.beam_size,
             vad_filter=True,
             condition_on_previous_text=False,
             **options,
@@ -125,7 +129,7 @@ class FasterWhisperProvider:
             segments, info = self.model.transcribe(
                 samples,
                 language=info.language,
-                beam_size=5,
+                beam_size=self.beam_size,
                 vad_filter=True,
                 condition_on_previous_text=False,
                 word_timestamps=True,

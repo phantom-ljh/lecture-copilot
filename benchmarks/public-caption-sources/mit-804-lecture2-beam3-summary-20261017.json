@@ -1,0 +1,86 @@
+{
+  "date_utc": "2026-10-17",
+  "scope": "repeated_beam_width_selected_native",
+  "source_id": "mit-804-s13-lecture2",
+  "unique_windows": 14,
+  "unique_audio_seconds": 210,
+  "audio_timeline_seconds": 3600,
+  "trials": [
+    {
+      "trial_kind": "exploration",
+      "paired_completed": 14,
+      "policies": {
+        "beam5": {
+          "counts": {
+            "reference_units": 583,
+            "substitutions": 13,
+            "deletions": 61,
+            "insertions": 61
+          },
+          "segmented_word_error_rate": 0.23156089193825044,
+          "total_seconds": 60.42913335500111,
+          "p95_seconds": 8.912363913000036,
+          "max_seconds": 8.912363913000036,
+          "over_fifteen_seconds": 0
+        },
+        "beam3": {
+          "counts": {
+            "reference_units": 583,
+            "substitutions": 13,
+            "deletions": 61,
+            "insertions": 57
+          },
+          "segmented_word_error_rate": 0.22469982847341338,
+          "total_seconds": 49.52475744000026,
+          "p95_seconds": 5.643968846000007,
+          "max_seconds": 5.643968846000007,
+          "over_fifteen_seconds": 0
+        }
+      },
+      "processing_seconds_reduction_fraction": 0.18044898726151282,
+      "identical_transcript_hash_pairs": 8
+    },
+    {
+      "trial_kind": "repeated-tool-run",
+      "paired_completed": 14,
+      "policies": {
+        "beam5": {
+          "counts": {
+            "reference_units": 583,
+            "substitutions": 13,
+            "deletions": 61,
+            "insertions": 61
+          },
+          "segmented_word_error_rate": 0.23156089193825044,
+          "total_seconds": 41.822075563000226,
+          "p95_seconds": 8.064173697000115,
+          "max_seconds": 8.064173697000115,
+          "over_fifteen_seconds": 0
+        },
+        "beam3": {
+          "counts": {
+            "reference_units": 583,
+            "substitutions": 13,
+            "deletions": 61,
+            "insertions": 57
+          },
+          "segmented_word_error_rate": 0.22469982847341338,
+          "total_seconds": 38.18695351599922,
+          "p95_seconds": 4.442113729999846,
+          "max_seconds": 4.442113729999846,
+          "over_fifteen_seconds": 0
+        }
+      },
+      "processing_seconds_reduction_fraction": 0.08691873844293319,
+      "identical_transcript_hash_pairs": 8
+    }
+  ],
+  "formal_asr_default_beam": 5,
+  "preview_default_beam_proposed": 3,
+  "browser_latency_measured": false,
+  "human_accuracy_verified": false,
+  "translation_semantics_verified": false,
+  "independent_speaker_coverage": false,
+  "environment_reference": "mit-804-lecture2-retest-20261017-environment.json",
+  "note": "Two repeated runs on the same 14 windows. Improvements are sample-specific, not independent-course evidence. Preview-only promotion; formal inference remains beam5."
+}
