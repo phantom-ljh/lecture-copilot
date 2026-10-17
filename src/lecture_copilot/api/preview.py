@@ -8,9 +8,22 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from starlette.responses import StreamingResponse
 
 from lecture_copilot.api.private import PrivateRoute
+from lecture_copilot.api.transcription import limiter as transcription_limiter
+from lecture_copilot.api.translation import limiter as translation_limiter
 from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, AudioError
 from lecture_copilot.capture.preview import MAX_PREVIEW_BYTES, PreviewBusy, PreviewResult
 from lecture_copilot.capture.preview_audio_buffer import PreviewBaseMissing
+from lecture_copilot.config import settings
+
+
+def require_preview_capacity():
+    # Called on the event loop, immediately before admission: do not queue stale
+    # provisional audio or update its delta base while formal inference is busy.
+    if settings.enable_preview_formal_priority and any(
+        limiter.borrowed_tokens or limiter.statistics().tasks_waiting
+        for limiter in (transcription_limiter, translation_limiter)
+    ):
+        raise PreviewBusy()
 
 
 class PreviewStreamResponse(StreamingResponse):
@@ -62,6 +75,7 @@ async def preview_audio(request: Request, runtime: Annotated[object, Depends(get
                 if len(data) + len(block) > MAX_PREVIEW_BYTES:
                     raise HTTPException(413, 'provisional audio exceeds budget')
                 data.extend(block)
+        require_preview_capacity()
         if not stream:
             with runtime.admission():
                 content = runtime.prepare_audio(bytes(data), start_sample, preview_session,
