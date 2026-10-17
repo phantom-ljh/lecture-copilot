@@ -1,0 +1,35 @@
+{
+  "scope": "native_encoder_reuse_audit",
+  "date": "2026-10-17",
+  "base_remote_commit": "9a01157d0b52abc735fca7c0bc31b2c3171d183c",
+  "source_id": "mit-804-s13-lecture3",
+  "new_source_downloaded": false,
+  "native_calls_including_warmups": 88,
+  "same_weight_pairs": 40,
+  "identical_transcript_pairs": 40,
+  "unique_audio_seconds": 270,
+  "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
+  "python": "3.12.14",
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.8.3",
+    "onnxruntime": "1.31.0",
+    "numpy": "2.5.4"
+  },
+  "runtime": "CPU int8, two threads, beam5, native fallback, sequential warm services",
+  "report_sha256": {
+    "mit-804-lecture3-encoder-reuse-distil-20261017.json": "01c260c202754936af5d352b0a56351eedc492c26436c8dfc1e7fb744f6918af",
+    "mit-804-lecture3-encoder-reuse-distil-intro-20261017.json": "93f3e3f177bbe827f83b8f06764958eec5d8c4c51961f6031376a39e0ab4ca5a",
+    "mit-804-lecture3-encoder-reuse-small-20261017.json": "786b2203779da2f4eee30067d69530915e0bfe4cb1f30f938adf9b15251ef979",
+    "mit-804-lecture3-encoder-reuse-small-intro-20261017.json": "e4ad7df8f30dae80525f781b9124ad4258181b6d1849957495fa97be6b148718"
+  },
+  "upstream_files_sha256": {
+    "faster_whisper/transcribe.py": "5d5ffb00018561d3d529b2c72e1d9f5fff055bea725f3cccc7c6c67f5cc8ffe4",
+    "LICENSE": "af6798135e729f8aa6c853936d037dfdea449734d26b8ea6a89805fca758c0d5"
+  },
+  "human_accuracy_verified": false,
+  "translation_tested": false,
+  "browser_latency_tested": false,
+  "default_weights_changed": false,
+  "commercial_acceptance_established": false
+}

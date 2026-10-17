@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import Protocol
 
 from lecture_copilot.asr.audio import ASRUnavailable, AudioError
+from lecture_copilot.asr.encoder_reuse import (
+    RetryEncoderMixin, begin_alignment_retry, encoder_scope,
+)
 from lecture_copilot.asr.models import (
     ASRDecodeTiming,
     ASRDecodingHints,
@@ -32,7 +35,10 @@ class FasterWhisperProvider:
     def __init__(self, model_path: Path, *, short_first_alignment: bool = False,
                  include_words: bool = False, temperature_zero: bool = False,
                  beam_size: int = 5, cpu_threads: int = 2,
-                 preview_alignment_first: bool = False):
+                 preview_alignment_first: bool = False, reuse_retry_encoder: bool = True):
+        if type(reuse_retry_encoder) is not bool:
+            raise ValueError("reuse_retry_encoder must be an explicit boolean")
+        self.reuse_retry_encoder = reuse_retry_encoder
         if type(short_first_alignment) is not bool:
             raise ValueError("short_first_alignment must be an explicit boolean")
         if type(include_words) is not bool:
@@ -67,7 +73,10 @@ class FasterWhisperProvider:
         self.model_name = model_path.name
         with (model_path / "model.bin").open("rb") as weights:
             self.model_sha256 = hashlib.file_digest(weights, "sha256").hexdigest()
-        self.model = WhisperModel(
+        class ReusingWhisperModel(RetryEncoderMixin, WhisperModel):
+            pass
+
+        self.model = ReusingWhisperModel(
             str(model_path.resolve()),
             device="cpu",
             compute_type="int8",
@@ -77,6 +86,19 @@ class FasterWhisperProvider:
         )
 
     def transcribe(
+        self, audio: Path, source: AudioSource, duration: float, language: str,
+        *, decoding_hints: ASRDecodingHints | None = None,
+        preview_start_sample: int | None = None,
+    ) -> TranscriptionResult:
+        can_retry = not (self.include_words or self.short_first_alignment
+                         or (self.preview_alignment_first and preview_start_sample is not None))
+        with encoder_scope(self.model, enabled=self.reuse_retry_encoder and duration <= 30
+                           and can_retry):
+            return self._transcribe(audio, source, duration, language,
+                                    decoding_hints=decoding_hints,
+                                    preview_start_sample=preview_start_sample)
+
+    def _transcribe(
         self, audio: Path, source: AudioSource, duration: float, language: str,
         *, decoding_hints: ASRDecodingHints | None = None,
         preview_start_sample: int | None = None,
@@ -138,6 +160,7 @@ class FasterWhisperProvider:
             recovery = TimestampRecovery(
                 original_segments=result, original_raw_text="".join(item.text for item in result)
             )
+            begin_alignment_retry(self.model)
             segments, info = self.model.transcribe(
                 samples,
                 language=info.language,

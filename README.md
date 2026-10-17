@@ -311,3 +311,7 @@ atomic, text-free progress snapshots if the process stops. Snapshots bind the WA
 hash and distinguish pending, partial and finalized measurements. They do not
 resume inference or establish classroom endurance. See
 [checkpoint usage and evidence limits](docs/replay_checkpoints.md).
+
+The [English candidate code audit and encoder-reuse measurements](docs/encoder_reuse_native_20261017.md)
+document licensed upstream reuse for timestamp-alignment retries, same-weight
+native comparisons, caption error rates and the limits of the observed speedup.

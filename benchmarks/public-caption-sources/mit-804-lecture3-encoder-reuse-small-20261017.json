@@ -1,0 +1,525 @@
+{
+  "scope": "selected_native_encoder_reuse_comparison",
+  "status": "completed",
+  "sequences": [
+    4,
+    5,
+    40,
+    41,
+    80,
+    81,
+    120,
+    121,
+    160,
+    161,
+    200,
+    201
+  ],
+  "caption_source": {
+    "source_id": "mit-804-s13-lecture3",
+    "page_url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/resources/lecture-3/",
+    "attribution": "Allan Adams / MIT OpenCourseWare, 8.04 Quantum Physics I, Spring 2013, Lecture 3",
+    "license_id": "CC-BY-NC-SA-4.0",
+    "captions_sha256": "6b24691d2f63279e212b4116c459521354d907a430bcf348283af3e039f84c27",
+    "declared_media_sha256": "1ecc2ad85e31999e9dcaa82759da3562b0e3d7cbfbbf1c543018ca8f383ae7a7",
+    "media_hash_verified_by_replay": false,
+    "audio_offset_seconds": 0,
+    "audio_duration_seconds": 3600.0,
+    "replay_audio_sha256": "30b812059e9d59ee5dd5a9460f241a6fb70dccaa1d01290c0480d4b457f7f2d2"
+  },
+  "items": [
+    {
+      "sequence": 4,
+      "original": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 44,
+          "substitutions": 3,
+          "deletions": 2,
+          "insertions": 13,
+          "error_rate": 0.4090909090909091
+        },
+        "transcript_sha256": "b57d555ef38b079cabde25c74092ab825de3dc06498807bbdb71a4a4a7bfc09f",
+        "native_decode_timing": {
+          "first_pass_seconds": 3.109385405000012,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": 3.4610149750001256
+        },
+        "service_seconds": 6.580203516999973
+      },
+      "reuse": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 44,
+          "substitutions": 3,
+          "deletions": 2,
+          "insertions": 13,
+          "error_rate": 0.4090909090909091
+        },
+        "transcript_sha256": "b57d555ef38b079cabde25c74092ab825de3dc06498807bbdb71a4a4a7bfc09f",
+        "native_decode_timing": {
+          "first_pass_seconds": 3.4783412749998206,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": 2.324794011999984
+        },
+        "service_seconds": 5.808660458000077
+      }
+    },
+    {
+      "sequence": 5,
+      "original": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 59,
+          "substitutions": 2,
+          "deletions": 9,
+          "insertions": 3,
+          "error_rate": 0.23728813559322035
+        },
+        "transcript_sha256": "098eeb7d83546061a72ceb4b2755ab422ae1e6c1d43de0d65af4478554a9bba0",
+        "native_decode_timing": {
+          "first_pass_seconds": 3.335430084999871,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 3.3424999569999727
+      },
+      "reuse": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 59,
+          "substitutions": 2,
+          "deletions": 9,
+          "insertions": 3,
+          "error_rate": 0.23728813559322035
+        },
+        "transcript_sha256": "098eeb7d83546061a72ceb4b2755ab422ae1e6c1d43de0d65af4478554a9bba0",
+        "native_decode_timing": {
+          "first_pass_seconds": 3.3883080339999196,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 3.39297396500001
+      }
+    },
+    {
+      "sequence": 40,
+      "original": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 32,
+          "substitutions": 0,
+          "deletions": 3,
+          "insertions": 2,
+          "error_rate": 0.15625
+        },
+        "transcript_sha256": "fc83bfe3d5f1029ad6b2e9f011a6c1a9baeb8b96fb057eb473d5cf8bd6c3a21d",
+        "native_decode_timing": {
+          "first_pass_seconds": 2.7354795669998566,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 2.739007460000039
+      },
+      "reuse": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 32,
+          "substitutions": 0,
+          "deletions": 3,
+          "insertions": 2,
+          "error_rate": 0.15625
+        },
+        "transcript_sha256": "fc83bfe3d5f1029ad6b2e9f011a6c1a9baeb8b96fb057eb473d5cf8bd6c3a21d",
+        "native_decode_timing": {
+          "first_pass_seconds": 2.9024037420001605,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 2.9059331029998248
+      }
+    },
+    {
+      "sequence": 41,
+      "original": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 27,
+          "substitutions": 0,
+          "deletions": 0,
+          "insertions": 7,
+          "error_rate": 0.25925925925925924
+        },
+        "transcript_sha256": "e49c254fb58126018131b0ae1fcf3c83451bd1b7b6fc875a85e20204947c31d3",
+        "native_decode_timing": {
+          "first_pass_seconds": 3.1576387850000174,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 3.1619494839999334
+      },
+      "reuse": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 27,
+          "substitutions": 0,
+          "deletions": 0,
+          "insertions": 7,
+          "error_rate": 0.25925925925925924
+        },
+        "transcript_sha256": "e49c254fb58126018131b0ae1fcf3c83451bd1b7b6fc875a85e20204947c31d3",
+        "native_decode_timing": {
+          "first_pass_seconds": 3.1679664009998305,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 3.1718537920000927
+      }
+    },
+    {
+      "sequence": 80,
+      "original": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 21,
+          "substitutions": 0,
+          "deletions": 3,
+          "insertions": 8,
+          "error_rate": 0.5238095238095238
+        },
+        "transcript_sha256": "251aace2484c85cb1515072069baaad96afba71b19209b8ce5b976e690909de8",
+        "native_decode_timing": {
+          "first_pass_seconds": 2.9527310389999,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 2.9595945190001203
+      },
+      "reuse": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 21,
+          "substitutions": 0,
+          "deletions": 3,
+          "insertions": 8,
+          "error_rate": 0.5238095238095238
+        },
+        "transcript_sha256": "251aace2484c85cb1515072069baaad96afba71b19209b8ce5b976e690909de8",
+        "native_decode_timing": {
+          "first_pass_seconds": 2.966372081000145,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 2.969888663999882
+      }
+    },
+    {
+      "sequence": 81,
+      "original": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 19,
+          "substitutions": 0,
+          "deletions": 6,
+          "insertions": 7,
+          "error_rate": 0.6842105263157895
+        },
+        "transcript_sha256": "6530d0cd5c0c5cd0a20804a1a22f601d51a41f4309dc66c3b2a2f52e82eb7eae",
+        "native_decode_timing": {
+          "first_pass_seconds": 2.419575871999996,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 2.424003737000021
+      },
+      "reuse": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 19,
+          "substitutions": 0,
+          "deletions": 6,
+          "insertions": 7,
+          "error_rate": 0.6842105263157895
+        },
+        "transcript_sha256": "6530d0cd5c0c5cd0a20804a1a22f601d51a41f4309dc66c3b2a2f52e82eb7eae",
+        "native_decode_timing": {
+          "first_pass_seconds": 2.3428245570000854,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 2.346966134000013
+      }
+    },
+    {
+      "sequence": 120,
+      "original": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 44,
+          "substitutions": 1,
+          "deletions": 0,
+          "insertions": 8,
+          "error_rate": 0.20454545454545456
+        },
+        "transcript_sha256": "5bf1e1828b0c3c391f1771b83e1e6cb3288481d1aa5d432e039ca05d19b4f26d",
+        "native_decode_timing": {
+          "first_pass_seconds": 3.4877850609998404,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 3.4921850739999627
+      },
+      "reuse": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 44,
+          "substitutions": 1,
+          "deletions": 0,
+          "insertions": 8,
+          "error_rate": 0.20454545454545456
+        },
+        "transcript_sha256": "5bf1e1828b0c3c391f1771b83e1e6cb3288481d1aa5d432e039ca05d19b4f26d",
+        "native_decode_timing": {
+          "first_pass_seconds": 3.5160610529999303,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 3.5201259049999862
+      }
+    },
+    {
+      "sequence": 121,
+      "original": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 55,
+          "substitutions": 3,
+          "deletions": 0,
+          "insertions": 0,
+          "error_rate": 0.05454545454545454
+        },
+        "transcript_sha256": "18d4b2c66fe79bcea7acc76d6d584551c8f6ea94028c3ba01089180676e5106a",
+        "native_decode_timing": {
+          "first_pass_seconds": 3.5488638900001206,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 3.553429931999972
+      },
+      "reuse": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 55,
+          "substitutions": 3,
+          "deletions": 0,
+          "insertions": 0,
+          "error_rate": 0.05454545454545454
+        },
+        "transcript_sha256": "18d4b2c66fe79bcea7acc76d6d584551c8f6ea94028c3ba01089180676e5106a",
+        "native_decode_timing": {
+          "first_pass_seconds": 3.879024106000088,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 3.8836373490000824
+      }
+    },
+    {
+      "sequence": 160,
+      "original": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 6,
+          "substitutions": 0,
+          "deletions": 0,
+          "insertions": 6,
+          "error_rate": 1.0
+        },
+        "transcript_sha256": "61aa15b5341e47774fcf654d04106f211dd08a298995d7d88b719113b812902d",
+        "native_decode_timing": {
+          "first_pass_seconds": 1.871719530000064,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 1.8758339010000782
+      },
+      "reuse": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 6,
+          "substitutions": 0,
+          "deletions": 0,
+          "insertions": 6,
+          "error_rate": 1.0
+        },
+        "transcript_sha256": "61aa15b5341e47774fcf654d04106f211dd08a298995d7d88b719113b812902d",
+        "native_decode_timing": {
+          "first_pass_seconds": 1.8282124840000051,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 1.8313396460000604
+      }
+    },
+    {
+      "sequence": 161,
+      "original": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 0,
+          "substitutions": 0,
+          "deletions": 0,
+          "insertions": 7,
+          "error_rate": null
+        },
+        "transcript_sha256": "d3b93c12b5efe6413fd59ffebd6ddf5e8948e6d2a0f27c3f8f0fdecbb9cf6920",
+        "native_decode_timing": {
+          "first_pass_seconds": 1.9480975610001678,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 1.953925161000143
+      },
+      "reuse": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 0,
+          "substitutions": 0,
+          "deletions": 0,
+          "insertions": 7,
+          "error_rate": null
+        },
+        "transcript_sha256": "d3b93c12b5efe6413fd59ffebd6ddf5e8948e6d2a0f27c3f8f0fdecbb9cf6920",
+        "native_decode_timing": {
+          "first_pass_seconds": 1.637168567000117,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 1.6411241399998744
+      }
+    },
+    {
+      "sequence": 200,
+      "original": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 42,
+          "substitutions": 4,
+          "deletions": 0,
+          "insertions": 5,
+          "error_rate": 0.21428571428571427
+        },
+        "transcript_sha256": "1752d5b228780365bc2bf85f36a026e260d1f8830c4f2cd7b37f31156f8132fb",
+        "native_decode_timing": {
+          "first_pass_seconds": 3.430209748999914,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 3.4336681149998185
+      },
+      "reuse": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 42,
+          "substitutions": 4,
+          "deletions": 0,
+          "insertions": 5,
+          "error_rate": 0.21428571428571427
+        },
+        "transcript_sha256": "1752d5b228780365bc2bf85f36a026e260d1f8830c4f2cd7b37f31156f8132fb",
+        "native_decode_timing": {
+          "first_pass_seconds": 3.0547245590000784,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 3.058608764999917
+      }
+    },
+    {
+      "sequence": 201,
+      "original": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 42,
+          "substitutions": 0,
+          "deletions": 4,
+          "insertions": 3,
+          "error_rate": 0.16666666666666666
+        },
+        "transcript_sha256": "8f1e0273e5db8f7f257d1d159cfcf44d26914161b8e5d3d6291c6655c2d6f75f",
+        "native_decode_timing": {
+          "first_pass_seconds": 3.313638646000072,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 3.3179697339999166
+      },
+      "reuse": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 42,
+          "substitutions": 0,
+          "deletions": 4,
+          "insertions": 3,
+          "error_rate": 0.16666666666666666
+        },
+        "transcript_sha256": "8f1e0273e5db8f7f257d1d159cfcf44d26914161b8e5d3d6291c6655c2d6f75f",
+        "native_decode_timing": {
+          "first_pass_seconds": 2.9870444949999637,
+          "first_pass_word_alignment": false,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 2.991333596000004
+      }
+    }
+  ],
+  "human_accuracy_verified": false,
+  "translation_tested": false,
+  "production_policy_changed": false,
+  "cleanup_completed": true,
+  "warmup_calls": 2,
+  "warmup_seconds": {
+    "original": 8.260661134999964,
+    "reuse": 6.66143496199993
+  },
+  "note": "Identical weights, beam5, CPU int8 two threads, VAD, native temperature fallback and timestamp recovery. Only encoder reuse differs. Alternating paired order; warmups excluded. Caption WER includes cue boundary errors. Wall-clock ASR service wait, not browser or translation latency.",
+  "summary": {
+    "paired_completed": 12,
+    "excluded": 0,
+    "policies": {
+      "original": {
+        "counts": {
+          "reference_units": 391,
+          "substitutions": 13,
+          "deletions": 27,
+          "insertions": 69
+        },
+        "segmented_word_error_rate": 0.27877237851662406,
+        "total_seconds": 38.83427059099995,
+        "p95_seconds": 6.580203516999973,
+        "max_seconds": 6.580203516999973,
+        "over_fifteen_seconds": 0
+      },
+      "reuse": {
+        "counts": {
+          "reference_units": 391,
+          "substitutions": 13,
+          "deletions": 27,
+          "insertions": 69
+        },
+        "segmented_word_error_rate": 0.27877237851662406,
+        "total_seconds": 37.522445516999824,
+        "p95_seconds": 5.808660458000077,
+        "max_seconds": 5.808660458000077,
+        "over_fifteen_seconds": 0
+      }
+    },
+    "production_policy_changed": false
+  },
+  "elapsed_seconds": 91.28148342600002,
+  "paired_identical_transcripts": 12,
+  "model": {
+    "name": "faster-whisper-small",
+    "weights_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"
+  }
+}
