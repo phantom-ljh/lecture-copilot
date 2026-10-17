@@ -26,10 +26,14 @@
       this.setup = setup;
     }
     notify() { if (!this.abandoned) this.change(this); }
-    async request(path, options = {}) {
-      const response = await fetch(this.url + path, {...options, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000)});
+    async request(path, options = {}, milliseconds = 15000) {
+      let response, value;
+      try {
+        response = await fetch(this.url + path, {...options, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(milliseconds)});
+      } catch (error) { throw this.transportFailure(error); }
       if (!response.ok) throw new Error(`保存失败（${response.status}）。`);
-      const value = await response.json();
+      try { value = await response.json(); }
+      catch (error) { throw this.transportFailure(error); }
       if (value.capture_id !== this.id || value.title !== this.title
         || !["open", "completed", "interrupted"].includes(value.state)
         || !Array.isArray(value.chunks) || value.chunks.length !== value.chunk_count
@@ -44,6 +48,33 @@
       }
       if (total !== value.total_samples || total > RATE * 7200) throw new Error("采样时长回执无效。");
       return value;
+    }
+    transportFailure(error) {
+      if (["TypeError", "TimeoutError"].includes(error?.name)) {
+        const failure = new Error("音频上传连接中断或等待超时。");
+        failure.captureNetworkFailure = true; return failure;
+      }
+      return error;
+    }
+    checkSavedPrefix(receipt) {
+      if (receipt.chunk_count < this.saved.chunk_count || this.saved.chunks.some((old, i) =>
+        ["sequence", "start_sample", "sample_count", "size_bytes", "sha256"].some(key => old[key] !== receipt.chunks[i]?.[key])))
+        throw new Error("已保存音频来源发生变化。");
+    }
+    async uploadChunk(item) {
+      const options = {method: "PUT", headers: {"Content-Type": "audio/wav"}, body: item.blob};
+      try { return await this.request(`/${this.id}/chunks/${item.sequence}`, options); }
+      catch (error) {
+        if (!error.captureNetworkFailure || this.abandoned) throw error;
+        // One bounded reconciliation; an already committed chunk needs no second PUT.
+        const receipt = await this.request(`/${this.id}`, {}, 5000);
+        if (this.abandoned) return null;
+        this.checkSavedPrefix(receipt);
+        if (receipt.state !== "open" || ![item.sequence, item.sequence + 1].includes(receipt.chunk_count))
+          throw new Error("上传恢复进度不一致。");
+        if (receipt.chunk_count === item.sequence + 1) return receipt;
+        return this.request(`/${this.id}/chunks/${item.sequence}`, options);
+      }
     }
     json(path, body) { return this.request(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); }
     async start() {
@@ -156,9 +187,11 @@
             const hash = await crypto.subtle.digest("SHA-256", await item.blob.arrayBuffer());
             item.sha = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("");
           }
-          const receipt = await this.request(`/${this.id}/chunks/${item.sequence}`, {method: "PUT", headers: {"Content-Type": "audio/wav"}, body: item.blob});
+          const receipt = await this.uploadChunk(item);
+          if (this.abandoned) return;
+          this.checkSavedPrefix(receipt);
           const chunk = receipt.chunks[item.sequence];
-          if (receipt.chunk_count !== item.sequence + 1 || chunk?.sha256 !== item.sha
+          if (receipt.state !== "open" || receipt.chunk_count !== item.sequence + 1 || chunk?.sha256 !== item.sha
             || chunk.sample_count !== item.samples) throw new Error("保存回执与上传音频不一致。");
           this.saved = receipt;
           this.queue.shift(); this.node?.port.postMessage("saved"); this.notify();
