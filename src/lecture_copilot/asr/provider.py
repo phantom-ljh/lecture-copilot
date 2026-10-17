@@ -36,7 +36,12 @@ class FasterWhisperProvider:
                  include_words: bool = False, temperature_zero: bool = False,
                  beam_size: int = 5, cpu_threads: int = 2,
                  preview_alignment_first: bool = False, reuse_retry_encoder: bool = True,
-                 short_text_decode: bool = False):
+                 short_text_decode: bool = False, short_vad_policy: str = 'native'):
+        if short_vad_policy not in ('native', 'retain_quiet'):
+            raise ValueError('unsupported short VAD policy')
+        if short_vad_policy != 'native' and short_text_decode is not True:
+            raise ValueError('short VAD exploration requires text decoding')
+        self.short_vad_policy = short_vad_policy
         if type(short_text_decode) is not bool:
             raise ValueError("short_text_decode must be an explicit boolean")
         self.short_text_decode = short_text_decode
@@ -125,6 +130,8 @@ class FasterWhisperProvider:
             # Upstream short-form text-token decoding. Native VAD restores source
             # timing; do not invent per-word precision or change longer recordings.
             options['without_timestamps'] = True
+            if self.short_vad_policy == 'retain_quiet':
+                options['vad_parameters'] = {'threshold': 0.35}
         if self.temperature_zero:
             options['temperature'] = (0.0,)
         if decoding_hints is not None:
@@ -211,6 +218,8 @@ class FasterWhisperProvider:
             timestamp_recovery=recovery,
             decode_timing=ASRDecodeTiming(first_pass_seconds=first_finished - started,
                                         text_token_decode=options.get('without_timestamps', False),
+                                        vad_policy=('retain_quiet' if 'vad_parameters' in options else 'native'),
+                                        vad_retained_seconds=getattr(info, 'duration_after_vad', None),
                                         alignment_retry_seconds=alignment_seconds,
                                         first_pass_word_alignment=first_alignment),
             decoding_hints=decoding_hints,

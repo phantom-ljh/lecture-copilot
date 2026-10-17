@@ -172,6 +172,8 @@ class PreviewRuntime:
         if getattr(self, 'text_decode', False) != bool(
                 raw.decode_timing and raw.decode_timing.text_token_decode):
             raise ValueError('preview text decoding policy mismatch')
+        if raw.decode_timing and raw.decode_timing.vad_policy != 'native':
+            raise ValueError('unselected experimental preview VAD policy')
         agreement = None
         if getattr(self, 'agreement_enabled', False) and recipe is not None:
             if raw.words is None:

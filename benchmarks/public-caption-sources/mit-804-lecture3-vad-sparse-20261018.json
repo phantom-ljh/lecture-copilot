@@ -1,0 +1,184 @@
+{
+  "scope": "selected_native_vad_comparison",
+  "status": "completed",
+  "sequences": [
+    160,
+    161
+  ],
+  "caption_source": {
+    "source_id": "mit-804-s13-lecture3",
+    "page_url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/resources/lecture-3/",
+    "attribution": "Allan Adams / MIT OpenCourseWare, 8.04 Quantum Physics I, Spring 2013, Lecture 3",
+    "license_id": "CC-BY-NC-SA-4.0",
+    "captions_sha256": "6b24691d2f63279e212b4116c459521354d907a430bcf348283af3e039f84c27",
+    "declared_media_sha256": "1ecc2ad85e31999e9dcaa82759da3562b0e3d7cbfbbf1c543018ca8f383ae7a7",
+    "media_hash_verified_by_replay": false,
+    "audio_offset_seconds": 0,
+    "audio_duration_seconds": 3600.0,
+    "replay_audio_sha256": "30b812059e9d59ee5dd5a9460f241a6fb70dccaa1d01290c0480d4b457f7f2d2"
+  },
+  "items": [
+    {
+      "sequence": 160,
+      "native_vad": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 6,
+          "substitutions": 0,
+          "deletions": 0,
+          "insertions": 2,
+          "error_rate": 0.3333333333333333
+        },
+        "transcript_sha256": "c31866600bfa6894bbc5df205c093c9dbadaf39a554638a982d2ccc4dcc1e9c6",
+        "native_decode_timing": {
+          "first_pass_seconds": 1.9627277019999951,
+          "first_pass_word_alignment": false,
+          "text_token_decode": true,
+          "vad_policy": "native",
+          "vad_retained_seconds": 9.584,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 1.9663129030000164,
+        "segments_sha256": "28571c5a36ee98ec92e6b24f7595093d13b2842f79c064c8afafa23ffe2b010a"
+      },
+      "retain_quiet_vad": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 6,
+          "substitutions": 0,
+          "deletions": 0,
+          "insertions": 6,
+          "error_rate": 1.0
+        },
+        "transcript_sha256": "61aa15b5341e47774fcf654d04106f211dd08a298995d7d88b719113b812902d",
+        "native_decode_timing": {
+          "first_pass_seconds": 1.9407737889999908,
+          "first_pass_word_alignment": false,
+          "text_token_decode": true,
+          "vad_policy": "retain_quiet",
+          "vad_retained_seconds": 9.68,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 1.9440047470000081,
+        "segments_sha256": "25a55fce6613e9595d144a81a1a72846bd02a449cefa0f815bfb478ef0691a9c"
+      }
+    },
+    {
+      "sequence": 161,
+      "native_vad": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 0,
+          "substitutions": 0,
+          "deletions": 0,
+          "insertions": 6,
+          "error_rate": null
+        },
+        "transcript_sha256": "cce3b82a6a2a8f835b16aa973b955ab3a31d788ca9751c378429f5f9c398ff53",
+        "native_decode_timing": {
+          "first_pass_seconds": 1.9071914330000936,
+          "first_pass_word_alignment": false,
+          "text_token_decode": true,
+          "vad_policy": "native",
+          "vad_retained_seconds": 1.792,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 1.9103382319999582,
+        "segments_sha256": "9b02a9a95560f042d81988c9c2fc3d19994db30d3bbbacb24b80d12fab521844"
+      },
+      "retain_quiet_vad": {
+        "status": "completed",
+        "errors": {
+          "reference_units": 0,
+          "substitutions": 0,
+          "deletions": 0,
+          "insertions": 6,
+          "error_rate": null
+        },
+        "transcript_sha256": "cce3b82a6a2a8f835b16aa973b955ab3a31d788ca9751c378429f5f9c398ff53",
+        "native_decode_timing": {
+          "first_pass_seconds": 1.8599574700000403,
+          "first_pass_word_alignment": false,
+          "text_token_decode": true,
+          "vad_policy": "retain_quiet",
+          "vad_retained_seconds": 1.792,
+          "alignment_retry_seconds": null
+        },
+        "service_seconds": 1.8636168190000717,
+        "segments_sha256": "9b02a9a95560f042d81988c9c2fc3d19994db30d3bbbacb24b80d12fab521844"
+      }
+    }
+  ],
+  "human_accuracy_verified": false,
+  "translation_tested": false,
+  "production_policy_changed": false,
+  "cleanup_completed": true,
+  "warmup_calls": 2,
+  "warmup_seconds": {
+    "native_vad": 3.057210252999994,
+    "retain_quiet_vad": 3.7263632460000053
+  },
+  "note": "Identical weights, CPU int8, two threads, native temperature fallback and request-scoped retry encoder reuse. Text-token decode in both arms; only VAD threshold differs (0.5/0.35). Alternating paired order, warmups excluded. Native ASR wall time, not capture, translation or network latency. Text-only segment times are coarse native spans, not word alignment. Production default remains disabled.",
+  "summary": {
+    "paired_completed": 2,
+    "excluded": 0,
+    "policies": {
+      "native_vad": {
+        "counts": {
+          "reference_units": 6,
+          "substitutions": 0,
+          "deletions": 0,
+          "insertions": 8
+        },
+        "segmented_word_error_rate": 1.3333333333333333,
+        "total_seconds": 3.8766511349999746,
+        "p95_seconds": 1.9663129030000164,
+        "max_seconds": 1.9663129030000164,
+        "over_fifteen_seconds": 0
+      },
+      "retain_quiet_vad": {
+        "counts": {
+          "reference_units": 6,
+          "substitutions": 0,
+          "deletions": 0,
+          "insertions": 12
+        },
+        "segmented_word_error_rate": 2.0,
+        "total_seconds": 3.80762156600008,
+        "p95_seconds": 1.9440047470000081,
+        "max_seconds": 1.9440047470000081,
+        "over_fifteen_seconds": 0
+      }
+    },
+    "production_policy_changed": false
+  },
+  "elapsed_seconds": 14.46869801400004,
+  "paired_identical_segments": 1,
+  "contiguous_caption_scores": {
+    "native_vad": {
+      "counts": {
+        "reference_units": 6,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 8,
+        "error_rate": 1.3333333333333333
+      },
+      "word_error_rate": 1.3333333333333333
+    },
+    "retain_quiet_vad": {
+      "counts": {
+        "reference_units": 6,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 12,
+        "error_rate": 2.0
+      },
+      "word_error_rate": 2.0
+    }
+  },
+  "model": {
+    "name": "faster-whisper-small",
+    "weights_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"
+  },
+  "beam_size": 5
+}

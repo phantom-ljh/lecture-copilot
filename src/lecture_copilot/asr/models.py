@@ -108,6 +108,8 @@ class ASRDecodeTiming(BaseModel):
     first_pass_seconds: float = Field(ge=0, allow_inf_nan=False)
     first_pass_word_alignment: bool = Field(default=False, strict=True)
     text_token_decode: bool = Field(default=False, strict=True)
+    vad_policy: Literal['native', 'retain_quiet'] = 'native'
+    vad_retained_seconds: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     alignment_retry_seconds: float | None = Field(default=None, ge=0, allow_inf_nan=False)
 
 
@@ -137,6 +139,11 @@ class TranscriptionResult(BaseModel):
                 and self.decoding_hints.course != self.course):
             raise ValueError("decoding hints belong to a different course snapshot")
         if self.decode_timing is not None:
+            if (self.decode_timing.vad_retained_seconds is not None
+                    and self.decode_timing.vad_retained_seconds > self.duration_seconds):
+                raise ValueError('VAD retained duration exceeds source audio')
+            if self.decode_timing.vad_policy != 'native' and not self.decode_timing.text_token_decode:
+                raise ValueError('experimental VAD receipt requires text decoding')
             if self.decode_timing.text_token_decode and (
                     self.language != 'en' or self.duration_seconds > 15):
                 raise ValueError('text-token decode requires a short English window')
