@@ -1,0 +1,67 @@
+{
+  "date_utc": "2026-10-17",
+  "scope": "selected_hour_temperature_policy_native_retest",
+  "source_id": "mit-804-s13-lecture2",
+  "unique_windows": 14,
+  "window_seconds": 15,
+  "unique_audio_seconds": 210,
+  "audio_timeline_seconds": 3600,
+  "canonical_audio_sha256": "33185168fdf51f6b1a74c9cafc818d85e7127239caa1f01e38ce41e1e7caaeb5",
+  "sequences": [
+    0,
+    12,
+    20,
+    40,
+    60,
+    80,
+    100,
+    120,
+    140,
+    160,
+    180,
+    200,
+    220,
+    239
+  ],
+  "identical_transcript_hash_pairs": 14,
+  "summary": {
+    "paired_completed": 14,
+    "excluded": 0,
+    "policies": {
+      "default_fallback": {
+        "counts": {
+          "reference_units": 583,
+          "substitutions": 13,
+          "deletions": 61,
+          "insertions": 61
+        },
+        "segmented_word_error_rate": 0.23156089193825044,
+        "total_seconds": 42.50193806899995,
+        "p95_seconds": 8.308877695000092,
+        "max_seconds": 8.308877695000092,
+        "over_fifteen_seconds": 0
+      },
+      "temperature_zero": {
+        "counts": {
+          "reference_units": 583,
+          "substitutions": 13,
+          "deletions": 61,
+          "insertions": 61
+        },
+        "segmented_word_error_rate": 0.23156089193825044,
+        "total_seconds": 42.389345751000064,
+        "p95_seconds": 8.527417035999974,
+        "max_seconds": 8.527417035999974,
+        "over_fifteen_seconds": 0
+      }
+    },
+    "production_policy_changed": false
+  },
+  "processing_seconds_reduction_fraction": 0.002649110208035599,
+  "production_policy_changed": false,
+  "one_hour_continuous_endurance_verified": false,
+  "browser_latency_measured": false,
+  "translation_tested": false,
+  "human_accuracy_verified": false,
+  "note": "One alternating paired run over the historical selection, using the same temperature_zero provider flag as preview. Publisher cue-midpoint segmented WER includes boundary effects. Not a confidence interval or independent speaker coverage; no historical speedup attributed to code alone."
+}

@@ -77,3 +77,11 @@ def test_invalid_selection_rejected_before_inference(sequences):
     with audio(30) as source, pytest.raises(ValueError):
         benchmark.run(source, reference, sequences, services)
     assert all(not service.calls for service in services.values())
+
+
+def test_candidate_uses_the_same_provider_option_as_live_preview(monkeypatch):
+    calls = []
+    monkeypatch.setattr(benchmark.FasterWhisperProvider, '__init__',
+                        lambda self, path, **options: calls.append((path, options)))
+    benchmark.TemperatureZeroProvider(Path('model'))
+    assert calls == [(Path('model'), {'temperature_zero': True})]

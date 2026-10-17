@@ -1,0 +1,53 @@
+{
+  "scope": "same_sample_preview_ABBA_smoke",
+  "source_id": "mit-804-s13-lecture2",
+  "date_utc": "2026-10-17",
+  "audio_seconds": 12,
+  "unique_windows": 4,
+  "order": [
+    "native_fallback",
+    "temperature_zero",
+    "temperature_zero",
+    "native_fallback"
+  ],
+  "trials": [
+    {
+      "trial": 1,
+      "policies": {
+        "native_fallback": {
+          "warm_fresh_windows": 3,
+          "english_first_frame_mean_seconds": 1.9382765883333757,
+          "bilingual_completed_mean_seconds": 2.0612197289999963
+        },
+        "temperature_zero": {
+          "warm_fresh_windows": 3,
+          "english_first_frame_mean_seconds": 1.9048810933333016,
+          "bilingual_completed_mean_seconds": 2.031242994000005
+        }
+      },
+      "identical_transcript_hash_pairs": 5,
+      "frame_pairs": 5
+    },
+    {
+      "trial": 2,
+      "policies": {
+        "native_fallback": {
+          "warm_fresh_windows": 3,
+          "english_first_frame_mean_seconds": 2.0478472890000226,
+          "bilingual_completed_mean_seconds": 2.1747694433333513
+        },
+        "temperature_zero": {
+          "warm_fresh_windows": 3,
+          "english_first_frame_mean_seconds": 2.114397093666677,
+          "bilingual_completed_mean_seconds": 2.238700539333346
+        }
+      },
+      "identical_transcript_hash_pairs": 5,
+      "frame_pairs": 5
+    }
+  ],
+  "production_default_changed": false,
+  "accuracy_improvement_verified": false,
+  "actual_browser_latency_measured": false,
+  "note": "Three fresh warm windows per trial; cold first frame and duplicate final window excluded from means. Same sample repeats are not independent coverage. Small tests ran during part of second zero run, so do not infer a causal speed effect from these noisy smoke timings. Text hashes alone do not measure accuracy. No stable timing benefit in this sample."
+}

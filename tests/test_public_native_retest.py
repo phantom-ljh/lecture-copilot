@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 from io import BytesIO
+from pathlib import Path
 
 import pytest
 
@@ -59,7 +60,29 @@ def test_external_downloader_enforces_connection_and_total_budget(tmp_path, monk
     with pytest.raises(subprocess.CalledProcessError):
         value.acquire('https://example.invalid/file', tmp_path/'model.bin', 'a'*64, 10)
     command, options = calls[0]
-    assert command[command.index('--connect-timeout')+1] == '5'
+    assert command[command.index('--connect-timeout')+1] == '15'
     assert command[command.index('--max-time')+1] == '180'
     assert options['timeout'] == 185 and options['check'] is True
     assert not (tmp_path/'model.bin').exists()
+
+
+@pytest.mark.parametrize('data', [b'yes', b'too large'])
+def test_redirect_allowance_does_not_relax_final_size_and_hash(tmp_path, monkeypatch, data):
+    value = module()
+    target = tmp_path/'config.json'
+    def downloaded(command, **kwargs):
+        assert command[command.index('--max-filesize') + 1] == '1048576'
+        assert '--proto' in command and '--proto-redir' in command
+        partial = command[command.index('--output') + 1]
+        Path(partial).write_bytes(data)
+    monkeypatch.setattr(value.subprocess, 'run', downloaded)
+    if data == b'yes':
+        assert value.acquire('https://example.invalid/config', target,
+                             hashlib.sha256(b'yes').hexdigest(), 3) == 'downloaded_verified'
+        assert target.read_bytes() == b'yes'
+    else:
+        with pytest.raises(ValueError, match='checksum mismatch'):
+            value.acquire('https://example.invalid/config', target,
+                          hashlib.sha256(b'yes').hexdigest(), 3)
+        assert not target.exists()
+    assert not target.with_suffix('.json.partial').exists()
