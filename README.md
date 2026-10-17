@@ -315,3 +315,7 @@ resume inference or establish classroom endurance. See
 The [English candidate code audit and encoder-reuse measurements](docs/encoder_reuse_native_20261017.md)
 document licensed upstream reuse for timestamp-alignment retries, same-weight
 native comparisons, caption error rates and the limits of the observed speedup.
+
+An [opt-in short English text-decoding pilot](docs/short_text_decode_native_20261017.md)
+compares recognition errors and processing time together, including a previously
+timed-out preview and the cost of explicit word alignment.

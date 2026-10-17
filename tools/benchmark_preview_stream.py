@@ -60,6 +60,7 @@ def inspect_frames(parts, content, start, session, tracker, previous, agreement_
                'native_first_pass_seconds': (raw.decode_timing.first_pass_seconds
                    if raw.decode_timing and not final.transcription_reused else None),
                'native_first_pass_word_alignment': raw.decode_timing.first_pass_word_alignment if raw.decode_timing else None,
+               'native_text_token_decode': raw.decode_timing.text_token_decode if raw.decode_timing else None,
                'native_alignment_retry_seconds': (raw.decode_timing.alignment_retry_seconds
                    if raw.decode_timing and not final.transcription_reused else None),
                'translation_result_inference_seconds': final.translation.inference_seconds if final.translation else None}
@@ -114,6 +115,8 @@ def main():
     parser.add_argument("--cpu-threads", type=int, choices=(2, 4), default=2)
     parser.add_argument("--offset-seconds", type=int, default=0)
     parser.add_argument("--alignment-first", action="store_true")
+    parser.add_argument('--text-decode', action='store_true',
+                        help='Opt into native short-English text-token decoding')
     args = parser.parse_args()
     if args.output.exists():
         raise ValueError("new output required")
@@ -145,10 +148,13 @@ def main():
         "platform": platform.platform(),
         "asr_compute": f"CPU int8, threads={args.cpu_threads}, beam_size={args.beam_size}",
         "word_agreement_enabled": args.word_agreement,
+        "text_token_decode_enabled": args.text_decode,
         "beam_size": args.beam_size,
         "cpu_threads": args.cpu_threads,
         "alignment_first_9s_enabled": args.alignment_first,
-        "alignment_scope": "rolling_9s_only" if args.alignment_first else "native_fallback",
+        "alignment_scope": ("all_windows_native_words" if args.word_agreement else
+                            "coarse_text_spans" if args.text_decode else
+                            "rolling_9s_only" if args.alignment_first else "native_fallback"),
         "audio_offset_seconds": args.offset_seconds,
         "decoding_policy": "temperature_zero" if args.temperature_zero else "native_fallback",
     }
@@ -161,6 +167,7 @@ def main():
             LECTURE_COPILOT_PREVIEW_CPU_THREADS=str(args.cpu_threads),
             LECTURE_COPILOT_ENABLE_PREVIEW_ALIGNMENT_FIRST=str(args.alignment_first).lower(),
             LECTURE_COPILOT_ENABLE_PREVIEW_TEMPERATURE_ZERO=str(args.temperature_zero).lower(),
+            LECTURE_COPILOT_ENABLE_PREVIEW_TEXT_DECODE=str(args.text_decode).lower(),
             LECTURE_COPILOT_ENABLE_PREVIEW_WORD_AGREEMENT=str(args.word_agreement).lower(),
             LECTURE_COPILOT_ASR_MODEL_PATH=str(args.asr_model.resolve()),
             LECTURE_COPILOT_PREVIEW_ASR_MODEL_PATH=str((args.preview_asr_model or args.asr_model).resolve()),
@@ -238,11 +245,13 @@ def main():
                                                       tracker, previous, args.word_agreement)
                         if (metrics["decoding_policy"] != report["decoding_policy"]
                                 or metrics["beam_size"] != args.beam_size
+                                or metrics['native_text_token_decode'] != args.text_decode
                                 or metrics["cpu_threads"] != args.cpu_threads):
                             raise ValueError("configured preview decoding policy mismatch")
                         if raw.model_sha256 != expected_weights or raw.model_name != preview_model.name:
                             raise ValueError('configured preview model mismatch')
-                        expected_alignment = args.word_agreement or (args.alignment_first and count == 9 and start > 0)
+                        expected_alignment = args.word_agreement or (
+                            not args.text_decode and args.alignment_first and count == 9 and start > 0)
                         if (raw.decode_timing is None
                                 or raw.decode_timing.first_pass_word_alignment != expected_alignment):
                             raise ValueError("native alignment profile mismatch")

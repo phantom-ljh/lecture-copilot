@@ -17,6 +17,7 @@ from lecture_copilot.asr.warm_worker import (
     serve_fast_aligned_preview_worker,
     serve_fast_preview_worker,
     serve_threaded_preview_worker,
+    serve_text_preview_worker,
 )
 from lecture_copilot.capture.preview_audio_buffer import PreviewAudioBuffer
 from lecture_copilot.capture.repository import wav_samples
@@ -105,6 +106,12 @@ class PreviewRuntime:
             options = {'worker_target': partial(serve_alignment_first_preview_worker,
                 beam_size=self.beam_size, cpu_threads=self.cpu_threads,
                 include_words=self.agreement_enabled, temperature_zero=self.temperature_zero)}
+        self.text_decode = getattr(config, 'enable_preview_text_decode', False)
+        if self.text_decode:
+            options = {'worker_target': partial(serve_text_preview_worker,
+                beam_size=self.beam_size, cpu_threads=self.cpu_threads,
+                include_words=self.agreement_enabled, temperature_zero=self.temperature_zero,
+                alignment_first=self.alignment_first)}
         model_path = getattr(config, 'preview_asr_model_path', None) or config.asr_model_path
         self.asr = WarmTranscriptionService(model_path, 15, **options)
         self.agreement_tracker = WordAgreementTracker()
@@ -162,6 +169,9 @@ class PreviewRuntime:
             raw = TranscriptionResult.model_validate_json(raw.model_dump_json())
         if raw.source.sha256 != digest:
             raise ValueError('preview checksum mismatch')
+        if getattr(self, 'text_decode', False) != bool(
+                raw.decode_timing and raw.decode_timing.text_token_decode):
+            raise ValueError('preview text decoding policy mismatch')
         agreement = None
         if getattr(self, 'agreement_enabled', False) and recipe is not None:
             if raw.words is None:

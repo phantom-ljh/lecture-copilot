@@ -37,3 +37,14 @@ def test_incomplete_or_gapped_windows_do_not_claim_contiguous_accuracy(status, s
     add_audit(report, services, None)
     assert report['paired_identical_segments'] == (len(sequences) if status == 'completed' else 0)
     assert 'contiguous_caption_scores' not in report
+
+
+def test_audit_preserves_custom_decode_policy_names():
+    policies = ('timestamped', 'text_only')
+    services = {p: SimpleNamespace(segment_hashes={0: 'a' * 64}, words={0: ['one']})
+                for p in policies}
+    report = {'status': 'completed', 'sequences': [0], 'items': [
+        {p: {'status': 'completed'} for p in policies}]}
+    add_audit(report, services, SimpleNamespace(references=[['one']]), policies=policies)
+    assert report['paired_identical_segments'] == 1
+    assert set(report['contiguous_caption_scores']) == set(policies)

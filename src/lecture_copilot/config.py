@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     enable_live_preview: bool = False
     enable_preview_word_agreement: bool = False
     enable_preview_temperature_zero: bool = False
+    enable_preview_text_decode: bool = False
     preview_beam_size: int = Field(default=3, ge=3, le=5)
     preview_cpu_threads: int = Field(default=2, ge=2, le=4)
     enable_preview_alignment_first: bool = True
