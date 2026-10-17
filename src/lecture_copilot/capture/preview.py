@@ -12,9 +12,11 @@ from lecture_copilot.asr.models import TranscriptionResult
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
 from lecture_copilot.asr.warm_worker import (
     serve_aligned_preview_worker,
+    serve_alignment_first_preview_worker,
     serve_balanced_preview_worker,
     serve_fast_aligned_preview_worker,
     serve_fast_preview_worker,
+    serve_threaded_preview_worker,
 )
 from lecture_copilot.capture.preview_audio_buffer import PreviewAudioBuffer
 from lecture_copilot.capture.repository import wav_samples
@@ -45,11 +47,14 @@ class PreviewResult(BaseModel):
     translation_status: Literal['not_requested', 'empty', 'completed', 'failed']
     agreement: WordAgreement | None = None
     transcription_reused: bool = Field(default=False, strict=True)
+    cpu_threads: int = Field(default=2, strict=True, ge=2, le=4)
     beam_size: int = Field(default=5, strict=True, ge=3, le=5)
     decoding_policy: Literal['native_fallback', 'temperature_zero'] = 'native_fallback'
 
     @model_validator(mode='after')
     def binding(self):
+        if self.cpu_threads not in (2, 4):
+            raise ValueError("unsupported preview thread count")
         if self.beam_size not in (3, 5):
             raise ValueError("unsupported preview beam width")
         raw = self.transcription
@@ -80,6 +85,9 @@ class PreviewRuntime:
         self.agreement_enabled = getattr(config, 'enable_preview_word_agreement', False)
         self.temperature_zero = getattr(config, 'enable_preview_temperature_zero', False)
         self.beam_size = getattr(config, 'preview_beam_size', 5)
+        self.cpu_threads = getattr(config, 'preview_cpu_threads', 2)
+        if type(self.cpu_threads) is not int or self.cpu_threads not in (2, 4):
+            raise ValueError('unsupported preview thread count')
         if type(self.beam_size) is not int or self.beam_size not in (3, 5):
             raise ValueError('unsupported preview beam width')
         worker = (serve_fast_aligned_preview_worker if self.agreement_enabled else serve_fast_preview_worker)
@@ -87,6 +95,15 @@ class PreviewRuntime:
                    {'worker_target': serve_aligned_preview_worker} if self.agreement_enabled else {})
         if self.beam_size == 3:
             options = {'worker_target': partial(serve_balanced_preview_worker,
+                include_words=self.agreement_enabled, temperature_zero=self.temperature_zero)}
+        if self.cpu_threads == 4:
+            options = {'worker_target': partial(serve_threaded_preview_worker,
+                beam_size=self.beam_size, include_words=self.agreement_enabled,
+                temperature_zero=self.temperature_zero)}
+        self.alignment_first = getattr(config, 'enable_preview_alignment_first', False)
+        if self.alignment_first:
+            options = {'worker_target': partial(serve_alignment_first_preview_worker,
+                beam_size=self.beam_size, cpu_threads=self.cpu_threads,
                 include_words=self.agreement_enabled, temperature_zero=self.temperature_zero)}
         self.asr = WarmTranscriptionService(config.asr_model_path, 15, **options)
         self.agreement_tracker = WordAgreementTracker()
@@ -135,8 +152,10 @@ class PreviewRuntime:
         if cached is not None and now - cached[1] >= ASR_CACHE_SECONDS:
             self._asr_cache = cached = None
         reused = cached is not None and key is not None and cached[0] == key
+        options = ({'preview_start_sample': start_sample}
+                   if getattr(self, 'alignment_first', False) and count == 144000 and start_sample > 0 else {})
         raw = (TranscriptionResult.model_validate_json(cached[2]) if reused else
-               self.asr.transcribe('preview.wav', content, 'en'))
+               self.asr.transcribe('preview.wav', content, 'en', **options))
         # Freeze and fully validate native output before it can enter reusable state.
         if not reused:
             raw = TranscriptionResult.model_validate_json(raw.model_dump_json())
@@ -150,7 +169,7 @@ class PreviewRuntime:
         result = PreviewResult(start_sample=start_sample, sample_count=count,
             transcription=raw, translation_status='not_requested', agreement=agreement,
             transcription_reused=reused,
-            beam_size=getattr(self, 'beam_size', 5),
+            beam_size=getattr(self, 'beam_size', 5), cpu_threads=getattr(self, 'cpu_threads', 2),
             decoding_policy='temperature_zero' if getattr(self, 'temperature_zero', False) else 'native_fallback')
         if not reused:
             encoded = raw.model_dump_json()
@@ -180,7 +199,7 @@ class PreviewRuntime:
         result = PreviewResult(start_sample=initial.start_sample, sample_count=initial.sample_count,
             transcription=raw, translation=translated, translation_status=state, agreement=initial.agreement,
             transcription_reused=initial.transcription_reused, decoding_policy=initial.decoding_policy,
-            beam_size=initial.beam_size)
+            beam_size=initial.beam_size, cpu_threads=initial.cpu_threads)
         if translated is not None and (cached is None or cached[0] != raw.raw_text):
             encoded = translated.model_dump_json()
             self._translation_cache = ((raw.raw_text, time.monotonic(), encoded)

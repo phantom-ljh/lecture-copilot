@@ -103,7 +103,9 @@ def test_probe_accepts_empty_translation_and_does_not_require_alignment_when_dis
     parts = stages(current)
     parts[1][1]['value'].update(translation_status='empty', translation=None)
     _, metrics = module().inspect_frames(parts, wav(48000), 0, 'one', WordAgreementTracker(), None, False)
-    assert metrics == {'word_agreement_enabled': False, 'transcription_reused': False, 'decoding_policy': 'native_fallback', 'beam_size': 5}
+    assert {k: metrics[k] for k in ('word_agreement_enabled', 'transcription_reused', 'decoding_policy', 'beam_size')} == {'word_agreement_enabled': False, 'transcription_reused': False, 'decoding_policy': 'native_fallback', 'beam_size': 5}
+    assert metrics['native_asr_work_seconds'] == current.inference_seconds
+    assert metrics['translation_result_inference_seconds'] is None
 
 
 def test_probe_preserves_temperature_policy_and_rejects_stage_mismatch():
@@ -128,3 +130,32 @@ def test_probe_rejects_beam_change_between_frames():
     parts[0][1]['value']['beam_size'] = 3
     with pytest.raises(ValueError, match='stage source mismatch'):
         module().inspect_frames(parts, wav(48000), 0, 'one', WordAgreementTracker(), None, False)
+
+
+def test_excerpt_seeks_and_rejects_missing_or_unbounded_ranges(tmp_path):
+    from lecture_copilot.classroom_benchmark import wav_chunk
+    value = module()
+    pcm = b'\0\0'*(12*16000) + b'\1\0'*(12*16000)
+    audio = tmp_path/'audio.wav'
+    audio.write_bytes(wav_chunk(pcm))
+    assert value.read_excerpt(audio, 0) == pcm[:12*32000]
+    assert value.read_excerpt(audio, 12) == pcm[12*32000:]
+    for offset in (-1, 13, 3589, 1.0, True):
+        with pytest.raises(ValueError):
+            value.read_excerpt(audio, offset)
+
+
+def test_cached_asr_work_is_not_counted_as_current_native_inference():
+    from lecture_copilot.asr.models import ASRDecodeTiming
+    from test_capture_transcripts import FakeASR
+    from lecture_copilot.capture.word_agreement import WordAgreementTracker
+    current = FakeASR().transcribe('preview.wav', wav(48000), 'en')
+    current.inference_seconds = 0.25
+    current.decode_timing = ASRDecodeTiming(first_pass_seconds=0.25)
+    parts = stages(current)
+    for _, frame in parts:
+        frame['value']['transcription_reused'] = True
+    _, metrics = module().inspect_frames(parts, wav(48000), 0, 'one', WordAgreementTracker(), None, False)
+    assert metrics['native_asr_work_seconds'] is None
+    assert metrics['asr_result_inference_seconds'] == current.inference_seconds
+    assert metrics['native_first_pass_seconds'] is None

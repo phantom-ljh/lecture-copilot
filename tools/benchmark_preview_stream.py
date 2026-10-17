@@ -29,6 +29,7 @@ def inspect_frames(parts, content, start, session, tracker, previous, agreement_
     first, final = [PreviewResult.model_validate(part['value']) for _, part in parts]
     raw = final.transcription
     if (first.transcription != raw or first.agreement != final.agreement
+            or first.cpu_threads != final.cpu_threads
             or first.beam_size != final.beam_size
             or first.decoding_policy != final.decoding_policy
             or first.transcription_reused != final.transcription_reused
@@ -43,7 +44,16 @@ def inspect_frames(parts, content, start, session, tracker, previous, agreement_
         raise ValueError('preview stage source mismatch')
     metrics = {'word_agreement_enabled': agreement_enabled,
                'transcription_reused': final.transcription_reused,
-               'decoding_policy': final.decoding_policy, 'beam_size': final.beam_size}
+               'decoding_policy': final.decoding_policy, 'beam_size': final.beam_size,
+               'cpu_threads': final.cpu_threads,
+               'asr_result_inference_seconds': raw.inference_seconds,
+               'native_asr_work_seconds': None if final.transcription_reused else raw.inference_seconds,
+               'native_first_pass_seconds': (raw.decode_timing.first_pass_seconds
+                   if raw.decode_timing and not final.transcription_reused else None),
+               'native_first_pass_word_alignment': raw.decode_timing.first_pass_word_alignment if raw.decode_timing else None,
+               'native_alignment_retry_seconds': (raw.decode_timing.alignment_retry_seconds
+                   if raw.decode_timing and not final.transcription_reused else None),
+               'translation_result_inference_seconds': final.translation.inference_seconds if final.translation else None}
     if agreement_enabled:
         if raw.words is None or final.agreement is None:
             raise ValueError('aligned preview evidence unavailable')
@@ -64,6 +74,20 @@ def inspect_frames(parts, content, start, session, tracker, previous, agreement_
     return raw, metrics
 
 
+
+def read_excerpt(path, offset_seconds):
+    if type(offset_seconds) is not int or not 0 <= offset_seconds <= 3588:
+        raise ValueError("bounded audio offset required")
+    with open_audio(path) as audio:
+        if audio.getnframes() < (offset_seconds + 12) * 16000:
+            raise ValueError("requested twelve-second excerpt unavailable")
+        audio.setpos(offset_seconds * 16000)
+        pcm = audio.readframes(12 * 16000)
+        if len(pcm) != 12 * 32000:
+            raise ValueError("truncated audio excerpt")
+        return pcm
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Bounded loopback preview stages; no downloads or TLS."
@@ -77,21 +101,20 @@ def main():
     parser.add_argument("--temperature-zero", action="store_true",
                         help="Disable native temperature fallback for preview only")
     parser.add_argument("--beam-size", type=int, choices=(3, 5), default=5)
+    parser.add_argument("--cpu-threads", type=int, choices=(2, 4), default=2)
+    parser.add_argument("--offset-seconds", type=int, default=0)
+    parser.add_argument("--alignment-first", action="store_true")
     args = parser.parse_args()
     if args.output.exists():
         raise ValueError("new output required")
     if not re.fullmatch(r"[a-zA-Z0-9_.-]{1,100}", args.source_id):
         raise ValueError("bounded source identifier required")
-    with open_audio(args.audio) as audio:
-        if audio.getnframes() < 12 * 16000:
-            raise ValueError("at least twelve seconds of canonical WAV required")
+    pcm = read_excerpt(args.audio, args.offset_seconds)
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
     root = Path(__file__).resolve().parents[1]
     # Port selection is bounded; a bind race fails startup rather than retrying forever.
-    with open_audio(args.audio) as audio:
-        pcm = audio.readframes(12 * 16000)
     report = {
         "schema_version": "1",
         "scope": "native_staged_preview_loopback_tcp",
@@ -103,9 +126,13 @@ def main():
         "one_hour_endurance_verified": False,
         "model_versions_reference": args.model_versions_reference,
         "platform": platform.platform(),
-        "asr_compute": f"CPU int8, two threads, beam_size={args.beam_size}",
+        "asr_compute": f"CPU int8, threads={args.cpu_threads}, beam_size={args.beam_size}",
         "word_agreement_enabled": args.word_agreement,
         "beam_size": args.beam_size,
+        "cpu_threads": args.cpu_threads,
+        "alignment_first_9s_enabled": args.alignment_first,
+        "alignment_scope": "rolling_9s_only" if args.alignment_first else "native_fallback",
+        "audio_offset_seconds": args.offset_seconds,
         "decoding_policy": "temperature_zero" if args.temperature_zero else "native_fallback",
     }
     with tempfile.TemporaryDirectory() as directory:
@@ -114,6 +141,8 @@ def main():
             os.environ,
             LECTURE_COPILOT_ENABLE_LIVE_PREVIEW="true",
             LECTURE_COPILOT_PREVIEW_BEAM_SIZE=str(args.beam_size),
+            LECTURE_COPILOT_PREVIEW_CPU_THREADS=str(args.cpu_threads),
+            LECTURE_COPILOT_ENABLE_PREVIEW_ALIGNMENT_FIRST=str(args.alignment_first).lower(),
             LECTURE_COPILOT_ENABLE_PREVIEW_TEMPERATURE_ZERO=str(args.temperature_zero).lower(),
             LECTURE_COPILOT_ENABLE_PREVIEW_WORD_AGREEMENT=str(args.word_agreement).lower(),
             LECTURE_COPILOT_ASR_MODEL_PATH=str(args.asr_model.resolve()),
@@ -188,17 +217,25 @@ def main():
                         raw, metrics = inspect_frames(parts, content, start * 16000, session,
                                                       tracker, previous, args.word_agreement)
                         if (metrics["decoding_policy"] != report["decoding_policy"]
-                                or metrics["beam_size"] != args.beam_size):
+                                or metrics["beam_size"] != args.beam_size
+                                or metrics["cpu_threads"] != args.cpu_threads):
                             raise ValueError("configured preview decoding policy mismatch")
+                        expected_alignment = args.word_agreement or (args.alignment_first and count == 9 and start > 0)
+                        if (raw.decode_timing is None
+                                or raw.decode_timing.first_pass_word_alignment != expected_alignment):
+                            raise ValueError("native alignment profile mismatch")
                         previous = raw
                         item = {
                             "end_seconds": end,
+                            "audio_end_seconds": args.offset_seconds + end,
                             "window_seconds": count,
                             "cold": i == 0,
                             "identical_previous_window": i == 4,
                             "english_first_frame_seconds": parts[0][0],
                             "bilingual_completed_seconds": parts[1][0],
                             "english_wait_avoided_seconds": parts[1][0] - parts[0][0],
+                            "english_post_native_seconds": (parts[0][0] - raw.inference_seconds
+                                if not metrics["transcription_reused"] else None),
                             "input_sha256": hashlib.sha256(content).hexdigest(),
                             "transcript_sha256": hashlib.sha256(
                                 raw.raw_text.encode()

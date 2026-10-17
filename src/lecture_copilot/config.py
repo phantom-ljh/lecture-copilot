@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     enable_preview_word_agreement: bool = False
     enable_preview_temperature_zero: bool = False
     preview_beam_size: int = Field(default=3, ge=3, le=5)
+    preview_cpu_threads: int = Field(default=2, ge=2, le=4)
+    enable_preview_alignment_first: bool = True
     asr_timeout_seconds: int = Field(default=180, ge=10, le=600)
     translation_model_path: Path | None = None
     translation_reuse_worker: bool = True
@@ -38,6 +40,15 @@ class Settings(BaseSettings):
             value = int(value)
         if type(value) is not int or value not in (3, 5):
             raise ValueError("preview_beam_size must be 3 or 5")
+        return value
+
+    @field_validator("preview_cpu_threads", mode="before")
+    @classmethod
+    def bounded_preview_threads(cls, value):
+        if type(value) is str and value in ("2", "4"):
+            value = int(value)
+        if type(value) is not int or value not in (2, 4):
+            raise ValueError("preview_cpu_threads must be 2 or 4")
         return value
 
     @model_validator(mode="after")

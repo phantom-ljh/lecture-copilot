@@ -31,7 +31,8 @@ class ASRProvider(Protocol):
 class FasterWhisperProvider:
     def __init__(self, model_path: Path, *, short_first_alignment: bool = False,
                  include_words: bool = False, temperature_zero: bool = False,
-                 beam_size: int = 5):
+                 beam_size: int = 5, cpu_threads: int = 2,
+                 preview_alignment_first: bool = False):
         if type(short_first_alignment) is not bool:
             raise ValueError("short_first_alignment must be an explicit boolean")
         if type(include_words) is not bool:
@@ -40,6 +41,11 @@ class FasterWhisperProvider:
             raise ValueError("temperature_zero must be an explicit boolean")
         if type(beam_size) is not int or beam_size not in (1, 3, 5):
             raise ValueError("beam_size must be one of 1, 3 or 5")
+        if type(cpu_threads) is not int or cpu_threads not in (2, 4):
+            raise ValueError("cpu_threads must be 2 or 4")
+        if type(preview_alignment_first) is not bool:
+            raise ValueError("preview_alignment_first must be an explicit boolean")
+        self.preview_alignment_first = preview_alignment_first
         self.beam_size = beam_size
         self.temperature_zero = temperature_zero
         self.include_words = include_words
@@ -65,7 +71,7 @@ class FasterWhisperProvider:
             str(model_path.resolve()),
             device="cpu",
             compute_type="int8",
-            cpu_threads=2,
+            cpu_threads=cpu_threads,
             num_workers=1,
             local_files_only=True,
         )
@@ -73,11 +79,16 @@ class FasterWhisperProvider:
     def transcribe(
         self, audio: Path, source: AudioSource, duration: float, language: str,
         *, decoding_hints: ASRDecodingHints | None = None,
+        preview_start_sample: int | None = None,
     ) -> TranscriptionResult:
         import numpy as np
 
         if language != "auto" and language not in self.model.supported_languages:
             raise AudioError("selected language is not supported by the configured model")
+        if preview_start_sample is not None and (
+                type(preview_start_sample) is not int or not 0 < preview_start_sample <= 115200000 - 144000
+                or duration != 9 or language != "en" or source.filename != "preview.wav"):
+            raise ValueError("invalid rolling preview alignment context")
         options = {}
         if self.temperature_zero:
             options['temperature'] = (0.0,)
@@ -100,7 +111,8 @@ class FasterWhisperProvider:
                 np.frombuffer(handle.readframes(handle.getnframes()), dtype="<i2").astype("float32")
                 / 32768
             )
-        first_alignment = self.include_words or (self.short_first_alignment and duration <= 30)
+        first_alignment = (self.include_words or (self.short_first_alignment and duration <= 30)
+                           or (self.preview_alignment_first and preview_start_sample is not None))
         if first_alignment:
             options["word_timestamps"] = True
         started = time.perf_counter()
