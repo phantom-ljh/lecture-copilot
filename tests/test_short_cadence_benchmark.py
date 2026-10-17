@@ -42,3 +42,13 @@ def test_existing_report_never_overwritten(tmp_path,monkeypatch):
     monkeypatch.setattr(value,'WarmTranscriptionService',lambda *args:pytest.fail('unexpected native model'))
     with pytest.raises(ValueError):value.main()
     assert output.read_text()=='KEEP'
+
+
+@pytest.mark.parametrize('cadences', [['15', '15'], ['5', '15', '5']])
+def test_duplicate_cadences_rejected_before_native_model(tmp_path, monkeypatch, cadences):
+    value = module()
+    inputs(tmp_path, monkeypatch)
+    monkeypatch.setattr(sys, 'argv', sys.argv + ['--cadences', *cadences])
+    monkeypatch.setattr(value, 'WarmTranscriptionService', lambda *args: pytest.fail('unexpected native model'))
+    with pytest.raises(ValueError):
+        value.main()

@@ -2,7 +2,18 @@ import importlib.util
 import sys
 
 import pytest
+import httpx
 from test_capture import wav
+
+
+def test_failed_probe_receipt_keeps_status_without_private_url_or_response():
+    request = httpx.Request('POST', 'http://localhost/private?token=SECRET')
+    response = httpx.Response(504, request=request, text='PRIVATE model diagnostic')
+    error = httpx.HTTPStatusError('SECRET', request=request, response=response)
+    fields = module().failure_fields(error, 9)
+    assert fields == {'status': 'failed', 'error_type': 'HTTPStatusError',
+                      'failed_window_end_seconds': 9, 'http_status': 504}
+    assert 'SECRET' not in str(fields) and 'PRIVATE' not in str(fields)
 
 
 def module():

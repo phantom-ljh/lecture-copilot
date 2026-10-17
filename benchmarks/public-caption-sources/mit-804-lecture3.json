@@ -1,0 +1,21 @@
+{
+  "schema_version": "1",
+  "source_id": "mit-804-s13-lecture3",
+  "title": "Lecture 3: The Wave Function",
+  "page_url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/resources/lecture-3/",
+  "media_url": "https://archive.org/download/MIT8.04S13/MIT8_04S13_lec03_300k.mp4",
+  "captions_url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/159f540761e0540ba6ce5b324a0922da_Ei8CFin00PY.vtt",
+  "license_url": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+  "license_id": "CC-BY-NC-SA-4.0",
+  "attribution": "Allan Adams / MIT OpenCourseWare, 8.04 Quantum Physics I, Spring 2013, Lecture 3",
+  "permission_note": "MIT OCW terms reviewed 2026-10-17; noncommercial local evaluation with attribution. Publisher captions are an unreviewed comparison reference, not human acceptance. No training or media redistribution.",
+  "usage": "noncommercial-local-evaluation",
+  "training_approved": false,
+  "reference_reviewed": false,
+  "language": "en",
+  "subject": "quantum-physics",
+  "accent": "unverified",
+  "speaker_id": "allan-adams",
+  "media_sha256": "1ecc2ad85e31999e9dcaa82759da3562b0e3d7cbfbbf1c543018ca8f383ae7a7",
+  "captions_sha256": "6b24691d2f63279e212b4116c459521354d907a430bcf348283af3e039f84c27"
+}

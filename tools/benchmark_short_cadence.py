@@ -31,7 +31,10 @@ def main():
     )
     for name in ("audio", "captions", "caption-source", "asr-model", "translation-model", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument('--cadences', type=int, nargs='+', choices=(5, 15), default=[5, 15])
     args = parser.parse_args()
+    if len(args.cadences) > 2 or len(set(args.cadences)) != len(args.cadences):
+        raise ValueError('one or two distinct cadences required')
     if args.output.exists():
         raise ValueError("new output required")
     source = read_model(args.caption_source, CaptionSource)
@@ -58,7 +61,7 @@ def main():
     try:
         asr.transcribe("warmup.wav", wav_chunk(pcm[: 15 * 16000 * 2]), "en")
         translation.translate("Revenue increased from 100 to 120 dollars.")
-        for trial, order in enumerate([(5, 15), (15, 5)], 1):
+        for trial, order in enumerate([args.cadences, list(reversed(args.cadences))], 1):
             for seconds in order:
                 result = {
                     "trial": trial,
@@ -120,6 +123,8 @@ def main():
         "schema_version": "1",
         "scope": "selected_short_cadence_native_comparison",
         "source_id": source.source_id,
+        "asr_model_name": args.asr_model.name,
+        "cadences_seconds": args.cadences,
         "captions_sha256": source.captions_sha256,
         "audio_offset_seconds": 0,
         "audio_seconds": 120,
@@ -131,7 +136,7 @@ def main():
         "human_accuracy_verified": False,
         "translation_semantics_verified": False,
         "browser_network_latency_measured": False,
-        "note": "Fixed production models and decoder settings, sequential services, alternating cadence order over the same first 120 seconds. Whole-window normalized publisher-caption WER, not per-chunk midpoint WER. First-sample wait includes chunk collection and simulated queue. Repeated same window is not independent speaker/video coverage or one-hour endurance.",
+        "note": "Fixed operator-provided models and decoder settings, sequential services, two trials with reversed requested cadence order over the same first 120 seconds. Whole-window normalized publisher-caption WER, not per-chunk midpoint WER. First-sample wait includes chunk collection and simulated queue. Repeated same window is not independent speaker/video coverage or one-hour endurance.",
     }
     with args.output.open("x") as output:
         output.write(json.dumps(report, indent=2, allow_nan=False) + "\n")

@@ -1,0 +1,13 @@
+{
+  "scope": "regression_validation",
+  "structured_report_verified": true,
+  "tests": 1261,
+  "passed": 1238,
+  "skipped": 23,
+  "failures": 0,
+  "errors": 0,
+  "elapsed_seconds": 104.722,
+  "targeted_checks_passed": 44,
+  "warnings": "Two deliberate invalid-correction serializer fixtures.",
+  "native_measurement_overlap_with_pytest": false
+}

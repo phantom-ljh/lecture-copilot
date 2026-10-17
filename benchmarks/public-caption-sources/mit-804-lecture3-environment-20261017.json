@@ -1,0 +1,19 @@
+{
+  "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
+  "python": "3.12.14",
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.8.3",
+    "sentencepiece": "0.2.2",
+    "onnxruntime": "1.31.0",
+    "numpy": "2.5.4",
+    "av": "19.0.1",
+    "tokenizers": "0.23.3"
+  },
+  "cpu_quota": "800000 100000",
+  "memory_max_bytes": 8589934592,
+  "asr_compute": "CPU int8, threads=2, beam5 formal; beam3 preview",
+  "translation_compute": "CPU int8, threads=2, beam2",
+  "hour_wav_sha256": "30b812059e9d59ee5dd5a9460f241a6fb70dccaa1d01290c0480d4b457f7f2d2",
+  "audio_frames": 57600000
+}

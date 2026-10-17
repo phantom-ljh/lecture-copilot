@@ -1,0 +1,110 @@
+{
+  "source_id": "mit-804-s13-lecture3",
+  "scope": "new_video_native_measurements",
+  "human_accuracy_verified": false,
+  "chinese_semantic_accuracy_verified": false,
+  "public_network_latency_measured": false,
+  "one_hour_endurance_verified": false,
+  "production_default_model_changed": false,
+  "cadence": {
+    "baseline": {
+      "measured_requests": 16,
+      "unique_audio_seconds": 120,
+      "reference_words_per_trial": 360,
+      "word_errors_per_trial": [
+        {
+          "reference_units": 360,
+          "substitutions": 12,
+          "deletions": 7,
+          "insertions": 18,
+          "error_rate": 0.10277777777777777
+        },
+        {
+          "reference_units": 360,
+          "substitutions": 12,
+          "deletions": 7,
+          "insertions": 18,
+          "error_rate": 0.10277777777777777
+        }
+      ],
+      "processing_mean_seconds": 4.9103096443749905,
+      "processing_max_seconds": 9.13292810300004,
+      "model_name": "faster-whisper-small",
+      "alignment_retries": 6
+    },
+    "candidate": {
+      "measured_requests": 16,
+      "unique_audio_seconds": 120,
+      "reference_words_per_trial": 360,
+      "word_errors_per_trial": [
+        {
+          "reference_units": 360,
+          "substitutions": 16,
+          "deletions": 6,
+          "insertions": 13,
+          "error_rate": 0.09722222222222222
+        },
+        {
+          "reference_units": 360,
+          "substitutions": 16,
+          "deletions": 6,
+          "insertions": 13,
+          "error_rate": 0.09722222222222222
+        }
+      ],
+      "processing_mean_seconds": 3.3755277639375265,
+      "processing_max_seconds": 5.806457034000005,
+      "model_name": "faster-distil-whisper-small.en",
+      "alignment_retries": 6
+    }
+  },
+  "preview_intro": {
+    "baseline": {
+      "warm_fresh_requests": 3,
+      "english_mean_seconds": 2.430054671333361,
+      "bilingual_mean_seconds": 2.5810776180000325
+    },
+    "candidate": {
+      "warm_fresh_requests": 3,
+      "english_mean_seconds": 1.947050776333337,
+      "bilingual_mean_seconds": 2.100195315999978
+    }
+  },
+  "baseline_offset_900_failures": 3,
+  "failure_window": "growing 9s at local start=0",
+  "same_speaker_as_previous_video": true,
+  "segmented_study": {
+    "paired_completed": 12,
+    "excluded": 0,
+    "policies": {
+      "baseline": {
+        "counts": {
+          "reference_units": 391,
+          "substitutions": 13,
+          "deletions": 27,
+          "insertions": 69
+        },
+        "segmented_word_error_rate": 0.27877237851662406,
+        "total_seconds": 35.8129204870001,
+        "p95_seconds": 6.6193729410000515,
+        "max_seconds": 6.6193729410000515,
+        "over_fifteen_seconds": 0
+      },
+      "candidate": {
+        "counts": {
+          "reference_units": 391,
+          "substitutions": 14,
+          "deletions": 28,
+          "insertions": 61
+        },
+        "segmented_word_error_rate": 0.26342710997442453,
+        "total_seconds": 30.566596463999986,
+        "p95_seconds": 4.549720674000014,
+        "max_seconds": 4.549720674000014,
+        "over_fifteen_seconds": 0
+      }
+    },
+    "production_policy_changed": false
+  },
+  "reference_caveat": "Spread-window cue-midpoint WER includes boundary effects and one empty publisher reference; not comparable to whole-window 120s WER."
+}

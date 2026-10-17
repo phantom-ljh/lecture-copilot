@@ -34,6 +34,11 @@ MODELS = (
     FreeModel('summary', 'Qwen/Qwen2.5-1.5B-Instruct-GGUF',
               '91cad51170dc346986eccefdc2dd33a9da36ead9', 'Apache-2.0',
               ('qwen2.5-1.5b-instruct-q4_k_m.gguf', 'README.md', 'LICENSE'), None),
+    FreeModel('asr-preview-en-experimental', 'Systran/faster-distil-whisper-small.en',
+              'ef77d90526ccd62cde3808ee70626a01e5cf83e4', 'MIT',
+              ('model.bin', 'config.json', 'tokenizer.json', 'vocabulary.json', 'README.md'),
+              'LECTURE_COPILOT_PREVIEW_ASR_MODEL_PATH',
+              '1187de3982cdcf962a2fb8f797e429fb4651b875b18fe9ce50b58b52fc9072b7'),
 )
 
 
@@ -108,7 +113,7 @@ def main(argv=None):
     acquisition.add_argument('--directory', type=Path, required=True)
     args = parser.parse_args(argv)
     if args.command == 'list':
-        report = {'reviewed_on': '2026-10-05', 'paid_service_required': False,
+        report = {'reviewed_on': '2026-10-17', 'paid_service_required': False,
                   'account_required': False, 'inference_tested': False,
                   'models': [asdict(model) for model in MODELS]}
         if args.json:
