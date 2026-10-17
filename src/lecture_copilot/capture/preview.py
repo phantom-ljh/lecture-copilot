@@ -105,7 +105,8 @@ class PreviewRuntime:
             options = {'worker_target': partial(serve_alignment_first_preview_worker,
                 beam_size=self.beam_size, cpu_threads=self.cpu_threads,
                 include_words=self.agreement_enabled, temperature_zero=self.temperature_zero)}
-        self.asr = WarmTranscriptionService(config.asr_model_path, 15, **options)
+        model_path = getattr(config, 'preview_asr_model_path', None) or config.asr_model_path
+        self.asr = WarmTranscriptionService(model_path, 15, **options)
         self.agreement_tracker = WordAgreementTracker()
         self._agreement_input = None
         self.translator = WarmTranslationService(config.translation_model_path, 10)

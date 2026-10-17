@@ -27,7 +27,7 @@ def test_catalogue_is_offline_and_preserves_review_contract(capsys):
     assert report['account_required'] is False
     assert report['paid_service_required'] is False
     assert report['inference_tested'] is False
-    assert [item['id'] for item in report['models']] == ['asr', 'translation', 'summary']
+    assert [item['id'] for item in report['models']] == ['asr', 'translation', 'summary', 'asr-preview-en-experimental']
     for item in report['models']:
         assert len(item['revision']) == 40
         assert item['license'] in ('MIT', 'Apache-2.0')

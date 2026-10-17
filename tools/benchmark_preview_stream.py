@@ -22,6 +22,14 @@ from lecture_copilot.classroom_benchmark import open_audio, wav_chunk
 from lecture_copilot.translation.models import text_hash
 
 
+def failure_fields(error, end):
+    fields = {'status': 'failed', 'error_type': type(error).__name__,
+              'failed_window_end_seconds': end}
+    if isinstance(error, httpx.HTTPStatusError):
+        fields['http_status'] = error.response.status_code
+    return fields
+
+
 def inspect_frames(parts, content, start, session, tracker, previous, agreement_enabled):
     """Check source and agreement; emit counts/hashes without saving spoken text."""
     if [part['event'] for _, part in parts] != ['transcript', 'completed']:
@@ -43,6 +51,7 @@ def inspect_frames(parts, content, start, session, tracker, previous, agreement_
             or first.translation_status != 'not_requested'):
         raise ValueError('preview stage source mismatch')
     metrics = {'word_agreement_enabled': agreement_enabled,
+               'asr_model_name': raw.model_name, 'asr_weights_sha256': raw.model_sha256,
                'transcription_reused': final.transcription_reused,
                'decoding_policy': final.decoding_policy, 'beam_size': final.beam_size,
                'cpu_threads': final.cpu_threads,
@@ -96,6 +105,7 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--source-id", required=True)
     parser.add_argument("--model-versions-reference")
+    parser.add_argument('--preview-asr-model', type=Path)
     parser.add_argument("--word-agreement", action="store_true",
                         help="Enable and independently verify native aligned preview agreement")
     parser.add_argument("--temperature-zero", action="store_true",
@@ -110,6 +120,9 @@ def main():
     if not re.fullmatch(r"[a-zA-Z0-9_.-]{1,100}", args.source_id):
         raise ValueError("bounded source identifier required")
     pcm = read_excerpt(args.audio, args.offset_seconds)
+    preview_model = args.preview_asr_model or args.asr_model
+    with (preview_model/'model.bin').open('rb') as stream:
+        expected_weights = hashlib.file_digest(stream, 'sha256').hexdigest()
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
@@ -117,8 +130,12 @@ def main():
     # Port selection is bounded; a bind race fails startup rather than retrying forever.
     report = {
         "schema_version": "1",
+        "status": "incomplete",
         "scope": "native_staged_preview_loopback_tcp",
         "source_id": args.source_id,
+        "formal_asr_model": args.asr_model.name,
+        "preview_asr_model": (args.preview_asr_model or args.asr_model).name,
+        "preview_weights_sha256": expected_weights,
         "items": [],
         "transport": "HTTP loopback TCP with uvicorn; no TLS, authentication or browser",
         "actual_browser_latency_measured": False,
@@ -146,6 +163,7 @@ def main():
             LECTURE_COPILOT_ENABLE_PREVIEW_TEMPERATURE_ZERO=str(args.temperature_zero).lower(),
             LECTURE_COPILOT_ENABLE_PREVIEW_WORD_AGREEMENT=str(args.word_agreement).lower(),
             LECTURE_COPILOT_ASR_MODEL_PATH=str(args.asr_model.resolve()),
+            LECTURE_COPILOT_PREVIEW_ASR_MODEL_PATH=str((args.preview_asr_model or args.asr_model).resolve()),
             LECTURE_COPILOT_TRANSLATION_MODEL_PATH=str(args.translation_model.resolve()),
             LECTURE_COPILOT_SESSION_DATABASE_PATH=str(data / "sessions.sqlite3"),
             LECTURE_COPILOT_COURSE_DATABASE_PATH=str(data / "courses.sqlite3"),
@@ -171,6 +189,7 @@ def main():
                 stdout=log,
                 stderr=log,
             )
+            attempted_end = None
             try:
                 with httpx.Client(
                     base_url=f"http://127.0.0.1:{port}", timeout=35, trust_env=False
@@ -191,6 +210,7 @@ def main():
                     tracker = WordAgreementTracker()
                     previous = None
                     for i, end in enumerate((3, 6, 9, 12, 12)):
+                        attempted_end = end
                         count = min(end, 9)
                         start = end - count
                         content = wav_chunk(pcm[start * 32000 : end * 32000])
@@ -220,6 +240,8 @@ def main():
                                 or metrics["beam_size"] != args.beam_size
                                 or metrics["cpu_threads"] != args.cpu_threads):
                             raise ValueError("configured preview decoding policy mismatch")
+                        if raw.model_sha256 != expected_weights or raw.model_name != preview_model.name:
+                            raise ValueError('configured preview model mismatch')
                         expected_alignment = args.word_agreement or (args.alignment_first and count == 9 and start > 0)
                         if (raw.decode_timing is None
                                 or raw.decode_timing.first_pass_word_alignment != expected_alignment):
@@ -259,6 +281,9 @@ def main():
                         )
                     report["preview_archive_writes"] = 0
                     assert not (data / "sessions.sqlite3").exists()
+                    report['status'] = 'completed'
+            except Exception as error:
+                report.update(failure_fields(error, attempted_end))
             finally:
                 server.terminate()
                 try:
@@ -270,7 +295,8 @@ def main():
     with args.output.open("x") as stream:
         json.dump(report, stream, indent=2)
         stream.write("\n")
+    return int(report['status'] != 'completed')
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

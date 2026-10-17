@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     course_database_path: Path = Path("storage/courses.sqlite3")
     session_database_path: Path = Path("storage/sessions.sqlite3")
     asr_model_path: Path | None = None
+    preview_asr_model_path: Path | None = None
     asr_reuse_worker: bool = True
     enable_live_preview: bool = False
     enable_preview_word_agreement: bool = False
