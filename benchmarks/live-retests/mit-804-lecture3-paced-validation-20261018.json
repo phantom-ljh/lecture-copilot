@@ -1,0 +1,24 @@
+{
+  "schema_version": "1",
+  "status": "passed",
+  "pytest": {
+    "tests": 1333,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 23,
+    "passed": 1310
+  },
+  "pytest_seconds": 111.165,
+  "new_deterministic_cases": 6,
+  "native_measurement_completed_before_pytest": true,
+  "compileall_passed": true,
+  "whitespace_check_passed": true,
+  "warnings": "Two existing serializer warnings from deliberate invalid-correction fixtures.",
+  "ruff_run": false,
+  "ruff_note": "Not rerun after earlier environment segfault.",
+  "measurement_harness_sha256": "a4b0849967e4b85b4fc3efe6bb6c0fbe47e565e700cc411dd03b333d8c74ac98",
+  "report_sha256": {
+    "mit-804-lecture3-paced-smoke-20261018.json": "bff4b77cc7d57572a33ada282dd12a78f761825798c41674ce981b783406e487",
+    "mit-804-lecture3-paced-300s-20261018.json": "e05e67dbbc31396e0a870dd92cc67aa30b13cdb968e4c1e7fbc879faf5470941"
+  }
+}
