@@ -1,0 +1,144 @@
+{
+  "scope": "real_fastapi_capture_upload_faults",
+  "actual_backend": true,
+  "real_tcp": true,
+  "actual_microphone": false,
+  "native_model_executed": false,
+  "internet_network_measured": false,
+  "accuracy_improvement_verified": false,
+  "client_source": "working_tree",
+  "audio": "three distinct synthetic canonical 15-second PCM WAV chunks",
+  "items": [
+    {
+      "fault": "after_save",
+      "continued_recording": true,
+      "stored_chunks": 3,
+      "verified_audio_chunks": 3,
+      "unconfirmed_chunks_retained": 0,
+      "put_sequences": [
+        0,
+        1,
+        2
+      ],
+      "reconciliation_gets": 1,
+      "elapsed_seconds": 0.09760504100000003,
+      "final_phase": "done",
+      "failed": false,
+      "abandoned": false
+    },
+    {
+      "fault": "before_save",
+      "continued_recording": true,
+      "stored_chunks": 3,
+      "verified_audio_chunks": 3,
+      "unconfirmed_chunks_retained": 0,
+      "put_sequences": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "reconciliation_gets": 1,
+      "elapsed_seconds": 0.08122790700000007,
+      "final_phase": "done",
+      "failed": false,
+      "abandoned": false
+    },
+    {
+      "fault": "persistent",
+      "continued_recording": false,
+      "stored_chunks": 1,
+      "verified_audio_chunks": 1,
+      "unconfirmed_chunks_retained": 1,
+      "put_sequences": [
+        0,
+        1
+      ],
+      "reconciliation_gets": 1,
+      "elapsed_seconds": 0.031033006000000002,
+      "final_phase": "pending",
+      "failed": true,
+      "abandoned": false
+    },
+    {
+      "fault": "changed_prefix",
+      "continued_recording": false,
+      "stored_chunks": 2,
+      "verified_audio_chunks": 2,
+      "unconfirmed_chunks_retained": 1,
+      "put_sequences": [
+        0,
+        1
+      ],
+      "reconciliation_gets": 0,
+      "elapsed_seconds": 0.043664073999999914,
+      "final_phase": "pending",
+      "failed": true,
+      "abandoned": false
+    },
+    {
+      "fault": "wrong_current",
+      "continued_recording": false,
+      "stored_chunks": 2,
+      "verified_audio_chunks": 2,
+      "unconfirmed_chunks_retained": 1,
+      "put_sequences": [
+        0,
+        1
+      ],
+      "reconciliation_gets": 1,
+      "elapsed_seconds": 0.04718616900000006,
+      "final_phase": "pending",
+      "failed": true,
+      "abandoned": false
+    },
+    {
+      "fault": "bad_json",
+      "continued_recording": false,
+      "stored_chunks": 2,
+      "verified_audio_chunks": 2,
+      "unconfirmed_chunks_retained": 1,
+      "put_sequences": [
+        0,
+        1
+      ],
+      "reconciliation_gets": 0,
+      "elapsed_seconds": 0.03771941599999991,
+      "final_phase": "pending",
+      "failed": true,
+      "abandoned": false
+    },
+    {
+      "fault": "http503",
+      "continued_recording": false,
+      "stored_chunks": 1,
+      "verified_audio_chunks": 1,
+      "unconfirmed_chunks_retained": 1,
+      "put_sequences": [
+        0,
+        1
+      ],
+      "reconciliation_gets": 0,
+      "elapsed_seconds": 0.02907582500000012,
+      "final_phase": "pending",
+      "failed": true,
+      "abandoned": false
+    },
+    {
+      "fault": "abandoned",
+      "continued_recording": false,
+      "stored_chunks": 2,
+      "verified_audio_chunks": 2,
+      "unconfirmed_chunks_retained": 1,
+      "put_sequences": [
+        0,
+        1
+      ],
+      "reconciliation_gets": 1,
+      "elapsed_seconds": 0.039641325000000054,
+      "final_phase": "recording",
+      "failed": false,
+      "abandoned": true
+    }
+  ]
+}
