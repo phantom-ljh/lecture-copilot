@@ -1,0 +1,44 @@
+{
+  "scope": "controlled_virtual_clock_production_client_fault_tests",
+  "speech_model_executed": false,
+  "actual_browser_measured": false,
+  "internet_network_measured": false,
+  "accuracy_improvement_verified": false,
+  "checks_passed": 17,
+  "script": "tests/js/classroom_network_recovery.cjs",
+  "formal_recovery_delays_ms": [
+    1000,
+    2000
+  ],
+  "automatic_recovery_budget": "two per pipeline lifetime, shared with committed-chunk recovery",
+  "preview_total_deadline_ms": 30000,
+  "preview_deadline_after_verified_English_ms": 5000,
+  "completion_jitter_success_cases_ms": [
+    50,
+    4500
+  ],
+  "cases": [
+    "fetch disconnect after saved POST",
+    "body reset after saved POST",
+    "timeout after saved POST",
+    "persistent offline retry cap",
+    "cancel pending reconnect",
+    "new committed chunk clears stale timer",
+    "HTTP422 is not retried",
+    "wrong-source receipt is not retried",
+    "invalid JSON is not retried",
+    "validation TypeError is not retried",
+    "50ms translation jitter",
+    "4500ms translation jitter",
+    "stalled translation retains English and drains latest window",
+    "reset translation retains English and drains latest window",
+    "no-first-frame hard deadline",
+    "cancel suppresses partial result",
+    "confirmation suppresses partial result"
+  ],
+  "limitations": [
+    "Virtual time checks protocol behavior, not measured speed.",
+    "Synthetic source-bound receipts, not ASR or Chinese semantic accuracy.",
+    "Already running server inference is not preempted by browser abort."
+  ]
+}

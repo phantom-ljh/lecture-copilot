@@ -1,0 +1,36 @@
+{
+  "scope": "real_loopback_http_faults_with_synthetic_speech",
+  "real_tcp": true,
+  "native_model_executed": false,
+  "internet_network_measured": false,
+  "actual_browser_measured": false,
+  "accuracy_improvement_verified": false,
+  "commercial_acceptance_verified": false,
+  "fixtures": "Synthetic source-bound receipts; no MIT inference or speech accuracy measurement.",
+  "items": [
+    {
+      "fault": "saved_formal_POST_acknowledgement_socket_reset",
+      "failure_to_recovered_seconds": 1.2141208900000002,
+      "total_seconds": 1.34405405,
+      "automatic_recoveries": 1,
+      "formal_posts": 1,
+      "progress_reads": 2,
+      "source_validation_passed": true
+    },
+    {
+      "fault": "preview_socket_reset_after_valid_English",
+      "english_retained": true,
+      "interrupted_request_seconds": 0.12731802700000003,
+      "next_window_completed_seconds": 0.1053002120000001,
+      "preview_requests": 2,
+      "source_validation_passed": true
+    },
+    {
+      "fault": "preview_connection_stalls_after_valid_English",
+      "english_retained": true,
+      "stalled_request_seconds": 5.005874342,
+      "next_window_completed": true,
+      "source_validation_passed": true
+    }
+  ]
+}

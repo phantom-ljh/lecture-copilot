@@ -72,7 +72,8 @@
       const prior = this.hypothesis;
       this.inFlight = true; this.lastEnd = item.start_sample + item.sample_count; const generation = this.generation;
       const controller = new AbortController(); this.controller = controller;
-      const timer = setTimeout(() => controller.abort(), 30000);
+      const timer = setTimeout(() => controller.abort(new DOMException("Preview timed out", "TimeoutError")), 30000);
+      let completionTimer = null, validatedInitial = null;
       this.change({status:"pending", value:null});
       try {
         const bytes = new Uint8Array(await item.blob.arrayBuffer()), hash = await sha(bytes);
@@ -172,6 +173,10 @@
             await validate(part.value, count === 1 ? false : this.translate);
             if (count === 1) {
               initial = part.value;
+              validatedInitial = initial;
+              // A stalled Chinese/completion stream must not occupy the fresh-window
+              // slot for the entire request budget. Bytes alone do not renew this lease.
+              completionTimer = setTimeout(() => controller.abort(new DOMException("Preview completion timed out", "TimeoutError")), 5000);
               const textHash = initial.transcription.words != null ? await sha(new TextEncoder().encode(initial.transcription.raw_text)) : null;
               if (!this.closed && generation === this.generation && this.lastEnd > this.committedEnd) {
                 if (textHash != null) this.hypothesis = {raw:initial.transcription, textHash, start:item.start_sample, end:this.lastEnd};
@@ -200,12 +205,15 @@
           if (this.incremental) this.uploadBaseline = {bytes, hash, start:item.start_sample, end:this.lastEnd};
           this.latestEnd = this.lastEnd; this.change({status:"completed", value});
         }
-      } catch {
+      } catch (error) {
         this.uploadBaseline = null;
-        if (!this.closed && generation === this.generation && this.lastEnd > this.committedEnd)
-          this.change({status:"unavailable", value:null});
+        if (!this.closed && generation === this.generation && this.lastEnd > this.committedEnd) {
+          const interrupted = validatedInitial && (error?.name === "TypeError"
+            || controller.signal.reason?.name === "TimeoutError");
+          this.change(interrupted ? {status:"partial", value:validatedInitial} : {status:"unavailable", value:null});
+        }
       } finally {
-        clearTimeout(timer); this.inFlight = false; if (this.controller === controller) this.controller = null;
+        clearTimeout(timer); clearTimeout(completionTimer); this.inFlight = false; if (this.controller === controller) this.controller = null;
         const next = this.pendingWindow; this.pendingWindow = null;
         if (next && !this.closed && generation === this.generation
           && next.end > Math.max(this.lastEnd, this.committedEnd) && performance.now() - next.received < 3000)
