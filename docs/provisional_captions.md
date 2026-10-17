@@ -30,6 +30,12 @@ export LECTURE_COPILOT_ENABLE_LIVE_PREVIEW=true
 部分 MIT 样本减少了总词错误和处理耗时，但漏词增加，词级对齐仍较慢。
 开启步骤、实测取舍和回退见 [短文本解码评测](short_text_decode_native_20261017.md)。
 
+常驻服务器还可设置 `LECTURE_COPILOT_ENABLE_PREVIEW_STARTUP_WARMUP=true`，
+在服务就绪前预加载预览识别和翻译模型，以缩短首条字幕等待。
+它默认关闭，需要已启用预览并配置服务器模型；会延长启动时间并提前占用模型内存。
+该选项不改变解码策略，也不缩短音频采集窗口。
+实测和回退见 [启动预加载评测](preview_startup_warmup_native_20261018.md)。
+
 用户登录 HTTPS 工作台，在课堂翻译中选择英文、开启自动处理，
 按需开启中文翻译，并勾选“实验性临时字幕”。随后开始录音。
 临时字幕显示在单独区域；正式字幕和导出仍来自稳定处理结果。

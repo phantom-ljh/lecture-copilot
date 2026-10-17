@@ -323,3 +323,7 @@ timed-out preview and the cost of explicit word alignment.
 [Native VAD retention diagnostics](docs/vad_retention_native_20261018.md)
 record the amount of audio retained and preserve a rejected low-threshold pilot,
 including sparse-caption regressions and the unchanged production policy.
+
+[Optional preview startup preloading](docs/preview_startup_warmup_native_20261018.md)
+moves model initialization before readiness and measures first captions separately
+from server startup and subsequent requests, with matching ASR/MT output hashes.

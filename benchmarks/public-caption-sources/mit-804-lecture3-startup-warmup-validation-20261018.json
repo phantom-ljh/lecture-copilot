@@ -1,0 +1,9 @@
+{
+  "tests": 1327,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 23,
+  "passed": 1304,
+  "duration_seconds": 109.597,
+  "scope": "regression_not_native_latency"
+}
