@@ -1,0 +1,21 @@
+{
+  "scope": "controlled_regression_before_fix",
+  "base_commit": "bacc4606310ee13d86a006cd95dd5d25768ca5c0",
+  "test_case": "one-hour audio timeline survives six separated lost acknowledgements",
+  "result": "failed",
+  "failure": "stuck after 3 separate outages at chunk 46",
+  "audio_timeline_seconds": 3600,
+  "formal_chunks": 120,
+  "outage_sequences": [
+    5,
+    25,
+    45,
+    65,
+    85,
+    105
+  ],
+  "virtual_time_wait_after_fault_ms": 3000,
+  "native_model_executed": false,
+  "wall_clock_hour_verified": false,
+  "note": "Same timeline regression replayed against PR100 client source; file restored before testing the fix."
+}

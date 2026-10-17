@@ -1,0 +1,52 @@
+{
+  "scope": "real_loopback_http_faults_with_synthetic_speech",
+  "real_tcp": true,
+  "native_model_executed": false,
+  "internet_network_measured": false,
+  "actual_browser_measured": false,
+  "accuracy_improvement_verified": false,
+  "commercial_acceptance_verified": false,
+  "fixtures": "Synthetic source-bound receipts; no MIT inference or speech accuracy measurement.",
+  "items": [
+    {
+      "fault": "saved_formal_POST_acknowledgement_socket_reset",
+      "failure_to_recovered_seconds": 1.214520585,
+      "total_seconds": 1.348432362,
+      "automatic_recoveries": 1,
+      "formal_posts": 1,
+      "progress_reads": 2,
+      "source_validation_passed": true
+    },
+    {
+      "fault": "preview_socket_reset_after_valid_English",
+      "english_retained": true,
+      "interrupted_request_seconds": 0.1270546219999999,
+      "next_window_completed_seconds": 0.10487008400000013,
+      "preview_requests": 2,
+      "source_validation_passed": true
+    },
+    {
+      "fault": "preview_connection_stalls_after_valid_English",
+      "english_retained": true,
+      "stalled_request_seconds": 5.0067942290000005,
+      "next_window_completed": true,
+      "source_validation_passed": true
+    },
+    {
+      "fault": "four_separated_saved_acknowledgement_resets",
+      "formal_chunks": 8,
+      "audio_timeline_seconds": 240,
+      "recovered_outages": 4,
+      "recovery_seconds": [
+        1.2067108369999997,
+        1.2067344830000002,
+        1.204680214,
+        1.2107046640000008
+      ],
+      "formal_posts": 8,
+      "duplicate_posts": 0,
+      "source_validation_passed": true,
+      "final_capture_closed": true
+    }
+  ]
+}

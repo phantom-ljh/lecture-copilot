@@ -1,5 +1,8 @@
 # Network interruption recovery and preview continuity
 
+The lifetime network retry cap described here was subsequently replaced by a
+per-continuous-outage cap; see [repeated-outage regression and fix](repeated_network_outages_20261017.md).
+
 ## Problems reproduced
 
 The formal live pipeline previously treated a transport TypeError/timeout as a
