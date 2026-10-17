@@ -319,3 +319,7 @@ native comparisons, caption error rates and the limits of the observed speedup.
 An [opt-in short English text-decoding pilot](docs/short_text_decode_native_20261017.md)
 compares recognition errors and processing time together, including a previously
 timed-out preview and the cost of explicit word alignment.
+
+[Native VAD retention diagnostics](docs/vad_retention_native_20261018.md)
+record the amount of audio retained and preserve a rejected low-threshold pilot,
+including sparse-caption regressions and the unchanged production policy.
