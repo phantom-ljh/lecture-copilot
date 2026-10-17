@@ -69,9 +69,21 @@
     if (JSON.stringify(segments) !== JSON.stringify(value.source.segments)) throw new Error("摘要原句与完整转录不一致。");
     return value;
   }
+  function networkError(error, signal, requestSignal) {
+    if (!signal.aborted && (error?.name === "TypeError" || error?.name === "TimeoutError"
+      || (requestSignal.aborted && requestSignal.reason?.name === "TimeoutError"))) {
+      const failure = new Error("网络连接中断或等待超时；已保存结果保留，请核查进度或重试。");
+      failure.networkFailure = true; return failure;
+    }
+    return error;
+  }
   async function request(config, record, path, options, signal, limit = 512 * 1024, milliseconds = (config.summary_timeout_seconds + 30) * 1000) {
-    const response = await fetch(`${config.captures_url}/${record.capture_id}${path}`, {...options,
-      signal: AbortSignal.any([signal, AbortSignal.timeout(milliseconds)]), cache: "no-store", redirect: "error"});
+    const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(milliseconds)]);
+    let response;
+    try {
+      response = await fetch(`${config.captures_url}/${record.capture_id}${path}`, {...options,
+        signal: requestSignal, cache: "no-store", redirect: "error"});
+    } catch (error) { throw networkError(error, signal, requestSignal); }
     const kind = /(?:^\/translations|\/translation(?:\?|$))/.test(path) ? "翻译" : /(?:^\/transcripts|\/transcript(?:\?|$))/.test(path) ? "识别" : "摘要";
     if (!response.ok) {
       const message = kind !== "摘要" ? `${kind}请求失败（${response.status}），原文与已保存结果保留，请核查配置或重试。`
@@ -79,14 +91,18 @@
           503: "本地摘要服务未配置或不可用。", 504: "摘要生成超时，可重试。", 413: "摘要存储或导出超过限制。"}[response.status] || "摘要读取失败，请刷新核查。";
       const error = new Error(message); error.status = response.status; throw error;
     }
-    return readJSON(response, signal, limit, kind);
+    return readJSON(response, requestSignal, limit, kind,
+      error => networkError(error, signal, requestSignal));
   }
-  async function readJSON(response, signal, limit, kind) {
+  async function readJSON(response, signal, limit, kind, transportError = error => error) {
     if (!response.body || response.headers.get("Content-Type")?.split(";")[0] !== "application/json") throw new Error(`${kind}响应格式无效。`);
     const reader = response.body.getReader(), blocks = []; let bytes = 0, done = false;
     try {
       while (true) {
-        const item = await reader.read(); if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+        let item;
+        try { item = await reader.read(); }
+        catch (error) { throw transportError(error); }
+        if (signal.aborted) throw transportError(signal.reason ?? new DOMException("Aborted", "AbortError"));
         if (item.done) { done = true; break; }
         bytes += item.value.length; if (bytes > limit) throw new Error(`${kind}响应超过读取限制。`); blocks.push(item.value);
       }

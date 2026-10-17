@@ -167,7 +167,7 @@
       this.config = config; this.record = structuredClone(record); this.language = record.live_plan.language; this.notify = notify;
       this.timings = new TimingLog(clock); this.captionWaits = new CaptionWaitLog(clock); this.queueObservations = [];
       this.overlapTranslation = options.overlapTranslation === true && record.live_plan.translate_chinese === true;
-      this.recoveries = 0; this.recoverable = false;
+      this.recoveries = 0; this.recoverable = false; this.networkFailure = false; this.recoveryTimer = null;
       this.recognized = new Set(); this.translationFinished = new Set();
       this.enabled = true; this.running = false; this.failed = false; this.error = ""; this.stageErrors = {}; this.closed = false;
       this.transcripts = 0; this.latestTranscript = null; this.translations = 0; this.translationSkipped = 0; this.latestTranslation = null; this.summaryCount = 0; this.latest = null; this.controller = null; this.dirty = false;
@@ -199,6 +199,7 @@
       if (grew && this.enabled && !this.running && this.recoveries < 2
         && (this.recoverable || (!this.failed && Object.keys(this.stageErrors).length))) {
         this.recoveries++; this.recoverable = false;
+        clearTimeout(this.recoveryTimer); this.recoveryTimer = null; this.networkFailure = false;
         this.failed = false; this.error = ""; this.stageErrors = {};
       }
       if (changed) this.dirty = true;
@@ -206,12 +207,25 @@
       this.notify(this);
       if (this.enabled && !this.failed && (!this.running && (changed || this.dirty))) void this.pump();
     }
-    cancel() { this.enabled = false; this.dirty = false; this.controller?.abort(); this.wakePump?.(); this.notify(this); }
-    retry() { if (this.running) return; this.recoverable = false; this.recoveries = 0; this.failed = false; this.error = ""; this.stageErrors = {}; this.enabled = true; this.dirty = true; return this.pump(); }
+    cancel() { clearTimeout(this.recoveryTimer); this.recoveryTimer = null; this.networkFailure = false; this.enabled = false; this.dirty = false; this.controller?.abort(); this.wakePump?.(); this.notify(this); }
+    retry() { if (this.running) return; clearTimeout(this.recoveryTimer); this.recoveryTimer = null; this.networkFailure = false; this.recoverable = false; this.recoveries = 0; this.failed = false; this.error = ""; this.stageErrors = {}; this.enabled = true; this.dirty = true; return this.pump(); }
+    scheduleNetworkRecovery() {
+      if (this.recoveryTimer !== null || this.running || !this.enabled || !this.failed
+        || !this.networkFailure || this.recoveries >= 2) return;
+      this.recoveryTimer = setTimeout(() => {
+        this.recoveryTimer = null;
+        if (!this.enabled || this.running || !this.failed || !this.networkFailure || this.recoveries >= 2) return;
+        this.recoveries++; this.recoverable = false; this.networkFailure = false;
+        this.failed = false; this.error = ""; this.stageErrors = {}; this.dirty = true;
+        void this.pump(); // Always reread saved progress; never blindly repeat a lost POST.
+      }, 1000 * 2 ** this.recoveries);
+    }
     pause(error, owner) {
       if (owner.signal.aborted || !this.enabled) return;
-      this.recoverable = [502, 503, 504].includes(error.status); this.failed = true;
+      this.networkFailure = error.networkFailure === true;
+      this.recoverable = this.networkFailure || [502, 503, 504].includes(error.status); this.failed = true;
       this.error = error.name === "TimeoutError" ? "处理等待超时；服务端当前任务可能继续保存，重试将先读取已保存进度。" : error.message || "自动处理失败。";
+      if (this.networkFailure && this.recoveries < 2) this.error = "网络波动，稍后自动核查已保存进度。";
       owner.abort(); this.notify(this);
     }
     async generate(stage, record, path, options, owner, limit, milliseconds) {
@@ -384,6 +398,7 @@
       } finally {
         if (flight) await flight.promise;
         if (this.controller === owner) { this.running = false; this.controller = null; this.wakePump = null; this.notify(this); }
+        this.scheduleNetworkRecovery();
         // Handles an update arriving between idle notification and finally.
         if (this.dirty && this.enabled && !this.failed) void this.pump();
       }
