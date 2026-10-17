@@ -14,6 +14,8 @@ from lecture_copilot.asr.provider import FasterWhisperProvider
 def process_job(directory: Path, provider):
     manifest = json.loads((directory / "manifest.json").read_text())
     options = {}
+    if manifest.get("preview_start_sample") is not None:
+        options["preview_start_sample"] = manifest["preview_start_sample"]
     if manifest.get("decoding_hints") is not None:
         options["decoding_hints"] = ASRDecodingHints.model_validate(manifest["decoding_hints"])
     result = provider.transcribe(
@@ -88,3 +90,22 @@ def serve_balanced_preview_worker(connection: Connection, model_path: Path, *,
     """Preview-only beam3, preserving independently selected alignment/fallback policy."""
     serve_worker(connection, model_path, provider_factory=partial(FasterWhisperProvider,
         beam_size=3, include_words=include_words, temperature_zero=temperature_zero))
+
+
+
+def serve_threaded_preview_worker(connection: Connection, model_path: Path, *,
+                                  beam_size=3, include_words=False, temperature_zero=False):
+    """Explicit four-thread preview profile; stable workers remain at two threads."""
+    serve_worker(connection, model_path, provider_factory=partial(FasterWhisperProvider,
+        cpu_threads=4, beam_size=beam_size, include_words=include_words,
+        temperature_zero=temperature_zero))
+
+
+
+def serve_alignment_first_preview_worker(connection: Connection, model_path: Path, *,
+                                         beam_size=3, cpu_threads=2, include_words=False,
+                                         temperature_zero=False):
+    """Align rolling nine-second previews on the initial decode; no stable-worker change."""
+    serve_worker(connection, model_path, provider_factory=partial(FasterWhisperProvider,
+        preview_alignment_first=True, cpu_threads=cpu_threads, beam_size=beam_size,
+        include_words=include_words, temperature_zero=temperature_zero))

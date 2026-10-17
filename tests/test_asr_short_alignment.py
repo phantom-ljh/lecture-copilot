@@ -75,3 +75,34 @@ def test_already_aligned_overrun_is_rejected_without_clamping_or_repeating(tmp_p
 def test_strategy_requires_explicit_boolean(tmp_path, flag):
     with pytest.raises(ValueError, match='explicit boolean'):
         FasterWhisperProvider(tmp_path, short_first_alignment=flag)
+
+
+@pytest.mark.parametrize('duration,context_start,expected_first', [
+    (3, None, False), (6, None, False), (9, None, False), (9, 48000, True), (15, None, False)])
+def test_preview_first_alignment_is_only_nine_seconds(tmp_path, monkeypatch, duration, context_start, expected_first):
+    from test_capture import wav
+    for name in ('model.bin', 'config.json', 'tokenizer.json'):
+        (tmp_path/name).write_bytes(b'fixture')
+    calls = []
+
+    class Model:
+        supported_languages = ('en',)
+
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def transcribe(self, samples, **kwargs):
+            calls.append(kwargs)
+            end = duration - 0.2 if kwargs.get('word_timestamps') else duration + 2
+            return iter([SimpleNamespace(start=0, end=end, text=' raw')]), SimpleNamespace(language='en')
+
+    monkeypatch.setitem(sys.modules, 'faster_whisper', SimpleNamespace(WhisperModel=Model))
+    monkeypatch.setattr('lecture_copilot.asr.provider.version', lambda _: 'fixture')
+    audio = tmp_path/'preview.wav'
+    audio.write_bytes(wav(duration*16000))
+    source, _ = inspect_audio(audio.name, audio.read_bytes())
+    result = FasterWhisperProvider(tmp_path, preview_alignment_first=True).transcribe(audio, source, duration, 'en', preview_start_sample=context_start)
+    assert result.raw_text == ' raw' and result.corrected_text is None
+    assert result.decode_timing.first_pass_word_alignment is expected_first
+    assert len(calls) == (1 if expected_first else 2)
+    assert (result.timestamp_recovery is None) is expected_first

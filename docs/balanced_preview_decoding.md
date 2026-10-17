@@ -101,6 +101,9 @@ recognition. All numeric receipts are retained under
 Full regression: 1153 passed, 23 skipped. The 66-case browser protocol harness
 runs through pytest; no real browser capture/TLS test is claimed.
 
+See the subsequent [rolling-window tail-latency revision](preview_tail_latency_20261017.md)
+for the first-pass alignment rule and more repeated native tests.
+
 ## Reproduction
 
 With the already licensed media, canonical hour WAV and pinned server models:

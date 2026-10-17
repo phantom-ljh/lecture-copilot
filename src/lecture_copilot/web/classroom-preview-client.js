@@ -111,6 +111,7 @@
           || raw.course != null || raw.decoding_hints != null || raw.corrected_text != null || typeof raw.raw_text !== "string"
           || raw.raw_text.length > 200000 || !Array.isArray(raw.segments) || raw.segments.length > 5000
           || raw.segments.map(s => s.text).join("") !== raw.raw_text
+          || (Object.hasOwn(value, "cpu_threads") && ![2, 4].includes(value.cpu_threads))
           || (Object.hasOwn(value, "beam_size") && ![3, 5].includes(value.beam_size))
           || (Object.hasOwn(value, "decoding_policy") && !["native_fallback", "temperature_zero"].includes(value.decoding_policy))
           || (Object.hasOwn(value, "transcription_reused") && typeof value.transcription_reused !== "boolean")
@@ -178,7 +179,8 @@
                 this.change({status:this.translate ? "translating" : "recognized", value:initial});
               }
             } else {
-              if ((initial.beam_size ?? 5) !== (part.value.beam_size ?? 5)
+              if ((initial.cpu_threads ?? 2) !== (part.value.cpu_threads ?? 2)
+                  || (initial.beam_size ?? 5) !== (part.value.beam_size ?? 5)
                   || (initial.decoding_policy || "native_fallback") !== (part.value.decoding_policy || "native_fallback")
                   || initial.transcription_reused !== part.value.transcription_reused
                 || JSON.stringify(initial.transcription) !== JSON.stringify(part.value.transcription)

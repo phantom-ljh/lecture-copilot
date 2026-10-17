@@ -21,11 +21,14 @@ class WarmTranscriptionService(IsolatedTranscriptionService):
         self._lock = threading.Lock()
         self._closed = False
 
-    def transcribe(self, filename: str, content: bytes, language: str, *, decoding_hints=None):
+    def transcribe(self, filename: str, content: bytes, language: str, *,
+                   decoding_hints=None, preview_start_sample=None):
         with self._lock:
             if self._closed:
                 raise ASRUnavailable("transcription service is closed")
-            return super().transcribe(filename, content, language, decoding_hints=decoding_hints)
+            options = ({"preview_start_sample": preview_start_sample}
+                       if preview_start_sample is not None else {})
+            return super().transcribe(filename, content, language, decoding_hints=decoding_hints, **options)
 
     def _discard_worker(self, *, graceful=False):
         process, connection = self._process, self._connection

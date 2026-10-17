@@ -416,5 +416,21 @@ async function test(name,run){await run();passed++;console.log(name);}
   await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
   assert.equal(states.at(-1).status,'completed');assert.equal(states.at(-1).value.beam_size,3);
  });
+ for(const threads of [null,3,'4'])await test('reject malformed preview threads '+threads,async()=>{
+  const states=[];global.fetch=async(url,o)=>{const r=await result(url,o);r.cpu_threads=threads;return Response.json(r);};
+  await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
+  assert.equal(states.at(-1).status,'unavailable');
+ });
+ await test('reject changed threads across staged frames',async()=>{
+  const states=[];global.fetch=async(url,o)=>{const parts=frames(await result(url,o));
+   parts[0].value.cpu_threads=2;parts[1].value.cpu_threads=4;return streaming(parts);};
+  await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
+  assert.equal(states.at(-1).status,'unavailable');
+ });
+ await test('accept explicit four-thread preview result',async()=>{
+  const states=[];global.fetch=async(url,o)=>{const r=await result(url,o);r.cpu_threads=4;return streaming(frames(r));};
+  await new Preview('/api/v1/audio/preview',true,s=>states.push(s)).submit(item());
+  assert.equal(states.at(-1).status,'completed');assert.equal(states.at(-1).value.cpu_threads,4);
+ });
  console.log(`passed ${passed}`);
 })().catch(e=>{console.error(e);process.exit(1);});

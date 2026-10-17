@@ -11,19 +11,21 @@ from lecture_copilot.asr import warm_worker
 from lecture_copilot.capture import preview
 
 
+@pytest.mark.parametrize('threads', [2, 4])
 @pytest.mark.parametrize('beam', [1, 3, 5])
 @pytest.mark.parametrize('enabled', [False, True])
 @pytest.mark.parametrize('retry', [False, True])
-def test_temperature_policy_reaches_native_decode_and_alignment_retry(tmp_path, monkeypatch, enabled, retry, beam):
+def test_temperature_policy_reaches_native_decode_and_alignment_retry(tmp_path, monkeypatch, enabled, retry, beam, threads):
     for name in ('model.bin', 'config.json', 'tokenizer.json'):
         (tmp_path / name).write_bytes(b'fixture')
     calls = []
+    model_options = {}
 
     class Model:
         supported_languages = ('en',)
 
         def __init__(self, *args, **kwargs):
-            pass
+            model_options.update(kwargs)
 
         def transcribe(self, samples, **kwargs):
             calls.append(kwargs)
@@ -35,8 +37,9 @@ def test_temperature_policy_reaches_native_decode_and_alignment_retry(tmp_path, 
     audio = tmp_path / 'input.wav'
     audio.write_bytes(wav(48000))
     source, _ = inspect_audio(audio.name, audio.read_bytes())
-    result = FasterWhisperProvider(tmp_path, temperature_zero=enabled, beam_size=beam).transcribe(audio, source, 3, 'en')
+    result = FasterWhisperProvider(tmp_path, temperature_zero=enabled, beam_size=beam, cpu_threads=threads).transcribe(audio, source, 3, 'en')
     assert result.raw_text == ' Hello' and result.corrected_text is None
+    assert model_options['cpu_threads'] == threads and model_options['num_workers'] == 1
     assert len(calls) == 1 + retry
     for call in calls:
         assert (call.get('temperature') == (0.0,)) if enabled else 'temperature' not in call
