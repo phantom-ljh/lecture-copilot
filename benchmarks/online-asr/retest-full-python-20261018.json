@@ -1,0 +1,19 @@
+{
+  "scope": "full_python_regression_after_native_replays",
+  "return_code": 1,
+  "elapsed_seconds": 282.7759970500001,
+  "log_sha256": "ead3095225971024b660938fc6433c6848698ab9a440d29f1f99ad1551bd74d7",
+  "tests": 1393,
+  "failures": 1,
+  "errors": 0,
+  "skipped": 23,
+  "passed": 1369,
+  "junit_sha256": "960f16bfa3f7459356ea78812a0b66ba3cf9f7faeaf8f2143ab535d16e9034d1",
+  "failed_tests": [
+    {
+      "name": "test_real_backend_upload_reconciliation_and_audio_integrity",
+      "class": "tests.test_capture_upload_recovery",
+      "type": "failure"
+    }
+  ]
+}

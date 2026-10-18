@@ -1,11 +1,14 @@
 import json
+import os
 import subprocess
+import sys
 
 
 def test_real_backend_upload_reconciliation_and_audio_integrity(tmp_path):
     output = tmp_path / 'upload.json'
     result = subprocess.run(['node', 'tools/benchmark_capture_upload.cjs', str(output)],
-                            capture_output=True, text=True, timeout=30)
+                            capture_output=True, text=True, timeout=30,
+                            env={**os.environ, 'LECTURE_COPILOT_BENCHMARK_PYTHON': sys.executable})
     assert result.returncode == 0, result.stdout + result.stderr
     report = json.loads(output.read_text())
     assert report['actual_backend'] and not report['native_model_executed']

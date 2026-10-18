@@ -1,0 +1,38 @@
+{
+  "schema_version": "1",
+  "scope": "stdlib_online_protocol_adapter_and_process_tests",
+  "python": "3.12.14",
+  "tests": 48,
+  "passed": 48,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "skips": [],
+  "elapsed_seconds": 4.445853793999959,
+  "source_sha256": {
+    "src/lecture_copilot/asr/online_service.py": "e27f08286b7b99d218f0dea8c22345fb64831ca6aae1fe204dfab7fe17b9b623",
+    "src/lecture_copilot/asr/online_model.py": "e77cd6fb8b33e1fa872ab6167adb5c55705dda67c61b60f8dbbd8c115319fb01",
+    "src/lecture_copilot/asr/sherpa_online.py": "903882ed7a56636926cc1cc7c3ac76eb4411982b1e15911b10e40807d7712f0f",
+    "src/lecture_copilot/asr/online.py": "18ed1c78cd18e92497a29910ee9afd59d1d04c7c8db08e4283347e1ddbe4c0ad",
+    "src/lecture_copilot/api/online_asr.py": "950962eb451cdaefef14258f1fbd198063f53e26e370a151fb8c70e8b0ea66d7",
+    "tests/test_online_core.py": "a5f90ee95cd6d72b7743864faa1f26635e5acfe29b50174c8c703d33da6315af",
+    "tests/test_online_benchmark.py": "91ba1fd5635030a99984927e0d4c2cf0a7acea1dad5198815fdab18b3e58ea56",
+    "tests/test_online_model.py": "6135cfbe5964bee0cf4960be6ce5d3dd08f172267519fc44d0445e82b1e48708",
+    "tests/test_online_process.py": "20a11b434e719b474238093b89c2f8fa7714d0f7210d6784d33516f8f2f7313e",
+    "tests/test_online_http.py": "f500a4ba6793edfef32e71c097682fa5e7efd274d0a51b68f701185322dbb479",
+    "tools/test_online_protocol.py": "ec7bf9d1fa2272d3b77cbfd9d39d462c52050e20326de51293f24466512325f7",
+    "tools/benchmark_online_asr.py": "8ab16fb28ad05e08047ad7c6311614daf03a59aabef3bb3a61468772ed4e60bc",
+    "tools/benchmark_online_control.py": "6e97cb415c867bdbcd9eaf0640e5b432139ab03dd6a128b2b754b1211b8c545a",
+    "src/lecture_copilot/main.py": "2b87ffbad3235c5d0a6683442377b6dfd08ecc81d62e5973e30a00d380ec4ca6",
+    "src/lecture_copilot/config.py": "3254b31fb49ce3b2b516b93f614c14f262b8d17be5669951ccf4e965b75b2148",
+    "pyproject.toml": "a84aa460f6e2590ba6c19d074ce74cf93d9e1354604beef11bb0cfb326205a38"
+  },
+  "native_sherpa_inference_measured": false,
+  "model_weights_acquired": false,
+  "full_existing_python_suite_run": false,
+  "notes": [
+    "Native adapter contract uses synthetic recognizers; NumPy conversion is real.",
+    "Real spawned workers use synthetic decoders; crashes, timeout and invalid outputs are exercised.",
+    "Web/config/lifespan integration cases executed with the installed dependencies."
+  ]
+}
