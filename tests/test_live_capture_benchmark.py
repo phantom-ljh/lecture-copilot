@@ -67,3 +67,26 @@ def test_existing_report_is_not_overwritten_or_used_to_start_server(tmp_path, mo
     with pytest.raises(ValueError):
         value.main()
     assert output.read_text() == 'KEEP'
+
+
+@pytest.mark.parametrize('expected_hash,zero,status', [
+    ('c' * 64, True, 'completed'),
+    ('f' * 64, True, 'failed'),
+    ('c' * 64, False, 'failed'),
+])
+def test_preview_requires_its_own_model_and_selected_policy(monkeypatch, expected_hash, zero, status):
+    from types import SimpleNamespace
+    value = module()
+    raw = SimpleNamespace(model_sha256='c' * 64, language='en', raw_text='PRIVATE SPEECH',
+                          decode_timing=SimpleNamespace(vad_policy='native'))
+    metrics = {'native_text_token_decode': True, 'beam_size': 3, 'cpu_threads': 2,
+               'decoding_policy': 'temperature_zero'}
+    monkeypatch.setattr(value, 'inspect_frames', lambda *args: (raw, metrics))
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, content=b'{}\n{}\n'))
+    with httpx.Client(transport=transport, base_url='http://localhost') as client:
+        item, words = value.preview(client, b'\0\0' * 48000, 3,
+                                    value.time.monotonic(), expected_hash, True, zero)
+    assert item['status'] == status
+    assert words is None  # Overlapping live previews are never scored as formal chunks.
+    assert ('transcript_sha256' in item) == (status == 'completed')
+    assert 'PRIVATE SPEECH' not in json.dumps(item)

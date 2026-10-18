@@ -60,7 +60,7 @@ def checked(response):
     return response.json()
 
 
-def preview(client, pcm, end, clock, model_hash, text_decode):
+def preview(client, pcm, end, clock, model_hash, text_decode, temperature_zero=False):
     start = max(0, end - 9)
     content = wav_chunk(pcm[start * 32000:end * 32000])
     at = time.monotonic()
@@ -80,7 +80,7 @@ def preview(client, pcm, end, clock, model_hash, text_decode):
         if (raw.model_sha256 != model_hash or raw.language != 'en'
                 or metrics['native_text_token_decode'] != text_decode
                 or metrics['beam_size'] != 3 or metrics['cpu_threads'] != 2
-                or metrics['decoding_policy'] != 'native_fallback'
+                or metrics['decoding_policy'] != ('temperature_zero' if temperature_zero else 'native_fallback')
                 or raw.decode_timing is None or raw.decode_timing.vad_policy != 'native'):
             raise ValueError('preview model or policy mismatch')
         return {**item, **metrics, 'status': 'completed', 'source_binding_valid': True,
@@ -142,7 +142,8 @@ def formal(client, capture, sequence, content, clock, model_hash, text_decode=Fa
 
 
 def replay(client, preview_client, formal_client, pcm, duration, model_hash, report,
-           text_decode, reference, formal_text_decode=False):
+           text_decode, reference, formal_text_decode=False, preview_model_hash=None,
+           preview_temperature_zero=False):
     capture = str(uuid4())
     base = '/api/v1/captures/' + capture
     checked(client.post('/api/v1/captures', json={'capture_id': capture, 'title': 'Native paced replay'}))
@@ -196,7 +197,8 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
                 report['maximum_pending_formal_chunks'] = max_pending
             if preview_future is None:
                 preview_future = preview_pool.submit(preview, preview_client, pcm, end, clock,
-                                                       model_hash, text_decode)
+                                                       preview_model_hash or model_hash, text_decode,
+                                                       preview_temperature_zero)
             else:
                 report['items'].append({'kind': 'preview', 'end_seconds': end, 'status': 'client_busy'})
         futures = pending + ([preview_future] if preview_future else [])
@@ -246,6 +248,8 @@ def main():
     parser.add_argument('--pipeline-warmup', action='store_true')
     parser.add_argument('--formal-text-decode', action='store_true')
     parser.add_argument('--shared-asr-lane', action='store_true')
+    parser.add_argument('--preview-asr-model', type=Path)
+    parser.add_argument('--preview-temperature-zero', action='store_true')
     args = parser.parse_args()
     if args.output.exists():
         raise ValueError('new report path required')
@@ -254,7 +258,9 @@ def main():
     if not 1 <= sum(map(len, reference.references)) <= 1800:
         raise ValueError('caption scoring budget exceeded')
     hashes = {}
+    preview_model = args.preview_asr_model or args.asr_model
     for name, path in [('audio', args.audio), ('asr_weights', args.asr_model / 'model.bin'),
+                       ('preview_asr_weights', preview_model / 'model.bin'),
                        ('translation_weights', args.translation_model / 'model.bin')]:
         with path.open('rb') as stream:
             hashes[name] = hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -263,6 +269,7 @@ def main():
               'audio_offset_seconds': args.offset, 'unique_audio_seconds': args.seconds,
               'hashes': hashes, 'caption_source': reference.source,
               'preview_text_decode_enabled': args.text_decode,
+              'preview_temperature_zero_enabled': args.preview_temperature_zero,
               'preview_startup_warmup_enabled': args.startup_warmup,
               'pipeline_startup_warmup_enabled': args.pipeline_warmup,
               'formal_text_decode_enabled': args.formal_text_decode,
@@ -284,11 +291,13 @@ def main():
         settings = {'ENABLE_LIVE_PREVIEW': 'true', 'PREVIEW_BEAM_SIZE': '3', 'PREVIEW_CPU_THREADS': '2',
                     'ENABLE_PREVIEW_ALIGNMENT_FIRST': 'true',
                     'ENABLE_PREVIEW_TEXT_DECODE': str(args.text_decode).lower(),
+                    'ENABLE_PREVIEW_TEMPERATURE_ZERO': str(args.preview_temperature_zero).lower(),
                     'ENABLE_PREVIEW_STARTUP_WARMUP': str(args.startup_warmup).lower(),
                     'ENABLE_PIPELINE_STARTUP_WARMUP': str(args.pipeline_warmup).lower(),
                     'ENABLE_FORMAL_TEXT_DECODE': str(args.formal_text_decode).lower(),
                     'ENABLE_SHARED_ASR_LANE': str(args.shared_asr_lane).lower(),
                     'ASR_MODEL_PATH': str(args.asr_model.resolve()),
+                    'PREVIEW_ASR_MODEL_PATH': str(preview_model.resolve()),
                     'TRANSLATION_MODEL_PATH': str(args.translation_model.resolve()),
                     'SESSION_DATABASE_PATH': str(data / 'sessions.sqlite3'),
                     'COURSE_DATABASE_PATH': str(data / 'courses.sqlite3')}
@@ -312,7 +321,8 @@ def main():
                         time.sleep(.05)
                     report['startup_ready_seconds'] = time.monotonic() - at
                     replay(client, pc, fc, pcm, args.seconds, hashes['asr_weights'], report,
-                           args.text_decode, reference, args.formal_text_decode)
+                           args.text_decode, reference, args.formal_text_decode,
+                           hashes['preview_asr_weights'], args.preview_temperature_zero)
                     report['status'] = 'completed'
             except Exception as error:
                 report.update(failure_fields(error, None))
