@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     preview_cpu_threads: int = Field(default=2, ge=2, le=4)
     enable_preview_alignment_first: bool = True
     enable_preview_formal_priority: bool = True
+    enable_preview_busy_recovery: bool = False
     asr_timeout_seconds: int = Field(default=180, ge=10, le=600)
     translation_model_path: Path | None = None
     translation_reuse_worker: bool = True

@@ -65,6 +65,7 @@ def test_formal_work_skips_preview_then_recovers(preview, monkeypatch, stream, s
             assert entered.wait(4)
             response = client.post(path, content=wav(48000), headers={'Content-Type': 'audio/wav'})
             assert response.status_code == (429 if priority else 200)
+            assert response.headers.get('Retry-After') == ('1' if priority else None)
             assert len(runtime.asr.calls) == (0 if priority else 1)
             assert len(runtime.translator.calls) == (0 if priority else 1)
             assert len(prepared) == (0 if priority else 1)

@@ -1,0 +1,1105 @@
+{
+  "schema_version": "1",
+  "scope": "controlled_browser_client_trace_replay",
+  "source_trace_sha256": "e05e67dbbc31396e0a870dd92cc67aa30b13cdb968e4c1e7fbc879faf5470941",
+  "client_sha256": "885773bd7229947b3618feac22d56f2e2cda355cdb1058056ed670fef288b5f7",
+  "actual_native_inference_measured": false,
+  "actual_browser_measured": false,
+  "network_latency_measured": false,
+  "recognition_accuracy_measured": false,
+  "accuracy_improvement_verified": false,
+  "notes": [
+    "Actual browser client with latestOnly=true; synthetic replies and virtual time.",
+    "Formal occupied intervals use prior HTTP start/end, conservatively including small interstage gaps.",
+    "Known successful-window bilingual durations are replayed; unobserved windows use their mean.",
+    "Formal durations are fixed inputs; this cannot measure new CPU contention or formal slowdown.",
+    "No optional incremental upload or word agreement; covered previews abort, active synthetic work still drains.",
+    "This does not reproduce the earlier Python no-queue controller: all arms exercise actual latest-only browser scheduling.",
+    "Two-retry diagnostic changes only the bounded retry-count constant in memory; production source remains one retry."
+  ],
+  "trials": [
+    {
+      "policy": "previous_no_retry",
+      "max_busy_retries": 0,
+      "clock": "virtual",
+      "native_inference_measured": false,
+      "planned_input_windows": 100,
+      "http_attempts": 100,
+      "server_busy_responses": 20,
+      "synthetic_jobs_accepted": 80,
+      "requests_aborted_by_formal_confirmation": 0,
+      "completed_preview_updates": 80,
+      "terminal_unavailable_states": 20,
+      "successful_update_gap_seconds": {
+        "count": 79,
+        "mean": 3.7712679934936686,
+        "p95": 6.19623528000011,
+        "max": 8.888393982999801
+      },
+      "updates": [
+        {
+          "arrival_seconds": 4.978616031999991,
+          "audio_end_seconds": 3
+        },
+        {
+          "arrival_seconds": 8.457103536999966,
+          "audio_end_seconds": 6
+        },
+        {
+          "arrival_seconds": 11.572279488000277,
+          "audio_end_seconds": 9
+        },
+        {
+          "arrival_seconds": 14.366441410000334,
+          "audio_end_seconds": 12
+        },
+        {
+          "arrival_seconds": 17.387683495000147,
+          "audio_end_seconds": 15
+        },
+        {
+          "arrival_seconds": 23.74028085200007,
+          "audio_end_seconds": 21
+        },
+        {
+          "arrival_seconds": 26.40026947599972,
+          "audio_end_seconds": 24
+        },
+        {
+          "arrival_seconds": 29.087802468000064,
+          "audio_end_seconds": 27
+        },
+        {
+          "arrival_seconds": 32.62939898000013,
+          "audio_end_seconds": 30
+        },
+        {
+          "arrival_seconds": 37.966202078000144,
+          "audio_end_seconds": 36
+        },
+        {
+          "arrival_seconds": 41.00645014799965,
+          "audio_end_seconds": 39
+        },
+        {
+          "arrival_seconds": 44.15842830600013,
+          "audio_end_seconds": 42
+        },
+        {
+          "arrival_seconds": 47.853571967999876,
+          "audio_end_seconds": 45
+        },
+        {
+          "arrival_seconds": 53.35119690800002,
+          "audio_end_seconds": 51
+        },
+        {
+          "arrival_seconds": 56.491759670000185,
+          "audio_end_seconds": 54
+        },
+        {
+          "arrival_seconds": 59.19577150199984,
+          "audio_end_seconds": 57
+        },
+        {
+          "arrival_seconds": 63.04058589499982,
+          "audio_end_seconds": 60
+        },
+        {
+          "arrival_seconds": 68.38572484599992,
+          "audio_end_seconds": 66
+        },
+        {
+          "arrival_seconds": 71.10477135099973,
+          "audio_end_seconds": 69
+        },
+        {
+          "arrival_seconds": 74.45798269799981,
+          "audio_end_seconds": 72
+        },
+        {
+          "arrival_seconds": 77.88051557200015,
+          "audio_end_seconds": 75
+        },
+        {
+          "arrival_seconds": 83.40918076100024,
+          "audio_end_seconds": 81
+        },
+        {
+          "arrival_seconds": 86.35082335400011,
+          "audio_end_seconds": 84
+        },
+        {
+          "arrival_seconds": 89.52206776799996,
+          "audio_end_seconds": 87
+        },
+        {
+          "arrival_seconds": 93.11226556699968,
+          "audio_end_seconds": 90
+        },
+        {
+          "arrival_seconds": 98.51285247400027,
+          "audio_end_seconds": 96
+        },
+        {
+          "arrival_seconds": 101.36896314299973,
+          "audio_end_seconds": 99
+        },
+        {
+          "arrival_seconds": 104.51618185600002,
+          "audio_end_seconds": 102
+        },
+        {
+          "arrival_seconds": 107.98911112899987,
+          "audio_end_seconds": 105
+        },
+        {
+          "arrival_seconds": 114.11403379099966,
+          "audio_end_seconds": 111
+        },
+        {
+          "arrival_seconds": 116.65997456831607,
+          "audio_end_seconds": 114
+        },
+        {
+          "arrival_seconds": 119.37827943899991,
+          "audio_end_seconds": 117
+        },
+        {
+          "arrival_seconds": 122.57305112999983,
+          "audio_end_seconds": 120
+        },
+        {
+          "arrival_seconds": 131.46144511299963,
+          "audio_end_seconds": 129
+        },
+        {
+          "arrival_seconds": 134.53924457999983,
+          "audio_end_seconds": 132
+        },
+        {
+          "arrival_seconds": 137.64428439599988,
+          "audio_end_seconds": 135
+        },
+        {
+          "arrival_seconds": 143.7842032059998,
+          "audio_end_seconds": 141
+        },
+        {
+          "arrival_seconds": 146.65440434099992,
+          "audio_end_seconds": 144
+        },
+        {
+          "arrival_seconds": 149.73746844499965,
+          "audio_end_seconds": 147
+        },
+        {
+          "arrival_seconds": 153.122798935,
+          "audio_end_seconds": 150
+        },
+        {
+          "arrival_seconds": 158.4012849290002,
+          "audio_end_seconds": 156
+        },
+        {
+          "arrival_seconds": 161.26591605800013,
+          "audio_end_seconds": 159
+        },
+        {
+          "arrival_seconds": 164.67994963399997,
+          "audio_end_seconds": 162
+        },
+        {
+          "arrival_seconds": 167.72975331299995,
+          "audio_end_seconds": 165
+        },
+        {
+          "arrival_seconds": 173.86437940099995,
+          "audio_end_seconds": 171
+        },
+        {
+          "arrival_seconds": 176.68154095199998,
+          "audio_end_seconds": 174
+        },
+        {
+          "arrival_seconds": 179.62517327999967,
+          "audio_end_seconds": 177
+        },
+        {
+          "arrival_seconds": 183.28476847899992,
+          "audio_end_seconds": 180
+        },
+        {
+          "arrival_seconds": 188.50983696999992,
+          "audio_end_seconds": 186
+        },
+        {
+          "arrival_seconds": 191.58368393499995,
+          "audio_end_seconds": 189
+        },
+        {
+          "arrival_seconds": 194.60234102799996,
+          "audio_end_seconds": 192
+        },
+        {
+          "arrival_seconds": 197.94957530699958,
+          "audio_end_seconds": 195
+        },
+        {
+          "arrival_seconds": 203.6743626980001,
+          "audio_end_seconds": 201
+        },
+        {
+          "arrival_seconds": 206.25692849100005,
+          "audio_end_seconds": 204
+        },
+        {
+          "arrival_seconds": 209.87763177800025,
+          "audio_end_seconds": 207
+        },
+        {
+          "arrival_seconds": 213.17546697600028,
+          "audio_end_seconds": 210
+        },
+        {
+          "arrival_seconds": 221.95258487499993,
+          "audio_end_seconds": 219
+        },
+        {
+          "arrival_seconds": 224.21571193499994,
+          "audio_end_seconds": 222
+        },
+        {
+          "arrival_seconds": 227.05736943199963,
+          "audio_end_seconds": 225
+        },
+        {
+          "arrival_seconds": 229.95127459900004,
+          "audio_end_seconds": 228
+        },
+        {
+          "arrival_seconds": 232.88913384299985,
+          "audio_end_seconds": 231
+        },
+        {
+          "arrival_seconds": 236.35307699500027,
+          "audio_end_seconds": 234
+        },
+        {
+          "arrival_seconds": 239.09758186299996,
+          "audio_end_seconds": 237
+        },
+        {
+          "arrival_seconds": 242.5887595549998,
+          "audio_end_seconds": 240
+        },
+        {
+          "arrival_seconds": 248.7849948349999,
+          "audio_end_seconds": 246
+        },
+        {
+          "arrival_seconds": 251.49231479899981,
+          "audio_end_seconds": 249
+        },
+        {
+          "arrival_seconds": 254.48744959099986,
+          "audio_end_seconds": 252
+        },
+        {
+          "arrival_seconds": 257.37780995799994,
+          "audio_end_seconds": 255
+        },
+        {
+          "arrival_seconds": 263.37719462199993,
+          "audio_end_seconds": 261
+        },
+        {
+          "arrival_seconds": 266.2976824269999,
+          "audio_end_seconds": 264
+        },
+        {
+          "arrival_seconds": 269.6630501280001,
+          "audio_end_seconds": 267
+        },
+        {
+          "arrival_seconds": 273.1699961250001,
+          "audio_end_seconds": 270
+        },
+        {
+          "arrival_seconds": 278.68820993500003,
+          "audio_end_seconds": 276
+        },
+        {
+          "arrival_seconds": 281.64890501399987,
+          "audio_end_seconds": 279
+        },
+        {
+          "arrival_seconds": 284.5717438739998,
+          "audio_end_seconds": 282
+        },
+        {
+          "arrival_seconds": 287.7061272860001,
+          "audio_end_seconds": 285
+        },
+        {
+          "arrival_seconds": 293.3877742290001,
+          "audio_end_seconds": 291
+        },
+        {
+          "arrival_seconds": 296.54870119699984,
+          "audio_end_seconds": 294
+        },
+        {
+          "arrival_seconds": 299.4469974359999,
+          "audio_end_seconds": 297
+        },
+        {
+          "arrival_seconds": 302.9087875179998,
+          "audio_end_seconds": 300
+        }
+      ]
+    },
+    {
+      "policy": "bounded_busy_recovery",
+      "max_busy_retries": 1,
+      "clock": "virtual",
+      "native_inference_measured": false,
+      "planned_input_windows": 100,
+      "http_attempts": 120,
+      "server_busy_responses": 34,
+      "synthetic_jobs_accepted": 86,
+      "requests_aborted_by_formal_confirmation": 0,
+      "completed_preview_updates": 86,
+      "terminal_unavailable_states": 14,
+      "successful_update_gap_seconds": {
+        "count": 85,
+        "mean": 3.5050608410117623,
+        "p95": 5.99938466399999,
+        "max": 8.888393982999801
+      },
+      "updates": [
+        {
+          "arrival_seconds": 4.978616031999991,
+          "audio_end_seconds": 3
+        },
+        {
+          "arrival_seconds": 8.457103536999966,
+          "audio_end_seconds": 6
+        },
+        {
+          "arrival_seconds": 11.572279488000277,
+          "audio_end_seconds": 9
+        },
+        {
+          "arrival_seconds": 14.366441410000334,
+          "audio_end_seconds": 12
+        },
+        {
+          "arrival_seconds": 17.387683495000147,
+          "audio_end_seconds": 15
+        },
+        {
+          "arrival_seconds": 23.74028085200007,
+          "audio_end_seconds": 21
+        },
+        {
+          "arrival_seconds": 26.40026947599972,
+          "audio_end_seconds": 24
+        },
+        {
+          "arrival_seconds": 29.087802468000064,
+          "audio_end_seconds": 27
+        },
+        {
+          "arrival_seconds": 32.62939898000013,
+          "audio_end_seconds": 30
+        },
+        {
+          "arrival_seconds": 36.54594077731641,
+          "audio_end_seconds": 33
+        },
+        {
+          "arrival_seconds": 38.51214285531656,
+          "audio_end_seconds": 36
+        },
+        {
+          "arrival_seconds": 41.00645014799965,
+          "audio_end_seconds": 39
+        },
+        {
+          "arrival_seconds": 44.15842830600013,
+          "audio_end_seconds": 42
+        },
+        {
+          "arrival_seconds": 47.853571967999876,
+          "audio_end_seconds": 45
+        },
+        {
+          "arrival_seconds": 53.35119690800002,
+          "audio_end_seconds": 51
+        },
+        {
+          "arrival_seconds": 56.491759670000185,
+          "audio_end_seconds": 54
+        },
+        {
+          "arrival_seconds": 59.19577150199984,
+          "audio_end_seconds": 57
+        },
+        {
+          "arrival_seconds": 63.04058589499982,
+          "audio_end_seconds": 60
+        },
+        {
+          "arrival_seconds": 68.38572484599992,
+          "audio_end_seconds": 66
+        },
+        {
+          "arrival_seconds": 71.10477135099973,
+          "audio_end_seconds": 69
+        },
+        {
+          "arrival_seconds": 74.45798269799981,
+          "audio_end_seconds": 72
+        },
+        {
+          "arrival_seconds": 77.88051557200015,
+          "audio_end_seconds": 75
+        },
+        {
+          "arrival_seconds": 83.40918076100024,
+          "audio_end_seconds": 81
+        },
+        {
+          "arrival_seconds": 86.35082335400011,
+          "audio_end_seconds": 84
+        },
+        {
+          "arrival_seconds": 89.52206776799996,
+          "audio_end_seconds": 87
+        },
+        {
+          "arrival_seconds": 93.11226556699968,
+          "audio_end_seconds": 90
+        },
+        {
+          "arrival_seconds": 98.51285247400027,
+          "audio_end_seconds": 96
+        },
+        {
+          "arrival_seconds": 101.36896314299973,
+          "audio_end_seconds": 99
+        },
+        {
+          "arrival_seconds": 104.51618185600002,
+          "audio_end_seconds": 102
+        },
+        {
+          "arrival_seconds": 107.98911112899987,
+          "audio_end_seconds": 105
+        },
+        {
+          "arrival_seconds": 111.54594077731642,
+          "audio_end_seconds": 108
+        },
+        {
+          "arrival_seconds": 114.65997456831607,
+          "audio_end_seconds": 111
+        },
+        {
+          "arrival_seconds": 117.20591534563249,
+          "audio_end_seconds": 114
+        },
+        {
+          "arrival_seconds": 119.58419478463242,
+          "audio_end_seconds": 117
+        },
+        {
+          "arrival_seconds": 122.57305112999983,
+          "audio_end_seconds": 120
+        },
+        {
+          "arrival_seconds": 131.46144511299963,
+          "audio_end_seconds": 129
+        },
+        {
+          "arrival_seconds": 134.53924457999983,
+          "audio_end_seconds": 132
+        },
+        {
+          "arrival_seconds": 137.64428439599988,
+          "audio_end_seconds": 135
+        },
+        {
+          "arrival_seconds": 141.5459407773164,
+          "audio_end_seconds": 138
+        },
+        {
+          "arrival_seconds": 144.3301439833162,
+          "audio_end_seconds": 141
+        },
+        {
+          "arrival_seconds": 146.98454832431614,
+          "audio_end_seconds": 144
+        },
+        {
+          "arrival_seconds": 149.73746844499965,
+          "audio_end_seconds": 147
+        },
+        {
+          "arrival_seconds": 153.122798935,
+          "audio_end_seconds": 150
+        },
+        {
+          "arrival_seconds": 158.4012849290002,
+          "audio_end_seconds": 156
+        },
+        {
+          "arrival_seconds": 161.26591605800013,
+          "audio_end_seconds": 159
+        },
+        {
+          "arrival_seconds": 164.67994963399997,
+          "audio_end_seconds": 162
+        },
+        {
+          "arrival_seconds": 167.72975331299995,
+          "audio_end_seconds": 165
+        },
+        {
+          "arrival_seconds": 171.5459407773164,
+          "audio_end_seconds": 168
+        },
+        {
+          "arrival_seconds": 174.41032017831634,
+          "audio_end_seconds": 171
+        },
+        {
+          "arrival_seconds": 177.09186113031635,
+          "audio_end_seconds": 174
+        },
+        {
+          "arrival_seconds": 179.717034410316,
+          "audio_end_seconds": 177
+        },
+        {
+          "arrival_seconds": 183.28476847899992,
+          "audio_end_seconds": 180
+        },
+        {
+          "arrival_seconds": 188.50983696999992,
+          "audio_end_seconds": 186
+        },
+        {
+          "arrival_seconds": 191.58368393499995,
+          "audio_end_seconds": 189
+        },
+        {
+          "arrival_seconds": 194.60234102799996,
+          "audio_end_seconds": 192
+        },
+        {
+          "arrival_seconds": 197.94957530699958,
+          "audio_end_seconds": 195
+        },
+        {
+          "arrival_seconds": 203.6743626980001,
+          "audio_end_seconds": 201
+        },
+        {
+          "arrival_seconds": 206.25692849100005,
+          "audio_end_seconds": 204
+        },
+        {
+          "arrival_seconds": 209.87763177800025,
+          "audio_end_seconds": 207
+        },
+        {
+          "arrival_seconds": 213.17546697600028,
+          "audio_end_seconds": 210
+        },
+        {
+          "arrival_seconds": 219.5459407773164,
+          "audio_end_seconds": 216
+        },
+        {
+          "arrival_seconds": 222.49852565231635,
+          "audio_end_seconds": 219
+        },
+        {
+          "arrival_seconds": 224.7142375873163,
+          "audio_end_seconds": 222
+        },
+        {
+          "arrival_seconds": 227.05736943199963,
+          "audio_end_seconds": 225
+        },
+        {
+          "arrival_seconds": 229.95127459900004,
+          "audio_end_seconds": 228
+        },
+        {
+          "arrival_seconds": 232.88913384299985,
+          "audio_end_seconds": 231
+        },
+        {
+          "arrival_seconds": 236.35307699500027,
+          "audio_end_seconds": 234
+        },
+        {
+          "arrival_seconds": 239.09758186299996,
+          "audio_end_seconds": 237
+        },
+        {
+          "arrival_seconds": 242.5887595549998,
+          "audio_end_seconds": 240
+        },
+        {
+          "arrival_seconds": 248.7849948349999,
+          "audio_end_seconds": 246
+        },
+        {
+          "arrival_seconds": 251.49231479899981,
+          "audio_end_seconds": 249
+        },
+        {
+          "arrival_seconds": 254.48744959099986,
+          "audio_end_seconds": 252
+        },
+        {
+          "arrival_seconds": 257.37780995799994,
+          "audio_end_seconds": 255
+        },
+        {
+          "arrival_seconds": 263.37719462199993,
+          "audio_end_seconds": 261
+        },
+        {
+          "arrival_seconds": 266.2976824269999,
+          "audio_end_seconds": 264
+        },
+        {
+          "arrival_seconds": 269.6630501280001,
+          "audio_end_seconds": 267
+        },
+        {
+          "arrival_seconds": 273.1699961250001,
+          "audio_end_seconds": 270
+        },
+        {
+          "arrival_seconds": 278.68820993500003,
+          "audio_end_seconds": 276
+        },
+        {
+          "arrival_seconds": 281.64890501399987,
+          "audio_end_seconds": 279
+        },
+        {
+          "arrival_seconds": 284.5717438739998,
+          "audio_end_seconds": 282
+        },
+        {
+          "arrival_seconds": 287.7061272860001,
+          "audio_end_seconds": 285
+        },
+        {
+          "arrival_seconds": 291.5459407773164,
+          "audio_end_seconds": 288
+        },
+        {
+          "arrival_seconds": 293.9337150063165,
+          "audio_end_seconds": 291
+        },
+        {
+          "arrival_seconds": 296.54870119699984,
+          "audio_end_seconds": 294
+        },
+        {
+          "arrival_seconds": 299.4469974359999,
+          "audio_end_seconds": 297
+        },
+        {
+          "arrival_seconds": 302.9087875179998,
+          "audio_end_seconds": 300
+        }
+      ]
+    },
+    {
+      "policy": "rejected_two_retry_diagnostic",
+      "max_busy_retries": 2,
+      "clock": "virtual",
+      "native_inference_measured": false,
+      "planned_input_windows": 100,
+      "http_attempts": 146,
+      "server_busy_responses": 57,
+      "synthetic_jobs_accepted": 89,
+      "requests_aborted_by_formal_confirmation": 0,
+      "completed_preview_updates": 89,
+      "terminal_unavailable_states": 11,
+      "successful_update_gap_seconds": {
+        "count": 88,
+        "mean": 3.3855701305227255,
+        "p95": 6.5300504439996985,
+        "max": 9.191077032999601
+      },
+      "updates": [
+        {
+          "arrival_seconds": 4.978616031999991,
+          "audio_end_seconds": 3
+        },
+        {
+          "arrival_seconds": 8.457103536999966,
+          "audio_end_seconds": 6
+        },
+        {
+          "arrival_seconds": 11.572279488000277,
+          "audio_end_seconds": 9
+        },
+        {
+          "arrival_seconds": 14.366441410000334,
+          "audio_end_seconds": 12
+        },
+        {
+          "arrival_seconds": 17.387683495000147,
+          "audio_end_seconds": 15
+        },
+        {
+          "arrival_seconds": 23.74028085200007,
+          "audio_end_seconds": 21
+        },
+        {
+          "arrival_seconds": 26.40026947599972,
+          "audio_end_seconds": 24
+        },
+        {
+          "arrival_seconds": 29.087802468000064,
+          "audio_end_seconds": 27
+        },
+        {
+          "arrival_seconds": 32.62939898000013,
+          "audio_end_seconds": 30
+        },
+        {
+          "arrival_seconds": 36.54594077731641,
+          "audio_end_seconds": 33
+        },
+        {
+          "arrival_seconds": 38.51214285531656,
+          "audio_end_seconds": 36
+        },
+        {
+          "arrival_seconds": 41.00645014799965,
+          "audio_end_seconds": 39
+        },
+        {
+          "arrival_seconds": 44.15842830600013,
+          "audio_end_seconds": 42
+        },
+        {
+          "arrival_seconds": 47.853571967999876,
+          "audio_end_seconds": 45
+        },
+        {
+          "arrival_seconds": 52.54594077731641,
+          "audio_end_seconds": 48
+        },
+        {
+          "arrival_seconds": 54.89713768531643,
+          "audio_end_seconds": 51
+        },
+        {
+          "arrival_seconds": 57.38889735531663,
+          "audio_end_seconds": 54
+        },
+        {
+          "arrival_seconds": 59.58466885731647,
+          "audio_end_seconds": 57
+        },
+        {
+          "arrival_seconds": 63.04058589499982,
+          "audio_end_seconds": 60
+        },
+        {
+          "arrival_seconds": 67.58652667231624,
+          "audio_end_seconds": 63
+        },
+        {
+          "arrival_seconds": 69.97225151831613,
+          "audio_end_seconds": 66
+        },
+        {
+          "arrival_seconds": 72.07702286931585,
+          "audio_end_seconds": 69
+        },
+        {
+          "arrival_seconds": 74.53500556731565,
+          "audio_end_seconds": 72
+        },
+        {
+          "arrival_seconds": 77.88051557200015,
+          "audio_end_seconds": 75
+        },
+        {
+          "arrival_seconds": 83.40918076100024,
+          "audio_end_seconds": 81
+        },
+        {
+          "arrival_seconds": 86.35082335400011,
+          "audio_end_seconds": 84
+        },
+        {
+          "arrival_seconds": 89.52206776799996,
+          "audio_end_seconds": 87
+        },
+        {
+          "arrival_seconds": 93.11226556699968,
+          "audio_end_seconds": 90
+        },
+        {
+          "arrival_seconds": 97.65820634431608,
+          "audio_end_seconds": 93
+        },
+        {
+          "arrival_seconds": 100.17105881831638,
+          "audio_end_seconds": 96
+        },
+        {
+          "arrival_seconds": 102.54002196131611,
+          "audio_end_seconds": 99
+        },
+        {
+          "arrival_seconds": 105.05620381731613,
+          "audio_end_seconds": 102
+        },
+        {
+          "arrival_seconds": 111.54594077731642,
+          "audio_end_seconds": 108
+        },
+        {
+          "arrival_seconds": 114.65997456831607,
+          "audio_end_seconds": 111
+        },
+        {
+          "arrival_seconds": 117.20591534563249,
+          "audio_end_seconds": 114
+        },
+        {
+          "arrival_seconds": 119.58419478463242,
+          "audio_end_seconds": 117
+        },
+        {
+          "arrival_seconds": 122.57305112999983,
+          "audio_end_seconds": 120
+        },
+        {
+          "arrival_seconds": 130.54594077731642,
+          "audio_end_seconds": 126
+        },
+        {
+          "arrival_seconds": 133.00738589031604,
+          "audio_end_seconds": 129
+        },
+        {
+          "arrival_seconds": 135.54663047031588,
+          "audio_end_seconds": 132
+        },
+        {
+          "arrival_seconds": 141.5459407773164,
+          "audio_end_seconds": 138
+        },
+        {
+          "arrival_seconds": 144.3301439833162,
+          "audio_end_seconds": 141
+        },
+        {
+          "arrival_seconds": 146.98454832431614,
+          "audio_end_seconds": 144
+        },
+        {
+          "arrival_seconds": 149.73746844499965,
+          "audio_end_seconds": 147
+        },
+        {
+          "arrival_seconds": 153.122798935,
+          "audio_end_seconds": 150
+        },
+        {
+          "arrival_seconds": 157.6687397123164,
+          "audio_end_seconds": 153
+        },
+        {
+          "arrival_seconds": 160.07002464131662,
+          "audio_end_seconds": 156
+        },
+        {
+          "arrival_seconds": 162.33594069931672,
+          "audio_end_seconds": 159
+        },
+        {
+          "arrival_seconds": 165.0158903333167,
+          "audio_end_seconds": 162
+        },
+        {
+          "arrival_seconds": 171.5459407773164,
+          "audio_end_seconds": 168
+        },
+        {
+          "arrival_seconds": 174.41032017831634,
+          "audio_end_seconds": 171
+        },
+        {
+          "arrival_seconds": 177.09186113031635,
+          "audio_end_seconds": 174
+        },
+        {
+          "arrival_seconds": 179.717034410316,
+          "audio_end_seconds": 177
+        },
+        {
+          "arrival_seconds": 183.28476847899992,
+          "audio_end_seconds": 180
+        },
+        {
+          "arrival_seconds": 187.83070925631634,
+          "audio_end_seconds": 183
+        },
+        {
+          "arrival_seconds": 190.34054622631623,
+          "audio_end_seconds": 186
+        },
+        {
+          "arrival_seconds": 192.9242301613162,
+          "audio_end_seconds": 189
+        },
+        {
+          "arrival_seconds": 195.52657118931617,
+          "audio_end_seconds": 192
+        },
+        {
+          "arrival_seconds": 202.5459407773164,
+          "audio_end_seconds": 198
+        },
+        {
+          "arrival_seconds": 205.22030347531648,
+          "audio_end_seconds": 201
+        },
+        {
+          "arrival_seconds": 207.47723196631657,
+          "audio_end_seconds": 204
+        },
+        {
+          "arrival_seconds": 210.3548637443168,
+          "audio_end_seconds": 207
+        },
+        {
+          "arrival_seconds": 219.5459407773164,
+          "audio_end_seconds": 216
+        },
+        {
+          "arrival_seconds": 222.49852565231635,
+          "audio_end_seconds": 219
+        },
+        {
+          "arrival_seconds": 224.7142375873163,
+          "audio_end_seconds": 222
+        },
+        {
+          "arrival_seconds": 227.05736943199963,
+          "audio_end_seconds": 225
+        },
+        {
+          "arrival_seconds": 229.95127459900004,
+          "audio_end_seconds": 228
+        },
+        {
+          "arrival_seconds": 232.88913384299985,
+          "audio_end_seconds": 231
+        },
+        {
+          "arrival_seconds": 236.35307699500027,
+          "audio_end_seconds": 234
+        },
+        {
+          "arrival_seconds": 239.09758186299996,
+          "audio_end_seconds": 237
+        },
+        {
+          "arrival_seconds": 242.5887595549998,
+          "audio_end_seconds": 240
+        },
+        {
+          "arrival_seconds": 247.5459407773164,
+          "audio_end_seconds": 243
+        },
+        {
+          "arrival_seconds": 250.3309356123163,
+          "audio_end_seconds": 246
+        },
+        {
+          "arrival_seconds": 252.8232504113161,
+          "audio_end_seconds": 249
+        },
+        {
+          "arrival_seconds": 255.31070000231597,
+          "audio_end_seconds": 252
+        },
+        {
+          "arrival_seconds": 262.5459407773164,
+          "audio_end_seconds": 258
+        },
+        {
+          "arrival_seconds": 264.9231353993163,
+          "audio_end_seconds": 261
+        },
+        {
+          "arrival_seconds": 267.22081782631625,
+          "audio_end_seconds": 264
+        },
+        {
+          "arrival_seconds": 269.8838679543164,
+          "audio_end_seconds": 267
+        },
+        {
+          "arrival_seconds": 273.1699961250001,
+          "audio_end_seconds": 270
+        },
+        {
+          "arrival_seconds": 278.68820993500003,
+          "audio_end_seconds": 276
+        },
+        {
+          "arrival_seconds": 281.64890501399987,
+          "audio_end_seconds": 279
+        },
+        {
+          "arrival_seconds": 284.5717438739998,
+          "audio_end_seconds": 282
+        },
+        {
+          "arrival_seconds": 287.7061272860001,
+          "audio_end_seconds": 285
+        },
+        {
+          "arrival_seconds": 291.5459407773164,
+          "audio_end_seconds": 288
+        },
+        {
+          "arrival_seconds": 293.9337150063165,
+          "audio_end_seconds": 291
+        },
+        {
+          "arrival_seconds": 296.54870119699984,
+          "audio_end_seconds": 294
+        },
+        {
+          "arrival_seconds": 299.4469974359999,
+          "audio_end_seconds": 297
+        },
+        {
+          "arrival_seconds": 302.9087875179998,
+          "audio_end_seconds": 300
+        }
+      ]
+    }
+  ]
+}
