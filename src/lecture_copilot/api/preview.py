@@ -6,6 +6,7 @@ from uuid import UUID
 import anyio
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from starlette.responses import StreamingResponse
+from starlette.requests import ClientDisconnect
 
 from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.api.transcription import limiter as transcription_limiter
@@ -14,6 +15,8 @@ from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, Aud
 from lecture_copilot.capture.preview import MAX_PREVIEW_BYTES, PreviewBusy, PreviewResult
 from lecture_copilot.capture.preview_audio_buffer import PreviewBaseMissing
 from lecture_copilot.config import settings
+
+PREVIEW_SEND_TIMEOUT_SECONDS = 5
 
 
 def require_preview_capacity():
@@ -35,8 +38,18 @@ class PreviewStreamResponse(StreamingResponse):
         self.admission = admission
 
     async def __call__(self, scope, receive, send):
+        async def bounded_send(message):
+            # A connected peer can stop reading without reporting a disconnect.
+            # Bound transport backpressure, not native inference: cancellation of
+            # a shielded worker must still finish before admission is released.
+            try:
+                with anyio.fail_after(PREVIEW_SEND_TIMEOUT_SECONDS):
+                    await send(message)
+            except TimeoutError as error:
+                raise ClientDisconnect() from error
+
         try:
-            await super().__call__(scope, receive, send)
+            await super().__call__(scope, receive, bounded_send)
         finally:
             self.admission.__exit__(None, None, None)
 
