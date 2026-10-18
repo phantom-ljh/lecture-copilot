@@ -1,0 +1,29 @@
+from pathlib import Path
+import time,json,hashlib,wave,os,sys
+from lecture_copilot.asr.provider import FasterWhisperProvider
+from lecture_copilot.asr.models import AudioSource
+from lecture_copilot.classroom_benchmark import wav_chunk
+root=Path('../native-retest-20261018');out=Path(sys.argv[1]);rows=[]
+with wave.open(str(root/'canonical-hour.wav')) as w:pcm=w.readframes(240000)
+file=out.parent/'first15.wav';file.write_bytes(wav_chunk(pcm));source=AudioSource(filename='chunk.wav',size_bytes=file.stat().st_size,sha256=hashlib.sha256(file.read_bytes()).hexdigest())
+at=time.monotonic();p=FasterWhisperProvider(root/'models/faster-whisper-small');load=time.monotonic()-at
+class Timer:
+ def __init__(self,original):self.original=original;self.seconds=0
+ def __getattr__(self,k):return getattr(self.original,k)
+ def __call__(self,*a,**kw):
+  at=time.monotonic()
+  try:return self.original(*a,**kw)
+  finally:self.seconds+=time.monotonic()-at
+f=Timer(p.model.feature_extractor);p.model.feature_extractor=f
+orig=p.model.encode
+encoder_seconds=0
+def encode(*a,**kw):
+ global encoder_seconds
+ at=time.monotonic()
+ try:return orig(*a,**kw)
+ finally:encoder_seconds+=time.monotonic()-at
+p.model.encode=encode
+for i in range(2):
+ f.seconds=0;encoder_seconds=0;at=time.monotonic();r=p.transcribe(file,source,15,'en')
+ rows.append({'iteration':i,'wall_seconds':time.monotonic()-at,'feature_seconds':f.seconds,'encoder_seconds':encoder_seconds,'native':r.inference_seconds,'timing':r.decode_timing.model_dump(),'text_sha256':hashlib.sha256(r.raw_text.encode()).hexdigest()})
+d={'openblas_threads_env':os.getenv('OPENBLAS_NUM_THREADS'),'omp_threads_env':os.getenv('OMP_NUM_THREADS'),'load_seconds':load,'rows':rows};out.write_text(json.dumps(d,indent=2)+'\n');print(json.dumps(d,indent=2),flush=True)

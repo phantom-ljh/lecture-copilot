@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     enable_preview_temperature_zero: bool = False
     enable_preview_text_decode: bool = False
     enable_preview_startup_warmup: bool = False
+    enable_pipeline_startup_warmup: bool = False
+    enable_formal_text_decode: bool = False
+    enable_shared_asr_lane: bool = False
     preview_beam_size: int = Field(default=3, ge=3, le=5)
     preview_cpu_threads: int = Field(default=2, ge=2, le=4)
     enable_preview_alignment_first: bool = True
@@ -64,6 +67,15 @@ class Settings(BaseSettings):
 
         if (self.online_asr_manifest_path is None) != (self.online_asr_manifest_sha256 is None):
             raise ValueError('online ASR requires both local model manifest and its pinned SHA-256')
+        if self.enable_formal_text_decode and not self.asr_reuse_worker:
+            raise ValueError('formal text decoding requires the reusable ASR worker')
+        if self.enable_shared_asr_lane and (not self.enable_live_preview or not self.asr_reuse_worker
+                                           or not self.enable_preview_formal_priority):
+            raise ValueError('shared ASR lane requires live preview, formal priority and a reusable ASR worker')
+        if self.enable_pipeline_startup_warmup and (
+                self.asr_model_path is None or self.translation_model_path is None
+                or not self.asr_reuse_worker or not self.translation_reuse_worker):
+            raise ValueError('pipeline warmup requires reusable server ASR and translation models')
         if self.enable_preview_startup_warmup and (
                 not self.enable_live_preview or self.translation_model_path is None
                 or (self.preview_asr_model_path or self.asr_model_path) is None):

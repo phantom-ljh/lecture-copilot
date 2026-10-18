@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from lecture_copilot.asr.models import TranscriptionResult
 from lecture_copilot.asr.audio import ASRFailed
+from lecture_copilot.asr.lane import ASRLane, ASRLaneBusy
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
 from lecture_copilot.asr.warm_worker import (
     serve_aligned_preview_worker,
@@ -119,6 +120,8 @@ class PreviewRuntime:
         self._agreement_input = None
         self.translator = WarmTranslationService(config.translation_model_path, 10)
         self._slot = threading.BoundedSemaphore(1)
+        self._asr_lane = ASRLane() if getattr(config, 'enable_shared_asr_lane', False) else None
+        self._asr_lease = None
         self._translation_cache = None
         self._asr_cache = None
         self.audio_buffer = PreviewAudioBuffer()
@@ -128,9 +131,25 @@ class PreviewRuntime:
         if not self._slot.acquire(blocking=False):
             raise PreviewBusy()
         try:
+            lane = getattr(self, '_asr_lane', None)
+            if lane is not None:
+                try:
+                    self._asr_lease = lane.preview()
+                except ASRLaneBusy as error:
+                    raise PreviewBusy() from error
             yield
         finally:
+            self._release_asr_lane()
             self._slot.release()
+
+    def _release_asr_lane(self):
+        lease = getattr(self, '_asr_lease', None)
+        if lease is not None:
+            lease.release()
+            self._asr_lease = None
+
+    def formal_asr_admission(self):
+        return self._asr_lane.formal()
 
     def prepare_audio(self, content, start, session, expected_sha, base_sha, delta_start,
                       previous_source=None, previous_text=None):
@@ -150,6 +169,15 @@ class PreviewRuntime:
         return complete
 
     def transcribe(self, content, start_sample):
+        if getattr(self, '_asr_lane', None) is not None and self._asr_lease is None:
+            raise PreviewBusy()
+        try:
+            return self._transcribe(content, start_sample)
+        finally:
+            # A slow response consumer or MT work must never hold the heavy-ASR lane.
+            self._release_asr_lane()
+
+    def _transcribe(self, content, start_sample):
         count = wav_samples(content)
         if count not in (48000, 96000, 144000) or start_sample + count > 115200000:
             raise ValueError('preview requires three, six or nine seconds')
@@ -223,9 +251,11 @@ class PreviewRuntime:
     def process(self, content, start_sample, translate):
         return self.translate(self.transcribe(content, start_sample), translate)
 
-    def warmup(self):
+    def warmup(self, *, native=False):
         """Preload preview workers using public synthetic input, outside session state."""
         with self.admission():
+            if native:
+                self.asr.warmup()
             content = canonical_wav(b'\0\0' * 48000)
             raw = self.asr.transcribe('startup-silence.wav', content, 'en')
             if raw.raw_text.strip():

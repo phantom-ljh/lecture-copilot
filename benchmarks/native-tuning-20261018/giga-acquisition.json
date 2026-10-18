@@ -1,0 +1,48 @@
+{
+  "repo": "csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21",
+  "revision": "9a65b6ea94c311ca770c2bf895b30f456a22d703",
+  "license_id": "Apache-2.0",
+  "manifest_sha256": "137ef38f7ab304077583f4d27688c54c678ca4bd6b1fc6e74f31a48692d5d459",
+  "files": [
+    {
+      "role": "encoder",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21/resolve/9a65b6ea94c311ca770c2bf895b30f456a22d703/encoder-epoch-99-avg-1.int8.onnx",
+      "sha256": "32c98281c7bd8b63e3e142d007251b37f120572e8fdea9a4f5a79ce22b10ec4f",
+      "bytes": 187823992,
+      "verified": true,
+      "elapsed_seconds": 25.017354182000417
+    },
+    {
+      "role": "decoder",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21/resolve/9a65b6ea94c311ca770c2bf895b30f456a22d703/decoder-epoch-99-avg-1.int8.onnx",
+      "sha256": "093e23c90869898f761f60aa3363f96d43b9c6e5c06a57860c3a5b3407ab8320",
+      "bytes": 539246,
+      "verified": true,
+      "elapsed_seconds": 15.022935013000279
+    },
+    {
+      "role": "joiner",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21/resolve/9a65b6ea94c311ca770c2bf895b30f456a22d703/joiner-epoch-99-avg-1.int8.onnx",
+      "sha256": "831477d390e59a61f1b6a6f763b9903e6c6366ff6034f1ddba613be82637122f",
+      "bytes": 259335,
+      "verified": true,
+      "elapsed_seconds": 14.944476067999858
+    },
+    {
+      "role": "tokens",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21/resolve/9a65b6ea94c311ca770c2bf895b30f456a22d703/tokens.txt",
+      "sha256": "49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb",
+      "bytes": 5048,
+      "verified": true,
+      "elapsed_seconds": 14.797487456000454
+    },
+    {
+      "role": "license",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21/resolve/9a65b6ea94c311ca770c2bf895b30f456a22d703/README.md",
+      "sha256": "eca6e2608d835c6b7ad596b659006dab216ab364928358a96d414e3e1ea4de04",
+      "bytes": 231,
+      "verified": true,
+      "elapsed_seconds": 14.791573528999834
+    }
+  ]
+}

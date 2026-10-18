@@ -1,0 +1,147 @@
+{
+  "scope": "matched_mit_lecture3_native_cpu_tuning",
+  "prior_failed_pipeline": {
+    "status": "failed",
+    "first_seven_formal_request_seconds": {
+      "count": 7,
+      "mean": 17.143833852999705,
+      "p95": 25.39206003900017,
+      "max": 25.39206003900017
+    },
+    "formal_request_seconds": {
+      "count": 7,
+      "mean": 17.143833852999705,
+      "p50": 17.047698830999252,
+      "p95": 25.39206003900017,
+      "max": 25.39206003900017
+    },
+    "preview_request_seconds": {
+      "count": 3,
+      "mean": 5.954673801333532,
+      "p50": 5.521452773000419,
+      "p95": 7.32347849100006,
+      "max": 7.32347849100006
+    },
+    "preview_status_counts": {
+      "client_busy": 4,
+      "completed": 3,
+      "server_busy": 47
+    },
+    "bilingual_preview_arrival_gap_seconds": {
+      "count": 2,
+      "mean": 6.921254871999736,
+      "p95": 8.352426679999553,
+      "max": 8.352426679999553
+    },
+    "first_english_preview_including_collection_seconds": 8.271792452999762,
+    "first_bilingual_preview_including_collection_seconds": 8.535599333000391,
+    "startup_ready_seconds": 17.295891286999904,
+    "maximum_pending_formal_chunks": null,
+    "full_archive_verified": false,
+    "publisher_caption_global_wer": null
+  },
+  "warm_and_text_only": {
+    "status": "failed",
+    "first_seven_formal_request_seconds": {
+      "count": 7,
+      "mean": 10.857401990285846,
+      "p95": 13.562320491999344,
+      "max": 13.562320491999344
+    },
+    "formal_request_seconds": {
+      "count": 20,
+      "mean": 8.381652134000024,
+      "p50": 6.89967045100002,
+      "p95": 13.547211770999638,
+      "max": 13.562320491999344
+    },
+    "preview_request_seconds": {
+      "count": 28,
+      "mean": 6.136640688428672,
+      "p50": 5.778227566999703,
+      "p95": 8.35886544099958,
+      "max": 14.657614376999845
+    },
+    "preview_status_counts": {
+      "client_busy": 50,
+      "completed": 28,
+      "failed": 2,
+      "server_busy": 20
+    },
+    "bilingual_preview_arrival_gap_seconds": {
+      "count": 27,
+      "mean": 11.058131177518522,
+      "p95": 16.54211727799975,
+      "max": 68.08215690699944
+    },
+    "first_english_preview_including_collection_seconds": 8.45966704500006,
+    "first_bilingual_preview_including_collection_seconds": 8.610840676999942,
+    "startup_ready_seconds": 22.504302067000026,
+    "maximum_pending_formal_chunks": 1,
+    "full_archive_verified": true,
+    "publisher_caption_global_wer": {
+      "reference_units": 858,
+      "substitutions": 27,
+      "deletions": 18,
+      "insertions": 20,
+      "error_rate": 0.07575757575757576
+    }
+  },
+  "warm_text_and_shared_lane": {
+    "status": "completed",
+    "first_seven_formal_request_seconds": {
+      "count": 7,
+      "mean": 11.304209682857229,
+      "p95": 16.560069995999584,
+      "max": 16.560069995999584
+    },
+    "formal_request_seconds": {
+      "count": 20,
+      "mean": 10.433866010150087,
+      "p50": 9.42667004499981,
+      "p95": 16.35498006099988,
+      "max": 16.560069995999584
+    },
+    "preview_request_seconds": {
+      "count": 21,
+      "mean": 6.018644747523901,
+      "p50": 5.681521513000007,
+      "p95": 9.653906609000842,
+      "max": 10.371961594000823
+    },
+    "preview_status_counts": {
+      "client_busy": 31,
+      "completed": 21,
+      "server_busy": 48
+    },
+    "bilingual_preview_arrival_gap_seconds": {
+      "count": 20,
+      "mean": 14.864973329299982,
+      "p95": 25.370245998999962,
+      "max": 25.54185093399974
+    },
+    "first_english_preview_including_collection_seconds": 5.6346449659995415,
+    "first_bilingual_preview_including_collection_seconds": 5.757950766999784,
+    "startup_ready_seconds": 23.469833068999833,
+    "maximum_pending_formal_chunks": 2,
+    "full_archive_verified": true,
+    "publisher_caption_global_wer": {
+      "reference_units": 858,
+      "substitutions": 27,
+      "deletions": 18,
+      "insertions": 20,
+      "error_rate": 0.07575757575757576
+    }
+  },
+  "same_audio_models_and_first_seven_inputs_verified": true,
+  "all_100_preview_ticks_accounted_for": true,
+  "formal_accuracy_improvement_scope": "first300s only; held-out900s window regresses by2 errors",
+  "shared_lane_promotion": "optional_stability_mode_only; mean preview refresh worsens",
+  "commercial_realtime_dialogue_verified": false,
+  "source_reports": {
+    "benchmarks/live-retests/mit-lecture3-repeat-paced-300s-20261018.json": "a0f168227fff313804fb10a0c1eccc3e1ed54fefcfcb4a119ab4ff5914973635",
+    "benchmarks/native-tuning-20261018/pipeline-fixed-300s.json": "ce46bedb3d13c1af63041e326417a840c947ef7fc737b572a23499794ab40daf",
+    "benchmarks/native-tuning-20261018/pipeline-shared-lane-300s.json": "08ea665884907a225c36efa4ace4ee86ca0b6b43017202ad91de3ce0030a876c"
+  },
+  "smoke_metadata_note": "The 15s smoke preceded correction of the formal_asr_profile description; explicit formal_text_decode_enabled=true records the selected mode. The final300s reports have the corrected description and harness hash."
+}

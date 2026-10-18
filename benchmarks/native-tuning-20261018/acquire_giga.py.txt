@@ -1,0 +1,25 @@
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+import urllib.request,json,hashlib,time
+root=Path(__file__).parent;out=root/'giga-model';out.mkdir(exist_ok=True)
+api=json.loads((root/'giga-model-api.json').read_text());repo=api['id'];rev=api['sha'];assert rev=='9a65b6ea94c311ca770c2bf895b30f456a22d703'
+assert api['cardData']['license']=='apache-2.0'
+entries={x['rfilename']:x for x in api['siblings']};roles={r:f'{r}-epoch-99-avg-1.int8.onnx' for r in ('encoder','decoder','joiner')};roles.update(tokens='tokens.txt',license='README.md')
+def get(item):
+ role,name=item;x=entries[name];p=out/name;url=f'https://huggingface.co/{repo}/resolve/{rev}/{name}';at=time.monotonic()
+ for attempt in range(2):
+  try:
+   with urllib.request.urlopen(url,timeout=60) as r,p.with_suffix(p.suffix+'.part').open('wb') as f:
+    if r.status!=200:raise ValueError('full response required')
+    while b:=r.read(1048576):f.write(b)
+   part=p.with_suffix(p.suffix+'.part');data=part.read_bytes();sha=hashlib.sha256(data).hexdigest()
+   assert len(data)==x['size']
+   if 'lfs' in x:assert sha==x['lfs']['sha256']
+   else:assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==x['blobId']
+   part.rename(p);print(role,'verified',flush=True)
+   return role,{'name':name,'sha256':sha},{'role':role,'url':url,'sha256':sha,'bytes':len(data),'verified':True,'elapsed_seconds':time.monotonic()-at}
+  except Exception as e:
+   if attempt:raise RuntimeError(type(e).__name__)
+with ThreadPoolExecutor(max_workers=3) as pool:rows=list(pool.map(get,roles.items()))
+m={'schema_version':'online-transducer-v1','model_id':repo,'revision':rev,'license_id':'Apache-2.0','source_url':f'https://huggingface.co/{repo}/tree/{rev}','language':'en','files':{r:v for r,v,e in rows}}
+p=out/'manifest.json';p.write_text(json.dumps(m,indent=2)+'\n');(root/'giga-acquisition.json').write_text(json.dumps({'repo':repo,'revision':rev,'license_id':'Apache-2.0','manifest_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'files':[e for _,_,e in rows]},indent=2)+'\n');print('ready',hashlib.sha256(p.read_bytes()).hexdigest(),flush=True)

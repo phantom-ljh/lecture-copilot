@@ -1,0 +1,30 @@
+{
+  "schema_version": "online-transducer-v1",
+  "model_id": "csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26",
+  "revision": "672fbf1b30579d6585301139bb363f42a0ad4a24",
+  "license_id": "Apache-2.0",
+  "source_url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/tree/672fbf1b30579d6585301139bb363f42a0ad4a24",
+  "language": "en",
+  "files": {
+    "encoder": {
+      "name": "encoder-epoch-99-avg-1-chunk-16-left-128.onnx",
+      "sha256": "a423883ce5754507fd941755ab0b5bc426a84ac670cbe21cf060e9e2c66dc660"
+    },
+    "decoder": {
+      "name": "decoder-epoch-99-avg-1-chunk-16-left-128.onnx",
+      "sha256": "7bf787f90b194b307e5a4ad6a34fadb4e748304c35f78a8d66358a05b13ee6ef"
+    },
+    "joiner": {
+      "name": "joiner-epoch-99-avg-1-chunk-16-left-128.onnx",
+      "sha256": "210591f72b3c56b8364f85f345dca240bc2b4c00632848f4aa923630d5639d3b"
+    },
+    "tokens": {
+      "name": "tokens.txt",
+      "sha256": "49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb"
+    },
+    "license": {
+      "name": "README.md",
+      "sha256": "c914dd28e23310a6dd345ea10495003d3e4820d2ed987181e4c2d67e501b6b76"
+    }
+  }
+}

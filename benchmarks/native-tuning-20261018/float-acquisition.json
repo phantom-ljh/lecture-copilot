@@ -1,0 +1,27 @@
+{
+  "revision": "672fbf1b30579d6585301139bb363f42a0ad4a24",
+  "manifest_sha256": "86c589aad6bc7c4b79836861b539720febd37ebed67497f2c51c3eec7af35e5e",
+  "files": [
+    {
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/672fbf1b30579d6585301139bb363f42a0ad4a24/encoder-epoch-99-avg-1-chunk-16-left-128.onnx",
+      "sha256": "a423883ce5754507fd941755ab0b5bc426a84ac670cbe21cf060e9e2c66dc660",
+      "bytes": 262127043,
+      "status": "verified",
+      "elapsed_seconds": 25.465747107000425
+    },
+    {
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/672fbf1b30579d6585301139bb363f42a0ad4a24/decoder-epoch-99-avg-1-chunk-16-left-128.onnx",
+      "sha256": "7bf787f90b194b307e5a4ad6a34fadb4e748304c35f78a8d66358a05b13ee6ef",
+      "bytes": 2092621,
+      "status": "verified",
+      "elapsed_seconds": 14.576036595000005
+    },
+    {
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/672fbf1b30579d6585301139bb363f42a0ad4a24/joiner-epoch-99-avg-1-chunk-16-left-128.onnx",
+      "sha256": "210591f72b3c56b8364f85f345dca240bc2b4c00632848f4aa923630d5639d3b",
+      "bytes": 1026405,
+      "status": "verified",
+      "elapsed_seconds": 14.211619690000589
+    }
+  ]
+}

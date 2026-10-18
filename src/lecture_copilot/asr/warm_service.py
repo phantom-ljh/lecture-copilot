@@ -3,7 +3,9 @@
 import json
 import multiprocessing
 import threading
+from contextlib import nullcontext
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable
@@ -20,6 +22,31 @@ class WarmTranscriptionService(IsolatedTranscriptionService):
         self._connection = None
         self._lock = threading.Lock()
         self._closed = False
+
+    def warmup(self):
+        """Load and initialize the same killable worker used by subsequent requests."""
+        with self._lock:
+            if self._closed or self.model_path is None:
+                raise ASRUnavailable('configured open ASR service required for warmup')
+            try:
+                with TemporaryDirectory(prefix='lecture-warmup-') as temporary:
+                    directory = Path(temporary)
+                    (directory / 'manifest.json').write_text(json.dumps({'operation': 'warmup'}))
+                    self._run_worker(directory)
+                    path = directory / 'result.json'
+                    if path.stat().st_size > 1024:
+                        raise ValueError('invalid warmup receipt')
+                    value = json.loads(path.read_bytes())
+                    if value == {'error': 'unavailable'}:
+                        raise ASRUnavailable('ASR warmup unavailable')
+                    if value != {'warmup': 'ready'}:
+                        raise ASRFailed('ASR warmup failed')
+            except (ASRFailed, ASRTimeout, ASRUnavailable):
+                self._discard_worker()
+                raise
+            except (OSError, ValueError, TypeError) as error:
+                self._discard_worker()
+                raise ASRFailed('invalid ASR warmup receipt') from error
 
     def transcribe(self, filename: str, content: bytes, language: str, *,
                    decoding_hints=None, preview_start_sample=None):
@@ -71,6 +98,14 @@ class WarmTranscriptionService(IsolatedTranscriptionService):
         self._process, self._connection = process, parent
 
     def _run_worker(self, directory: Path):
+        admission = getattr(self, 'native_admission', None)
+        try:
+            with admission() if admission is not None else nullcontext():
+                self._exchange_job(directory)
+        except TimeoutError as error:
+            raise ASRTimeout('ASR lane admission exceeded budget') from error
+
+    def _exchange_job(self, directory: Path):
         self._start_worker()
         request_id = str(uuid4())
         try:

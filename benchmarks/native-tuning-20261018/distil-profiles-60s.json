@@ -1,0 +1,184 @@
+{
+  "scope": "native_interleaved_short_english_profiles_not_wall_clock",
+  "status": "completed",
+  "python": "3.12.14",
+  "source_seconds": 60,
+  "offset_seconds": 0,
+  "source_pcm_sha256": "77dd4154afbff8afd822da783265ea01ea639a434f06704b15b6fcef712c7316",
+  "caption_source": {
+    "source_id": "mit-804-s13-lecture3",
+    "page_url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/resources/lecture-3/",
+    "attribution": "Allan Adams / MIT OpenCourseWare, 8.04 Quantum Physics I, Spring 2013, Lecture 3",
+    "license_id": "CC-BY-NC-SA-4.0",
+    "captions_sha256": "6b24691d2f63279e212b4116c459521354d907a430bcf348283af3e039f84c27",
+    "declared_media_sha256": "1ecc2ad85e31999e9dcaa82759da3562b0e3d7cbfbbf1c543018ca8f383ae7a7",
+    "media_hash_verified_by_replay": false,
+    "audio_offset_seconds": 0,
+    "audio_duration_seconds": 60.0
+  },
+  "items": [
+    {
+      "profile": "timestamp_beam5",
+      "sequence": 0,
+      "source_sha256": "dc9a7d4033d40bc999bce1c446cb27cea9e1baf46801ac0070b56c6c32635920",
+      "wall_seconds": 5.543252432999907,
+      "native_seconds": 5.5420143889996325,
+      "decode_timing": {
+        "first_pass_seconds": 5.540710663000027,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 15.0,
+        "alignment_retry_seconds": null
+      },
+      "transcript_sha256": "1fdef47ee90ccd467c26fb71b783b9f0c65c3f1a9b87d1f9772ecb5e7f10dd0d"
+    },
+    {
+      "profile": "text_beam5",
+      "sequence": 0,
+      "source_sha256": "dc9a7d4033d40bc999bce1c446cb27cea9e1baf46801ac0070b56c6c32635920",
+      "wall_seconds": 5.678824474999601,
+      "native_seconds": 5.677113665999968,
+      "decode_timing": {
+        "first_pass_seconds": 5.6711889419993895,
+        "first_pass_word_alignment": false,
+        "text_token_decode": true,
+        "vad_policy": "native",
+        "vad_retained_seconds": 15.0,
+        "alignment_retry_seconds": null
+      },
+      "transcript_sha256": "79c7fae40d495cd3be44a34a02ccde60dc875904b25273b914ed375baf2938c1"
+    },
+    {
+      "profile": "text_beam5",
+      "sequence": 1,
+      "source_sha256": "a916051e2ef9181b960eb3575a470658891d351e45839e5de80a9408b55984b7",
+      "wall_seconds": 7.5158306290004475,
+      "native_seconds": 7.514180074999786,
+      "decode_timing": {
+        "first_pass_seconds": 7.510055810999802,
+        "first_pass_word_alignment": false,
+        "text_token_decode": true,
+        "vad_policy": "native",
+        "vad_retained_seconds": 13.528,
+        "alignment_retry_seconds": null
+      },
+      "transcript_sha256": "b145f4ad1851d5d3d24b569230834ce0c8fc430cbc04a18caa6a5d3dca4cfbe1"
+    },
+    {
+      "profile": "timestamp_beam5",
+      "sequence": 1,
+      "source_sha256": "a916051e2ef9181b960eb3575a470658891d351e45839e5de80a9408b55984b7",
+      "wall_seconds": 6.155291248999674,
+      "native_seconds": 6.144277219999822,
+      "decode_timing": {
+        "first_pass_seconds": 6.0699343179994685,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 13.528,
+        "alignment_retry_seconds": null
+      },
+      "transcript_sha256": "b145f4ad1851d5d3d24b569230834ce0c8fc430cbc04a18caa6a5d3dca4cfbe1"
+    },
+    {
+      "profile": "timestamp_beam5",
+      "sequence": 2,
+      "source_sha256": "f1fb1ab95ef70da8db22d8ef605106119e08f32c49ea49e6042428671ec6ea91",
+      "wall_seconds": 17.15201554699979,
+      "native_seconds": 17.147102553999503,
+      "decode_timing": {
+        "first_pass_seconds": 17.143586833999507,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 13.624,
+        "alignment_retry_seconds": null
+      },
+      "transcript_sha256": "33289fa8e6fd7fc05f2d45b98020a82e4c1402fbe6daca62ec6edfe8c65157e7"
+    },
+    {
+      "profile": "text_beam5",
+      "sequence": 2,
+      "source_sha256": "f1fb1ab95ef70da8db22d8ef605106119e08f32c49ea49e6042428671ec6ea91",
+      "wall_seconds": 4.994648996999786,
+      "native_seconds": 4.993493751000642,
+      "decode_timing": {
+        "first_pass_seconds": 4.991622715000631,
+        "first_pass_word_alignment": false,
+        "text_token_decode": true,
+        "vad_policy": "native",
+        "vad_retained_seconds": 13.624,
+        "alignment_retry_seconds": null
+      },
+      "transcript_sha256": "832a906d7d4c74b3728a098e36edec07f058087304ea43cdab61a277b80bfaf1"
+    },
+    {
+      "profile": "text_beam5",
+      "sequence": 3,
+      "source_sha256": "0d6ab3daf1dc1f5e854685d773d525315831369576f1ecf5d1f640949622dad1",
+      "wall_seconds": 7.853041442999711,
+      "native_seconds": 7.85145527900022,
+      "decode_timing": {
+        "first_pass_seconds": 7.8471686759994554,
+        "first_pass_word_alignment": false,
+        "text_token_decode": true,
+        "vad_policy": "native",
+        "vad_retained_seconds": 15.0,
+        "alignment_retry_seconds": null
+      },
+      "transcript_sha256": "d5a46b5cdfa275afd2fc60e57e18cf8408116b5bcd480fbe50ec804620862a4c"
+    },
+    {
+      "profile": "timestamp_beam5",
+      "sequence": 3,
+      "source_sha256": "0d6ab3daf1dc1f5e854685d773d525315831369576f1ecf5d1f640949622dad1",
+      "wall_seconds": 5.745966321000196,
+      "native_seconds": 5.742043100000046,
+      "decode_timing": {
+        "first_pass_seconds": 5.73653375000049,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 15.0,
+        "alignment_retry_seconds": null
+      },
+      "transcript_sha256": "ede82ac936fda90b28f6f9ee3d6ba8c4c289dab5ec4e6be27aaa3745683082b8"
+    }
+  ],
+  "browser_or_network_measured": false,
+  "translation_quality_measured": false,
+  "reference_used_as_decoding_hints": false,
+  "wall_clock_paced": false,
+  "measurement_harness_sha256": "3d77ad5200871d660b1e036ad41361f61eaba2b3d3bf1c3e972f6b67e7837ae4",
+  "model_sha256": "1187de3982cdcf962a2fb8f797e429fb4651b875b18fe9ce50b58b52fc9072b7",
+  "load_seconds": 2.9984346810006173,
+  "warmup_seconds": 4.964537523999752,
+  "profiles": {
+    "timestamp_beam5": {
+      "publisher_caption_global_wer": {
+        "reference_units": 156,
+        "substitutions": 7,
+        "deletions": 4,
+        "insertions": 5,
+        "error_rate": 0.10256410256410256
+      },
+      "native_total_seconds": 34.575437262999,
+      "native_max_seconds": 17.147102553999503,
+      "alignment_retries": 0
+    },
+    "text_beam5": {
+      "publisher_caption_global_wer": {
+        "reference_units": 156,
+        "substitutions": 6,
+        "deletions": 5,
+        "insertions": 5,
+        "error_rate": 0.10256410256410256
+      },
+      "native_total_seconds": 26.036242771000616,
+      "native_max_seconds": 7.85145527900022,
+      "alignment_retries": 0
+    }
+  },
+  "elapsed_seconds": 68.66408910900009
+}

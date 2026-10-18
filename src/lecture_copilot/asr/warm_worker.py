@@ -13,6 +13,11 @@ from lecture_copilot.asr.provider import FasterWhisperProvider
 
 def process_job(directory: Path, provider):
     manifest = json.loads((directory / "manifest.json").read_text())
+    if manifest.get('operation') == 'warmup':
+        if manifest != {'operation': 'warmup'}:
+            raise ValueError('warmup must not contain user audio or context')
+        provider.warmup()
+        return json.dumps({'warmup': 'ready'})
     options = {}
     if manifest.get("preview_start_sample") is not None:
         options["preview_start_sample"] = manifest["preview_start_sample"]
@@ -72,6 +77,12 @@ def serve_aligned_preview_worker(connection: Connection, model_path: Path):
     """Only experimental preview opts into native words; stable workers stay unchanged."""
     serve_worker(connection, model_path,
                  provider_factory=partial(FasterWhisperProvider, include_words=True))
+
+
+def serve_text_formal_worker(connection: Connection, model_path: Path):
+    """Keep beam5 and native VAD; opt in only for explicit short English input."""
+    serve_worker(connection, model_path,
+                 provider_factory=partial(FasterWhisperProvider, short_text_decode=True))
 
 
 def serve_fast_preview_worker(connection: Connection, model_path: Path):
