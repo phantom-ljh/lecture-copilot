@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     session_database_path: Path = Path("storage/sessions.sqlite3")
     asr_model_path: Path | None = None
     preview_asr_model_path: Path | None = None
+    online_asr_manifest_path: Path | None = None
+    online_asr_manifest_sha256: str | None = Field(default=None, pattern=r'^[0-9a-f]{64}$')
     asr_reuse_worker: bool = True
     enable_live_preview: bool = False
     enable_preview_word_agreement: bool = False
@@ -60,6 +62,8 @@ class Settings(BaseSettings):
     def validate_network(self):
         from urllib.parse import urlsplit
 
+        if (self.online_asr_manifest_path is None) != (self.online_asr_manifest_sha256 is None):
+            raise ValueError('online ASR requires both local model manifest and its pinned SHA-256')
         if self.enable_preview_startup_warmup and (
                 not self.enable_live_preview or self.translation_model_path is None
                 or (self.preview_asr_model_path or self.asr_model_path) is None):
