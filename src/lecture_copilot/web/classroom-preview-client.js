@@ -48,13 +48,14 @@
     return new Blob([header, pcm], {type:"audio/wav"});
   }
   class Preview {
-    constructor(url, translate, change, incremental = false, latestOnly = false) {
+    constructor(url, translate, change, incremental = false, latestOnly = false, busyRecovery = false) {
       this.url = new URL(url, location.href);
       if (this.url.origin !== location.origin || this.url.username || this.url.password || this.url.search || this.url.hash)
         throw new Error("临时字幕地址无效。");
       this.incremental = incremental === true && typeof crypto.randomUUID === "function"; this.session = this.incremental ? crypto.randomUUID() : null; this.uploadBaseline = null; this.hypothesis = null;
       this.translate = translate === true; this.change = change; this.closed = false;
       this.latestOnly = latestOnly === true; this.pendingWindow = null;
+      this.busyRecovery = busyRecovery === true;
       this.inFlight = false; this.generation = 0; this.lastEnd = -1; this.committedEnd = 0; this.latestEnd = 0;
     }
     async submit(item) {
@@ -64,14 +65,17 @@
         || item.start_sample + item.sample_count <= Math.max(this.lastEnd, this.committedEnd)
         || !(item.blob instanceof Blob) || item.blob.size !== 44 + item.sample_count * 2) return;
       if (this.inFlight) {
-        if (this.latestOnly && item.start_sample + item.sample_count > (this.pendingWindow?.end ?? -1))
+        if (this.latestOnly && item.start_sample + item.sample_count > (this.pendingWindow?.end ?? -1)) {
           this.pendingWindow = {item:{start_sample:item.start_sample, sample_count:item.sample_count, blob:item.blob},
             end:item.start_sample + item.sample_count, received:performance.now()};
+          this.busyWake?.();
+        }
         return;
       }
       const prior = this.hypothesis;
       this.inFlight = true; this.lastEnd = item.start_sample + item.sample_count; const generation = this.generation;
       const controller = new AbortController(); this.controller = controller;
+      const receivedAt = performance.now();
       const timer = setTimeout(() => controller.abort(new DOMException("Preview timed out", "TimeoutError")), 30000);
       let completionTimer = null, validatedInitial = null;
       this.change({status:"pending", value:null});
@@ -95,15 +99,45 @@
         }
         const send = payload => fetch(url, {method:"POST", body:payload, headers:{"Content-Type":"audio/wav"},
           credentials:"same-origin", cache:"no-store", redirect:"error", signal:controller.signal});
-        let response = await send(body);
+        let busyRetries = 0;
+        const fresh = () => !this.closed && generation === this.generation && !controller.signal.aborted
+          && this.lastEnd > this.committedEnd && !this.pendingWindow;
+        const recover = async payload => {
+          let response = await send(payload);
+          // Only an explicit server busy hint permits retry. Never retry transport,
+          // model or validation failures, and never queue native work server-side.
+          while (response.status === 429 && this.latestOnly && this.busyRecovery && response.headers.get("Retry-After") === "1"
+            && busyRetries < 1 && fresh() && performance.now() - receivedAt + 1000 < 2500) {
+            await response.body?.cancel();
+            if (!fresh()) throw new Error("preview superseded");
+            await new Promise((resolve, reject) => {
+              let timer;
+              const finish = callback => {
+                clearTimeout(timer); controller.signal.removeEventListener("abort", abort);
+                if (this.busyWake === wake) this.busyWake = null;
+                callback();
+              };
+              const wake = () => finish(resolve);
+              const abort = () => finish(() => reject(controller.signal.reason));
+              this.busyWake = wake; timer = setTimeout(wake, 1000);
+              controller.signal.addEventListener("abort", abort, {once:true});
+              if (controller.signal.aborted) abort();
+            });
+            if (!fresh() || performance.now() - receivedAt >= 2500) throw new Error("preview superseded");
+            busyRetries++;
+            response = await send(payload);
+          }
+          return response;
+        };
+        let response = await recover(body);
         if (delta && response.status === 409) {
           await response.body?.cancel(); this.uploadBaseline = null;
           if (this.closed || generation !== this.generation || controller.signal.aborted
             || this.lastEnd <= this.committedEnd) return;
           url.searchParams.delete("base_sha256"); url.searchParams.delete("delta_start_sample");
-          response = await send(item.blob);
+          response = await recover(item.blob);
         }
-        if (!response.ok) throw new Error("preview unavailable");
+        if (!response.ok) { await response.body?.cancel(); throw new Error("preview unavailable"); }
         const validate = async (value, requested) => {
         const raw = value.transcription;
         if (value.scope !== "provisional-caption-v1" || value.stable !== false || value.start_sample !== item.start_sample

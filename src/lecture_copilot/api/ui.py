@@ -35,6 +35,8 @@ def workspace_config() -> dict:
         "caption_progress_available": True,
         "preview_available": settings.enable_live_preview and asr_setup(settings).available,
         "preview_delta_available": settings.enable_live_preview and asr_setup(settings).available,
+        "preview_busy_recovery_available": settings.enable_preview_busy_recovery
+            and settings.enable_live_preview and asr_setup(settings).available,
         "preview_url": f"{settings.api_prefix}/audio/preview",
         "captures_url": f"{settings.api_prefix}/captures",
         "summary_available": summary_available(settings.summary_endpoint, settings.summary_model_name),

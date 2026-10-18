@@ -103,7 +103,8 @@ async def preview_audio(request: Request, runtime: Annotated[object, Depends(get
     except PreviewBaseMissing as exc:
         raise HTTPException(409, 'preview base unavailable; resend current complete window once') from exc
     except PreviewBusy as exc:
-        raise HTTPException(429, 'preview busy; skip stale audio') from exc
+        raise HTTPException(429, 'preview busy; skip stale audio',
+                            headers={'Retry-After': '1'}) from exc
     except (ValueError, AudioError) as exc:
         raise HTTPException(422, 'invalid provisional audio') from exc
     except (TimeoutError, ASRTimeout) as exc:

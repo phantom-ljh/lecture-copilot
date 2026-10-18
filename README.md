@@ -327,3 +327,6 @@ including sparse-caption regressions and the unchanged production policy.
 [Optional preview startup preloading](docs/preview_startup_warmup_native_20261018.md)
 moves model initialization before readiness and measures first captions separately
 from server startup and subsequent requests, with matching ASR/MT output hashes.
+
+忙碌后保留最新音频并限次恢复的实验选项默认关闭；见
+[字幕忙碌恢复、受控对比及验证边界](docs/preview_busy_recovery_20261018.md)。
