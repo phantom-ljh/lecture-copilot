@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from functools import partial
 
 import anyio
 from fastapi import FastAPI
@@ -21,6 +22,7 @@ from lecture_copilot.api.ui import router as ui_router
 from lecture_copilot.asr.service import IsolatedTranscriptionService
 from lecture_copilot.asr.online_service import OnlineProcess
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
+from lecture_copilot.asr.warm_worker import serve_text_formal_worker
 from lecture_copilot.capture.preview import PreviewRuntime
 from lecture_copilot.capture.progress_compression import CaptionProgressCompression
 from lecture_copilot.config import settings
@@ -32,7 +34,8 @@ from lecture_copilot.translation.warm_service import WarmTranslationService
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     service_type = WarmTranscriptionService if settings.asr_reuse_worker else IsolatedTranscriptionService
-    service = service_type(settings.asr_model_path, settings.asr_timeout_seconds)
+    options = {'worker_target': serve_text_formal_worker} if settings.enable_formal_text_decode else {}
+    service = service_type(settings.asr_model_path, settings.asr_timeout_seconds, **options)
     translation_type = (WarmTranslationService if settings.translation_reuse_worker
                         else IsolatedTranslationService)
     translation = translation_type(settings.translation_model_path, settings.translation_timeout_seconds)
@@ -40,11 +43,18 @@ async def lifespan(application: FastAPI):
     application.state.translation_service = translation
     preview = PreviewRuntime(settings) if settings.enable_live_preview else None
     application.state.preview_runtime = preview
+    if preview is not None and settings.enable_shared_asr_lane:
+        service.native_admission = preview.formal_asr_admission
     online = (OnlineProcess(settings.online_asr_manifest_path, settings.online_asr_manifest_sha256)
               if settings.online_asr_manifest_path is not None else None)
     application.state.online_asr_service = online
     try:
-        if preview is not None and settings.enable_preview_startup_warmup:
+        if settings.enable_pipeline_startup_warmup:
+            await anyio.to_thread.run_sync(service.warmup)
+            await anyio.to_thread.run_sync(translation.translate, 'Hello.')
+            if preview is not None:
+                await anyio.to_thread.run_sync(partial(preview.warmup, native=True))
+        elif preview is not None and settings.enable_preview_startup_warmup:
             await anyio.to_thread.run_sync(preview.warmup)
         yield
     finally:

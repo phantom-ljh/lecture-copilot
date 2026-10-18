@@ -1,0 +1,128 @@
+{
+  "_id": "6492a56e263e9fbb3b674568",
+  "id": "csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21",
+  "private": false,
+  "tags": [
+    "onnx",
+    "license:apache-2.0",
+    "region:us"
+  ],
+  "downloads": 0,
+  "likes": 0,
+  "modelId": "csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21",
+  "author": "csukuangfj",
+  "sha": "9a65b6ea94c311ca770c2bf895b30f456a22d703",
+  "lastModified": "2023-09-20T12:53:44.000Z",
+  "gated": false,
+  "disabled": false,
+  "model-index": null,
+  "config": {},
+  "cardData": {
+    "license": "apache-2.0"
+  },
+  "siblings": [
+    {
+      "rfilename": ".gitattributes",
+      "blobId": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+      "size": 1519
+    },
+    {
+      "rfilename": "README.md",
+      "blobId": "86afdd83874fab34d83100550b208e7c0ceceb54",
+      "size": 231
+    },
+    {
+      "rfilename": "decoder-epoch-99-avg-1.int8.onnx",
+      "blobId": "f151a3aad2ed16c61bb36733274eb4b068587433",
+      "size": 539246,
+      "lfs": {
+        "sha256": "093e23c90869898f761f60aa3363f96d43b9c6e5c06a57860c3a5b3407ab8320",
+        "size": 539246,
+        "pointerSize": 131
+      }
+    },
+    {
+      "rfilename": "decoder-epoch-99-avg-1.onnx",
+      "blobId": "3473371ece81d8da97d02f79768d34133a095e90",
+      "size": 2092566,
+      "lfs": {
+        "sha256": "9da02b77cb08826756ec6a88635f35a40374e4164e7c6359121a9145958a6ceb",
+        "size": 2092566,
+        "pointerSize": 132
+      }
+    },
+    {
+      "rfilename": "encoder-epoch-99-avg-1.int8.onnx",
+      "blobId": "90d1d206272ed3a7e6945401fe891e61e89384b9",
+      "size": 187823992,
+      "lfs": {
+        "sha256": "32c98281c7bd8b63e3e142d007251b37f120572e8fdea9a4f5a79ce22b10ec4f",
+        "size": 187823992,
+        "pointerSize": 134
+      }
+    },
+    {
+      "rfilename": "encoder-epoch-99-avg-1.onnx",
+      "blobId": "f9d0d69da6f9fe9147a392c2a610bc47c64af252",
+      "size": 353707185,
+      "lfs": {
+        "sha256": "b584884daad8cd4e60a5258e6da11876460089f1c4d3b5a92e19f0f104edb77a",
+        "size": 353707185,
+        "pointerSize": 134
+      }
+    },
+    {
+      "rfilename": "export-onnx-stateless7-streaming-multi.sh",
+      "blobId": "d14332dd87749fb2c9da8a92cf34246842308bd5",
+      "size": 1233
+    },
+    {
+      "rfilename": "joiner-epoch-99-avg-1.int8.onnx",
+      "blobId": "2b29efb9b3156e3ce7540fd7311de9db0e691ba3",
+      "size": 259335,
+      "lfs": {
+        "sha256": "831477d390e59a61f1b6a6f763b9903e6c6366ff6034f1ddba613be82637122f",
+        "size": 259335,
+        "pointerSize": 131
+      }
+    },
+    {
+      "rfilename": "joiner-epoch-99-avg-1.onnx",
+      "blobId": "56b23e70109b946c3e85d6086d942f643ce5f486",
+      "size": 1026405,
+      "lfs": {
+        "sha256": "bd5c26ad6a41cbd90c2cfa239c0b55b145af878ce1d79b4739d90f8be93359ba",
+        "size": 1026405,
+        "pointerSize": 132
+      }
+    },
+    {
+      "rfilename": "test_wavs/0.wav",
+      "blobId": "bfe1519ead65b33e26f8b81f25b1c072cbb90d13",
+      "size": 212044
+    },
+    {
+      "rfilename": "test_wavs/1.wav",
+      "blobId": "498b3f3357ccffa1a9deece350839dc58e2dd5c5",
+      "size": 534924
+    },
+    {
+      "rfilename": "test_wavs/8k.wav",
+      "blobId": "a2f52ff25f94543a339751a33a7838a0514b37ac",
+      "size": 77244
+    },
+    {
+      "rfilename": "test_wavs/trans.txt",
+      "blobId": "c3b9759d692309cba86e64e465e1a08220ee01c3",
+      "size": 449
+    },
+    {
+      "rfilename": "tokens.txt",
+      "blobId": "b4d1bf82e68de1354f2a3f5fd51094d61d65c77c",
+      "size": 5048
+    }
+  ],
+  "spaces": [],
+  "createdAt": "2023-06-21T07:23:26.000Z",
+  "usedStorage": 548847829
+}

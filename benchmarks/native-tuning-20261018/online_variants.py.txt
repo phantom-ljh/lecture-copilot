@@ -1,0 +1,25 @@
+from pathlib import Path
+from uuid import uuid4
+import json,time,hashlib,wave,math
+import sherpa_onnx
+from lecture_copilot.asr.sherpa_online import SherpaDecoder
+from lecture_copilot.asr.online_model import load_model_manifest
+from lecture_copilot.asr.online import OnlineSessions,Packet,ZERO_CHAIN
+from lecture_copilot.asr.benchmark import errors,normalize
+from lecture_copilot.classroom_caption_reference import load
+root=Path('../asr-tuning-20261018');old=Path('../native-retest-20261018');rows=[]
+with wave.open(str(old/'canonical-hour.wav')) as w:pcm=w.readframes(960000)
+reference=load(old/'captions.vtt',Path('benchmarks/public-caption-sources/mit-804-lecture3.json'),960000,15,0);ref=[w for row in reference.references for w in row]
+for kind,path in [('int8',old/'online-model/manifest.json'),('float32',root/'online-float/manifest.json')]:
+ sha=hashlib.sha256(path.read_bytes()).hexdigest();model=load_model_manifest(path,sha)
+ for method in ('greedy_search','modified_beam_search'):
+  at=time.monotonic();recognizer=sherpa_onnx.OnlineRecognizer.from_transducer(**{k:str(model.files[k]) for k in ('encoder','decoder','joiner','tokens')},num_threads=2,sample_rate=16000,feature_dim=80,provider='cpu',decoding_method=method,max_active_paths=4,enable_endpoint_detection=True,rule1_min_trailing_silence=2.4,rule2_min_trailing_silence=1.2,rule3_min_utterance_length=20)
+  class Engine:
+   manifest_sha256=sha
+   def create(self):return SherpaDecoder(recognizer)
+  manager=OnlineSessions(Engine());load_seconds=time.monotonic()-at;session=str(uuid4());chain=ZERO_CHAIN;hyp=[];dur=[];position=0
+  for seq,start in enumerate(range(0,len(pcm),6400)):
+   block=pcm[start:start+6400];sent=time.monotonic();r=manager.accept(Packet(session,seq,position,block,chain));dur.append(time.monotonic()-sent);hyp += [e['text'] for e in r['endpoints']];position=r['accepted_samples'];chain=r['source_chain_sha256']
+  r=manager.accept(Packet(session,300,position,b'',chain,True));hyp += [e['text'] for e in r['endpoints']];manager.close();assert position==960000
+  row={'weights':kind,'method':method,'model_manifest_sha256':sha,'scope':'native_accelerated_manager_60s_not_product_latency','source_seconds':60,'source_pcm_sha256':hashlib.sha256(pcm).hexdigest(),'model_load_seconds':load_seconds,'native_total_seconds':sum(dur),'packet_work_p95_seconds':sorted(dur)[math.ceil(len(dur)*.95)-1],'publisher_caption_global_wer':errors(ref,normalize(' '.join(hyp)).split()).model_dump()};rows.append(row);print(json.dumps(row),flush=True)
+(root/'online-variants-60s.json').write_text(json.dumps({'status':'completed','rows':rows},indent=2)+'\n')

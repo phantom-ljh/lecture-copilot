@@ -332,5 +332,9 @@ from server startup and subsequent requests, with matching ASR/MT output hashes.
 [字幕忙碌恢复、受控对比及验证边界](docs/preview_busy_recovery_20261018.md)。
 
 新增默认关闭的服务端增量 ASR 实验接口与 CPU 在线模型适配器，支持会话隔离、
-音频包去重、断流检测和端点刷新；尚未切换课堂 UI，也未宣称新的准确率结果。
+音频包去重、断流检测和端点刷新；尚未切换课堂 UI。
 见 [开源语音识别调研、实现与验证](docs/open_source_asr_20261018.md)。
+
+新增声学计算预热、短英语正式转写选项与共享 ASR 通道，用原生 MIT 回放验证
+错误率、超时和积压；新模式仍需显式启用，未全局替换默认解码。
+见 [本轮问题定位、修复与实测边界](docs/native_asr_tuning_20261018.md)。

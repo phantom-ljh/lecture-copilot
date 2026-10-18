@@ -1,0 +1,55 @@
+{
+  "repo": "Systran/faster-distil-whisper-small.en",
+  "revision": "ef77d90526ccd62cde3808ee70626a01e5cf83e4",
+  "license": "MIT",
+  "files": [
+    {
+      "path": "README.md",
+      "url": "https://huggingface.co/Systran/faster-distil-whisper-small.en/resolve/ef77d90526ccd62cde3808ee70626a01e5cf83e4/README.md",
+      "bytes": 1397,
+      "sha256": "4fb2b91a3d1e4c5ff86548fccf854e7b3c4681b4bfe7ab710e922f2b39789ba5",
+      "status": "verified",
+      "elapsed_seconds": 11.973085687000093
+    },
+    {
+      "path": "config.json",
+      "url": "https://huggingface.co/Systran/faster-distil-whisper-small.en/resolve/ef77d90526ccd62cde3808ee70626a01e5cf83e4/config.json",
+      "bytes": 2812,
+      "sha256": "b571ae8022a34c1df50876a65b5f813a5c22e5ee3b87bc0e4db5662dfc9c2c3d",
+      "status": "verified",
+      "elapsed_seconds": 12.022640536999461
+    },
+    {
+      "path": "model.bin",
+      "url": "https://huggingface.co/Systran/faster-distil-whisper-small.en/resolve/ef77d90526ccd62cde3808ee70626a01e5cf83e4/model.bin",
+      "bytes": 332308257,
+      "sha256": "1187de3982cdcf962a2fb8f797e429fb4651b875b18fe9ce50b58b52fc9072b7",
+      "status": "verified",
+      "elapsed_seconds": 29.848194938999768
+    },
+    {
+      "path": "preprocessor_config.json",
+      "url": "https://huggingface.co/Systran/faster-distil-whisper-small.en/resolve/ef77d90526ccd62cde3808ee70626a01e5cf83e4/preprocessor_config.json",
+      "bytes": 339,
+      "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
+      "status": "verified",
+      "elapsed_seconds": 12.820429593999506
+    },
+    {
+      "path": "tokenizer.json",
+      "url": "https://huggingface.co/Systran/faster-distil-whisper-small.en/resolve/ef77d90526ccd62cde3808ee70626a01e5cf83e4/tokenizer.json",
+      "bytes": 2405466,
+      "sha256": "c9c77688528c0509abbd41873edab16384b8f041531b1d3092ab4d1d83a02a50",
+      "status": "verified",
+      "elapsed_seconds": 12.899120971999764
+    },
+    {
+      "path": "vocabulary.json",
+      "url": "https://huggingface.co/Systran/faster-distil-whisper-small.en/resolve/ef77d90526ccd62cde3808ee70626a01e5cf83e4/vocabulary.json",
+      "bytes": 825480,
+      "sha256": "4dadfee7c4a871665f65c06037f5f5ec893fb2d7f5eb4cf11063618e31dbe11a",
+      "status": "verified",
+      "elapsed_seconds": 14.397184634000041
+    }
+  ]
+}

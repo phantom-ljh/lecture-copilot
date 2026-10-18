@@ -1,0 +1,39 @@
+{
+  "openblas_threads_env": "1",
+  "omp_threads_env": "2",
+  "load_seconds": 4.203537278999647,
+  "rows": [
+    {
+      "iteration": 0,
+      "wall_seconds": 8.949108324000008,
+      "feature_seconds": 0.010571922000053746,
+      "encoder_seconds": 4.292034655999487,
+      "native": 8.948299714999848,
+      "timing": {
+        "first_pass_seconds": 8.942425119999825,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 15.0,
+        "alignment_retry_seconds": null
+      },
+      "text_sha256": "fce09c683b8789f9b027420a68dd48b01a8619138ceddd1a5a4e7b26a3dbe5f4"
+    },
+    {
+      "iteration": 1,
+      "wall_seconds": 6.653748897999321,
+      "feature_seconds": 0.008709840999472362,
+      "encoder_seconds": 3.0493809400004466,
+      "native": 6.647757630999877,
+      "timing": {
+        "first_pass_seconds": 6.645707306999611,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 15.0,
+        "alignment_retry_seconds": null
+      },
+      "text_sha256": "fce09c683b8789f9b027420a68dd48b01a8619138ceddd1a5a4e7b26a3dbe5f4"
+    }
+  ]
+}

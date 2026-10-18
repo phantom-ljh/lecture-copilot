@@ -93,7 +93,7 @@ def preview(client, pcm, end, clock, model_hash, text_decode):
         return {**item, **failure_fields(error, end)}, None
 
 
-def formal(client, capture, sequence, content, clock, model_hash):
+def formal(client, capture, sequence, content, clock, model_hash, text_decode=False):
     start, end = sequence * 15, (sequence + 1) * 15
     at = time.monotonic()
     base = f'/api/v1/captures/{capture}/chunks/{sequence}'
@@ -104,6 +104,8 @@ def formal(client, capture, sequence, content, clock, model_hash):
                                                                json={'language': 'en'})))
         english_at = time.monotonic()
         raw = tr.result
+        if text_decode and (raw.decode_timing is None or not raw.decode_timing.text_token_decode):
+            raise ValueError('formal text decoding policy mismatch')
         if (str(tr.capture_id) != capture or tr.sequence != sequence
                 or tr.start_sample != start * 16000 or tr.sample_count != 15 * 16000
                 or raw.source.sha256 != digest(content) or raw.source.size_bytes != len(content)
@@ -126,6 +128,10 @@ def formal(client, capture, sequence, content, clock, model_hash):
         done = time.monotonic()
         return {**item, 'status': 'completed', 'source_binding_valid': True,
                 'asr_inference_seconds': raw.inference_seconds,
+                'native_text_token_decode': (raw.decode_timing.text_token_decode
+                                             if raw.decode_timing is not None else None),
+                'native_alignment_retry_seconds': (raw.decode_timing.alignment_retry_seconds
+                                                    if raw.decode_timing is not None else None),
                 'english_request_seconds': english_at - at,
                 'bilingual_request_seconds': done - at,
                 'bilingual_latest_sample_wait_seconds': done - clock - end,
@@ -136,7 +142,7 @@ def formal(client, capture, sequence, content, clock, model_hash):
 
 
 def replay(client, preview_client, formal_client, pcm, duration, model_hash, report,
-           text_decode, reference):
+           text_decode, reference, formal_text_decode=False):
     capture = str(uuid4())
     base = '/api/v1/captures/' + capture
     checked(client.post('/api/v1/captures', json={'capture_id': capture, 'title': 'Native paced replay'}))
@@ -145,6 +151,7 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
     hypotheses, pending, preview_future = {}, [], None
     clock = time.monotonic()
     max_pending = 0
+    report.update(last_replay_tick_seconds=0, maximum_pending_formal_chunks=0)
 
     def collect():
         nonlocal pending
@@ -165,6 +172,7 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
             while time.monotonic() < clock + end:
                 time.sleep(min(.05, max(0, clock + end - time.monotonic())))
             collect()
+            report['last_replay_tick_seconds'] = end
             if preview_future is not None and preview_future.done():
                 item, _ = preview_future.result()
                 report['items'].append(item)
@@ -172,6 +180,7 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
                 preview_future = None
             if end % 15 == 0:
                 if len(pending) >= 3:
+                    report['failure_reason'] = 'formal_backlog_budget_exceeded'
                     raise RuntimeError('bounded formal backlog exceeded')
                 sequence = end // 15 - 1
                 content = wav_chunk(pcm[(end - 15) * 32000:end * 32000])
@@ -182,8 +191,9 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
                         or chunk.start_sample != sequence * 240000 or chunk.sample_count != 240000):
                     raise ValueError('upload source mismatch')
                 pending.append(formal_pool.submit(formal, formal_client, capture, sequence,
-                                                   content, clock, model_hash))
+                                                   content, clock, model_hash, formal_text_decode))
                 max_pending = max(max_pending, len(pending))
+                report['maximum_pending_formal_chunks'] = max_pending
             if preview_future is None:
                 preview_future = preview_pool.submit(preview, preview_client, pcm, end, clock,
                                                        model_hash, text_decode)
@@ -233,6 +243,9 @@ def main():
     parser.add_argument('--offset', type=int, default=0)
     parser.add_argument('--text-decode', action='store_true')
     parser.add_argument('--startup-warmup', action='store_true')
+    parser.add_argument('--pipeline-warmup', action='store_true')
+    parser.add_argument('--formal-text-decode', action='store_true')
+    parser.add_argument('--shared-asr-lane', action='store_true')
     args = parser.parse_args()
     if args.output.exists():
         raise ValueError('new report path required')
@@ -251,8 +264,14 @@ def main():
               'hashes': hashes, 'caption_source': reference.source,
               'preview_text_decode_enabled': args.text_decode,
               'preview_startup_warmup_enabled': args.startup_warmup,
+              'pipeline_startup_warmup_enabled': args.pipeline_warmup,
+              'formal_text_decode_enabled': args.formal_text_decode,
+              'shared_asr_lane_enabled': args.shared_asr_lane,
               'preview_beam_size': 3, 'preview_cpu_threads': 2,
-              'formal_asr_profile': 'unchanged native defaults; isolated preview model worker',
+              'formal_asr_profile': ('beam5 short-English text decode, native VAD, CPU2'
+                                    if args.formal_text_decode else
+                                    'unchanged native defaults; isolated preview model worker'),
+              'measurement_harness_sha256': digest(Path(__file__).read_bytes()),
               'browser_or_microphone_measured': False, 'public_network_measured': False,
               'one_hour_endurance_verified': False, 'translation_quality_verified': False,
               'accuracy_improvement_verified': False, 'personally_audio_reviewed': False}
@@ -266,6 +285,9 @@ def main():
                     'ENABLE_PREVIEW_ALIGNMENT_FIRST': 'true',
                     'ENABLE_PREVIEW_TEXT_DECODE': str(args.text_decode).lower(),
                     'ENABLE_PREVIEW_STARTUP_WARMUP': str(args.startup_warmup).lower(),
+                    'ENABLE_PIPELINE_STARTUP_WARMUP': str(args.pipeline_warmup).lower(),
+                    'ENABLE_FORMAL_TEXT_DECODE': str(args.formal_text_decode).lower(),
+                    'ENABLE_SHARED_ASR_LANE': str(args.shared_asr_lane).lower(),
                     'ASR_MODEL_PATH': str(args.asr_model.resolve()),
                     'TRANSLATION_MODEL_PATH': str(args.translation_model.resolve()),
                     'SESSION_DATABASE_PATH': str(data / 'sessions.sqlite3'),
@@ -280,7 +302,7 @@ def main():
                 client_args = {'base_url': f'http://127.0.0.1:{port}', 'timeout': 60, 'trust_env': False}
                 with httpx.Client(**client_args) as client, httpx.Client(**client_args) as pc, httpx.Client(**client_args) as fc:
                     while True:
-                        if server.poll() is not None or time.monotonic() - at > 45:
+                        if server.poll() is not None or time.monotonic() - at > (120 if args.pipeline_warmup else 45):
                             raise RuntimeError('startup budget exceeded')
                         try:
                             if client.get('/api/v1/health').status_code == 200:
@@ -290,7 +312,7 @@ def main():
                         time.sleep(.05)
                     report['startup_ready_seconds'] = time.monotonic() - at
                     replay(client, pc, fc, pcm, args.seconds, hashes['asr_weights'], report,
-                           args.text_decode, reference)
+                           args.text_decode, reference, args.formal_text_decode)
                     report['status'] = 'completed'
             except Exception as error:
                 report.update(failure_fields(error, None))

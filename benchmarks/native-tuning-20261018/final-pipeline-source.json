@@ -1,0 +1,10 @@
+{
+  "src/lecture_copilot/asr/provider.py": "3309e947627621cee23b571a56f412906f8c697ff62fcce9698b878db4057bcb",
+  "src/lecture_copilot/asr/lane.py": "ba5605a4f90cdde481eb8d29e880ebf817d89e0dcafbecf10e5ce71baeb6ca28",
+  "src/lecture_copilot/asr/warm_service.py": "9123b75b3fbf0a8a0c707c956151a6aa50e8b437edf4b451dc38fc9448a799ce",
+  "src/lecture_copilot/asr/warm_worker.py": "bd0b6518d098610b4c40edbdecce0654e881ad82fed386ca3b747bad9b8bfbef",
+  "src/lecture_copilot/capture/preview.py": "0ee292d1cb12787ffb184499fb792a458476455b2d285f9ca64eb19eddf992f6",
+  "src/lecture_copilot/config.py": "0393b27dfda5d2c298a35dc551e1357f984233948cab98cc817e1f937cfc3f80",
+  "src/lecture_copilot/main.py": "f442011fb9df1a2255f8163c2346822c63dd8d6a8484a3a069e204d4a70ccfd7",
+  "tools/benchmark_live_capture.py": "e9dc737fe69ba6fad4a2c91f227568d45a8449a58c3571770e0755e964ba5c9c"
+}

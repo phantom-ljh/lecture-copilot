@@ -94,6 +94,20 @@ class FasterWhisperProvider:
             local_files_only=True,
         )
 
+    def warmup(self):
+        """Initialize acoustic/decoder kernels with synthetic input; retain no text."""
+        import numpy as np
+
+        # Silence with VAD enabled would skip the encoder entirely. One bounded
+        # token warms the real acoustic path without decoding a fictitious lecture.
+        segments, _ = self.model.transcribe(
+            np.zeros(48000, dtype=np.float32), language='en', beam_size=1,
+            vad_filter=False, condition_on_previous_text=False,
+            without_timestamps=True, temperature=(0.0,), max_new_tokens=1,
+        )
+        for _ in segments:
+            pass
+
     def transcribe(
         self, audio: Path, source: AudioSource, duration: float, language: str,
         *, decoding_hints: ASRDecodingHints | None = None,

@@ -1,0 +1,23 @@
+{
+  "python": "3.12.14",
+  "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.8.3",
+    "sherpa-onnx": "1.13.8",
+    "sherpa-onnx-core": "1.13.8",
+    "onnxruntime": "1.31.0",
+    "numpy": "2.5.4",
+    "sentencepiece": "0.2.2",
+    "fastapi": "0.143.3",
+    "httpx": "0.28.1",
+    "uvicorn": "0.54.0",
+    "pytest": "8.4.2"
+  },
+  "resources": {
+    "/sys/fs/cgroup/cpu.max": "800000 100000",
+    "/sys/fs/cgroup/memory.max": "8589934592"
+  },
+  "native_model_acquisition_evidence": "giga-acquisition.json / float-acquisition.json / distil-acquisition.json",
+  "new_paid_or_client_model_dependency": false
+}
