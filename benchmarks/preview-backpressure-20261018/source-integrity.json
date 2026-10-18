@@ -1,0 +1,11 @@
+{
+  "base_commit": "72083f3f055aaa0190a544b30a2768a45661c7eb",
+  "sha256": {
+    "src/lecture_copilot/api/preview.py": "6d3423b9d40ab3f1a846dfb774490239b341e3c0935fd09fa32a505cf0e5d8e9",
+    "tests/test_preview_send_deadline.py": "eb68ed23a2087b9249c015913ca81e66ac195ee4795ea4b5ea61f5cc848af411",
+    "docs/preview_backpressure_20261018.md": "a192959d478c28ce742970deec25f3d998eafcf8b0612ad8165ed4884e41d73c",
+    "benchmarks/preview-backpressure-20261018/full-regression.json": "ba6930c18df46c98675f41a1851d30aa8c07a42662952271a7ecb75748885895",
+    "benchmarks/preview-backpressure-20261018/production-budget.json": "af0d288f397a1e563fa5111ca3cb79da1450e494db66d64a0e7635f9eee46fca",
+    "benchmarks/preview-backpressure-20261018/validation.json": "9fa64f910bbfa470f7da54215054a7b446167f8630430585e994985c38b34550"
+  }
+}
