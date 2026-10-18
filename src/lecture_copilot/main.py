@@ -10,6 +10,7 @@ from lecture_copilot.api.courses import router as courses_router
 from lecture_copilot.api.health import router as health_router
 from lecture_copilot.api.ingestion import router as ingestion_router
 from lecture_copilot.api.notes import router as notes_router
+from lecture_copilot.api.online_asr import router as online_asr_router
 from lecture_copilot.api.preview import router as preview_router
 from lecture_copilot.api.sessions import router as sessions_router
 from lecture_copilot.api.summaries import router as summaries_router
@@ -18,6 +19,7 @@ from lecture_copilot.api.translation import router as translation_router
 from lecture_copilot.api.ui import WEB_DIRECTORY
 from lecture_copilot.api.ui import router as ui_router
 from lecture_copilot.asr.service import IsolatedTranscriptionService
+from lecture_copilot.asr.online_service import OnlineProcess
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
 from lecture_copilot.capture.preview import PreviewRuntime
 from lecture_copilot.capture.progress_compression import CaptionProgressCompression
@@ -38,6 +40,9 @@ async def lifespan(application: FastAPI):
     application.state.translation_service = translation
     preview = PreviewRuntime(settings) if settings.enable_live_preview else None
     application.state.preview_runtime = preview
+    online = (OnlineProcess(settings.online_asr_manifest_path, settings.online_asr_manifest_sha256)
+              if settings.online_asr_manifest_path is not None else None)
+    application.state.online_asr_service = online
     try:
         if preview is not None and settings.enable_preview_startup_warmup:
             await anyio.to_thread.run_sync(preview.warmup)
@@ -46,8 +51,12 @@ async def lifespan(application: FastAPI):
         try:
             with anyio.CancelScope(shield=True):
                 try:
-                    if preview is not None:
-                        await anyio.to_thread.run_sync(preview.close)
+                    try:
+                        if online is not None:
+                            await anyio.to_thread.run_sync(online.close)
+                    finally:
+                        if preview is not None:
+                            await anyio.to_thread.run_sync(preview.close)
                 finally:
                     try:
                         await anyio.to_thread.run_sync(translation.close)
@@ -57,6 +66,7 @@ async def lifespan(application: FastAPI):
             application.state.transcription_service = None
             application.state.translation_service = None
             application.state.preview_runtime = None
+            application.state.online_asr_service = None
 
 
 app = FastAPI(
@@ -74,6 +84,7 @@ app.include_router(context_router, prefix=settings.api_prefix)
 app.include_router(courses_router, prefix=settings.api_prefix)
 app.include_router(transcription_router, prefix=settings.api_prefix)
 app.include_router(preview_router, prefix=settings.api_prefix)
+app.include_router(online_asr_router, prefix=settings.api_prefix)
 app.include_router(translation_router, prefix=settings.api_prefix)
 app.include_router(notes_router, prefix=settings.api_prefix)
 app.include_router(sessions_router, prefix=settings.api_prefix)

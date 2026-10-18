@@ -1,0 +1,27 @@
+{
+  "schema_version": "1",
+  "scope": "accelerated_synthetic_online_protocol_accounting",
+  "logical_audio_seconds": 3600,
+  "wall_seconds": 12.081204557000092,
+  "packet_seconds": 0.1,
+  "accepted_input_packets": 36000,
+  "identical_retry_packets": 360,
+  "decoder_created": 180,
+  "decoder_peak_live": 1,
+  "decoder_live_after_finish": 0,
+  "endpoint_events": 180,
+  "native_decoder_input_samples": null,
+  "synthetic_decoder_input_samples": 57600000,
+  "python_tracemalloc_peak_bytes": 11946,
+  "source_chain_binding_verified": true,
+  "actual_native_inference_measured": false,
+  "actual_browser_measured": false,
+  "one_hour_wall_clock_endurance_verified": false,
+  "accuracy_measured": false,
+  "notes": [
+    "Counter decoder, zero PCM and accelerated time; not speech recognition.",
+    "One hour is a logical source timeline, not one hour of elapsed runtime.",
+    "Tracemalloc covers this Python controller, not ONNX/native model memory.",
+    "No audio history or transcript history is retained by this controller."
+  ]
+}

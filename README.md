@@ -330,3 +330,7 @@ from server startup and subsequent requests, with matching ASR/MT output hashes.
 
 忙碌后保留最新音频并限次恢复的实验选项默认关闭；见
 [字幕忙碌恢复、受控对比及验证边界](docs/preview_busy_recovery_20261018.md)。
+
+新增默认关闭的服务端增量 ASR 实验接口与 CPU 在线模型适配器，支持会话隔离、
+音频包去重、断流检测和端点刷新；尚未切换课堂 UI，也未宣称新的准确率结果。
+见 [开源语音识别调研、实现与验证](docs/open_source_asr_20261018.md)。
