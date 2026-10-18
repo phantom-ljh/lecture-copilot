@@ -338,3 +338,7 @@ from server startup and subsequent requests, with matching ASR/MT output hashes.
 新增声学计算预热、短英语正式转写选项与共享 ASR 通道，用原生 MIT 回放验证
 错误率、超时和积压；新模式仍需显式启用，未全局替换默认解码。
 见 [本轮问题定位、修复与实测边界](docs/native_asr_tuning_20261018.md)。
+
+新增独立预览模型与解码策略配对工具，以及同正式配置的 300 秒双语链路复测；
+保留较小模型退化、独立片段未加速和完整字幕刷新结果，默认配置不变。
+见 [预览模型与刷新间隔复测](docs/preview_cadence_20261018.md)。

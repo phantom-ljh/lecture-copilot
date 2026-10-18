@@ -1,0 +1,259 @@
+{
+  "scope": "local_http_single_course_not_commercial_acceptance",
+  "cases": {
+    "native_fallback_control": {
+      "report_sha256": "ce46bedb3d13c1af63041e326417a840c947ef7fc737b572a23499794ab40daf",
+      "status": "failed",
+      "preview_status_counts": {
+        "client_busy": 50,
+        "completed": 28,
+        "failed": 2,
+        "server_busy": 20
+      },
+      "formal_status_counts": {
+        "completed": 20
+      },
+      "publisher_caption_global_wer": {
+        "reference_units": 858,
+        "substitutions": 27,
+        "deletions": 18,
+        "insertions": 20,
+        "error_rate": 0.07575757575757576
+      },
+      "archived_chunks_verified": 20,
+      "archived_total_samples": 4800000,
+      "archived_transcripts": 20,
+      "archived_translations": 20,
+      "maximum_pending_formal_chunks": 1,
+      "startup_ready_seconds": 22.504302067000026,
+      "preview_bilingual_arrival_gaps_seconds": {
+        "count": 27,
+        "mean": 11.058131177518522,
+        "p50": 8.30047039999954,
+        "p95": 16.54211727799975,
+        "max": 68.08215690699944
+      },
+      "first_bilingual_including_collection_seconds": 8.610840676999942,
+      "preview_request_seconds": {
+        "count": 28,
+        "mean": 6.136640688428672,
+        "p50": 5.778227566999703,
+        "p95": 8.35886544099958,
+        "max": 14.657614376999845
+      },
+      "formal_request_seconds": {
+        "count": 20,
+        "mean": 8.381652134000024,
+        "p50": 6.89967045100002,
+        "p95": 13.547211770999638,
+        "max": 13.562320491999344
+      },
+      "same_formal_audio_inputs_verified": true
+    },
+    "shared_lane_context_only": {
+      "report_sha256": "08ea665884907a225c36efa4ace4ee86ca0b6b43017202ad91de3ce0030a876c",
+      "status": "completed",
+      "preview_status_counts": {
+        "client_busy": 31,
+        "completed": 21,
+        "server_busy": 48
+      },
+      "formal_status_counts": {
+        "completed": 20
+      },
+      "publisher_caption_global_wer": {
+        "reference_units": 858,
+        "substitutions": 27,
+        "deletions": 18,
+        "insertions": 20,
+        "error_rate": 0.07575757575757576
+      },
+      "archived_chunks_verified": 20,
+      "archived_total_samples": 4800000,
+      "archived_transcripts": 20,
+      "archived_translations": 20,
+      "maximum_pending_formal_chunks": 2,
+      "startup_ready_seconds": 23.469833068999833,
+      "preview_bilingual_arrival_gaps_seconds": {
+        "count": 20,
+        "mean": 14.864973329299982,
+        "p50": 13.487851720000435,
+        "p95": 25.370245998999962,
+        "max": 25.54185093399974
+      },
+      "first_bilingual_including_collection_seconds": 5.757950766999784,
+      "preview_request_seconds": {
+        "count": 21,
+        "mean": 6.018644747523901,
+        "p50": 5.681521513000007,
+        "p95": 9.653906609000842,
+        "max": 10.371961594000823
+      },
+      "formal_request_seconds": {
+        "count": 20,
+        "mean": 10.433866010150087,
+        "p50": 9.42667004499981,
+        "p95": 16.35498006099988,
+        "max": 16.560069995999584
+      },
+      "same_formal_audio_inputs_verified": true
+    },
+    "preview_zero": {
+      "report_sha256": "1315e87e2e9affbd376753693c1008893ed1630d310f5a38a7cd9068d3e3040b",
+      "status": "completed",
+      "preview_status_counts": {
+        "client_busy": 43,
+        "completed": 33,
+        "server_busy": 24
+      },
+      "formal_status_counts": {
+        "completed": 20
+      },
+      "publisher_caption_global_wer": {
+        "reference_units": 858,
+        "substitutions": 27,
+        "deletions": 18,
+        "insertions": 20,
+        "error_rate": 0.07575757575757576
+      },
+      "archived_chunks_verified": 20,
+      "archived_total_samples": 4800000,
+      "archived_transcripts": 20,
+      "archived_translations": 20,
+      "maximum_pending_formal_chunks": 1,
+      "startup_ready_seconds": 24.024114297999404,
+      "preview_bilingual_arrival_gaps_seconds": {
+        "count": 32,
+        "mean": 9.325148731375009,
+        "p50": 8.397634753000602,
+        "p95": 14.647962574999838,
+        "max": 14.861981742000353
+      },
+      "first_bilingual_including_collection_seconds": 6.918319266000253,
+      "preview_request_seconds": {
+        "count": 33,
+        "mean": 5.53176437260619,
+        "p50": 5.264628258000812,
+        "p95": 8.701468459999887,
+        "max": 9.489389730999392
+      },
+      "formal_request_seconds": {
+        "count": 20,
+        "mean": 8.06650120759996,
+        "p50": 7.283356845999151,
+        "p95": 12.0660457519989,
+        "max": 13.17507649199979
+      },
+      "same_formal_audio_inputs_verified": true
+    }
+  },
+  "defaults_changed": false,
+  "repeated_trial_confidence_interval": false,
+  "public_network_measured": false,
+  "translation_semantics_reviewed": false,
+  "paired_diagnostics": {
+    "distil-paired-60s.json": {
+      "models": {
+        "baseline": {
+          "weights_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+          "warmup_seconds_excluded": 15.049270612000328,
+          "publisher_caption_global_wer": {
+            "reference_units": 156,
+            "substitutions": 2,
+            "deletions": 9,
+            "insertions": 4,
+            "error_rate": 0.09615384615384616
+          },
+          "native_total_seconds": 36.44871172199964,
+          "native_max_seconds": 6.888287085999764
+        },
+        "candidate": {
+          "weights_sha256": "1187de3982cdcf962a2fb8f797e429fb4651b875b18fe9ce50b58b52fc9072b7",
+          "warmup_seconds_excluded": 8.818929682000089,
+          "publisher_caption_global_wer": {
+            "reference_units": 156,
+            "substitutions": 8,
+            "deletions": 6,
+            "insertions": 4,
+            "error_rate": 0.11538461538461539
+          },
+          "native_total_seconds": 39.74230973399972,
+          "native_max_seconds": 15.718079669000872
+        }
+      },
+      "paired_windows": 7,
+      "identical_transcript_hashes": 1,
+      "same_inputs_and_complete_coverage_verified": true
+    },
+    "temperature-zero-paired-300s.json": {
+      "models": {
+        "baseline": {
+          "weights_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+          "temperature_zero": false,
+          "warmup_seconds_excluded": 8.197678184000324,
+          "publisher_caption_global_wer": {
+            "reference_units": 858,
+            "substitutions": 34,
+            "deletions": 21,
+            "insertions": 20,
+            "error_rate": 0.08741258741258741
+          },
+          "native_total_seconds": 193.20779030199992,
+          "native_max_seconds": 12.071513971999593
+        },
+        "candidate": {
+          "weights_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+          "temperature_zero": true,
+          "warmup_seconds_excluded": 7.840662880998934,
+          "publisher_caption_global_wer": {
+            "reference_units": 858,
+            "substitutions": 34,
+            "deletions": 21,
+            "insertions": 20,
+            "error_rate": 0.08741258741258741
+          },
+          "native_total_seconds": 164.67716747699706,
+          "native_max_seconds": 6.866661612999451
+        }
+      },
+      "paired_windows": 34,
+      "identical_transcript_hashes": 34,
+      "same_inputs_and_complete_coverage_verified": true
+    },
+    "temperature-zero-heldout-900s.json": {
+      "models": {
+        "baseline": {
+          "weights_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+          "temperature_zero": false,
+          "warmup_seconds_excluded": 8.294868126999063,
+          "publisher_caption_global_wer": {
+            "reference_units": 118,
+            "substitutions": 5,
+            "deletions": 2,
+            "insertions": 6,
+            "error_rate": 0.11016949152542373
+          },
+          "native_total_seconds": 30.997071297997536,
+          "native_max_seconds": 5.204391930999918
+        },
+        "candidate": {
+          "weights_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+          "temperature_zero": true,
+          "warmup_seconds_excluded": 8.182633939999505,
+          "publisher_caption_global_wer": {
+            "reference_units": 118,
+            "substitutions": 5,
+            "deletions": 2,
+            "insertions": 6,
+            "error_rate": 0.11016949152542373
+          },
+          "native_total_seconds": 35.61054584900012,
+          "native_max_seconds": 6.697669052000492
+        }
+      },
+      "paired_windows": 7,
+      "identical_transcript_hashes": 7,
+      "same_inputs_and_complete_coverage_verified": true
+    }
+  }
+}

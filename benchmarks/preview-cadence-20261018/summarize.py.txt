@@ -1,0 +1,57 @@
+"""Recompute this experiment's comparison from text-free, saved receipts."""
+import hashlib
+import json
+from pathlib import Path
+
+from tools.benchmark_live_capture import distribution
+
+root = Path(__file__).resolve().parent
+paths = {
+    'native_fallback_control': root.parent / 'native-tuning-20261018/pipeline-fixed-300s.json',
+    'shared_lane_context_only': root.parent / 'native-tuning-20261018/pipeline-shared-lane-300s.json',
+    'preview_zero': root / 'pipeline-preview-zero-300s.json',
+}
+reports = {name: json.loads(path.read_text()) for name, path in paths.items()}
+control = reports['native_fallback_control']
+comparison = {'scope': 'local_http_single_course_not_commercial_acceptance', 'cases': {},
+              'defaults_changed': False, 'repeated_trial_confidence_interval': False,
+              'public_network_measured': False, 'translation_semantics_reviewed': False}
+for name, report in reports.items():
+    assert all(report['hashes'][key] == control['hashes'][key]
+               for key in ('audio', 'asr_weights', 'translation_weights'))
+    assert report['audio_offset_seconds'] == 0 and report['unique_audio_seconds'] == 300
+    assert report['caption_source'] == control['caption_source']
+    formal = {x['sequence']: x['input_sha256'] for x in report['items'] if x['kind'] == 'formal'}
+    baseline = {x['sequence']: x['input_sha256'] for x in control['items'] if x['kind'] == 'formal'}
+    assert len(formal) == 20 and formal == baseline
+    arrivals = sorted(x['end_seconds'] + x['schedule_lag_seconds'] + x['bilingual_completed_seconds']
+                      for x in report['items'] if x['kind'] == 'preview' and x['status'] == 'completed')
+    comparison['cases'][name] = {
+        'report_sha256': hashlib.sha256(paths[name].read_bytes()).hexdigest(),
+        **{key: report[key] for key in ('status', 'preview_status_counts', 'formal_status_counts',
+            'publisher_caption_global_wer', 'archived_chunks_verified', 'archived_total_samples',
+            'archived_transcripts', 'archived_translations', 'maximum_pending_formal_chunks',
+            'startup_ready_seconds')},
+        'preview_bilingual_arrival_gaps_seconds': distribution([b-a for a, b in zip(arrivals, arrivals[1:])]),
+        'first_bilingual_including_collection_seconds': min(arrivals),
+        'preview_request_seconds': report['preview_latency_seconds']['bilingual_completed_seconds'],
+        'formal_request_seconds': report['formal_latency_seconds']['bilingual_request_seconds'],
+        'same_formal_audio_inputs_verified': True,
+    }
+comparison['paired_diagnostics'] = {}
+for filename in ('distil-paired-60s.json', 'temperature-zero-paired-300s.json',
+                 'temperature-zero-heldout-900s.json'):
+    report = json.loads((root / filename).read_text())
+    pairs = {name: {x['sequence']: x for x in report['items'] if x['model'] == name}
+             for name in ('baseline', 'candidate')}
+    a, b = pairs['baseline'], pairs['candidate']
+    assert set(a) == set(b)
+    assert all(a[k]['source_sha256'] == b[k]['source_sha256'] for k in a)
+    assert sum(x['sample_count'] for x in a.values()) == report['source_samples']
+    comparison['paired_diagnostics'][filename] = {
+        'models': report['models'], 'paired_windows': len(a),
+        'identical_transcript_hashes': sum(a[k]['transcript_sha256'] == b[k]['transcript_sha256'] for k in a),
+        'same_inputs_and_complete_coverage_verified': True,
+    }
+(root / 'comparison.json').write_text(json.dumps(comparison, indent=2) + '\n')
+print('Input equivalence, native coverage and all comparison metrics verified')
