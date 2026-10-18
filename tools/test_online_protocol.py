@@ -36,7 +36,9 @@ def main():
         'full_existing_python_suite_run': False,
         'notes': ['Native adapter contract uses synthetic recognizers; NumPy conversion is real.',
             'Real spawned workers use synthetic decoders; crashes, timeout and invalid outputs are exercised.',
-            'Web integration cases require the unavailable FastAPI/httpx/pydantic-settings environment.']}
+            ('Some Web/config/lifespan cases were skipped; see the recorded skip reasons.'
+             if result.skipped else
+             'Web/config/lifespan integration cases executed with the installed dependencies.')]}
     with args.output.open('x') as output:
         json.dump(report, output, indent=2); output.write('\n')
     return int(not result.wasSuccessful())

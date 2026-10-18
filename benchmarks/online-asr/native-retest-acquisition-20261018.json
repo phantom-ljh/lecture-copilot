@@ -1,0 +1,195 @@
+{
+  "utc": "2026-10-18T04:51:49.288869+00:00",
+  "code_commit": "e1c49055ee5394012107e9cac330db4bc854cd74",
+  "python": "3.12.14",
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.8.3",
+    "sherpa-onnx": "1.13.8",
+    "sherpa-onnx-core": "1.13.8",
+    "numpy": "2.5.4",
+    "onnxruntime": "1.31.0",
+    "sentencepiece": "0.2.2",
+    "fastapi": "0.143.3",
+    "httpx": "0.28.1",
+    "pytest": "8.4.2"
+  },
+  "media": [
+    {
+      "path": "video.mp4",
+      "status": "verified",
+      "sha256": "1ecc2ad85e31999e9dcaa82759da3562b0e3d7cbfbbf1c543018ca8f383ae7a7",
+      "bytes": 260700730,
+      "elapsed_seconds": 27.353233820999776
+    },
+    {
+      "path": "captions.vtt",
+      "status": "verified",
+      "sha256": "6b24691d2f63279e212b4116c459521354d907a430bcf348283af3e039f84c27",
+      "bytes": 105604,
+      "elapsed_seconds": 6.169464889999745
+    }
+  ],
+  "offline_models": [
+    {
+      "path": "models/faster-whisper-small/config.json",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/config.json",
+      "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+      "bytes": 2370,
+      "status": "verified",
+      "elapsed_seconds": 13.801273176999985
+    },
+    {
+      "path": "models/faster-whisper-small/model.bin",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/model.bin",
+      "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "bytes": 483546902,
+      "status": "verified",
+      "elapsed_seconds": 25.125497675999668
+    },
+    {
+      "path": "models/faster-whisper-small/tokenizer.json",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/tokenizer.json",
+      "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+      "bytes": 2203239,
+      "status": "verified",
+      "elapsed_seconds": 13.995598219000385
+    },
+    {
+      "path": "models/faster-whisper-small/vocabulary.txt",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/vocabulary.txt",
+      "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+      "bytes": 459861,
+      "status": "verified",
+      "elapsed_seconds": 14.017761991000043
+    },
+    {
+      "path": "models/faster-whisper-small/README.md",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/README.md",
+      "sha256": "329373481008c7c38654aff8ecdcf0163c211557cc7ba8e2ef6f2f84b4f75ec8",
+      "bytes": 1998,
+      "status": "verified",
+      "elapsed_seconds": 13.755017856999984
+    },
+    {
+      "path": "models/opus-mt-en-zh/config.json",
+      "url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/config.json",
+      "sha256": "ce02c0c0d02f285d2ff34c80b0867ccb5c4a3b250a275e6d1d2884f5499a6e46",
+      "bytes": 215,
+      "status": "verified",
+      "elapsed_seconds": 13.61273416899985
+    },
+    {
+      "path": "models/opus-mt-en-zh/model.bin",
+      "url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/model.bin",
+      "sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+      "bytes": 155502615,
+      "status": "verified",
+      "elapsed_seconds": 25.149860293000074
+    },
+    {
+      "path": "models/opus-mt-en-zh/shared_vocabulary.json",
+      "url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/shared_vocabulary.json",
+      "sha256": "37314a6abb25ed8f8497498aeeb31fcea98de892bf00ff7c2e8c966b26fe0b82",
+      "bytes": 1303887,
+      "status": "verified",
+      "elapsed_seconds": 11.152813987999707
+    },
+    {
+      "path": "models/opus-mt-en-zh/source.spm",
+      "url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/source.spm",
+      "sha256": "5775ddc9e3ff2fae91554da56468ad35ff56edaba870fea74447bc7234bfdaa8",
+      "bytes": 806435,
+      "status": "verified",
+      "elapsed_seconds": 15.695382821999829
+    },
+    {
+      "path": "models/opus-mt-en-zh/target.spm",
+      "url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/target.spm",
+      "sha256": "81dc94efa84e4025ef38d25d5d07429fe41e3eb29d44003f1db6fe98487b0052",
+      "bytes": 804600,
+      "status": "verified",
+      "elapsed_seconds": 15.62452671500023
+    },
+    {
+      "path": "models/opus-mt-en-zh/README.md",
+      "url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/README.md",
+      "sha256": "e26c20de87b00a2a1330f6736a59e0f2d8b4aae3109064da1b8433242f213679",
+      "bytes": 6720,
+      "status": "verified",
+      "elapsed_seconds": 9.91112378600019
+    }
+  ],
+  "online_model": {
+    "revision": "672fbf1b30579d6585301139bb363f42a0ad4a24",
+    "files": [
+      {
+        "role": "encoder",
+        "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/672fbf1b30579d6585301139bb363f42a0ad4a24/encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+        "sha256": "563fde436d16cf7607cf408cd6b30909819d03162652ef389c2450ced3f45ac1",
+        "bytes": 71083163,
+        "elapsed_seconds": 23.050045417000092,
+        "verified": true
+      },
+      {
+        "role": "decoder",
+        "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/672fbf1b30579d6585301139bb363f42a0ad4a24/decoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+        "sha256": "98da299f471e38bb4e1a8df579b8cc9122d6039576a77e357b3c60f17dd83b02",
+        "bytes": 1307236,
+        "elapsed_seconds": 18.021143617000234,
+        "verified": true
+      },
+      {
+        "role": "joiner",
+        "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/672fbf1b30579d6585301139bb363f42a0ad4a24/joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+        "sha256": "d944208d660d67c8d72cd2acaeac971fa5ceb8c80e76c1968148846fedd6e297",
+        "bytes": 259335,
+        "elapsed_seconds": 17.669734815999618,
+        "verified": true
+      },
+      {
+        "role": "tokens",
+        "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/672fbf1b30579d6585301139bb363f42a0ad4a24/tokens.txt",
+        "sha256": "49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb",
+        "bytes": 5048,
+        "elapsed_seconds": 13.504338237000411,
+        "verified": true
+      },
+      {
+        "role": "license",
+        "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/672fbf1b30579d6585301139bb363f42a0ad4a24/README.md",
+        "sha256": "c914dd28e23310a6dd345ea10495003d3e4820d2ed987181e4c2d67e501b6b76",
+        "bytes": 216,
+        "elapsed_seconds": 13.046958512000401,
+        "verified": true
+      }
+    ],
+    "manifest_sha256": "c36a27908119231fba55b783d02c513f1c7c6b4a156b7cc2fb9d14089ff425de",
+    "license_evidence": "Pinned model card declares apache-2.0; license role retains the model card; not a new legal approval or training authorization."
+  },
+  "preliminary_smoke_excluded": "The first 15-second smoke replay started before ffmpeg finished the WAV; its whole-file hash is not reproducible. Retained in scratch only; excluded from results.",
+  "acquisition_script_sha256": {
+    "acquire_online.py": "ce908260785efc994fd232c02db6acb9178ce91b2127311e6ca4db4453eea563",
+    "acquire_offline.py": "03abbe52f9d7067bf2444f87fb9ad32e11066d6fc9c84436b916a50a84ab1ff5"
+  },
+  "replay_audio": {
+    "file": "matched-300s.wav",
+    "frames": 4800000,
+    "sha256": "715cc8aefc82dec517cbee4723e0dfc4a425a8bb69e8d652e9329c11e236d69d",
+    "all_20_formal_input_wav_hashes_match_previous_run": true,
+    "extraction": "ffmpeg -nostdin -v error -i video.mp4 -vn -ac 1 -af aresample=16000,atrim=end_sample=57600000 -c:a pcm_s16le canonical-hour.wav; first 4800000 PCM frames rewritten with benchmark wav_chunk"
+  },
+  "canonical_hour": {
+    "frames": 57600000,
+    "sha256": "30b812059e9d59ee5dd5a9460f241a6fb70dccaa1d01290c0480d4b457f7f2d2",
+    "matches_previous_run": true
+  },
+  "benchmark_source_sha256": {
+    "tools/benchmark_online_asr.py": "8ab16fb28ad05e08047ad7c6311614daf03a59aabef3bb3a61468772ed4e60bc",
+    "tools/benchmark_live_capture.py": "a4b0849967e4b85b4fc3efe6bb6c0fbe47e565e700cc411dd03b333d8c74ac98"
+  },
+  "resources": {
+    "/sys/fs/cgroup/cpu.max": "800000 100000",
+    "/sys/fs/cgroup/memory.max": "8589934592"
+  }
+}

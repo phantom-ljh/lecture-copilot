@@ -1,0 +1,22 @@
+from pathlib import Path
+import time,json,hashlib,wave
+from lecture_copilot.asr.sherpa_online import SherpaOnlineEngine
+from lecture_copilot.asr.benchmark import errors,normalize
+from lecture_copilot.classroom_caption_reference import load
+root=Path(__file__).parent;started=time.monotonic();manifest=root/'online-model/manifest.json';sha=hashlib.sha256(manifest.read_bytes()).hexdigest();audio=root/'matched-300s.wav'
+report={'scope':'native_accelerated_continuous_stream_diagnostic_no_manager_no_ipc_no_endpoint_reset','source_seconds':300,'audio_sha256':hashlib.sha256(audio.read_bytes()).hexdigest(),'model_manifest_sha256':sha,'wall_clock_paced':False,'production_memory_policy_changed':False,'latency_improvement_verified':False,'accuracy_improvement_verified':False,'status':'incomplete'}
+decoder=None
+try:
+ engine=SherpaOnlineEngine(manifest,sha);decoder=engine.create();count=0;native_endpoint_signals=0
+ with wave.open(str(audio)) as stream:
+  while pcm:=stream.readframes(3200):
+   text,endpoint=decoder.step(pcm);count+=len(pcm)//2;native_endpoint_signals+=int(endpoint)
+ final,padding=decoder.finish()
+ ref=load(root/'captions.vtt',Path('benchmarks/public-caption-sources/mit-804-lecture3.json'),4800000,15,0)
+ report.update(status='completed',accepted_samples=count,decoder_padding_samples=padding,ignored_native_endpoint_signals=native_endpoint_signals,hypothesis_sha256=hashlib.sha256(final.encode()).hexdigest(),publisher_caption_global_wer=errors([w for words in ref.references for w in words],normalize(final).split()).model_dump())
+except Exception as e:report.update(status='failed',error_type=type(e).__name__)
+finally:
+ if decoder is not None:decoder.close()
+report['elapsed_seconds']=time.monotonic()-started
+Path('benchmarks/online-asr/mit-lecture3-continuous-diagnostic-20261018.json').write_text(json.dumps(report,indent=2)+'\n')
+print(json.dumps(report,indent=2),flush=True)

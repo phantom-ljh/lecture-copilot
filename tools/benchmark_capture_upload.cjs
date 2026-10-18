@@ -19,7 +19,8 @@ async function main(){
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'capture-upload-'));
   const env={...process.env,PYTHONPATH:path.resolve('src'),LECTURE_COPILOT_SESSION_DATABASE_PATH:path.join(directory,'sessions.sqlite3'),LECTURE_COPILOT_COURSE_DATABASE_PATH:path.join(directory,'courses.sqlite3'),LECTURE_COPILOT_ENABLE_LIVE_PREVIEW:'false'};
   delete env.LECTURE_COPILOT_NETWORK_ORIGIN;delete env.LECTURE_COPILOT_NETWORK_ACCESS_TOKEN;
-  const backend=spawn('.venv/bin/python',['-m','uvicorn','lecture_copilot.main:app','--host','127.0.0.1','--port',String(port),'--log-level','warning'],{env,stdio:'ignore'});
+  const python=process.env.LECTURE_COPILOT_BENCHMARK_PYTHON||'.venv/bin/python';
+  const backend=spawn(python,['-m','uvicorn','lecture_copilot.main:app','--host','127.0.0.1','--port',String(port),'--log-level','warning'],{env,stdio:'ignore'});
   const upstream=`http://127.0.0.1:${port}`;let mode='',faulted=false,puts=[],gets=0,proxyFailure=null,activeCapture=null;
   const proxy=http.createServer((request,response)=>{void(async()=>{
     const blocks=[];for await(const b of request)blocks.push(b);const body=Buffer.concat(blocks);

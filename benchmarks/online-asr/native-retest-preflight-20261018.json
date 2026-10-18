@@ -1,0 +1,103 @@
+{
+  "scope": "native_retest_asset_connectivity_preflight",
+  "utc": "2026-10-18T04:47:45.016172+00:00",
+  "attempts": [
+    {
+      "target": "pypi",
+      "url": "https://pypi.org/simple/sherpa-onnx/",
+      "timeout_seconds": 5,
+      "status": "failed",
+      "error_type": "URLError",
+      "reason_type": "TimeoutError",
+      "elapsed_seconds": 5.020864
+    },
+    {
+      "target": "asr_config",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/config.json",
+      "timeout_seconds": 5,
+      "status": "failed",
+      "error_type": "URLError",
+      "reason_type": "TimeoutError",
+      "elapsed_seconds": 5.020324
+    },
+    {
+      "target": "online_manifest",
+      "url": "https://huggingface.co/api/models/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26",
+      "timeout_seconds": 5,
+      "status": "failed",
+      "error_type": "URLError",
+      "reason_type": "TimeoutError",
+      "elapsed_seconds": 5.018508
+    },
+    {
+      "target": "mit_captions",
+      "url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/159f540761e0540ba6ce5b324a0922da_Ei8CFin00PY.vtt",
+      "timeout_seconds": 5,
+      "status": "failed",
+      "error_type": "URLError",
+      "reason_type": "TimeoutError",
+      "elapsed_seconds": 5.014652
+    },
+    {
+      "target": "mit_video",
+      "url": "https://archive.org/download/MIT8.04S13/MIT8_04S13_lec03_300k.mp4",
+      "timeout_seconds": 5,
+      "status": "failed",
+      "error_type": "URLError",
+      "reason_type": "TimeoutError",
+      "elapsed_seconds": 5.008468
+    },
+    {
+      "target": "pypi",
+      "url": "https://pypi.org/simple/sherpa-onnx/",
+      "timeout_seconds": 20,
+      "status": "reachable",
+      "http_status": 206,
+      "bytes_read": 1024,
+      "elapsed_seconds": 6.954409
+    },
+    {
+      "target": "asr_config",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/config.json",
+      "timeout_seconds": 20,
+      "status": "reachable",
+      "http_status": 206,
+      "bytes_read": 1024,
+      "elapsed_seconds": 14.65308
+    },
+    {
+      "target": "mit_video",
+      "url": "https://archive.org/download/MIT8.04S13/MIT8_04S13_lec03_300k.mp4",
+      "timeout_seconds": 20,
+      "status": "reachable",
+      "http_status": 206,
+      "bytes_read": 1024,
+      "elapsed_seconds": 10.255212
+    }
+  ],
+  "native_inference_executed": true,
+  "completed_utc": "2026-10-18T04:48:23.216179+00:00",
+  "network_fault_location_determined": false,
+  "initial_assets": {
+    "source_wav_available": false,
+    "complete_whisper_weights_available": false,
+    "online_transducer_bundle_available": false,
+    "partial_downloads_usable": false
+  },
+  "initial_dependency_install": {
+    "status": "failed",
+    "exit_code": 2,
+    "environment": ".venv-retest",
+    "uv_http_timeout_seconds": 5,
+    "uv_http_retries": 0,
+    "error": "Failed to fetch https://pypi.org/simple/httpx/: operation timed out"
+  },
+  "recovery": {
+    "outcome": "longer_timeouts_allowed_asset_and_dependency_recovery",
+    "uv_http_timeout_seconds": 60,
+    "uv_http_retries": 1,
+    "dependency_install_succeeded": true,
+    "pinned_media_and_models_acquired": true,
+    "evidence": "native-retest-acquisition-20261018.json"
+  }
+}
