@@ -35,7 +35,9 @@ def test_short_alignment_is_explicit_bounded_and_retains_decoding_settings(
         out.setnchannels(1); out.setsampwidth(2); out.setframerate(16000)
         out.writeframes(b'\0\0' * (duration * 16000))
     source, _ = inspect_audio(audio.name, audio.read_bytes())
-    result = FasterWhisperProvider(tmp_path, short_first_alignment=enabled).transcribe(
+    provider = FasterWhisperProvider(tmp_path, short_first_alignment=enabled)
+    assert provider.cpu_threads == 2
+    result = provider.transcribe(
         audio, source, duration, 'en')
     assert len(calls) == passes
     assert all(c['beam_size'] == 5 and c['vad_filter'] and not c['condition_on_previous_text'] for c in calls)

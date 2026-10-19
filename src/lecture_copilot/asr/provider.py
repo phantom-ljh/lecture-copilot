@@ -64,6 +64,7 @@ class FasterWhisperProvider:
             raise ValueError("preview_alignment_first must be an explicit boolean")
         self.preview_alignment_first = preview_alignment_first
         self.beam_size = beam_size
+        self.cpu_threads = cpu_threads
         self.temperature_zero = temperature_zero
         self.include_words = include_words
         self.short_first_alignment = short_first_alignment

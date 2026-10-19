@@ -1,0 +1,21 @@
+{
+  "schema_version": "1",
+  "source_id": "nptel-110106147-lecture1",
+  "title": "1.1 Introduction to Financial Accounting",
+  "page_url": "https://nptel.ac.in/courses/110106147",
+  "media_url": "https://media.dev.nptel.ac.in/content/mp4/110/106/110106147/MP4/mod01lec01.mp4",
+  "captions_url": "https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/vtt/noc26_mg52/Lec-01.vtt",
+  "license_url": "https://nptel.ac.in/faq",
+  "license_id": "CC-BY-NC-SA-version-unspecified",
+  "attribution": "Prof. Puran Singh / IIT Mandi / NPTEL, Financial accounting 110106147, Lecture 1",
+  "permission_note": "NPTEL FAQ declares CC BY-NC-SA; version unspecified. Official public course download/caption links. Local noncommercial evaluation only, no redistribution/training. Captions are provisional; not personally audio reviewed.",
+  "usage": "noncommercial-local-evaluation",
+  "training_approved": false,
+  "reference_reviewed": false,
+  "language": "en",
+  "subject": "accounting",
+  "accent": "unverified",
+  "speaker_id": "prof-puran-singh",
+  "media_sha256": "096c4aea7347d3b4ddd5b7046dd7db825b03666b92ef171b14d27c406be44a2c",
+  "captions_sha256": "f843d5852f92fcfda4c6a14c751a53d2cbfe06d781b7e6f1fa51fd0820b7ad0c"
+}

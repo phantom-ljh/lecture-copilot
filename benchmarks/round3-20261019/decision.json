@@ -1,0 +1,27 @@
+{
+  "status": "quality-gates-failed-no-default-promotion",
+  "release_approved": false,
+  "round3_acceptance_complete": false,
+  "model_defaults_changed": false,
+  "matched_candidate_native_seconds_reduction": 0.6524265690213766,
+  "candidate_accounting_wer_regression_pp": 6.999999999999999,
+  "title_hint_accounting_wer_regression_vs_candidate_pp": 26.0,
+  "all_role_term_recall": 0.9230769230769231,
+  "decisions": [
+    "Retain formal small and keep the separate base.en preview explicitly experimental.",
+    "Do not auto-enable publisher titles as decoding hints; observed deletion regression. Existing user-confirmed glossary policy is a different intervention and is not rejected by this title-only trial.",
+    "Do not call lower total WER or faster calls a release pass when accounting/speaker groups regress."
+  ],
+  "limitations": [
+    "Single serial trial per role, variable host; no browser latency or endurance measurements.",
+    "Only 13 grounded term/sample pairs; insufficient domain term coverage.",
+    "Publisher reference/instructor/accent labels not personally audio verified. Accounting captions remain provisional.",
+    "Full source clips <=15s are not the actual rolling 9s preview or continuous 15s archive pipeline.",
+    "Title-generated recipes are not an actual uploaded, human-confirmed course glossary."
+  ],
+  "next_actions": [
+    "Audit the failing accounting/physics references and error types without changing the original evaluation snapshot.",
+    "Create independently sourced, reviewed term recipes from actual uploaded course material; expand numbers, formulae and terminology coverage.",
+    "Repeat relevant paired measurements before any domain/model routing or automatic context policy is promoted."
+  ]
+}

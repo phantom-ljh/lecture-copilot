@@ -1,0 +1,27 @@
+{
+  "full_pytest": {
+    "command": [
+      "/workspace/scratch/8d164939169d/lecture-copilot/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q"
+    ],
+    "exit_code": 0,
+    "wall_seconds": 430.4263847070006,
+    "timeout_seconds": 600,
+    "log_sha256": "aefb72babe6088db99b264a673fcabb6cbecb994a1e163642d3890318d002856"
+  },
+  "full_ruff": {
+    "command": [
+      "/workspace/scratch/8d164939169d/lecture-copilot/.venv/bin/python",
+      "-m",
+      "ruff",
+      "check",
+      "."
+    ],
+    "exit_code": 0,
+    "wall_seconds": 0.1212514970002303,
+    "timeout_seconds": 60,
+    "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  }
+}

@@ -76,3 +76,43 @@ sources/evidence, read-only replay, aliases, output protection, busy locks,
 interrupted exports and hostile HTML labels. These generated PCM/invented-text
 fixtures verify the workflow only. M5C representative licensed Indian-English and
 consented lecture measurements with human-reviewed references remain pending.
+
+## Executable metric gates
+
+Recompute the proposed finalization thresholds from the original corpus and private
+run predictions, rather than trusting an edited report:
+
+```bash
+python -m lecture_copilot.asr.quality corpus.json private-runs.json \
+  --baseline baseline --candidate candidate --output new-quality-gates.json
+```
+
+Exit codes: 0 means the metric checks pass; 1 means at least one check fails and
+the report is still written; 2 means invalid input or an existing/unwritable output.
+Outputs must be new files. Audio hashes must match the corpus. Only the two selected
+runs determine their shared coverage; unrelated failed runs do not remove samples.
+
+The checks require complete paired coverage, global WER ≤10%, grounded term recall
+≥95%, each accent/subject/speaker group WER ≤15%, and group WER regression ≤1
+percentage point. Empty references or missing terms are unavailable evidence and
+cannot silently become perfect scores. Speaker checks are deliberately conservative
+and can flag a very small group; read its denominator before interpreting it.
+
+`metric_gates_passed` never implies `release_approved`: the latter remains false.
+The tool cannot verify a caller's accent labels, reference quality, independent
+source breadth, sufficient sample size, Chinese semantics, browser cadence or
+one-hour endurance. Those retain their separate acceptance gates.
+
+`tools/benchmark_domain_asr.py` adds a native four-role trial on bounded local
+clips: matched small/base.en previews, title-hinted base.en and the formal small
+configuration. All audio is verified and privately staged before warmup. Held-out
+references enter only offline scoring. Hint recipes are explicit separate inputs;
+the caller must establish that they came from independent course material.
+Calls rotate role order per clip. Warmups are separate from measured request time.
+
+Use a fresh private output folder. `private-receipts.jsonl` contains original
+source-bound results, flushed after each completed call; `private-runs.json` contains
+scoring predictions. These contain speech and must not be published with the
+transcript-free `report.json`. `input-receipt.json` alone or an incomplete journal
+never establishes a completed comparison. The journal is not signed and has no
+automatic resume mode. This is serial inference measurement, not browser latency.

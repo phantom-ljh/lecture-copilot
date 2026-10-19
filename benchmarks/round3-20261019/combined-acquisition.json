@@ -1,0 +1,125 @@
+{
+  "speaker_aliases": {
+    "Prof. P.C. Deshmukh": "profpcdeshmukh",
+    "Prof. Ajoy Ghatak": "profajoyghatak",
+    "Prof. V. Balakrishnan": "profvbalakrishnan",
+    "Prof. D.K. Ghosh": "profdkghosh",
+    "Prof.S.Bharadwaj": "profsbharadwaj",
+    "Prof. Apoorva D Patel": "profapoorvadpatel",
+    "Prof. S. Lakshmi Bala": "profslakshmibala",
+    "Prof. P.C.Deshmukh": "profpcdeshmukh",
+    "Prof. K.L. Sebastian": "profklsebastian"
+  },
+  "physics_raw_speaker_labels": 9,
+  "physics_normalized_credited_instructors": 8,
+  "accounting_import": {
+    "schema_version": "1",
+    "kind": "public_caption_import",
+    "source": {
+      "schema_version": "1",
+      "source_id": "nptel-110106147-lecture1",
+      "title": "1.1 Introduction to Financial Accounting",
+      "page_url": "https://nptel.ac.in/courses/110106147",
+      "media_url": "https://media.dev.nptel.ac.in/content/mp4/110/106/110106147/MP4/mod01lec01.mp4",
+      "captions_url": "https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/vtt/noc26_mg52/Lec-01.vtt",
+      "license_url": "https://nptel.ac.in/faq",
+      "license_id": "CC-BY-NC-SA-version-unspecified",
+      "attribution": "Prof. Puran Singh / IIT Mandi / NPTEL, Financial accounting 110106147, Lecture 1",
+      "permission_note": "NPTEL FAQ declares CC BY-NC-SA; version unspecified. Official public course download/caption links. Local noncommercial evaluation only, no redistribution/training. Captions are provisional; not personally audio reviewed.",
+      "usage": "noncommercial-local-evaluation",
+      "training_approved": false,
+      "reference_reviewed": false,
+      "language": "en",
+      "subject": "accounting",
+      "accent": "unverified",
+      "speaker_id": "prof-puran-singh",
+      "media_sha256": "096c4aea7347d3b4ddd5b7046dd7db825b03666b92ef171b14d27c406be44a2c",
+      "captions_sha256": "f843d5852f92fcfda4c6a14c751a53d2cbfe06d781b7e6f1fa51fd0820b7ad0c"
+    },
+    "ranges": [
+      {
+        "sample_id": "clip-001",
+        "source_start_seconds": 123.21,
+        "source_end_seconds": 135.12,
+        "cue_count": 2,
+        "audio_sha256": "2ec243959e8b5dd552b46cd76429231ebacacef5dce54f51871ee3f1d96a4518"
+      },
+      {
+        "sample_id": "clip-002",
+        "source_start_seconds": 305.4,
+        "source_end_seconds": 318.33,
+        "cue_count": 2,
+        "audio_sha256": "aaf48047fd4104530de20873f3d5542bc25bc81c13d7b8296b81911b57c819ad"
+      },
+      {
+        "sample_id": "clip-003",
+        "source_start_seconds": 481.44,
+        "source_end_seconds": 494.55,
+        "cue_count": 2,
+        "audio_sha256": "3b8ec5d6ae5151a8eaa55e059bb779e6c8ba6d4617438832f313f1a5ffdbd4cd"
+      },
+      {
+        "sample_id": "clip-004",
+        "source_start_seconds": 663.85,
+        "source_end_seconds": 675.33,
+        "cue_count": 2,
+        "audio_sha256": "a9803fb953602fb1b24197a7ca41bef172283958c6dfc040ad54fea4c6df8baa"
+      },
+      {
+        "sample_id": "clip-005",
+        "source_start_seconds": 843.54,
+        "source_end_seconds": 855.51,
+        "cue_count": 2,
+        "audio_sha256": "34f9eccda5cb94976891570c5941b9fc2081fb25d94372a81a8b9b47807127f5"
+      },
+      {
+        "sample_id": "clip-006",
+        "source_start_seconds": 1022.34,
+        "source_end_seconds": 1030.59,
+        "cue_count": 1,
+        "audio_sha256": "9216c74cbf1e2faf6d9c685e95cd027d97bc072001fc1522d53740450cd8044e"
+      }
+    ],
+    "corpus_sha256": "72d5a348f086a6ef06093e5b8e0b9f32553288bc48fdfa74ad985f73872de057",
+    "audio_files_sha256": "81734720bcc7ddcc3d42e28d78d3077362a1a9ddd565da917822d701155331da",
+    "reference_reviewed": false,
+    "training_performed": false,
+    "quality_verified": false,
+    "split": "evaluation-only",
+    "transformations": [
+      "whole cue selection",
+      "cue text joined with newline",
+      "audio resampled to mono 16000 Hz PCM16"
+    ],
+    "limitations": [
+      "speaker and sound labels retained; manually review before scoring",
+      "single lecture; accent unverified; not classroom endurance evidence"
+    ]
+  },
+  "accounting_term_vocabulary": [
+    "financial accounting",
+    "assets",
+    "liabilities",
+    "equity",
+    "balance sheet",
+    "income",
+    "expenses",
+    "profit",
+    "loss",
+    "debit",
+    "credit",
+    "cash",
+    "capital",
+    "revenue",
+    "transaction",
+    "transactions",
+    "business"
+  ],
+  "personally_audio_reviewed": false,
+  "hint_origin": "Only publisher lecture titles; benchmark-generated recipe, not an actual user-confirmed upload. Generic term vocabularies used only for scoring.",
+  "source_types": {
+    "physics": "publisher human-corrected Pure Set",
+    "accounting": "official captions, provisional reference"
+  },
+  "references_personally_reviewed": false
+}
