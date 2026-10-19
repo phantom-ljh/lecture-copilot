@@ -2,10 +2,10 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import platform
 import time
 import wave
+from pathlib import Path
 
 from lecture_copilot.asr.benchmark import errors, normalize
 from lecture_copilot.asr.models import AudioSource
@@ -97,7 +97,7 @@ def main():
                 'native_max_seconds': max(x['native_seconds'] for x in items),
                 'alignment_retries': sum(x['decode_timing']['alignment_retry_seconds'] is not None for x in items)}
         report['status'] = 'completed'
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001 - persist a failed native run with a redacted error type.
         report.update(status='failed', error_type=type(error).__name__)
     report['elapsed_seconds'] = time.monotonic() - started
     with args.output.open('x') as output:

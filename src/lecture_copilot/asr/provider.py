@@ -9,7 +9,9 @@ from typing import Protocol
 
 from lecture_copilot.asr.audio import ASRUnavailable, AudioError
 from lecture_copilot.asr.encoder_reuse import (
-    RetryEncoderMixin, begin_alignment_retry, encoder_scope,
+    RetryEncoderMixin,
+    begin_alignment_retry,
+    encoder_scope,
 )
 from lecture_copilot.asr.models import (
     ASRDecodeTiming,

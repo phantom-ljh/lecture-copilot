@@ -1,32 +1,32 @@
 """Bounded, wall-clock paced native capture + preview HTTP replay (operator only)."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor, wait
 import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import socket
 import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor, wait
+from pathlib import Path
 from uuid import uuid4
 
 import httpx
 
 from lecture_copilot.asr.benchmark import errors, normalize
 from lecture_copilot.capture.models import CaptureDetail
+from lecture_copilot.capture.preview import PreviewResult
 from lecture_copilot.capture.progress import CaptionProgress
 from lecture_copilot.capture.transcripts import ChunkTranscript
 from lecture_copilot.capture.translations import ChunkTranslation
-from lecture_copilot.capture.preview import PreviewResult
 from lecture_copilot.classroom_benchmark import open_audio, wav_chunk
 from lecture_copilot.classroom_caption_reference import load
 from lecture_copilot.translation.models import text_hash
-from tools.benchmark_preview_stream import failure_fields, inspect_frames
 from tools.analyze_live_cadence import analyze as analyze_cadence
+from tools.benchmark_preview_stream import failure_fields, inspect_frames
 
 
 def digest(data):
@@ -111,7 +111,7 @@ def preview(client, pcm, end, clock, model_hash, text_decode, temperature_zero=F
                 'bilingual_latest_sample_wait_seconds': at + parts[1][0] - clock - end,
                 'bilingual_first_sample_wait_seconds': at + parts[1][0] - clock - start,
                 'transcript_sha256': text_hash(raw.raw_text)}, None
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001 - preserve partial evidence without native error text.
         partial_metrics = {}
         if parts:
             try:
@@ -166,7 +166,7 @@ def formal(client, capture, sequence, content, clock, model_hash, text_decode=Fa
                 'bilingual_latest_sample_wait_seconds': done - clock - end,
                 'bilingual_first_sample_wait_seconds': done - clock - start,
                 'transcript_sha256': text_hash(raw.raw_text)}, normalize(raw.raw_text).split()
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001 - failed native jobs must not become empty successes.
         return {**item, **failure_fields(error, end)}, None
 
 
@@ -277,9 +277,13 @@ def main():
     parser.add_argument('--pipeline-warmup', action='store_true')
     parser.add_argument('--formal-text-decode', action='store_true')
     parser.add_argument('--shared-asr-lane', action='store_true')
+    parser.add_argument('--allow-preview-during-formal', action='store_true',
+                        help='Measure existing concurrent preview policy; requires no shared lane')
     parser.add_argument('--preview-asr-model', type=Path)
     parser.add_argument('--preview-temperature-zero', action='store_true')
     args = parser.parse_args()
+    if args.shared_asr_lane and args.allow_preview_during_formal:
+        raise ValueError('concurrent preview cannot use the shared ASR lane')
     if args.output.exists():
         raise ValueError('new report path required')
     pcm = read_audio(args.audio, args.offset, args.seconds)
@@ -303,6 +307,7 @@ def main():
               'pipeline_startup_warmup_enabled': args.pipeline_warmup,
               'formal_text_decode_enabled': args.formal_text_decode,
               'shared_asr_lane_enabled': args.shared_asr_lane,
+              'preview_formal_priority_enabled': not args.allow_preview_during_formal,
               'preview_beam_size': 3, 'preview_cpu_threads': 2,
               'formal_asr_profile': ('beam5 short-English text decode, native VAD, CPU2'
                                     if args.formal_text_decode else
@@ -326,6 +331,7 @@ def main():
                     'ENABLE_PIPELINE_STARTUP_WARMUP': str(args.pipeline_warmup).lower(),
                     'ENABLE_FORMAL_TEXT_DECODE': str(args.formal_text_decode).lower(),
                     'ENABLE_SHARED_ASR_LANE': str(args.shared_asr_lane).lower(),
+                    'ENABLE_PREVIEW_FORMAL_PRIORITY': str(not args.allow_preview_during_formal).lower(),
                     'ASR_MODEL_PATH': str(args.asr_model.resolve()),
                     'PREVIEW_ASR_MODEL_PATH': str(preview_model.resolve()),
                     'TRANSLATION_MODEL_PATH': str(args.translation_model.resolve()),
@@ -354,7 +360,7 @@ def main():
                            args.text_decode, reference, args.formal_text_decode,
                            hashes['preview_asr_weights'], args.preview_temperature_zero)
                     report['status'] = 'completed'
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - save failure evidence and always reap the server.
                 report.update(failure_fields(error, None))
             finally:
                 server.terminate()

@@ -39,6 +39,11 @@ MODELS = (
               ('model.bin', 'config.json', 'tokenizer.json', 'vocabulary.json', 'README.md'),
               'LECTURE_COPILOT_PREVIEW_ASR_MODEL_PATH',
               '1187de3982cdcf962a2fb8f797e429fb4651b875b18fe9ce50b58b52fc9072b7'),
+    FreeModel('asr-preview-en-base', 'Systran/faster-whisper-base.en',
+              '3d3d5dee26484f91867d81cb899cfcf72b96be6c', 'MIT',
+              ('model.bin', 'config.json', 'tokenizer.json', 'vocabulary.txt', 'README.md'),
+              'LECTURE_COPILOT_PREVIEW_ASR_MODEL_PATH',
+              '2a166925539a16005f14ff328359f9b9adb9dc4fb631bb3b227526862e93e2ef'),
 )
 
 
@@ -113,13 +118,13 @@ def main(argv=None):
     acquisition.add_argument('--directory', type=Path, required=True)
     args = parser.parse_args(argv)
     if args.command == 'list':
-        report = {'reviewed_on': '2026-10-17', 'paid_service_required': False,
+        report = {'reviewed_on': '2026-10-19', 'paid_service_required': False,
                   'account_required': False, 'inference_tested': False,
                   'models': [asdict(model) for model in MODELS]}
         if args.json:
             print(json.dumps(report, ensure_ascii=False))
         else:
-            print('免费公开权重；本地运行，无付费 API 或账户要求。质量与速度尚未验证。')
+            print('免费公开权重；服务端运行，无付费 API 或账户要求。此清单不代表课堂质量与速度已通过验收。')
             for model in MODELS:
                 print(f'{model.id}: {model.repo} ({model.license}) @ {model.revision}')
         return 0

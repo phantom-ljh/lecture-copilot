@@ -5,7 +5,9 @@ import numpy as np
 import pytest
 
 from lecture_copilot.asr.encoder_reuse import (
-    RetryEncoderMixin, begin_alignment_retry, encoder_scope,
+    RetryEncoderMixin,
+    begin_alignment_retry,
+    encoder_scope,
 )
 from lecture_copilot.asr.provider import FasterWhisperProvider
 
@@ -58,15 +60,14 @@ def test_unsupported_feature_layout_bypasses_cache(features):
 def test_failure_drops_state_and_nested_model_cannot_read_another_model():
     first, second = Model(), Model()
     features = np.zeros((80, 3), dtype=np.float32)
-    with pytest.raises(RuntimeError):
-        with encoder_scope(first, enabled=True) as state:
-            expected = first.encode(features)
-            begin_alignment_retry(first)
-            assert second.encode(features) is not expected
-            with encoder_scope(first, enabled=False):
-                assert first.encode(features) is not expected
-            assert first.encode(features) is expected
-            raise RuntimeError('fixture')
+    with pytest.raises(RuntimeError), encoder_scope(first, enabled=True) as state:
+        expected = first.encode(features)
+        begin_alignment_retry(first)
+        assert second.encode(features) is not expected
+        with encoder_scope(first, enabled=False):
+            assert first.encode(features) is not expected
+        assert first.encode(features) is expected
+        raise RuntimeError('fixture')
     assert state.features is state.output is None
     assert first.encode(features) is not expected
 
@@ -104,6 +105,7 @@ def test_provider_reuses_encoder_for_retry_only_within_one_short_request(
     import sys
     import wave
     from types import SimpleNamespace
+
     from lecture_copilot.asr.audio import inspect_audio
 
     for name in ('model.bin', 'config.json', 'tokenizer.json'):

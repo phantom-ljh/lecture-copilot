@@ -1,0 +1,14 @@
+{
+  "mean_bilingual_gap_reduction_fraction": 0.666325432936419,
+  "baseline_successes": 5,
+  "selected_successes": 23,
+  "selected_profile": "base-concurrent-120s",
+  "rejected_profile": "base-bounded-blas-120s",
+  "rejected_thread_code_removed": true,
+  "source_words_independent": 274,
+  "native_unique_source_seconds_including_pipeline": 180,
+  "notes": [
+    "P95 and means from single wall-clock trials on variable host, no universal latency claim",
+    "CLI cadence is 3s scheduled; successful HTTP arrivals are not verified browser-visible updates"
+  ]
+}

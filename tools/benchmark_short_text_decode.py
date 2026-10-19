@@ -12,7 +12,6 @@ from lecture_copilot.asr.warm_worker import serve_worker
 from lecture_copilot.asr_alignment_benchmark import selection
 from lecture_copilot.classroom_benchmark import open_audio
 from lecture_copilot.classroom_caption_reference import load
-
 from tools.benchmark_asr_temperature import run
 from tools.benchmark_encoder_reuse import AuditService, add_audit
 

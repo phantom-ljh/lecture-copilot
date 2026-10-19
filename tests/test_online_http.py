@@ -3,15 +3,22 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
-from lecture_copilot.asr.online import (
-    OnlineBusy, OnlineConflict, OnlineFailed, OnlineSessions, OnlineTimeout, OnlineUnavailable,
-)
 from test_online_core import FakeEngine
+
+from lecture_copilot.asr.online import (
+    OnlineBusy,
+    OnlineConflict,
+    OnlineFailed,
+    OnlineSessions,
+    OnlineTimeout,
+    OnlineUnavailable,
+)
 
 try:
     from fastapi.testclient import TestClient
-    from lecture_copilot.main import app
+
     from lecture_copilot.config import Settings
+    from lecture_copilot.main import app
     WEB_AVAILABLE = True
 except ImportError:
     WEB_AVAILABLE = False

@@ -72,12 +72,13 @@ def test_vad_benchmark_keeps_text_decode_and_beam_unchanged(monkeypatch):
     calls = []
     monkeypatch.setattr(benchmark, 'serve_worker', lambda c, p, factory: calls.append(factory))
     benchmark.policy_worker(None, 'model', text_only=True, beam=3, vad_policy='retain_quiet')
-    assert calls[0].keywords == dict(short_text_decode=True, beam_size=3, short_vad_policy='retain_quiet')
+    assert calls[0].keywords == {'short_text_decode': True, 'beam_size': 3, 'short_vad_policy': 'retain_quiet'}
 
 
 def test_preview_rejects_unselected_experimental_vad_before_cache_or_display():
-    from test_preview_asr_cache import runtime, transcribe
     from test_capture_transcripts import FakeASR
+    from test_preview_asr_cache import runtime, transcribe
+
     from lecture_copilot.asr.models import ASRDecodeTiming
 
     class Service(FakeASR):

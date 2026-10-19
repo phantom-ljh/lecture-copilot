@@ -1,14 +1,14 @@
 import hashlib
 import json
-from pathlib import Path
 import tempfile
-from types import SimpleNamespace
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
-from lecture_copilot.asr.online import OnlineUnavailable, RATE
+from lecture_copilot.asr.online import RATE, OnlineUnavailable
 from lecture_copilot.asr.online_model import ROLES, load_model_manifest
-from lecture_copilot.asr.sherpa_online import SherpaOnlineEngine, SherpaDecoder, TAIL_SAMPLES
+from lecture_copilot.asr.sherpa_online import TAIL_SAMPLES, SherpaDecoder, SherpaOnlineEngine
 
 
 def fixture_model(root):
@@ -133,7 +133,7 @@ class DecoderTests(unittest.TestCase):
         self.assertIs(decoder.stream, stream)
         self.assertEqual(stream.rate, RATE)
         np.testing.assert_array_equal(stream.frames[0], np.array([-1, 0, 32767/32768], dtype=np.float32))
-        text, padding = decoder.finish()
+        _text, padding = decoder.finish()
         self.assertEqual(padding, TAIL_SAMPLES)
         self.assertEqual(len(stream.frames[-1]), TAIL_SAMPLES)
         self.assertTrue(stream.finished)

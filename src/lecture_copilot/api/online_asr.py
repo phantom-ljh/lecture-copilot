@@ -6,11 +6,18 @@ from uuid import UUID
 import anyio
 from fastapi import APIRouter, HTTPException, Query, Request
 
-from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.api.preview import require_preview_capacity
+from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.asr.online import (
-    MAX_PACKETS, MAX_STREAM_SAMPLES, OnlineBusy, OnlineConflict, OnlineFailed,
-    OnlineTimeout, OnlineUnavailable, Packet, ZERO_CHAIN,
+    MAX_PACKETS,
+    MAX_STREAM_SAMPLES,
+    ZERO_CHAIN,
+    OnlineBusy,
+    OnlineConflict,
+    OnlineFailed,
+    OnlineTimeout,
+    OnlineUnavailable,
+    Packet,
 )
 from lecture_copilot.capture.preview import PreviewBusy
 

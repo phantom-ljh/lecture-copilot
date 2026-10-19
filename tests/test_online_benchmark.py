@@ -1,16 +1,17 @@
 """Native benchmark reporting tests use explicitly synthetic model substitutes."""
 import hashlib
 import json
-from pathlib import Path
 import sys
 import tempfile
-from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
 import wave
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from test_online_core import FakeDecoder, FakeEngine
 
 from lecture_copilot.asr.online import OnlineSessions, OnlineUnavailable
-from test_online_core import FakeEngine, FakeDecoder
 from tools import benchmark_online_asr as benchmark
 
 

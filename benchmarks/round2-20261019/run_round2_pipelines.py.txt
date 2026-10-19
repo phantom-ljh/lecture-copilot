@@ -1,0 +1,20 @@
+import pathlib,subprocess,json,os,signal,time
+repo=pathlib.Path('/workspace/scratch/8d164939169d/lecture-copilot');root=pathlib.Path('/workspace/scratch/8d164939169d/round2-assets')
+base=[str(repo/'.venv/bin/python'),'-m','tools.benchmark_live_capture','--audio',str(root/'hour-canonical.wav'),'--captions',str(root/'captions.vtt'),'--caption-source','benchmarks/public-caption-sources/mit-804-lecture3.json','--asr-model',str(root/'models/faster-whisper-small'),'--translation-model',str(root/'models/opus-mt-en-zh'),'--seconds','120','--text-decode','--pipeline-warmup','--formal-text-decode','--preview-temperature-zero']
+trials=[('small-priority-120s',[]),('base-priority-120s',['--preview-asr-model',str(root/'models/faster-whisper-base.en')]),('base-concurrent-120s',['--preview-asr-model',str(root/'models/faster-whisper-base.en'),'--allow-preview-during-formal'])]
+receipts=[]
+for name,extra in trials:
+ output=repo/('benchmarks/round2-20261019/'+name+'.json');cmd=base+extra+['--output',str(output)];at=time.monotonic()
+ with pathlib.Path('/workspace/scratch/8d164939169d/'+name+'.log').open('w') as log:
+  child=subprocess.Popen(cmd,cwd=repo,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+  try:code=child.wait(timeout=270);status='completed_process'
+  except subprocess.TimeoutExpired:
+   os.killpg(child.pid,signal.SIGTERM)
+   try:child.wait(timeout=5)
+   except subprocess.TimeoutExpired:os.killpg(child.pid,signal.SIGKILL);child.wait(timeout=5)
+   code=child.returncode;status='killed_at_outer_budget'
+ receipt={'name':name,'command':cmd,'process_status':status,'returncode':code,'wall_seconds':time.monotonic()-at};receipts.append(receipt)
+ if output.exists():
+  d=json.loads(output.read_text());print(name,json.dumps({k:d.get(k) for k in ['status','failure_reason','preview_status_counts','preview_arrival_cadence','publisher_caption_global_wer','maximum_pending_formal_chunks','archived_transcripts','archived_translations','formal_latency_seconds']}),flush=True)
+ else:print(name,json.dumps(receipt),flush=True)
+ (repo/'benchmarks/round2-20261019/pipeline-processes.json').write_text(json.dumps(receipts,indent=2)+'\n')

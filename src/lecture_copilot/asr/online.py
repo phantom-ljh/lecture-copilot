@@ -5,13 +5,13 @@ FunASR's per-stream caches and Whisper-Streaming's bounded hypothesis buffers.
 Endpoints here are provisional source intervals, never archived word timestamps.
 """
 import copy
-from dataclasses import dataclass
 import hashlib
 import math
 import re
 import struct
 import threading
 import time
+from dataclasses import dataclass
 from typing import Protocol
 from uuid import UUID
 
@@ -251,7 +251,7 @@ class OnlineSessions:
             for key in list(self.streams):
                 try:
                     self._drop(key)
-                except Exception:
+                except Exception:  # noqa: BLE001 - release every decoder even if native cleanup fails.
                     failed = True
             if failed:
                 raise OnlineFailed('online decoder cleanup failed')

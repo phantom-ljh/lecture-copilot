@@ -19,11 +19,11 @@ def test_balanced_preview_preserves_alignment_and_temperature(monkeypatch, align
         enable_preview_word_agreement=aligned, enable_preview_temperature_zero=zero, preview_beam_size=3))
     worker = calls[0]['worker_target']
     assert isinstance(worker, partial) and worker.func is warm_worker.serve_balanced_preview_worker
-    assert worker.keywords == dict(include_words=aligned, temperature_zero=zero)
+    assert worker.keywords == {'include_words': aligned, 'temperature_zero': zero}
     monkeypatch.setattr(warm_worker, 'serve_worker', lambda *args, **kw: calls.append(kw))
     worker('pipe', 'model')
     factory = calls[-1]['provider_factory']
-    assert factory.keywords == dict(beam_size=3, include_words=aligned, temperature_zero=zero)
+    assert factory.keywords == {'beam_size': 3, 'include_words': aligned, 'temperature_zero': zero}
     assert value.beam_size == 3
 
 

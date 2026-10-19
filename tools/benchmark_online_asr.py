@@ -1,14 +1,15 @@
 """Operator-only native incremental ASR replay; existing local assets, no downloads."""
 import argparse
 import hashlib
+import itertools
 import json
 import math
-from pathlib import Path
 import time
-from uuid import uuid4
 import wave
+from pathlib import Path
+from uuid import uuid4
 
-from lecture_copilot.asr.online import Packet, ZERO_CHAIN
+from lecture_copilot.asr.online import ZERO_CHAIN, Packet
 from lecture_copilot.asr.online_model import load_model_manifest
 from lecture_copilot.asr.online_service import OnlineProcess
 
@@ -124,11 +125,11 @@ def main():
             report['caption_source'] = reference.source
             report['publisher_caption_scoring_completed'] = True
         report['status'] = 'completed'
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001 - native failures need a redacted, incomplete receipt.
         report.update(status='failed', error_type=type(error).__name__)
     report['request_seconds'] = distribution(durations)
     report['first_nonempty_update_seconds'] = arrivals[0] if arrivals else None
-    report['nonempty_update_gap_seconds'] = distribution([b - a for a, b in zip(arrivals, arrivals[1:])])
+    report['nonempty_update_gap_seconds'] = distribution([b - a for a, b in itertools.pairwise(arrivals)])
     report['cleanup_completed'] = service is None or (
         getattr(service, '_process', None) is None and getattr(service, '_memory', None) is None)
     with args.output.open('x') as stream: json.dump(report, stream, indent=2); stream.write('\n')

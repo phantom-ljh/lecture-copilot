@@ -1,6 +1,7 @@
 """Reconstruct stage arrivals from paced HTTP receipts, never browser display claims."""
 import argparse
 import hashlib
+import itertools
 import json
 import math
 from pathlib import Path
@@ -26,8 +27,8 @@ def stage_summary(arrivals, duration):
     boundaries = [0, *[t for t in times if t <= duration], duration]
     return {'verified_arrivals': len(times), 'arrivals_during_capture': len(boundaries) - 2,
             'first_arrival_from_capture_start_seconds': times[0] if times else None,
-            'successful_arrival_gap_seconds': distribution([b - a for a, b in zip(times, times[1:])]),
-            'max_update_free_seconds_during_capture': max(b - a for a, b in zip(boundaries, boundaries[1:]))}
+            'successful_arrival_gap_seconds': distribution([b - a for a, b in itertools.pairwise(times)]),
+            'max_update_free_seconds_during_capture': max(b - a for a, b in itertools.pairwise(boundaries))}
 
 
 def analyze(report):

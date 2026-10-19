@@ -1,12 +1,19 @@
 """Model-free protocol tests, runnable with the Python standard library alone."""
 import copy
-from dataclasses import replace
 import unittest
+from dataclasses import replace
 from uuid import uuid4
 
 from lecture_copilot.asr.online import (
-    MAX_STREAM_SAMPLES, MAX_UTTERANCE_SAMPLES, OnlineBusy, OnlineConflict,
-    OnlineFailed, OnlineSessions, Packet, ZERO_CHAIN, validate_receipt,
+    MAX_STREAM_SAMPLES,
+    MAX_UTTERANCE_SAMPLES,
+    ZERO_CHAIN,
+    OnlineBusy,
+    OnlineConflict,
+    OnlineFailed,
+    OnlineSessions,
+    Packet,
+    validate_receipt,
 )
 
 
@@ -178,9 +185,9 @@ class OnlineCoreTests(unittest.TestCase):
             replace(packet, finish=1), replace(packet, previous_chain_sha256='X' * 64),
             replace(packet, session='not-a-uuid'), replace(packet, start_sample=MAX_STREAM_SAMPLES)]
         for value in damaged:
-            with self.subTest(packet=value.identity() if value.session == self.session else 'uuid'):
-                with self.assertRaises(ValueError):
-                    self.manager.accept(value)
+            with (self.subTest(packet=value.identity() if value.session == self.session else 'uuid'),
+                  self.assertRaises(ValueError)):
+                self.manager.accept(value)
         self.assertEqual(self.engine.total_samples, 0)
 
     def test_worker_receipt_rejects_unbound_source_invented_timing_and_intervals(self):

@@ -5,9 +5,9 @@ from types import SimpleNamespace
 import pytest
 from test_capture import wav
 
+from lecture_copilot.asr import warm_worker
 from lecture_copilot.asr.audio import inspect_audio
 from lecture_copilot.asr.provider import FasterWhisperProvider
-from lecture_copilot.asr import warm_worker
 from lecture_copilot.capture import preview
 
 

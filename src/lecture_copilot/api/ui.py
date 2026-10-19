@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from fastapi.responses import FileResponse, JSONResponse
 
 from lecture_copilot.config import settings
-from lecture_copilot.setup_checks import asr_setup, build_report
+from lecture_copilot.setup_checks import ASR_MODEL_FILES, asr_setup, build_report, model_issues
 from lecture_copilot.summaries.provider import summary_available
 from lecture_copilot.translation.service import translation_available
 
@@ -30,13 +30,17 @@ def workspace() -> FileResponse:
 
 @router.get("/ui/config")
 def workspace_config() -> dict:
+    asr_available = asr_setup(settings).available
+    preview_available = (settings.enable_live_preview and asr_available
+        and (settings.preview_asr_model_path is None
+             or not model_issues(settings.preview_asr_model_path, ASR_MODEL_FILES)))
     return {
         "network_mode": settings.network_origin is not None,
         "caption_progress_available": True,
-        "preview_available": settings.enable_live_preview and asr_setup(settings).available,
-        "preview_delta_available": settings.enable_live_preview and asr_setup(settings).available,
+        "preview_available": preview_available,
+        "preview_delta_available": preview_available,
         "preview_busy_recovery_available": settings.enable_preview_busy_recovery
-            and settings.enable_live_preview and asr_setup(settings).available,
+            and preview_available,
         "preview_url": f"{settings.api_prefix}/audio/preview",
         "captures_url": f"{settings.api_prefix}/captures",
         "summary_available": summary_available(settings.summary_endpoint, settings.summary_model_name),
@@ -47,7 +51,7 @@ def workspace_config() -> dict:
         "translation_available": translation_available(settings.translation_model_path),
         "translation_timeout_seconds": settings.translation_timeout_seconds,
         "transcribe_url": f"{settings.api_prefix}/audio/transcribe",
-        "asr_available": asr_setup(settings).available,
+        "asr_available": asr_available,
         "asr_timeout_seconds": settings.asr_timeout_seconds,
         "parse_url": f"{settings.api_prefix}/ingestion/parse",
         "courses_url": f"{settings.api_prefix}/courses",

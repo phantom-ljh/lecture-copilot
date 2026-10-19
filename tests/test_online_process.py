@@ -1,17 +1,24 @@
-from dataclasses import replace
-from functools import partial
 import json
-from multiprocessing.shared_memory import SharedMemory
 import os
 import time
 import unittest
+from dataclasses import replace
+from functools import partial
+from multiprocessing.shared_memory import SharedMemory
 from uuid import uuid4
 
+from test_online_core import FakeEngine
+
 from lecture_copilot.asr.online import (
-    OnlineBusy, OnlineConflict, OnlineFailed, OnlineSessions, OnlineTimeout, OnlineUnavailable, Packet,
+    OnlineBusy,
+    OnlineConflict,
+    OnlineFailed,
+    OnlineSessions,
+    OnlineTimeout,
+    OnlineUnavailable,
+    Packet,
 )
 from lecture_copilot.asr.online_service import INPUT_BYTES, OnlineProcess, serve_online
-from test_online_core import FakeEngine
 
 
 def slow_worker(connection, *_):

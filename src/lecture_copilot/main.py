@@ -19,8 +19,8 @@ from lecture_copilot.api.transcription import router as transcription_router
 from lecture_copilot.api.translation import router as translation_router
 from lecture_copilot.api.ui import WEB_DIRECTORY
 from lecture_copilot.api.ui import router as ui_router
-from lecture_copilot.asr.service import IsolatedTranscriptionService
 from lecture_copilot.asr.online_service import OnlineProcess
+from lecture_copilot.asr.service import IsolatedTranscriptionService
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
 from lecture_copilot.asr.warm_worker import serve_text_formal_worker
 from lecture_copilot.capture.preview import PreviewRuntime

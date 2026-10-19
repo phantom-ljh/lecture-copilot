@@ -3,10 +3,10 @@ import argparse
 import hashlib
 import io
 import json
-from pathlib import Path
 import platform
 import time
 import unittest
+from pathlib import Path
 
 
 def main():

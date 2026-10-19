@@ -3,7 +3,7 @@
 API/lifecycle references and Apache-2.0 notices: docs/open_source_asr_20261018.md.
 No upstream implementation is vendored and no runtime model acquisition occurs.
 """
-from lecture_copilot.asr.online import OnlineUnavailable, RATE
+from lecture_copilot.asr.online import RATE, OnlineUnavailable
 from lecture_copilot.asr.online_model import load_model_manifest
 
 MAX_DECODE_STEPS = 512

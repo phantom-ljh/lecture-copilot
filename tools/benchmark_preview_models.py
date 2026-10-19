@@ -2,9 +2,9 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import tempfile
 import time
+from pathlib import Path
 
 from lecture_copilot.asr.benchmark import errors, normalize
 from lecture_copilot.asr.models import AudioSource
@@ -81,6 +81,9 @@ def main():
     parser.add_argument('--seconds', type=int, choices=(60, 120, 300), default=60)
     parser.add_argument('--offset', type=int, default=0)
     parser.add_argument('--candidate-temperature-zero', action='store_true')
+    parser.add_argument('--baseline-temperature-zero', action='store_true')
+    parser.add_argument('--candidate-first', action='store_true',
+                        help='Reverse paired order for a repeated trial; retain role labels')
     args = parser.parse_args()
     if args.output.exists() or not 0 <= args.offset <= 3600 - args.seconds:
         raise ValueError('new output and bounded first-hour excerpt required')
@@ -90,15 +93,19 @@ def main():
             raise ValueError('audio does not cover requested interval')
         audio.setpos(args.offset * 16000)
         pcm = audio.readframes(args.seconds * 16000)
+    policies = {'baseline': args.baseline_temperature_zero,
+                'candidate': args.candidate_temperature_zero}
     models = {name: FasterWhisperProvider(getattr(args, name), beam_size=3,
               short_text_decode=True, preview_alignment_first=True,
-              temperature_zero=name == 'candidate' and args.candidate_temperature_zero)
-              for name in ('baseline', 'candidate')}
+              temperature_zero=policies[name])
+              for name in (('candidate', 'baseline') if args.candidate_first
+                           else ('baseline', 'candidate'))}
     if (models['baseline'].model_sha256 == models['candidate'].model_sha256
-            and not args.candidate_temperature_zero):
+            and policies['baseline'] == policies['candidate']):
         raise ValueError('distinct model weights or decoding policies required')
     report = run(pcm, models, [w for words in reference.references for w in words])
     report.update(caption_source=reference.source, offset_seconds=args.offset,
+                  candidate_first=args.candidate_first,
                   measurement_harness_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
     with args.output.open('x') as output:
         json.dump(report, output, indent=2)

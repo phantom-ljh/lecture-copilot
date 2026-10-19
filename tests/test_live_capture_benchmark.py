@@ -69,6 +69,21 @@ def test_existing_report_is_not_overwritten_or_used_to_start_server(tmp_path, mo
     assert output.read_text() == 'KEEP'
 
 
+def test_concurrent_preview_and_shared_lane_are_rejected_before_model_or_server(tmp_path, monkeypatch):
+    value = module()
+    argv = ['tool']
+    for name in ('audio', 'captions', 'caption-source', 'asr-model', 'translation-model'):
+        argv.extend(['--' + name, 'unused'])
+    output = tmp_path / 'report.json'
+    argv.extend(['--output', str(output), '--shared-asr-lane', '--allow-preview-during-formal'])
+    monkeypatch.setattr(sys, 'argv', argv)
+    monkeypatch.setattr(value, 'read_audio', lambda *a: pytest.fail('audio read before validation'))
+    monkeypatch.setattr(value.subprocess, 'Popen', lambda *a, **kw: pytest.fail('server started'))
+    with pytest.raises(ValueError, match='concurrent preview'):
+        value.main()
+    assert not output.exists()
+
+
 @pytest.mark.parametrize('expected_hash,zero,status', [
     ('c' * 64, True, 'completed'),
     ('f' * 64, True, 'failed'),

@@ -1,13 +1,12 @@
 """Accelerated logical-hour protocol accounting; never a native accuracy/latency test."""
 import argparse
-import hashlib
 import json
-from pathlib import Path
 import time
 import tracemalloc
+from pathlib import Path
 from uuid import uuid4
 
-from lecture_copilot.asr.online import OnlineSessions, Packet, ZERO_CHAIN
+from lecture_copilot.asr.online import ZERO_CHAIN, OnlineSessions, Packet
 
 
 class CounterDecoder:

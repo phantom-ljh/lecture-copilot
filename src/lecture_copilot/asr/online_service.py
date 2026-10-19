@@ -1,15 +1,22 @@
 """Killable warm online-ASR worker; session state never survives a worker failure."""
 import json
 import multiprocessing
-from multiprocessing.shared_memory import SharedMemory
 import os
-from pathlib import Path
 import threading
+from multiprocessing.shared_memory import SharedMemory
+from pathlib import Path
 from uuid import uuid4
 
 from lecture_copilot.asr.online import (
-    HASH, OnlineBusy, OnlineConflict, OnlineFailed, OnlineSessions, OnlineTimeout,
-    OnlineUnavailable, Packet, validate_receipt,
+    HASH,
+    OnlineBusy,
+    OnlineConflict,
+    OnlineFailed,
+    OnlineSessions,
+    OnlineTimeout,
+    OnlineUnavailable,
+    Packet,
+    validate_receipt,
 )
 
 MAX_MESSAGE_BYTES = 65536
@@ -60,7 +67,7 @@ def serve_online(connection, manifest_path, manifest_sha256, shared_name, engine
                 retire = True
             except (ValueError, TypeError, KeyError):
                 reply = {'request_id': request_id, 'error': 'invalid'}
-            except Exception:  # Native diagnostics and spoken text must not become errors.
+            except Exception:  # noqa: BLE001 - native errors must not expose spoken text.
                 reply = {'request_id': request_id, 'error': 'failed'}
                 retire = True
             encoded = json.dumps(reply, ensure_ascii=False, allow_nan=False).encode('utf-8')

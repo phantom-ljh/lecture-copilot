@@ -1,7 +1,7 @@
 import json
+import time
 from pathlib import Path
 from types import SimpleNamespace
-import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,7 +10,7 @@ from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable
 from lecture_copilot.asr.models import TranscriptionResult
 from lecture_copilot.asr.provider import FasterWhisperProvider
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
-from lecture_copilot.asr.warm_worker import process_job, serve_worker, serve_text_formal_worker
+from lecture_copilot.asr.warm_worker import process_job, serve_text_formal_worker, serve_worker
 from lecture_copilot.classroom_benchmark import wav_chunk
 from lecture_copilot.config import Settings, settings
 from lecture_copilot.main import app
@@ -160,9 +160,8 @@ def test_startup_waits_for_all_native_workers_and_cleans_every_failure(monkeypat
     monkeypatch.setattr('lecture_copilot.main.WarmTranslationService', lambda *a: Service('mt'))
     monkeypatch.setattr('lecture_copilot.main.PreviewRuntime', lambda *a: Service('preview'))
     if fail:
-        with pytest.raises(ASRFailed):
-            with TestClient(app):
-                pytest.fail('startup failure must not reach readiness')
+        with pytest.raises(ASRFailed), TestClient(app):
+            pytest.fail('startup failure must not reach readiness')
     else:
         with TestClient(app) as client:
             assert client.get('/api/v1/health').status_code == 200

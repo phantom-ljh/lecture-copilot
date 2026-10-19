@@ -300,7 +300,7 @@ def main():
                     report["preview_archive_writes"] = 0
                     assert not (data / "sessions.sqlite3").exists()
                     report['status'] = 'completed'
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - record native/transport failures and reap workers.
                 report.update(failure_fields(error, attempted_end))
             finally:
                 server.terminate()

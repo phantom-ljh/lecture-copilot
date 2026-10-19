@@ -22,8 +22,8 @@ def test_threaded_worker_preserves_other_policies(monkeypatch, beam, aligned, ze
     assert isinstance(worker, partial) and worker.func is warm_worker.serve_threaded_preview_worker
     monkeypatch.setattr(warm_worker, 'serve_worker', lambda *args, **kw: calls.append(kw))
     worker('pipe', 'path')
-    assert calls[-1]['provider_factory'].keywords == dict(cpu_threads=4, beam_size=beam,
-        include_words=aligned, temperature_zero=zero)
+    assert calls[-1]['provider_factory'].keywords == {'cpu_threads': 4, 'beam_size': beam,
+        'include_words': aligned, 'temperature_zero': zero}
     assert runtime.cpu_threads == 4
 
 
@@ -65,8 +65,8 @@ def test_alignment_profile_preserves_cpu_and_search_options(monkeypatch, threads
     assert worker.func is warm_worker.serve_alignment_first_preview_worker
     monkeypatch.setattr(warm_worker, 'serve_worker', lambda *args, **kw: calls.append(kw))
     worker('pipe', 'model')
-    assert calls[-1]['provider_factory'].keywords == dict(preview_alignment_first=True,
-        cpu_threads=threads, beam_size=5, include_words=False, temperature_zero=True)
+    assert calls[-1]['provider_factory'].keywords == {'preview_alignment_first': True,
+        'cpu_threads': threads, 'beam_size': 5, 'include_words': False, 'temperature_zero': True}
 
 
 @pytest.mark.parametrize('value', [1, 'true', None])

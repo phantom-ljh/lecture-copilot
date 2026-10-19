@@ -3,10 +3,10 @@ from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 import pytest
+import test_provisional_preview as preview_fixtures
 from test_capture import wav
 from test_capture_transcripts import FakeASR
 from test_capture_translations import FakeTranslator
-from test_provisional_preview import preview  # noqa: F401 - shared HTTP fixture
 
 from lecture_copilot.api import preview as preview_api
 from lecture_copilot.api.transcription import get_transcription_service
@@ -14,6 +14,8 @@ from lecture_copilot.api.translation import get_translation_service
 from lecture_copilot.capture.preview import PreviewBusy
 from lecture_copilot.config import Settings, settings
 from lecture_copilot.main import app
+
+preview = preview_fixtures.preview
 
 
 @pytest.mark.parametrize('stream', [False, True])
@@ -48,6 +50,7 @@ def test_formal_work_skips_preview_then_recovers(preview, monkeypatch, stream, s
     monkeypatch.setitem(app.dependency_overrides, get_translation_service, Translator)
     if stage == 'capture':
         from test_capture_transcripts import closed_capture
+
         from lecture_copilot.capture.repository import SQLiteCaptureRepository
         repository = SQLiteCaptureRepository(settings.session_database_path)
         capture = closed_capture(repository, 1)

@@ -1,0 +1,31 @@
+import pathlib,json,math
+root=pathlib.Path('/workspace/scratch/8d164939169d/lecture-copilot/benchmarks/round2-20261019')
+report={'scope':'source-bound summary of newly measured native round-two evidence','preview_native_pairs':[],'pipeline_trials':[],'browser_or_microphone_measured':False,'one_hour_endurance_verified':False,'indian_english_verified':False,'production_default_model_changed':False}
+for name in ['base-en-pair-0-trial1','base-en-pair-0-trial2','base-en-pair-900-heldout']:
+ d=json.loads((root/(name+'.json')).read_text());roles={}
+ for role in ['baseline','candidate']:
+  x=d['models'][role];items=[i for i in d['items'] if i['model']==role];values=sorted(i['native_seconds'] for i in items)
+  roles[role]={'wer':x['publisher_caption_global_wer'],'native_total_seconds':x['native_total_seconds'],'native_p95_seconds':values[math.ceil(.95*len(values))-1],'native_max_seconds':x['native_max_seconds']}
+ a={i['sequence']:i for i in d['items'] if i['model']=='baseline'};b={i['sequence']:i for i in d['items'] if i['model']=='candidate'}
+ assert a.keys()==b.keys()
+ assert all(a[k]['source_sha256']==b[k]['source_sha256'] and a[k]['start_sample']==b[k]['start_sample'] and a[k]['sample_count']==b[k]['sample_count'] for k in a)
+ report['preview_native_pairs'].append({'name':name,'offset_seconds':d['offset_seconds'],'candidate_first':d['candidate_first'],'paired_inputs_verified':True,'source_pcm_sha256':d['source_pcm_sha256'],'models':roles,'candidate_native_time_reduction_fraction':1-roles['candidate']['native_total_seconds']/roles['baseline']['native_total_seconds']})
+# Intro repeat is repeated evidence, not additional unique speech or references.
+unique=[report['preview_native_pairs'][0],report['preview_native_pairs'][2]]
+report['unique_preview_quality']={'source_audio_seconds':120,'reference_units':sum(p['models']['baseline']['wer']['reference_units'] for p in unique),'models':{}}
+for role in ['baseline','candidate']:
+ ops=sum(sum(p['models'][role]['wer'][k] for k in ['substitutions','deletions','insertions']) for p in unique)
+ report['unique_preview_quality']['models'][role]={'word_error_operations':ops,'wer':ops/report['unique_preview_quality']['reference_units']}
+formal={}
+for name in ['small-priority-120s','base-priority-120s','base-concurrent-120s','base-bounded-blas-120s']:
+ p=root/(name+'.json')
+ if not p.exists():continue
+ d=json.loads(p.read_text());assert d['unique_audio_seconds']==120
+ formal[name]={x['sequence']:x for x in d['items'] if x['kind']=='formal' and x['status']=='completed'}
+ report['pipeline_trials'].append({'name':name,**{k:d.get(k) for k in ['status','hashes','preview_formal_priority_enabled','preview_status_counts','preview_arrival_cadence','formal_status_counts','formal_latency_seconds','maximum_pending_formal_chunks','publisher_caption_global_wer','archived_chunks_verified','archived_total_samples','archived_transcripts','archived_translations','startup_ready_seconds','cleanup_completed']}})
+if len(formal)==4:
+ names=list(formal);keys=set.intersection(*(set(v) for v in formal.values()))
+ report['formal_comparison']={'shared_completed_sequences':len(keys),'all_eight_completed':all(len(v)==8 for v in formal.values()),'paired_source_hashes_equal':all(len({formal[n][k]['input_sha256'] for n in names})==1 for k in keys),'transcript_hashes_equal_count':sum(len({formal[n][k]['transcript_sha256'] for n in names})==1 for k in keys)}
+(root/'comparison.json').write_text(json.dumps(report,indent=2)+'\n')
+print(json.dumps(report['unique_preview_quality']))
+for d in report['pipeline_trials']:print(d['name'],d['status'],d['preview_status_counts'],json.dumps(d['preview_arrival_cadence']))

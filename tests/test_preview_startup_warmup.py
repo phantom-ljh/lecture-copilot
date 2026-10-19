@@ -65,9 +65,8 @@ def test_warmup_uses_silence_without_touching_caption_caches_or_session_state(sp
 
 def test_warmup_does_not_queue_behind_active_caption_request():
     value = object.__new__(PreviewRuntime); value._slot = threading.BoundedSemaphore(1)
-    with value.admission():
-        with pytest.raises(PreviewBusy):
-            value.warmup()
+    with value.admission(), pytest.raises(PreviewBusy):
+        value.warmup()
 
 
 def test_translation_warmup_failure_releases_admission():
@@ -110,9 +109,8 @@ def test_lifespan_warms_before_readiness_and_closes_every_service_on_failure(
     monkeypatch.setattr('lecture_copilot.main.WarmTranslationService', lambda *a: Service('mt'))
     monkeypatch.setattr('lecture_copilot.main.PreviewRuntime', lambda *a: Preview('preview'))
     if fail:
-        with pytest.raises(ASRFailed, match='fixture warmup failure'):
-            with TestClient(app):
-                pytest.fail('startup must not reach readiness')
+        with pytest.raises(ASRFailed, match='fixture warmup failure'), TestClient(app):
+            pytest.fail('startup must not reach readiness')
     else:
         with TestClient(app) as client:
             assert client.get('/api/v1/health').status_code == 200

@@ -4,10 +4,10 @@ from types import SimpleNamespace
 import pytest
 from test_capture import wav
 
+from lecture_copilot.asr import warm_worker
 from lecture_copilot.asr.audio import inspect_audio
 from lecture_copilot.asr.models import ASRDecodeTiming, TranscriptionResult
 from lecture_copilot.asr.provider import FasterWhisperProvider
-from lecture_copilot.asr import warm_worker
 from lecture_copilot.capture import preview
 from lecture_copilot.config import Settings
 
@@ -69,8 +69,8 @@ def test_preview_worker_preserves_selected_settings(monkeypatch, words):
         include_words=words, temperature_zero=True, alignment_first=False)
     factory = calls[0]
     assert factory.func is FasterWhisperProvider
-    assert factory.keywords == dict(short_text_decode=True, preview_alignment_first=False,
-        beam_size=5, cpu_threads=4, include_words=words, temperature_zero=True)
+    assert factory.keywords == {'short_text_decode': True, 'preview_alignment_first': False,
+        'beam_size': 5, 'cpu_threads': 4, 'include_words': words, 'temperature_zero': True}
 
 
 def test_operator_flag_only_changes_preview_factory(monkeypatch):
@@ -97,8 +97,8 @@ def test_text_mode_receipt_rejects_unbound_language_and_duration(language, durat
 
 @pytest.mark.parametrize('requested,reported', [(True, False), (True, None), (False, True), (True, True)])
 def test_preview_requires_native_evidence_for_selected_mode(requested, reported):
-    from test_preview_asr_cache import runtime, transcribe
     from test_capture_transcripts import FakeASR
+    from test_preview_asr_cache import runtime, transcribe
 
     class Service(FakeASR):
         def transcribe(self, *args):

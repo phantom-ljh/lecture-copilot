@@ -8,9 +8,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from lecture_copilot.asr.models import TranscriptionResult
 from lecture_copilot.asr.audio import ASRFailed
 from lecture_copilot.asr.lane import ASRLane, ASRLaneBusy
+from lecture_copilot.asr.models import TranscriptionResult
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
 from lecture_copilot.asr.warm_worker import (
     serve_aligned_preview_worker,
@@ -18,8 +18,8 @@ from lecture_copilot.asr.warm_worker import (
     serve_balanced_preview_worker,
     serve_fast_aligned_preview_worker,
     serve_fast_preview_worker,
-    serve_threaded_preview_worker,
     serve_text_preview_worker,
+    serve_threaded_preview_worker,
 )
 from lecture_copilot.capture.preview_audio_buffer import PreviewAudioBuffer, canonical_wav
 from lecture_copilot.capture.repository import wav_samples

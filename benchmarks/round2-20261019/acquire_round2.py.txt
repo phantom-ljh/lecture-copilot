@@ -1,0 +1,24 @@
+import concurrent.futures,hashlib,json,pathlib,time,urllib.request,os
+root=pathlib.Path('/workspace/scratch/8d164939169d/round2-assets');root.mkdir(exist_ok=True)
+repo=pathlib.Path('/workspace/scratch/8d164939169d/lecture-copilot')
+source=repo/'benchmarks/public-caption-sources/mit-804-lecture3-acquisition-20261017.json'
+files=json.loads(source.read_text())['files']
+def acquire(f):
+ dest=root/f['path'];dest.parent.mkdir(parents=True,exist_ok=True);at=time.monotonic();part=dest.with_name(dest.name+'.partial')
+ try:
+  h=hashlib.sha256();total=0
+  with urllib.request.urlopen(f['url'],timeout=30) as response,part.open('xb') as out:
+   while chunk:=response.read(1024*1024):
+    if time.monotonic()-at>240:raise TimeoutError('acquisition budget')
+    total+=len(chunk)
+    if total>f['bytes']:raise ValueError('size budget')
+    out.write(chunk);h.update(chunk)
+  if total!=f['bytes'] or h.hexdigest()!=f['sha256']:raise ValueError('integrity mismatch')
+  os.replace(part,dest)
+  result={'path':f['path'],'source_url':f['url'],'bytes':total,'sha256':h.hexdigest(),'status':'verified','seconds':time.monotonic()-at}
+ except Exception as error:
+  part.unlink(missing_ok=True);result={'path':f['path'],'status':'failed','error_type':type(error).__name__,'http_status':getattr(error,'code',None),'seconds':time.monotonic()-at}
+ print(json.dumps(result),flush=True);return result
+with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:results=list(pool.map(acquire,files))
+(repo/'benchmarks/round2-20261019/acquisition.json').write_text(json.dumps({'source_manifest_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'results':results},indent=2)+'\n')
+raise SystemExit(int(any(r['status']!='verified' for r in results)))

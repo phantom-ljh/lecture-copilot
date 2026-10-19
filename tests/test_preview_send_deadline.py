@@ -4,10 +4,10 @@ import asyncio
 import anyio
 import pytest
 from starlette.requests import ClientDisconnect
+from test_preview_stream import runtime
 
 from lecture_copilot.api import preview as api
 from lecture_copilot.capture.preview import PreviewBusy
-from test_preview_stream import runtime
 
 
 @pytest.mark.parametrize('spec', ['2.3', '2.4'])

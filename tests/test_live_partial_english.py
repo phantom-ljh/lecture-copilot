@@ -3,11 +3,11 @@ import time
 
 import httpx
 import pytest
+from test_capture_transcripts import FakeASR
 
 from lecture_copilot.asr.models import ASRDecodeTiming
 from lecture_copilot.capture.preview import PreviewResult
 from lecture_copilot.classroom_benchmark import wav_chunk
-from test_capture_transcripts import FakeASR
 from tools.benchmark_live_capture import preview
 
 

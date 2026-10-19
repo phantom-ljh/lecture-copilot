@@ -6,8 +6,8 @@ from contextlib import ExitStack
 from functools import partial
 from pathlib import Path
 
-from lecture_copilot.asr.provider import FasterWhisperProvider
 from lecture_copilot.asr.benchmark import errors, normalize
+from lecture_copilot.asr.provider import FasterWhisperProvider
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
 from lecture_copilot.asr.warm_worker import serve_worker
 from lecture_copilot.asr_alignment_benchmark import selection

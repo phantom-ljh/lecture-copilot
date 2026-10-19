@@ -2,13 +2,13 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 
 import pytest
+from test_pipeline_warmup import warm_worker
 
 from lecture_copilot.asr.audio import ASRTimeout
 from lecture_copilot.asr.lane import ASRLane, ASRLaneBusy
 from lecture_copilot.asr.warm_service import WarmTranscriptionService
 from lecture_copilot.capture.preview import PreviewBusy, PreviewRuntime
 from lecture_copilot.config import Settings
-from test_pipeline_warmup import warm_worker
 
 
 def test_formal_waiter_prevents_a_new_preview_from_overtaking():
@@ -40,9 +40,8 @@ def test_formal_timeout_does_not_steal_active_lease_or_leave_waiters(monkeypatch
     lane = ASRLane()
     lease = lane.preview()
     monkeypatch.setattr(lane.condition, 'wait_for', lambda predicate, timeout: False)
-    with pytest.raises(TimeoutError):
-        with lane.formal():
-            pytest.fail('timed out admission must not execute')
+    with pytest.raises(TimeoutError), lane.formal():
+        pytest.fail('timed out admission must not execute')
     assert lane.waiting == 0 and lane.active
     lease.release()
     assert not lane.active
@@ -79,10 +78,8 @@ def test_busy_preview_rejects_before_audio_buffer_or_agreement_can_mutate():
                                     enable_shared_asr_lane=True))
     buffer, agreement = value.audio_buffer, value._agreement_input
     try:
-        with value.formal_asr_admission():
-            with pytest.raises(PreviewBusy):
-                with value.admission():
-                    pytest.fail('busy preview must not reach source preparation')
+        with value.formal_asr_admission(), pytest.raises(PreviewBusy), value.admission():
+            pytest.fail('busy preview must not reach source preparation')
         assert value.audio_buffer is buffer and value._agreement_input is agreement
         with value.admission():
             pass

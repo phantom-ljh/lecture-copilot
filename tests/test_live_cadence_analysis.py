@@ -90,15 +90,15 @@ def test_cli_preserves_source_and_existing_output_and_omits_private_payloads(tmp
     src.write_text(json.dumps(source))
     before = src.read_bytes()
     cmd = [sys.executable, '-m', 'tools.analyze_live_cadence', str(src), '--output', str(dest)]
-    run = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+    run = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=10)
     assert run.returncode == 0
     assert 'PRIVATE' not in dest.read_text() + run.stdout + run.stderr
     saved = dest.read_bytes()
-    assert subprocess.run(cmd, capture_output=True, timeout=10).returncode == 2
+    assert subprocess.run(cmd, check=False, capture_output=True, timeout=10).returncode == 2
     assert dest.read_bytes() == saved and src.read_bytes() == before
     src.write_text('{"PRIVATE":"SPEECH","PRIVATE":2}')
     dest.unlink()
-    run = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+    run = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=10)
     assert run.returncode == 2 and not dest.exists()
     assert 'PRIVATE' not in run.stdout + run.stderr
 

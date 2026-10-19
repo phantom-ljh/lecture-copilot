@@ -1,9 +1,9 @@
 """Local, hash-pinned English online Transducer assets; no downloader or remote code."""
-from dataclasses import dataclass
 import hashlib
 import json
-from pathlib import Path
 import re
+from dataclasses import dataclass
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from lecture_copilot.asr.online import HASH, OnlineUnavailable

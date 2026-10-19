@@ -1,8 +1,8 @@
 import importlib.util
 import sys
 
-import pytest
 import httpx
+import pytest
 from test_capture import wav
 
 
@@ -136,6 +136,7 @@ def test_probe_preserves_temperature_policy_and_rejects_stage_mismatch():
 
 def test_probe_rejects_beam_change_between_frames():
     from test_capture_transcripts import FakeASR
+
     from lecture_copilot.capture.word_agreement import WordAgreementTracker
     parts = stages(FakeASR().transcribe('preview.wav', wav(48000), 'en'))
     parts[0][1]['value']['beam_size'] = 3
@@ -157,8 +158,9 @@ def test_excerpt_seeks_and_rejects_missing_or_unbounded_ranges(tmp_path):
 
 
 def test_cached_asr_work_is_not_counted_as_current_native_inference():
-    from lecture_copilot.asr.models import ASRDecodeTiming
     from test_capture_transcripts import FakeASR
+
+    from lecture_copilot.asr.models import ASRDecodeTiming
     from lecture_copilot.capture.word_agreement import WordAgreementTracker
     current = FakeASR().transcribe('preview.wav', wav(48000), 'en')
     current.inference_seconds = 0.25

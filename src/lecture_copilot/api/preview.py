@@ -5,8 +5,8 @@ from uuid import UUID
 
 import anyio
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from starlette.responses import StreamingResponse
 from starlette.requests import ClientDisconnect
+from starlette.responses import StreamingResponse
 
 from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.api.transcription import limiter as transcription_limiter
