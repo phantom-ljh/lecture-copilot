@@ -21,10 +21,12 @@ from lecture_copilot.capture.models import CaptureDetail
 from lecture_copilot.capture.progress import CaptionProgress
 from lecture_copilot.capture.transcripts import ChunkTranscript
 from lecture_copilot.capture.translations import ChunkTranslation
+from lecture_copilot.capture.preview import PreviewResult
 from lecture_copilot.classroom_benchmark import open_audio, wav_chunk
 from lecture_copilot.classroom_caption_reference import load
 from lecture_copilot.translation.models import text_hash
 from tools.benchmark_preview_stream import failure_fields, inspect_frames
+from tools.analyze_live_cadence import analyze as analyze_cadence
 
 
 def digest(data):
@@ -60,14 +62,34 @@ def checked(response):
     return response.json()
 
 
+def inspect_partial_english(parts, content, start, model_hash, text_decode, temperature_zero):
+    """Retain verified English even if later translation/transport fails."""
+    elapsed, part = parts[0]
+    if part.get('event') != 'transcript':
+        raise ValueError('first preview event mismatch')
+    value = PreviewResult.model_validate(part['value'])
+    raw = value.transcription
+    if (value.start_sample != start or value.sample_count != (len(content) - 44) // 2
+            or value.translation_status != 'not_requested'
+            or raw.source.sha256 != digest(content) or raw.source.size_bytes != len(content)
+            or raw.model_sha256 != model_hash or raw.decode_timing is None
+            or raw.decode_timing.text_token_decode != text_decode
+            or raw.decode_timing.vad_policy != 'native' or value.beam_size != 3
+            or value.cpu_threads != 2
+            or value.decoding_policy != ('temperature_zero' if temperature_zero else 'native_fallback')):
+        raise ValueError('first preview source or policy mismatch')
+    return {'english_source_binding_valid': True, 'english_first_frame_seconds': elapsed,
+            'english_transcript_sha256': text_hash(raw.raw_text)}
+
+
 def preview(client, pcm, end, clock, model_hash, text_decode, temperature_zero=False):
     start = max(0, end - 9)
     content = wav_chunk(pcm[start * 32000:end * 32000])
     at = time.monotonic()
     item = {'kind': 'preview', 'end_seconds': end, 'window_seconds': end - start,
             'schedule_lag_seconds': at - clock - end, 'input_sha256': digest(content)}
+    parts = []
     try:
-        parts = []
         with client.stream('POST', '/api/v1/audio/preview', content=content,
                 headers={'Content-Type': 'audio/wav'},
                 params={'stream': 'true', 'translate': 'true', 'start_sample': start * 16000}) as response:
@@ -90,7 +112,14 @@ def preview(client, pcm, end, clock, model_hash, text_decode, temperature_zero=F
                 'bilingual_first_sample_wait_seconds': at + parts[1][0] - clock - start,
                 'transcript_sha256': text_hash(raw.raw_text)}, None
     except Exception as error:
-        return {**item, **failure_fields(error, end)}, None
+        partial_metrics = {}
+        if parts:
+            try:
+                partial_metrics = inspect_partial_english(parts, content, start * 16000,
+                                                          model_hash, text_decode, temperature_zero)
+            except (ValueError, TypeError, KeyError, AttributeError):
+                pass
+        return {**item, **partial_metrics, **failure_fields(error, end)}, None
 
 
 def formal(client, capture, sequence, content, clock, model_hash, text_decode=False):
@@ -280,6 +309,7 @@ def main():
                                     'unchanged native defaults; isolated preview model worker'),
               'measurement_harness_sha256': digest(Path(__file__).read_bytes()),
               'browser_or_microphone_measured': False, 'public_network_measured': False,
+              'english_first_frames_preserved_on_failure': True,
               'one_hour_endurance_verified': False, 'translation_quality_verified': False,
               'accuracy_improvement_verified': False, 'personally_audio_reviewed': False}
     with socket.socket() as listener:
@@ -343,6 +373,7 @@ def main():
         report[kind + '_status_counts'] = {s: sum(i['status'] == s for i in items)
                                           for s in sorted({i['status'] for i in items})}
         report[kind + '_latency_seconds'] = {f: distribution([i[f] for i in items if f in i]) for f in fields}
+    report['preview_arrival_cadence'] = analyze_cadence(report)
     with args.output.open('x') as stream:
         json.dump(report, stream, indent=2)
         stream.write('\n')
