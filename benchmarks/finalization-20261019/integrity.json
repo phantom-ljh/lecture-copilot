@@ -1,0 +1,15 @@
+{
+  "base_commit": "2c4bf5222689c5ed0b6ba5009e8d15fb47a8a11b",
+  "sha256": {
+    "tools/analyze_live_cadence.py": "32df50bcc530fa027f2c6abca655952c89ecb2e22e6efac73b39fb0d4eab1caf",
+    "tools/benchmark_live_capture.py": "ef7772d18d26c3268b8cd317e01403d22dac881a69f85a877c7878145404aead",
+    "tests/test_live_cadence_analysis.py": "f873fe5c07ff3ec9e06381ee21691dd33868f0e48e6b21bc205a368dd06406eb",
+    "tests/test_live_partial_english.py": "f9a2dfc089293191963c0092353770189ef9fd0280c6c2ce35261d2c041c9702",
+    "docs/roadmap.md": "50ba954a26b70a2062e2f3c6e15f3d8ea19e0fc62d932793e00c8e2ffdc9eaff",
+    "docs/finalization_plan_20261019.md": "71a2c986dd6196338ceef31b300223f82650bcaf63d38b002dee172dae325536",
+    "docs/live_cadence_baseline_20261019.md": "26971cb159e6c01d8505c5112645c01cb8c51c013b4d7200a77cb7c45dfdea6d",
+    "benchmarks/finalization-20261019/native-fallback-arrivals.json": "3dc7457825f77133efcb02c70a4c58b163e59ed65d372c36145e608efff6b687",
+    "benchmarks/finalization-20261019/validation.json": "375d9888d84e18ea45d86a24a28e03af2a910ad2bc5dce5694ec5bc6ca61c65f",
+    "benchmarks/finalization-20261019/temperature-zero-arrivals.json": "d3a3e553aefa5397aa512b0eb740b3a8bbabfd8ea34465633fd69beeba26d185"
+  }
+}
