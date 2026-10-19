@@ -12,6 +12,7 @@ from lecture_copilot.asr.audio import (
     decode_audio,
     inspect_audio,
 )
+from lecture_copilot.asr.hint_policy import UNSUPPORTED_HINT_MESSAGE, ASRHintsUnsupported
 from lecture_copilot.asr.models import ASRDecodingHints, TranscriptionResult
 
 
@@ -87,6 +88,8 @@ class IsolatedTranscriptionService:
             if path.stat().st_size > 2 * 1024 * 1024:
                 raise ValueError("output exceeds limit")
             data = json.loads(path.read_bytes())
+            if data.get("error") == "unsupported_hints":
+                raise ASRHintsUnsupported(UNSUPPORTED_HINT_MESSAGE)
             if data.get("error") == "unsupported_language":
                 raise AudioError("selected language or course hints are unsupported by the configured model")
             if data.get("error") == "unavailable":

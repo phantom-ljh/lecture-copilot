@@ -1,0 +1,66 @@
+{
+  "kind": "engineering_regression",
+  "native_inference_run": false,
+  "previous_remote_head": "476b626e2db15222012033c21ce0aa29271825fc",
+  "python": "3.12.14",
+  "runtime": {
+    "pytest": "8.4.2",
+    "fastapi": "0.146.0",
+    "pydantic": "2.14.1",
+    "numpy": "2.5.4",
+    "ruff": "0.17.1",
+    "docling-core": "2.102.0"
+  },
+  "checks": [
+    {
+      "name": "full_pytest",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "bound_seconds": 720,
+      "elapsed_seconds": 234.89337405799995,
+      "exit_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "full_ruff",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "."
+      ],
+      "bound_seconds": 60,
+      "elapsed_seconds": 0.06707977600001414,
+      "exit_code": 0,
+      "timed_out": false
+    }
+  ],
+  "full_pytest_summary": {
+    "passed": 1468,
+    "skipped": 23,
+    "failed": 0,
+    "warnings": 3,
+    "pytest_seconds": 231.98
+  },
+  "targeted_final": {
+    "passed": 51,
+    "failed": 0,
+    "seconds": 6.28,
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_hint_quality_policy.py",
+      "tests/test_asr_hints.py",
+      "tests/test_short_text_decode.py"
+    ],
+    "log": "targeted-final.log.txt"
+  },
+  "final_test_cleanup": "Only test container literals/import readability changed during the full run; the affected 51 tests and full Ruff passed afterward. Runtime behavior was not changed.",
+  "pip_check": "No broken requirements found.",
+  "whitespace_check": "git diff --check passed"
+}

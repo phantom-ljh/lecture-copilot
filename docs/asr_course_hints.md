@@ -1,5 +1,9 @@
 # M6A: explicit local course-term decoding hints
 
+## Fast-preview support boundary
+
+The pinned `asr-preview-en-base` weights reject explicit course hints when zero-temperature decoding is enabled and audio is at most 15 seconds, in both text and timestamp modes. The worker returns a typed, redacted error; no hidden unhinted retry or successful receipt is produced. Unhinted requests can reuse the same warm process. See [evidence and recovery](round3b_hint_quality_20261019.md). Other profiles remain experimental. Whole-class bindings are immutable: change the server model or start a new unhinted capture rather than rewriting the saved recipe.
+
 The product starts from reviewed course materials. This experiment connects those
 materials to recognition without treating course text as speech or verified answers.
 It does not establish improved Indian-English accuracy. Obtain licensed/consented

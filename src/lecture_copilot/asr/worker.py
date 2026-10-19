@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 from lecture_copilot.asr.audio import ASRUnavailable, AudioError
+from lecture_copilot.asr.hint_policy import ASRHintsUnsupported
 from lecture_copilot.asr.provider import FasterWhisperProvider
 from lecture_copilot.asr.warm_worker import process_job
 
@@ -16,6 +17,8 @@ def main():
         manifest = json.loads((directory / "manifest.json").read_text())
         provider = FasterWhisperProvider(Path(manifest["model_path"]))
         serialized = process_job(directory, provider)
+    except ASRHintsUnsupported:
+        serialized = json.dumps({"error": "unsupported_hints"})
     except AudioError:
         serialized = json.dumps({"error": "unsupported_language"})
     except ASRUnavailable:

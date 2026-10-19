@@ -1,0 +1,48 @@
+{
+  "decision": "protect_known_fast_preview_hint_profile",
+  "quality_gate_passed": false,
+  "default_model_changed": false,
+  "new_native_inference": false,
+  "restored_remote_commit": "476b626e2db15222012033c21ce0aa29271825fc",
+  "restored_remote_tree": "344d2689712be9b7aa3d49f63cf374d9d316e7c0",
+  "evidence_scope": "Previously archived round 3; provisional accounting captions; no new scores from lost follow-up assets",
+  "archived_accounting_wer": {
+    "candidate": {
+      "reference_units": 200,
+      "substitutions": 14,
+      "deletions": 17,
+      "insertions": 0,
+      "error_rate": 0.155
+    },
+    "hinted": {
+      "reference_units": 200,
+      "substitutions": 18,
+      "deletions": 65,
+      "insertions": 0,
+      "error_rate": 0.415
+    }
+  },
+  "source_inputs": {
+    "benchmarks/round3-20261019/comparison.json": "e9c3e979156aef0d86d8cce956e32bbd0f63136c3d74e44fb5fb7ed8dc8ba25d",
+    "benchmarks/round3-20261019/native-report.json": "83492552b25b8f684127cdff456faf8ecd318c53a8300d9c986f9b72d0cb5584",
+    "benchmarks/round3-20261019/receipts-integrity.json": "141d1e7856496da02c394b9589ee61c505a42a0cbc2e151f6a527355a85beba5",
+    "benchmarks/round3-20261019/title-hints-vs-candidate-gates.json": "92b77cc75126890d0548ac543e391b3ebabf6800002513a002fa2b31e08bf935"
+  },
+  "guard": {
+    "model_sha256": "2a166925539a16005f14ff328359f9b9adb9dc4fb631bb3b227526862e93e2ef",
+    "temperature_zero": true,
+    "maximum_duration_seconds": 15,
+    "requires_explicit_hints": true,
+    "both_timestamp_and_text_modes": true
+  },
+  "recovery": "Typed rejection keeps worker alive; no unhinted automatic retry; immutable whole-class recipe and audio retained",
+  "not_certified": [
+    "confirmed glossary quality",
+    "alternative timestamp strategy",
+    "shorter prompt strategy",
+    "browser cadence",
+    "native post-patch inference",
+    "one-hour endurance",
+    "final acceptance"
+  ]
+}

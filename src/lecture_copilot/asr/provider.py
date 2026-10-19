@@ -13,6 +13,7 @@ from lecture_copilot.asr.encoder_reuse import (
     begin_alignment_retry,
     encoder_scope,
 )
+from lecture_copilot.asr.hint_policy import validate_hint_profile
 from lecture_copilot.asr.models import (
     ASRDecodeTiming,
     ASRDecodingHints,
@@ -155,6 +156,7 @@ class FasterWhisperProvider:
             decoding_hints = ASRDecodingHints.model_validate_json(decoding_hints.model_dump_json())
             if language != "en":
                 raise AudioError("course decoding hints require explicit English")
+            validate_hint_profile(self.model_sha256, self.temperature_zero, duration)
             # Native hotwords are reapplied for each internal decode window, including
             # condition_on_previous_text=False. Reject recipes the native tokenizer
             # would silently truncate, rather than claiming all submitted labels were used.

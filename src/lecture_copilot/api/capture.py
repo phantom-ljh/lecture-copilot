@@ -13,6 +13,7 @@ from lecture_copilot.api.transcription import get_transcription_service, limiter
 from lecture_copilot.api.translation import get_translation_service
 from lecture_copilot.api.translation import limiter as translation_limiter
 from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, AudioError
+from lecture_copilot.asr.hint_policy import UNSUPPORTED_HINT_MESSAGE, ASRHintsUnsupported
 from lecture_copilot.asr.hints import build_decoding_hints
 from lecture_copilot.asr.service import IsolatedTranscriptionService
 from lecture_copilot.capture.bilingual_search import BilingualSearchPage
@@ -183,6 +184,8 @@ async def generate_capture_transcript(
                 lambda: storage(lambda: transcribe_chunk(
                     repository, service, capture_id, sequence, payload.language))
             )
+    except ASRHintsUnsupported as exc:
+        raise HTTPException(422, UNSUPPORTED_HINT_MESSAGE) from exc
     except AudioError as exc:
         raise HTTPException(422, "captured audio cannot be transcribed with this language") from exc
     except ASRUnavailable as exc:
