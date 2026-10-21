@@ -1,0 +1,54 @@
+{
+  "python": "3.12.14",
+  "runtime": {
+    "pytest": "8.4.2",
+    "fastapi": "0.146.0",
+    "pydantic": "2.14.1",
+    "numpy": "2.5.4",
+    "ruff": "0.17.1",
+    "docling-core": "2.102.0",
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.8.3"
+  },
+  "checks": [
+    {
+      "name": "full_pytest",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "bound_seconds": 720,
+      "elapsed_seconds": 124.02010942700008,
+      "exit_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "full_ruff",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "."
+      ],
+      "bound_seconds": 60,
+      "elapsed_seconds": 0.015986360999932003,
+      "exit_code": 0,
+      "timed_out": false
+    }
+  ],
+  "full_pytest_summary": {
+    "passed": 1478,
+    "skipped": 23,
+    "failed": 0,
+    "warnings": 2,
+    "seconds": 122.38
+  },
+  "targeted": {
+    "passed": 69,
+    "seconds": 3.25,
+    "log": "targeted-integration.log.txt"
+  },
+  "pip_check": "No broken requirements found.",
+  "whitespace_check": "git diff --check passed"
+}

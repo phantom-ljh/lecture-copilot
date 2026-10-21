@@ -1,0 +1,41 @@
+import hashlib,json,inspect
+from pathlib import Path
+from types import SimpleNamespace
+from importlib.metadata import version
+from tokenizers import Tokenizer as NativeTokenizer
+from faster_whisper import WhisperModel
+from faster_whisper.tokenizer import Tokenizer
+from lecture_copilot.asr.evaluation import EvaluationCorpus,EvaluationRuns,evaluate,prediction_from_result,fingerprint
+from lecture_copilot.asr.models import TranscriptionResult,ASRDecodingHints
+from lecture_copilot.asr.quality import quality_gates
+root=Path('/workspace/scratch/8d164939169d/round3c-assets');repo=root.parent/'lecture-copilot';out=repo/'benchmarks/round3c-20261021'
+corpus=EvaluationCorpus.model_validate_json((root/'corpus.json').read_text());runs=EvaluationRuns.model_validate_json((root/'private-runs.json').read_text());report=json.loads((out/'native-report.json').read_text());recipe=ASRDecodingHints.model_validate_json((root/'recipe.json').read_text())
+computed=evaluate(corpus,runs)
+for key,value in computed.items():
+ if key!='kind':assert report[key]==value,key
+samples={s.sample_id:s for s in corpus.samples};predictions={(r.run_id,p.sample_id):p for r in runs.runs for p in r.predictions}
+receipts=[json.loads(l) for l in (root/'private-receipts.jsonl').read_text().splitlines()]
+assert len(receipts)==len(report['items'])==12
+for saved,row in zip(receipts,report['items']):
+ assert saved['measurement']==row
+ result=TranscriptionResult.model_validate(saved['result']);sample=samples[row['sample_id']]
+ assert prediction_from_result(sample,result)==predictions[(row['role'],sample.sample_id)]
+ assert hashlib.sha256(result.raw_text.encode()).hexdigest()==row['transcript_sha256']
+ assert result.source.sha256==sample.audio_sha256
+ assert result.decoding_hints==(recipe if row['role']=='glossary' else None)
+ assert result.model_sha256=='3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671'
+ assert hashlib.sha256((root/'clips'/result.source.filename).read_bytes()).hexdigest()==sample.audio_sha256
+ver={'successful_native_calls_verified':12,'all_report_scores_recomputed':True,'private_receipts_sha256':hashlib.sha256((root/'private-receipts.jsonl').read_bytes()).hexdigest(),'private_runs_sha256':hashlib.sha256((root/'private-runs.json').read_bytes()).hexdigest(),'reference_and_audio_reviewed_by_human':False,'timing_limitation':'Shared host; lightweight deterministic tests overlapped the tail. No speed improvement claim.','outer_process_exit_code':0,'call_timeout_seconds':35,'outer_timeout_seconds':240}
+(out/'receipt-verification.json').write_text(json.dumps(ver,indent=2)+'\n')
+(out/'glossary-quality-gates.json').write_text(json.dumps(quality_gates(corpus,runs,'unhinted','glossary'),indent=2)+'\n')
+tokenizer=Tokenizer(NativeTokenizer.from_file(str(root/'models/faster-whisper-small/tokenizer.json')),multilingual=True,task='transcribe',language='en')
+encoded=tokenizer.encode(' '+recipe.prompt.strip());owner=SimpleNamespace(max_length=448)
+checks=[]
+for textmode in [False,True]:
+ hot=WhisperModel.get_prompt(owner,tokenizer,[],without_timestamps=textmode,hotwords=recipe.prompt)
+ initial=WhisperModel.get_prompt(owner,tokenizer,encoded,without_timestamps=textmode)
+ assert hot==initial and len(encoded)<223
+ checks.append({'without_timestamps':textmode,'equal_token_sequence':True,'prompt_token_count':len(hot),'sha256':hashlib.sha256(json.dumps(hot).encode()).hexdigest()})
+code=Path(inspect.getfile(WhisperModel))
+(out/'prompt-source-audit.json').write_text(json.dumps({'package':'faster-whisper','version':version('faster-whisper'),'license':'MIT; previously reviewed in docs/open_source_reuse.md','source_sha256':hashlib.sha256(code.read_bytes()).hexdigest(),'source_url':'https://github.com/SYSTRAN/faster-whisper/blob/v1.2.1/faster_whisper/transcribe.py','checks':checks,'scope':'First decode window with the same short prompt and no earlier output/prefix. Initial prompts and hotwords can differ after later window resets; no claim of whole-call equivalence.','decision':'Do not rename hotwords to initial_prompt as an assumed accuracy fix.'},indent=2)+'\n')
+print(json.dumps({r['run_id']:r['common_totals']['wer'] for r in report['runs']}))

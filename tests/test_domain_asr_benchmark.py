@@ -32,6 +32,8 @@ def fixture(tmp_path):
 
 
 class Provider:
+    engine = "fixture"
+    engine_version = "1"
     def __init__(self, name, calls):
         self.model_name = name
         self.model_sha256 = hashlib.sha256(name.encode()).hexdigest()
@@ -130,3 +132,125 @@ def test_verified_audio_is_staged_before_models_can_change_originals(tmp_path):
     models['baseline'].warmup = mutate
     report, _ = run(corpus, files, tmp_path, models, hints)
     assert report['complete_comparison']
+
+
+def test_explicit_two_role_pair_and_multiple_hint_roles(tmp_path):
+    corpus, files, hints = fixture(tmp_path)
+    calls = []
+    models = {name: Provider(name, calls) for name in ('unhinted', 'glossary', 'title')}
+    report, runs = run(corpus, files, tmp_path, models, hints,
+                       hinted_roles={'glossary', 'title'})
+    assert report['hinted_roles'] == ['glossary', 'title']
+    assert report['order_policy'] == 'rotate-3-roles-per-sample'
+    assert [r['role'] for r in report['items']] == [
+        'unhinted', 'glossary', 'title', 'glossary', 'title', 'unhinted']
+    for _, role, recipe in calls[3:]:
+        assert (recipe is not None) == (role != 'unhinted')
+    assert all(json.loads(r.configuration_note)['per_sample_hints'] == (r.run_id != 'unhinted')
+               for r in runs.runs)
+    report, _ = run(corpus, files, tmp_path,
+                    {k: models[k] for k in ('unhinted', 'glossary')}, hints,
+                    hinted_roles={'glossary'})
+    assert report['complete_comparison'] and len(report['items']) == 4
+
+
+@pytest.mark.parametrize('damage', ['unknown_role', 'bad_role', 'bad_identity'])
+def test_role_and_identity_errors_fail_before_warmup(tmp_path, damage):
+    corpus, files, hints = fixture(tmp_path)
+    calls = []
+    models = providers(calls)
+    roles = {'hinted'}
+    if damage == 'unknown_role':
+        roles = {'missing'}
+    elif damage == 'bad_role':
+        models['../private'] = models.pop('formal')
+    else:
+        models['hinted'].engine_version = ''
+    with pytest.raises(ValueError):
+        run(corpus, files, tmp_path, models, hints, hinted_roles=roles)
+    assert calls == []
+
+
+@pytest.mark.parametrize('failure,status,code', [
+    ('hints', 'failed', 'unsupported_hints'), ('timeout', 'timeout', 'timeout'),
+    ('unavailable', 'failed', 'unavailable'), ('failed', 'failed', 'failed'),
+])
+def test_typed_failures_preserve_all_denominators_without_scoring_failed_text(
+        tmp_path, failure, status, code):
+    from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable
+    from lecture_copilot.asr.hint_policy import ASRHintsUnsupported
+
+    errors = {'hints': ASRHintsUnsupported, 'timeout': ASRTimeout,
+              'unavailable': ASRUnavailable, 'failed': ASRFailed}
+    corpus, files, hints = fixture(tmp_path)
+    models = providers([])
+
+    def fail(*args, **kwargs):
+        raise errors[failure]('PRIVATE DIAGNOSTIC with transcript and path')
+
+    models['hinted'].transcribe = fail
+    journal = []
+    report, runs = run(corpus, files, tmp_path, models, hints,
+                       lambda row, result: journal.append((row, result)))
+    assert len(journal) == len(report['items']) == 8
+    failed = [row for row in report['items'] if row['role'] == 'hinted']
+    assert all(r['status'] == status and r['failure_code'] == code for r in failed)
+    assert all(r['transcript_sha256'] is None and r['native_seconds'] is None for r in failed)
+    assert all(result is None for row, result in journal if row['role'] == 'hinted')
+    assert all(p.status == status and p.raw_text is None for p in runs.runs[2].predictions)
+    assert not report['complete_comparison'] and report['common_sample_ids'] == []
+    assert all(r['coverage']['total'] == 2 for r in report['runs'])
+    assert all(r['common_totals']['wer']['error_rate'] is None for r in report['runs'])
+    assert 'PRIVATE DIAGNOSTIC' not in json.dumps(report) + runs.model_dump_json()
+
+
+def test_all_roles_fail_without_inventing_engine_identity_or_zero_wer(tmp_path):
+    from lecture_copilot.asr.audio import ASRUnavailable
+
+    corpus, files, hints = fixture(tmp_path)
+    models = providers([])
+
+    def fail(*args, **kwargs):
+        raise ASRUnavailable('private')
+
+    for model in models.values():
+        model.transcribe = fail
+    report, runs = run(corpus, files, tmp_path, models, hints)
+    assert not report['complete_comparison']
+    assert all(r['coverage']['failed'] == 2 for r in report['runs'])
+    assert all(r.engine == 'fixture' and r.engine_version == '1' for r in runs.runs)
+
+
+def test_cli_persists_rejected_receipts_and_selects_formal_hint_model(tmp_path, monkeypatch):
+    from lecture_copilot.asr.hint_policy import ASRHintsUnsupported
+    from tools import benchmark_domain_asr as module
+
+    corpus, files, hints = fixture(tmp_path)
+    for name, value in [('corpus', corpus.model_dump(mode='json')),
+                        ('files', files.model_dump(mode='json')), ('hints', hints)]:
+        (tmp_path / (name + '.json')).write_text(json.dumps(value))
+
+    class RejectHints(Provider):
+        def transcribe(self, *args, decoding_hints=None):
+            if decoding_hints is not None:
+                raise ASRHintsUnsupported('PRIVATE CLI ERROR')
+            return super().transcribe(*args, decoding_hints=decoding_hints)
+
+    def factory(path, **options):
+        return RejectHints(path.name + str(options['beam_size']), [])
+
+    monkeypatch.setattr(module, 'FasterWhisperProvider', factory)
+    monkeypatch.setattr('sys.argv', ['trial', '--corpus', str(tmp_path / 'corpus.json'),
+        '--audio-files', str(tmp_path / 'files.json'), '--hints', str(tmp_path / 'hints.json'),
+        '--audio-root', str(tmp_path), '--baseline', str(tmp_path / 'small'),
+        '--candidate', str(tmp_path / 'base'), '--output', str(tmp_path / 'output')])
+    module.main()
+    output = tmp_path / 'output'
+    report = json.loads((output / 'report.json').read_text())
+    runs = json.loads((output / 'private-runs.json').read_text())['runs']
+    journal = [json.loads(line) for line in (output / 'private-receipts.jsonl').read_text().splitlines()]
+    assert len(journal) == 8
+    assert all(x['result'] is None for x in journal if x['measurement']['role'] == 'hinted')
+    assert runs[2]['model_name'] == runs[3]['model_name'] == 'small5'
+    assert not report['complete_comparison']
+    assert 'PRIVATE CLI ERROR' not in (output / 'private-receipts.jsonl').read_text()

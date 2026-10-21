@@ -1,0 +1,23 @@
+{
+  "package": "faster-whisper",
+  "version": "1.2.1",
+  "license": "MIT; previously reviewed in docs/open_source_reuse.md",
+  "source_sha256": "5d5ffb00018561d3d529b2c72e1d9f5fff055bea725f3cccc7c6c67f5cc8ffe4",
+  "source_url": "https://github.com/SYSTRAN/faster-whisper/blob/v1.2.1/faster_whisper/transcribe.py",
+  "checks": [
+    {
+      "without_timestamps": false,
+      "equal_token_sequence": true,
+      "prompt_token_count": 56,
+      "sha256": "db8a6150639a5f0e93e2d8c0f41b16a9e1868ec25ded0c79e9df8271d374b2dd"
+    },
+    {
+      "without_timestamps": true,
+      "equal_token_sequence": true,
+      "prompt_token_count": 57,
+      "sha256": "915190f54f8155c9e7561195846cfaf2a47e8128faccea9c7aa84eb49d2b6df6"
+    }
+  ],
+  "scope": "First decode window with the same short prompt and no earlier output/prefix. Initial prompts and hotwords can differ after later window resets; no claim of whole-call equivalence.",
+  "decision": "Do not rename hotwords to initial_prompt as an assumed accuracy fix."
+}

@@ -1,0 +1,12 @@
+{"role": "unhinted", "sample_id": "clip-001", "status": "completed", "wall_seconds": 2.9891581429999974}
+{"role": "glossary", "sample_id": "clip-001", "status": "completed", "wall_seconds": 2.982725479999999}
+{"role": "glossary", "sample_id": "clip-002", "status": "completed", "wall_seconds": 2.7940383389999965}
+{"role": "unhinted", "sample_id": "clip-002", "status": "completed", "wall_seconds": 2.548395597000024}
+{"role": "unhinted", "sample_id": "clip-003", "status": "completed", "wall_seconds": 2.5596549759999903}
+{"role": "glossary", "sample_id": "clip-003", "status": "completed", "wall_seconds": 2.6157730999999558}
+{"role": "glossary", "sample_id": "clip-004", "status": "completed", "wall_seconds": 2.9933495739999785}
+{"role": "unhinted", "sample_id": "clip-004", "status": "completed", "wall_seconds": 2.6085206070000027}
+{"role": "unhinted", "sample_id": "clip-005", "status": "completed", "wall_seconds": 8.840211006000004}
+{"role": "glossary", "sample_id": "clip-005", "status": "completed", "wall_seconds": 2.74541106800001}
+{"role": "glossary", "sample_id": "clip-006", "status": "completed", "wall_seconds": 2.5430271500000003}
+{"role": "unhinted", "sample_id": "clip-006", "status": "completed", "wall_seconds": 2.359545373000003}

@@ -35,6 +35,12 @@ class ASRProvider(Protocol):
 
 
 class FasterWhisperProvider:
+    engine = "faster-whisper"
+
+    @property
+    def engine_version(self):
+        return version("faster-whisper")
+
     def __init__(self, model_path: Path, *, short_first_alignment: bool = False,
                  include_words: bool = False, temperature_zero: bool = False,
                  beam_size: int = 5, cpu_threads: int = 2,
@@ -224,8 +230,8 @@ class FasterWhisperProvider:
                              for w in segment.words)
         return TranscriptionResult(
             source=source,
-            engine="faster-whisper",
-            engine_version=version("faster-whisper"),
+            engine=self.engine,
+            engine_version=self.engine_version,
             model_sha256=self.model_sha256,
             model_name=self.model_name,
             language=info.language,
