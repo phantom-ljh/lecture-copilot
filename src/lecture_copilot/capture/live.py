@@ -5,6 +5,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from lecture_copilot.asr.models import ASRHintReference
+
 # Full 10-, 15- and legacy 30-second segments are eligible while recording.
 LIVE_SEGMENT_SAMPLES = (160000, 240000, 480000)
 
@@ -32,6 +34,7 @@ class StartLive(BaseModel):
     use_course_hints: bool = False
     course_id: UUID | None = None
     course_version: int | None = Field(default=None, ge=1, strict=True)
+    hint_items: list[ASRHintReference] | None = Field(default=None, min_length=1, max_length=16)
 
     @model_validator(mode='after')
     def explicit_course(self):
@@ -40,7 +43,7 @@ class StartLive(BaseModel):
         if self.use_course_hints:
             if self.language != 'en' or self.course_id is None or self.course_version is None:
                 raise ValueError('course hints require a saved version and explicit English')
-        elif self.course_id is not None or self.course_version is not None:
+        elif self.course_id is not None or self.course_version is not None or self.hint_items is not None:
             raise ValueError('course references require explicit hint opt-in')
         return self
 

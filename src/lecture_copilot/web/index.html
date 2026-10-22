@@ -37,6 +37,7 @@
   <script src="/assets/classroom-summaries.js" defer></script>
   <script src="/assets/classroom-live-client.js" defer></script>
   <script src="/assets/classroom-preview-client.js" defer></script>
+  <script src="/assets/course-hint-picker.js" defer></script>
   <script src="/assets/classroom-live.js" defer></script>
   <script src="/assets/classroom-live-review-client.js" defer></script>
   <script src="/assets/classroom-review-export-client.js" defer></script>
@@ -77,7 +78,11 @@
       <label for="classroom-segment-seconds">音频保存间隔<select id="classroom-segment-seconds"><option value="10">每 10 秒</option><option value="15" selected>每 15 秒（默认）</option><option value="30">每 30 秒</option></select></label>
 <label for="classroom-live-language">识别语言<select id="classroom-live-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label>
         </div>
-<label class="candidate-option"><input id="classroom-live-hints" type="checkbox" disabled> 使用当前课程的已确认术语</label>
+<label class="candidate-option"><input id="classroom-live-hints" type="checkbox" disabled> 使用本次选定的课程术语（实验）</label>
+      <fieldset id="course-hint-picker"><legend>本堂课术语范围</legend>
+        <p class="results-footnote">只勾选本节课相关词，最多 16 个、合计 400 字符。提示可能降低准确率；不确定时保持关闭。也用于下方整堂课术语绑定，短录音工具不受此选择影响。</p>
+        <div id="course-hint-options"></div><p id="course-hint-status" role="status">先保存课程并确认术语。</p>
+      </fieldset>
       <label class="candidate-option"><input id="classroom-live-summarize" type="checkbox" disabled> 自动生成中文摘要</label>
       <label class="candidate-option"><input id="classroom-live-overlap" type="checkbox" disabled> 实验：识别与翻译并行</label>
       <label class="candidate-option"><input id="classroom-live-preview" type="checkbox" disabled> 实验：更早显示临时字幕（可能改写）</label>

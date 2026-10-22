@@ -20,6 +20,13 @@ class CourseBinding(BaseModel):
     content_fingerprint: str
 
 
+class ASRHintReference(BaseModel):
+    """A reviewed source item, never caller-supplied prompt text."""
+    model_config = ConfigDict(extra="forbid")
+    category: Literal["glossary", "acronyms"]
+    item_index: int = Field(ge=0, strict=True)
+
+
 class ASRHintPhrase(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: str = Field(min_length=1, max_length=120)

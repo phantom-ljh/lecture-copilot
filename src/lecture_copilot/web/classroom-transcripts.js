@@ -14,7 +14,7 @@
       || record.state === "open" || !index || index.decoding_locked || language() !== "en";
     const hints = record?.decoding_hints;
     $("classroom-hints-info").textContent = hints
-      ? `英语识别已固定 ${hints.course.course_name} · 版本 ${hints.course.course_version} · ${hints.phrases.length} 个术语。刷新续跑仍使用此配置；其他语言不用此提示。`
+      ? `英语识别已固定 ${hints.course.course_name} · 版本 ${hints.course.course_version} · ${hints.phrases.length} 个术语（${hints.phrases.map(item => item.text).join("、")}）。刷新续跑仍使用此配置；其他语言不用此提示。`
       : index?.decoding_locked ? "本堂课英语识别已固定为不使用课件术语，后续片段保持同一配置。"
       : course ? `可绑定当前课程：${course.course_name} · 版本 ${course.course_version}。开始英文识别后配置锁定。`
       : "先打开已保存并确认术语的课程，才可绑定。未绑定时默认不使用课件提示。";
@@ -114,11 +114,11 @@
     void read(async (owner, token) => {
       const response = await fetch(`${config.captures_url}/${selected.capture_id}/decoding-hints`, {
         method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({course_id: binding.course_id, course_version: binding.course_version}),
+        body: JSON.stringify({course_id: binding.course_id, course_version: binding.course_version, hint_items: window.LectureCourseHintPicker.selection(binding)}),
         signal: owner.signal, cache: "no-store", redirect: "error",
       });
       if (!response.ok) throw new Error(response.status === 409 ? "课堂配置已锁定或课程版本已变化，请重新打开录制及课程。"
-        : response.status === 422 ? "没有可用的已确认术语，请先确认课程术语。" : "绑定失败，请重新打开录制核查是否已保存。");
+        : response.status === 422 ? "所选术语无效、重复或超出预算，请检查“更多选项”中的术语范围。" : "绑定失败，请重新打开录制核查是否已保存。");
       const value = await response.json();
       if (generation !== token || owner.signal.aborted) return;
       if (value.capture_id !== selected.capture_id || !value.decoding_hints

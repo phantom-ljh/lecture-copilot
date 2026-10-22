@@ -136,7 +136,7 @@ def start_capture_live(capture_id: UUID, payload: StartLive, repository: Reposit
     hints = None
     if payload.use_course_hints:
         course = current_course(payload.course_id, payload.course_version, courses)
-        hints = storage(lambda: build_decoding_hints(course))
+        hints = storage(lambda: build_decoding_hints(course, payload.hint_items))
     return storage(lambda: repository.start_live(capture_id, payload.language, hints, translate_chinese=payload.translate_chinese, summarize_chinese=payload.summarize_chinese))
 
 
@@ -144,7 +144,7 @@ def start_capture_live(capture_id: UUID, payload: StartLive, repository: Reposit
 def bind_capture_hints(capture_id: UUID, payload: BindCaptureHints,
                        repository: Repository, courses: CourseRepository):
     course = current_course(payload.course_id, payload.course_version, courses)
-    return storage(lambda: repository.bind_decoding(capture_id, build_decoding_hints(course)))
+    return storage(lambda: repository.bind_decoding(capture_id, build_decoding_hints(course, payload.hint_items)))
 
 
 @router.get("/{capture_id}/transcripts/export")

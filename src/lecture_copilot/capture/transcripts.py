@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from lecture_copilot.asr.models import ASRDecodingHints, TranscriptionResult
+from lecture_copilot.asr.models import ASRDecodingHints, ASRHintReference, TranscriptionResult
 from lecture_copilot.capture.limits import MAX_CHUNKS
 from lecture_copilot.capture.models import RATE, CaptureChunk
 
@@ -23,6 +23,7 @@ class BindCaptureHints(BaseModel):
     model_config = ConfigDict(extra="forbid")
     course_id: UUID
     course_version: int = Field(ge=1, strict=True)
+    hint_items: list[ASRHintReference] | None = Field(default=None, min_length=1, max_length=16)
 
 
 class ChunkTranscript(BaseModel):

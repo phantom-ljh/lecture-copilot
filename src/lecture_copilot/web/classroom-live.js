@@ -124,7 +124,7 @@
       const preview = $("classroom-live-preview")?.checked === true;
       if (preview && (!config.preview_available || language !== "en")) throw new Error("服务器尚未启用英文临时字幕。");
       if (summarize && !config.summary_available) throw new Error("请配置服务端摘要模型，或取消自动摘要。");
-      const plan = {language, summarize_chinese: summarize, translate_chinese: translate, use_course_hints: use, ...(use ? {course_id: course.course_id, course_version: course.course_version} : {})};
+      const plan = {language, summarize_chinese: summarize, translate_chinese: translate, use_course_hints: use, ...(use ? {course_id: course.course_id, course_version: course.course_version, hint_items: window.LectureCourseHintPicker.selection(course)} : {})};
       return async owner => {
         const prepared = await owner.json(`/${owner.id}/live-plan`, plan);
         if (!prepared.live_plan || prepared.live_plan.language !== language || prepared.live_plan.summarize_chinese !== summarize || prepared.live_plan.translate_chinese !== translate || !!prepared.decoding_hints !== use) throw new Error("自动处理配置回执不一致。");
