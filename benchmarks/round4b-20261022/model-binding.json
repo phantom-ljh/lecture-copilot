@@ -1,0 +1,16 @@
+{
+  "verified_native_receipts": 120,
+  "model_sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+  "tokenizer_sha256": "44f925b60e82566eedbed8fc79262f468a04031bb7c4cec3681a5a62d984d85f",
+  "engine_version": "4.8.3",
+  "source": "docs/translation_contract.md and pinned acquisition manifest",
+  "native_settings": {
+    "device": "cpu",
+    "compute_type": "int8",
+    "beam_size": 2,
+    "inter_threads": 1,
+    "intra_threads": 2
+  },
+  "summary_endpoint_configured": false,
+  "summary_model_name_configured": false
+}

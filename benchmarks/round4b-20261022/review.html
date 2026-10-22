@@ -1,0 +1,308 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>课程翻译诊断审阅 · 2026-10-22</title>
+<style>body{font:16px/1.65 system-ui,sans-serif;color:#172b39;background:#f4f6f8;margin:auto;max-width:1200px;padding:28px}h1{font-size:30px}h2{font-size:22px}section{background:white;padding:24px;border-radius:14px;margin:24px 0}table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{border-bottom:1px solid #ddd;padding:12px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#edf3f6}small{color:#516674} .flag{color:#9f3814;font-weight:bold}.note{padding:16px;background:#fff2d6;border-radius:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}a{color:#16628a}@media(max-width:700px){body{padding:12px}section{padding:12px}table,tbody,tr,td{display:block;width:auto}thead{display:none}td:before{content:attr(data-label);display:block;font-weight:bold}td{border:0}tr{border-bottom:1px solid #ccc}}</style>
+<h1>课程翻译诊断审阅</h1><p>100 个双语单元 · 20 个连续上下文对照 · 20 个待执行摘要窗口</p>
+<div class="note">本页使用真实翻译模型输出。原文与中文参考为本轮编写的合成诊断材料，尚未人工审核；中文参考不是模型结果。所有语义审核均待完成。数字未报警不代表术语、单位或语义正确。连续窗口输出是翻译，不是摘要。</div>
+<p>逐句完成 100/100；失败 0；未运行 0；数字复核提示 5 条。人工已审核：0。</p>
+<section><h2>uniform_motion <small>physics</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>uniform_motion-1 · quantity</small><br>The cart travels 12 metres in 3 seconds.</td><td data-label="参考（待审）">小车在3秒内行驶12米。</td><td data-label="模型输出">车在三秒内行驶12米<br><span class="flag">数字需复核</span></td></tr>
+<tr><td data-label="英文证据"><small>uniform_motion-2 · unit</small><br>Its average speed is 4 metres per second.</td><td data-label="参考（待审）">它的平均速率为每秒4米。</td><td data-label="模型输出">平均速度为每秒4米。</td></tr>
+<tr><td data-label="英文证据"><small>uniform_motion-3 · negation</small><br>This average does not prove that the speed was constant.</td><td data-label="参考（待审）">这个平均值不能证明速率始终不变。</td><td data-label="模型输出">这一平均数不能证明速度是不变的。</td></tr>
+<tr><td data-label="英文证据"><small>uniform_motion-4 · condition</small><br>If the cart reverses direction, distance and displacement differ.</td><td data-label="参考（待审）">如果小车反向运动，路程与位移就不同。</td><td data-label="模型输出">如果车向反转,距离和移位则不同。</td></tr>
+<tr><td data-label="英文证据"><small>uniform_motion-5 · contrast</small><br>Use displacement, not distance, to calculate average velocity.</td><td data-label="参考（待审）">计算平均速度时使用位移，而不是路程。</td><td data-label="模型输出">使用移动而非距离来计算平均速度 。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>该车在3秒内行驶12米,平均速度为每秒4米。 该平均数无法证明速度是稳定的。 如果该车逆向行驶, 距离和移位不同。 使用移位而非距离计算平均速度 。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>newton <small>physics</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>newton-1 · quantity</small><br>The net force on the block is 6 newtons.</td><td data-label="参考（待审）">物块所受合力为6牛顿。</td><td data-label="模型输出">街区的电源是6牛顿</td></tr>
+<tr><td data-label="英文证据"><small>newton-2 · unit</small><br>The block has a mass of 2 kilograms.</td><td data-label="参考（待审）">物块的质量为2千克。</td><td data-label="模型输出">街区质量为2公斤。</td></tr>
+<tr><td data-label="英文证据"><small>newton-3 · unit</small><br>Its acceleration is therefore 3 metres per second squared.</td><td data-label="参考（待审）">因此其加速度为每二次方秒3米。</td><td data-label="模型输出">因此,其加速度为每秒平方厘米3米。</td></tr>
+<tr><td data-label="英文证据"><small>newton-4 · negation</small><br>Zero net force does not require zero velocity.</td><td data-label="参考（待审）">合力为零并不要求速度为零。</td><td data-label="模型输出">零净力不需要零速度。</td></tr>
+<tr><td data-label="英文证据"><small>newton-5 · condition</small><br>The forces balance only when their vector sum is zero.</td><td data-label="参考（待审）">只有各力的矢量和为零时，各力才平衡。</td><td data-label="模型输出">只有在向量和向量为零时,力量才会平衡。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>区块的净力为 6 个牛顿。 区块的重量为 2 公斤。 因此, 加速度为 每秒平方3 米 。 零 净力不需要 零 速度 。 只有在向量和 零 时才平衡 。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>energy <small>physics</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>energy-1 · quantity</small><br>The spring stores 0.25 joules of elastic energy.</td><td data-label="参考（待审）">弹簧储存0.25焦耳的弹性势能。</td><td data-label="模型输出">春季仓库有0.25焦耳的弹性能量</td></tr>
+<tr><td data-label="英文证据"><small>energy-2 · relation</small><br>Doubling the extension quadruples the energy in this ideal spring.</td><td data-label="参考（待审）">这根理想弹簧的伸长量加倍时，储能变为四倍。</td><td data-label="模型输出">将扩展面积翻倍 使这个理想的春天的能量翻了两番</td></tr>
+<tr><td data-label="英文证据"><small>energy-3 · condition</small><br>This result assumes that Hooke&#x27;s law remains valid.</td><td data-label="参考（待审）">这个结果以胡克定律仍然成立为前提。</td><td data-label="模型输出">这个结果假定胡克的法律仍然有效。</td></tr>
+<tr><td data-label="英文证据"><small>energy-4 · term</small><br>Friction converts mechanical energy into thermal energy.</td><td data-label="参考（待审）">摩擦将机械能转化为热能。</td><td data-label="模型输出">摩擦将机械能量转化为热能。</td></tr>
+<tr><td data-label="英文证据"><small>energy-5 · negation</small><br>A decrease in mechanical energy does not violate total energy conservation.</td><td data-label="参考（待审）">机械能减少并不违反总能量守恒。</td><td data-label="模型输出">机械能源的减少并不违反能源总节约。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>弹簧储存了0. 25 焦耳的弹性能量。 扩展量将这个理想的春天的能量翻了两番。 这个结果假定胡克法则仍然有效。 Friction将机械能源转换成热能。 机械能源的减少并不违反能源总节能。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>electricity <small>physics</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>electricity-1 · unit</small><br>The resistor carries a current of 2 milliamperes.</td><td data-label="参考（待审）">流经电阻的电流为2毫安。</td><td data-label="模型输出">抵抗者携带2毫升的电流。</td></tr>
+<tr><td data-label="英文证据"><small>electricity-2 · quantity</small><br>The potential difference across it is 6 volts.</td><td data-label="参考（待审）">它两端的电势差为6伏。</td><td data-label="模型输出">其间的潜在差异是6伏。</td></tr>
+<tr><td data-label="英文证据"><small>electricity-3 · unit</small><br>Its resistance is 3 kilohms under these conditions.</td><td data-label="参考（待审）">在这些条件下，其电阻为3千欧。</td><td data-label="模型输出">在这种条件下,它的抵抗力是3千米。</td></tr>
+<tr><td data-label="英文证据"><small>electricity-4 · negation</small><br>Current is not consumed as it passes through a resistor.</td><td data-label="参考（待审）">电流通过电阻时并不会被消耗。</td><td data-label="模型输出">水流通过抵抗器时不会消耗</td></tr>
+<tr><td data-label="英文证据"><small>electricity-5 · relation</small><br>Reversing the voltage reverses the conventional current in this resistor.</td><td data-label="参考（待审）">将电压反向会使这个电阻中的约定电流反向。</td><td data-label="模型输出">电压的逆向 扭转了这个抵抗器中的常规电流</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>阻力器带有2毫升的电流。 其间的潜在差异是6伏。 在这种条件下, 阻力是3千米。 当阻力器经过时, 电流不会消耗。 电压的反转会逆转这个阻力器的常规电流 。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>waves <small>physics</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>waves-1 · unit</small><br>The sound wave has a frequency of 500 hertz.</td><td data-label="参考（待审）">声波的频率为500赫兹。</td><td data-label="模型输出">声音波的频率是500赫兹</td></tr>
+<tr><td data-label="英文证据"><small>waves-2 · unit</small><br>Its period is 2 milliseconds.</td><td data-label="参考（待审）">它的周期为2毫秒。</td><td data-label="模型输出">时间是2毫秒</td></tr>
+<tr><td data-label="英文证据"><small>waves-3 · negation</small><br>Increasing amplitude does not necessarily increase frequency.</td><td data-label="参考（待审）">增大振幅不一定提高频率。</td><td data-label="模型输出">增加振幅不一定增加频率。</td></tr>
+<tr><td data-label="英文证据"><small>waves-4 · condition</small><br>In the same medium, wavelength decreases when frequency increases at fixed wave speed.</td><td data-label="参考（待审）">在同一介质中，波速不变时频率越高，波长越短。</td><td data-label="模型输出">在同一介质中,当频率以固定波速增加时,波长会降低。</td></tr>
+<tr><td data-label="英文证据"><small>waves-5 · term</small><br>The particles oscillate locally while the disturbance propagates.</td><td data-label="参考（待审）">粒子在局部振动，而扰动向外传播。</td><td data-label="模型输出">微粒在局部悬浮 扰动在蔓延</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>声音波的频率为500赫兹。 周期为2毫秒。 增加振幅不一定增加频率。 在同一介质中, 当频率以固定波速增长时, 波长会降低。 扰动在本地扩散时, 粒子会悬浮 。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>quantum <small>physics</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>quantum-1 · scientific</small><br>The measured energy is 1.2e-3 electronvolts.</td><td data-label="参考（待审）">测得的能量为1.2e-3电子伏特。</td><td data-label="模型输出">测量的能量为1.2e-3电子伏。</td></tr>
+<tr><td data-label="英文证据"><small>quantum-2 · term</small><br>The state is a superposition of two energy eigenstates.</td><td data-label="参考（待审）">该状态是两个能量本征态的叠加。</td><td data-label="模型输出">国家是两种能量的叠加。</td></tr>
+<tr><td data-label="英文证据"><small>quantum-3 · contrast</small><br>An eigenvalue is a number, whereas an eigenvector is a state vector.</td><td data-label="参考（待审）">本征值是一个数，而本征向量是一个状态向量。</td><td data-label="模型输出">eigenvalue 是一个数字,而 eigenvalue 是一个状态矢量。</td></tr>
+<tr><td data-label="英文证据"><small>quantum-4 · negation</small><br>A measurement does not generally return the expectation value.</td><td data-label="参考（待审）">一次测量通常不一定得到期望值。</td><td data-label="模型输出">测量通常不返回预期值。</td></tr>
+<tr><td data-label="英文证据"><small>quantum-5 · quantity</small><br>The probabilities must sum to 1 for a normalized state.</td><td data-label="参考（待审）">对于归一化状态，各概率之和必须为1。</td><td data-label="模型输出">正常状态的概率必须达到1。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>测量的能量为 1.2e-3 电子伏。 状态是两种能量的叠加。 一种能量值是一个数字, 而一种能量源是一个状态矢量。 测量通常不会返回预期值。 正常状态的概率必须等于 1 。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>crystals <small>physics</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>crystals-1 · unit</small><br>The lattice spacing is 0.3 nanometres.</td><td data-label="参考（待审）">晶格间距为0.3纳米。</td><td data-label="模型输出">衬衣间距是0.3纳米</td></tr>
+<tr><td data-label="英文证据"><small>crystals-2 · term</small><br>The reciprocal lattice is defined in wavevector space.</td><td data-label="参考（待审）">倒易晶格定义在波矢空间中。</td><td data-label="模型输出">对应的衬衣在波纹空间中定义。</td></tr>
+<tr><td data-label="英文证据"><small>crystals-3 · negation</small><br>A crystal lattice is not the same as its atomic basis.</td><td data-label="参考（待审）">晶体的点阵与原子基元并不是同一概念。</td><td data-label="模型输出">晶体板与其原子基础不同。</td></tr>
+<tr><td data-label="英文证据"><small>crystals-4 · condition</small><br>The structure factor can make an otherwise allowed reflection vanish.</td><td data-label="参考（待审）">结构因子可能使原本允许的衍射反射消失。</td><td data-label="模型输出">结构因素可以使本来允许的反射消失。</td></tr>
+<tr><td data-label="英文证据"><small>crystals-5 · scope</small><br>We neglect defects in this idealized calculation.</td><td data-label="参考（待审）">在这个理想化计算中，我们忽略缺陷。</td><td data-label="模型输出">我们忽略了这一理想计算中的缺陷。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>平面间距为 0.3 纳米。 平面间距在波纹空间中定义。 晶体间距与原子基不相同。 结构因素可以使本来允许的反射消失。 我们忽略了这一理想计算中的缺陷 。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>thermal <small>physics</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>thermal-1 · quantity</small><br>The sample warms from 20 degrees Celsius to 25 degrees Celsius.</td><td data-label="参考（待审）">样品从20摄氏度升温到25摄氏度。</td><td data-label="模型输出">样本温度从20摄氏度到25摄氏度不等。</td></tr>
+<tr><td data-label="英文证据"><small>thermal-2 · unit</small><br>The temperature increase is 5 kelvin.</td><td data-label="参考（待审）">温度升高了5开尔文。</td><td data-label="模型输出">温度上升了5千卡。</td></tr>
+<tr><td data-label="英文证据"><small>thermal-3 · negation</small><br>Heat capacity is not the same as specific heat capacity.</td><td data-label="参考（待审）">热容与比热容并不相同。</td><td data-label="模型输出">热容量与特定热容量不同。</td></tr>
+<tr><td data-label="英文证据"><small>thermal-4 · condition</small><br>The calculation assumes that no heat escapes to the surroundings.</td><td data-label="参考（待审）">计算假设没有热量散失到周围环境。</td><td data-label="模型输出">计算时假设周围没有热能逃出</td></tr>
+<tr><td data-label="英文证据"><small>thermal-5 · condition</small><br>At a phase transition, added heat need not raise the temperature.</td><td data-label="参考（待审）">发生相变时，输入热量不一定使温度升高。</td><td data-label="模型输出">在阶段过渡时,加热无需提高温度。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>样本温度从20摄氏度升至25摄氏度。温度上升为5开尔文。热能与特定热能不同。计算假设没有热能逃往周围。在相位转换时,加热不需要提高温度。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>contribution <small>accounting</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>contribution-1 · quantity</small><br>The selling price is 12 dollars per unit.</td><td data-label="参考（待审）">每件售价为12美元。</td><td data-label="模型输出">售价是每单位12美元</td></tr>
+<tr><td data-label="英文证据"><small>contribution-2 · term</small><br>Variable cost is 7 dollars per unit.</td><td data-label="参考（待审）">每件变动成本为7美元。</td><td data-label="模型输出">可变成本为每单位7美元。</td></tr>
+<tr><td data-label="英文证据"><small>contribution-3 · term</small><br>Contribution is therefore 5 dollars per unit.</td><td data-label="参考（待审）">因此每件边际贡献为5美元。</td><td data-label="模型输出">因此,每单位捐款5美元。</td></tr>
+<tr><td data-label="英文证据"><small>contribution-4 · negation</small><br>Contribution is not the same as profit.</td><td data-label="参考（待审）">边际贡献并不等同于利润。</td><td data-label="模型输出">缴款与利润不同。</td></tr>
+<tr><td data-label="英文证据"><small>contribution-5 · scope</small><br>Fixed costs must still be deducted to calculate profit.</td><td data-label="参考（待审）">计算利润时仍须扣除固定成本。</td><td data-label="模型输出">为了计算利润,仍须扣除固定费用。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>销售价格为每单位12美元,可变成本为每单位7美元,因此,每单位5美元。 缴款与利润不同。 计算利润仍须扣除固定成本。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>breakeven <small>accounting</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>breakeven-1 · quantity</small><br>Monthly fixed costs are 2000 dollars.</td><td data-label="参考（待审）">每月固定成本为2000美元。</td><td data-label="模型输出">每月固定费用为2000美元。</td></tr>
+<tr><td data-label="英文证据"><small>breakeven-2 · quantity</small><br>Contribution is 4 dollars per unit.</td><td data-label="参考（待审）">每件边际贡献为4美元。</td><td data-label="模型输出">每个单位捐款4美元。</td></tr>
+<tr><td data-label="英文证据"><small>breakeven-3 · term</small><br>The break-even volume is 500 units.</td><td data-label="参考（待审）">盈亏平衡销量为500件。</td><td data-label="模型输出">平衡体积是500单位</td></tr>
+<tr><td data-label="英文证据"><small>breakeven-4 · condition</small><br>This calculation assumes a constant selling price and unit variable cost.</td><td data-label="参考（待审）">这个计算假设售价和单位变动成本保持不变。</td><td data-label="模型输出">这一计算假设的是固定的销售价格和单位可变成本。</td></tr>
+<tr><td data-label="英文证据"><small>breakeven-5 · condition</small><br>Selling fewer than 500 units produces a loss under these assumptions.</td><td data-label="参考（待审）">在这些假设下，销量少于500件会产生亏损。</td><td data-label="模型输出">根据这些假设,出售少于500个单位会造成损失。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>每月固定费用为2000美元,每单位缴款4美元,收支相抵量为500单位,这一计算假设的是固定销售价格和单位可变成本,销售不足500单位则造成这些假设之下的损失。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>budget <small>accounting</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>budget-1 · scale</small><br>Budgeted revenue is 2 million dollars.</td><td data-label="参考（待审）">预算收入为200万美元。</td><td data-label="模型输出">预算收入为200万美元。</td></tr>
+<tr><td data-label="英文证据"><small>budget-2 · scale</small><br>Actual revenue is 1.8 million dollars.</td><td data-label="参考（待审）">实际收入为180万美元。</td><td data-label="模型输出">实际收入为180万美元。</td></tr>
+<tr><td data-label="英文证据"><small>budget-3 · quantity</small><br>The revenue shortfall is 200000 dollars.</td><td data-label="参考（待审）">收入缺口为200000美元。</td><td data-label="模型输出">收入短缺为2000美元。<br><span class="flag">数字需复核</span></td></tr>
+<tr><td data-label="英文证据"><small>budget-4 · negation</small><br>Lower revenue does not by itself identify the cause of the shortfall.</td><td data-label="参考（待审）">收入降低本身并不能说明缺口产生的原因。</td><td data-label="模型输出">收入减少本身并不能说明短缺的原因。</td></tr>
+<tr><td data-label="英文证据"><small>budget-5 · scope</small><br>Check both sales volume and selling price before drawing a conclusion.</td><td data-label="参考（待审）">得出结论前，应同时检查销量和售价。</td><td data-label="模型输出">在得出结论之前先检查销售量和销售价格。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>预算收入为200万美元,实际收入为180万美元,收入短缺为2000美元,收入减少本身并不能说明短缺的原因。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>cash <small>accounting</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>cash-1 · timing</small><br>A credit sale increases revenue before the cash is collected.</td><td data-label="参考（待审）">赊销会在收到现金之前增加收入。</td><td data-label="模型输出">信贷销售在收取现金之前增加收入。</td></tr>
+<tr><td data-label="英文证据"><small>cash-2 · quantity</small><br>The customer will pay 30 days after the invoice date.</td><td data-label="参考（待审）">客户将在发票日期后30天付款。</td><td data-label="模型输出">客户将在发票日期后30天支付费用。</td></tr>
+<tr><td data-label="英文证据"><small>cash-3 · negation</small><br>Profit does not guarantee that enough cash is available.</td><td data-label="参考（待审）">有利润并不能保证现金充足。</td><td data-label="模型输出">利润不能保证有足够的现金。</td></tr>
+<tr><td data-label="英文证据"><small>cash-4 · term</small><br>The cash budget records expected receipts and payments.</td><td data-label="参考（待审）">现金预算记录预计的现金收入与支出。</td><td data-label="模型输出">现金预算将记录收支情况。</td></tr>
+<tr><td data-label="英文证据"><small>cash-5 · negation</small><br>Do not count the same receipt twice.</td><td data-label="参考（待审）">不要重复计算同一笔收款。</td><td data-label="模型输出">不要两次计算相同的收据 。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>信用出售会增加收入,然后收到现金。客户将在发票日期后30天支付。利润不能保证有足够的现金。现金预算记录了预期的收支。不要两次计算相同的收款。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>variances <small>accounting</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>variances-1 · unit</small><br>The standard material price is 5 dollars per kilogram.</td><td data-label="参考（待审）">材料标准价格为每千克5美元。</td><td data-label="模型输出">标准材料价格为每公斤5美元。</td></tr>
+<tr><td data-label="英文证据"><small>variances-2 · unit</small><br>The actual material price is 6 dollars per kilogram.</td><td data-label="参考（待审）">材料实际价格为每千克6美元。</td><td data-label="模型输出">实际物质价格为每公斤6美元。</td></tr>
+<tr><td data-label="英文证据"><small>variances-3 · term</small><br>The price difference is 1 dollar per kilogram adverse.</td><td data-label="参考（待审）">价格差异为每千克1美元的不利差异。</td><td data-label="模型输出">价格差为每公斤1美元。</td></tr>
+<tr><td data-label="英文证据"><small>variances-4 · contrast</small><br>A favourable price variance may accompany an adverse usage variance.</td><td data-label="参考（待审）">有利的价格差异可能伴随不利的用量差异。</td><td data-label="模型输出">价格出现有利的差异,可能伴随不利的使用差异。</td></tr>
+<tr><td data-label="英文证据"><small>variances-5 · condition</small><br>Cheap material is not necessarily economical if it creates more waste.</td><td data-label="参考（待审）">如果低价材料造成更多浪费，就未必经济。</td><td data-label="模型输出">廉价材料如果造成更多的废物,则不一定经济。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>标准材料价格为每公斤5美元,实际材料价格为每公斤6美元,价格差为每公斤1美元,有利的价格差异可能伴随不良的使用差异。 如果低价材料造成更多的浪费,则不一定经济。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>investment <small>accounting</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>investment-1 · quantity</small><br>The initial investment is 100000 dollars.</td><td data-label="参考（待审）">初始投资为100000美元。</td><td data-label="模型输出">最初投资是10万美元。</td></tr>
+<tr><td data-label="英文证据"><small>investment-2 · percent</small><br>The discount rate is 5 percent per year.</td><td data-label="参考（待审）">年折现率为百分之5。</td><td data-label="模型输出">贴现率为每年5%。</td></tr>
+<tr><td data-label="英文证据"><small>investment-3 · term</small><br>Future cash flows must be discounted to the same valuation date.</td><td data-label="参考（待审）">未来现金流必须折现到同一估值日期。</td><td data-label="模型输出">未来的现金流量必须贴现到同一估值日期。</td></tr>
+<tr><td data-label="英文证据"><small>investment-4 · condition</small><br>A positive net present value depends on the assumptions used.</td><td data-label="参考（待审）">净现值为正取决于所采用的假设。</td><td data-label="模型输出">正现值取决于所使用的假设。</td></tr>
+<tr><td data-label="英文证据"><small>investment-5 · scope</small><br>Payback period ignores cash flows after the payback date.</td><td data-label="参考（待审）">回收期指标忽略回收日期之后的现金流。</td><td data-label="模型输出">偿还期忽略了偿还日期之后的现金流动。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>初始投资为10万美元。 贴现率为每年5%。 未来现金流量必须贴现到同一个估值日期。 正现值取决于所使用的假设。 偿还期忽略了偿还日之后的现金流量。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>costing <small>accounting</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>costing-1 · term</small><br>The machine setup cost pool contains 30000 dollars.</td><td data-label="参考（待审）">机器设置成本库包含30000美元。</td><td data-label="模型输出">机器安装费用池包括30 000美元。</td></tr>
+<tr><td data-label="英文证据"><small>costing-2 · quantity</small><br>There are 60 setups in the period.</td><td data-label="参考（待审）">本期共有60次机器设置。</td><td data-label="模型输出">在此期间有60个设置。</td></tr>
+<tr><td data-label="英文证据"><small>costing-3 · unit</small><br>The allocation rate is 500 dollars per setup.</td><td data-label="参考（待审）">每次设置的分配率为500美元。</td><td data-label="模型输出">拨款率为每套设备500美元。</td></tr>
+<tr><td data-label="英文证据"><small>costing-4 · condition</small><br>Using labour hours instead may change the cost assigned to each product.</td><td data-label="参考（待审）">改用人工工时可能改变分配给各产品的成本。</td><td data-label="模型输出">相反,使用劳动时间可能会改变分配给每种产品的成本。</td></tr>
+<tr><td data-label="英文证据"><small>costing-5 · negation</small><br>An allocation is not evidence that the allocated cost is avoidable.</td><td data-label="参考（待审）">成本被分配给某产品，并不证明该成本可以避免。</td><td data-label="模型输出">拨款不能证明所分配的费用是可以避免的。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>机器安装成本池包含30 000美元。 这一期间有60个设置。 分配率是每套安装500美元。 使用人工小时可以改变每件产品的成本。 分配不能证明所分配的成本是可以避免的。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>decision <small>accounting</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>decision-1 · quantity</small><br>The special order requires 100 additional units.</td><td data-label="参考（待审）">这笔特殊订单需要额外生产100件。</td><td data-label="模型输出">特别令要求增加100个单元。</td></tr>
+<tr><td data-label="英文证据"><small>decision-2 · scope</small><br>Spare capacity is available for the whole order.</td><td data-label="参考（待审）">现有剩余产能足以完成整笔订单。</td><td data-label="模型输出">备用能力可供整个订单使用。</td></tr>
+<tr><td data-label="英文证据"><small>decision-3 · negation</small><br>The existing factory rent will not change if the order is accepted.</td><td data-label="参考（待审）">接受订单不会改变现有厂房租金。</td><td data-label="模型输出">如果接受订单,现有的工厂租金不会改变。</td></tr>
+<tr><td data-label="英文证据"><small>decision-4 · scope</small><br>Only future cash flows that differ between alternatives are relevant here.</td><td data-label="参考（待审）">这里仅考虑不同方案之间存在差异的未来现金流。</td><td data-label="模型输出">这里只涉及不同选择方案之间不同的未来现金流量。</td></tr>
+<tr><td data-label="英文证据"><small>decision-5 · condition</small><br>If capacity becomes scarce, include the opportunity cost.</td><td data-label="参考（待审）">如果产能变得紧缺，应计入机会成本。</td><td data-label="模型输出">如果能力不足,包括机会成本。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>特殊订单要求增加100个单位。 剩余容量可用于整个订单。 如果接受订单, 现有的工厂租金不会改变。 这里只涉及不同的未来现金流。 如果容量不足, 包括机会成本 。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>hypothetical_offer <small>law</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>hypothetical_offer-1 · quantity</small><br>In this fictional example, the seller offers the bicycle for 200 dollars.</td><td data-label="参考（待审）">在这个虚构例子中，卖方提出以200美元出售自行车。</td><td data-label="模型输出">在这个虚构的例子中,卖方提供200美元的自行车。</td></tr>
+<tr><td data-label="英文证据"><small>hypothetical_offer-2 · quantity</small><br>The buyer asks whether payment can be delayed by 7 days.</td><td data-label="参考（待审）">买方询问付款能否延迟7天。</td><td data-label="模型输出">买方询问付款是否可以推迟7天。</td></tr>
+<tr><td data-label="英文证据"><small>hypothetical_offer-3 · negation</small><br>The question alone does not tell us whether the buyer accepted the offer.</td><td data-label="参考（待审）">单凭这个问题，无法判断买方是否接受了要约。</td><td data-label="模型输出">仅凭问题并不能说明买方是否接受了报价。</td></tr>
+<tr><td data-label="英文证据"><small>hypothetical_offer-4 · condition</small><br>Assume for this exercise that the offer remains open until Friday.</td><td data-label="参考（待审）">在本练习中，假设要约在周五之前一直有效。</td><td data-label="模型输出">假定这项活动将持续到星期五。</td></tr>
+<tr><td data-label="英文证据"><small>hypothetical_offer-5 · scope</small><br>Do not infer facts about a reply that the example does not provide.</td><td data-label="参考（待审）">不要推断例子未提供的回复事实。</td><td data-label="模型输出">不得推断该例子没有提供的答复的事实。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>在这个虚构的例子中,卖方提供200美元的自行车。买方询问付款是否可以推迟7天。仅此问题并不能告诉我们买方是否接受了报价。 假定这项报价在星期五之前一直开放。 不要推断出该例子没有提供的答复的事实。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>hypothetical_evidence <small>law</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>hypothetical_evidence-1 · quantity</small><br>The fictional agreement mentions delivery on 15 June.</td><td data-label="参考（待审）">这份虚构协议提到6月15日交货。</td><td data-label="模型输出">虚构协议提到6月15日交货。<br><span class="flag">数字需复核</span></td></tr>
+<tr><td data-label="英文证据"><small>hypothetical_evidence-2 · quantity</small><br>The witness says that the package arrived on 16 June.</td><td data-label="参考（待审）">证人说包裹于6月16日送达。</td><td data-label="模型输出">证人说包裹是6月16日运到的。<br><span class="flag">数字需复核</span></td></tr>
+<tr><td data-label="英文证据"><small>hypothetical_evidence-3 · negation</small><br>The witness did not see the package being opened.</td><td data-label="参考（待审）">证人没有看到包裹被打开。</td><td data-label="模型输出">证人没有看到包裹被打开。</td></tr>
+<tr><td data-label="英文证据"><small>hypothetical_evidence-4 · scope</small><br>We cannot conclude from this statement alone that the contents were damaged.</td><td data-label="参考（待审）">仅凭这段陈述，无法认定包裹内的物品已损坏。</td><td data-label="模型输出">我们不能仅仅从这一发言中得出结论,内容受到了破坏。</td></tr>
+<tr><td data-label="英文证据"><small>hypothetical_evidence-5 · contrast</small><br>Separate what the witness observed from what the witness inferred.</td><td data-label="参考（待审）">区分证人亲眼观察到的事实与其推断。</td><td data-label="模型输出">把证人所见与证人所推断的分开。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>虚构的协议提到6月15日交货。 证人说包裹是6月16日运到的。 证人没有看到包裹打开。 我们不能仅仅从这一陈述中断定货物损坏。 证人从证人的推断中可以分辨出所观察到的东西。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>correction <small>general</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>correction-1 · quantity</small><br>The first slide shows 50 participants.</td><td data-label="参考（待审）">第一张幻灯片显示有50名参与者。</td><td data-label="模型输出">第一张幻灯片显示50名参加者。</td></tr>
+<tr><td data-label="英文证据"><small>correction-2 · correction</small><br>Correction: the final sample contains 45 participants.</td><td data-label="参考（待审）">更正：最终样本包含45名参与者。</td><td data-label="模型输出">更正:最后抽样有45人参加。</td></tr>
+<tr><td data-label="英文证据"><small>correction-3 · quantity</small><br>Five participants withdrew before the second session.</td><td data-label="参考（待审）">5名参与者在第二次活动前退出。</td><td data-label="模型输出">5名与会者在第二届会议之前退席。<br><span class="flag">数字需复核</span></td></tr>
+<tr><td data-label="英文证据"><small>correction-4 · correction</small><br>Use the corrected sample size in the summary.</td><td data-label="参考（待审）">摘要中应使用更正后的样本量。</td><td data-label="模型输出">使用摘要中的校正样本大小 。</td></tr>
+<tr><td data-label="英文证据"><small>correction-5 · negation</small><br>Do not present the earlier figure as the final result.</td><td data-label="参考（待审）">不要把先前的数字当作最终结果。</td><td data-label="模型输出">不将先前的数字作为最后结果。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>第一张幻灯片显示50名与会者,更正:最后样本中有45名与会者,5名与会者在第二届会议之前退席,在摘要中使用经更正的样本大小,不将先前的数字作为最后结果。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+<section><h2>uncertainty <small>general</small></h2>
+<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>
+<tr><td data-label="英文证据"><small>uncertainty-1 · percent</small><br>The preliminary survey suggests that 60 percent prefer option A.</td><td data-label="参考（待审）">初步调查显示，百分之60的人更喜欢选项A。</td><td data-label="模型输出">初步调查表明,60%的人倾向于备选案文A。</td></tr>
+<tr><td data-label="英文证据"><small>uncertainty-2 · quantity</small><br>Only 20 people answered the survey.</td><td data-label="参考（待审）">只有20人回答了调查。</td><td data-label="模型输出">只有20人对调查作了答复。</td></tr>
+<tr><td data-label="英文证据"><small>uncertainty-3 · uncertainty</small><br>The result may not represent the entire class.</td><td data-label="参考（待审）">这个结果可能无法代表整个班级。</td><td data-label="模型输出">结果可能不能代表整个阶级。</td></tr>
+<tr><td data-label="英文证据"><small>uncertainty-4 · negation</small><br>We have not tested whether the difference is statistically significant.</td><td data-label="参考（待审）">我们尚未检验这一差异是否具有统计显著性。</td><td data-label="模型输出">我们尚未检验这种差异在统计上是否重要。</td></tr>
+<tr><td data-label="英文证据"><small>uncertainty-5 · scope</small><br>Report this as a preliminary observation rather than a proven conclusion.</td><td data-label="参考（待审）">应将其报告为初步观察，而非已证实的结论。</td><td data-label="模型输出">将此作为初步意见而不是经证明的结论来报告。</td></tr>
+</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>
+<pre>初步调查表明,60%的人更喜欢选项A。 只有20人回答调查。 结果可能不能代表整个阶级。 我们没有测试这一差异是否具有统计意义。 将此报告为初步观察,而不是经证实的结论。</pre>
+<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>
+<li>Every claim must follow from cited supplied evidence</li>
+<li>Preserve numbers, units, negation and uncertainty</li>
+<li>Apply explicit corrections; do not merge superseded and final values</li>
+<li>Do not add outside facts or treat an assumption as established</li>
+</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>
+</html>

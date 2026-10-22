@@ -101,3 +101,16 @@ These are review candidates, not adjudicated semantic error rates. This corpus d
 not reproduce the longer lecture's earlier amount omission and does not refute it.
 ASR robustness, longer texts, numeric roles and independent human evaluation remain
 necessary before claiming production translation quality.
+
+
+## Frozen course diagnostics (round 4b)
+
+The 100-unit suite and 20 five-unit windows in `benchmarks/round4b-20261022/`
+are assistant-authored, human-review-pending diagnostics. `translation.review_suite`
+validates input fingerprints and complete coverage before inference, journals every
+attempt and leaves unexecuted entries in the denominator. `report.json` holds 100
+native isolated outputs; `context-native.jsonl` holds 20 additional translations of
+the same material. These are not 120 independent samples or summary outputs.
+The offline `review.html` shows both conditions and pending summary evidence.
+See `round4b_translation_diagnostics_20261022.md` for observed terminology/unit errors,
+model binding, reproduction commands and the still-open semantic acceptance gate.
