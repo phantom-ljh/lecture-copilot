@@ -1,0 +1,72 @@
+import hashlib,json,os,time
+from pathlib import Path
+from importlib.metadata import version
+from uuid import UUID,uuid4
+from fastapi.testclient import TestClient
+from lecture_copilot.api.capture import get_capture_repository
+from lecture_copilot.api.courses import get_course_repository
+from lecture_copilot.asr.caption_corpus import CaptionSource,build
+from lecture_copilot.asr.collect import AudioFiles
+from lecture_copilot.asr.evaluation import EvaluationCorpus,contains,fingerprint
+from lecture_copilot.asr.benchmark import normalize
+from lecture_copilot.asr.models import ASRDecodingHints
+from lecture_copilot.asr.warm_service import WarmTranscriptionService
+from lecture_copilot.capture.repository import SQLiteCaptureRepository
+from lecture_copilot.courses.repository import SQLiteCourseRepository
+from lecture_copilot.main import app
+from tools.benchmark_domain_asr import run
+ROOT=Path(__file__).parent;REPO=ROOT.parent/'lecture-copilot';OUT=REPO/'benchmarks/round3e-20261022'
+class Adapter:
+ engine='faster-whisper';engine_version=version('faster-whisper');model_name='faster-whisper-small'
+ model_sha256='3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671'
+ beam_size=5;temperature_zero=False;short_text_decode=False;cpu_threads=2
+ def __init__(self):self.service=WarmTranscriptionService(ROOT/'models/faster-whisper-small',35)
+ def warmup(self):self.service.warmup()
+ def transcribe(self,path,source,duration,language,*,decoding_hints):
+  return self.service.transcribe(source.filename,path.read_bytes(),language,decoding_hints=decoding_hints)
+def main():
+ plan=json.loads((OUT/'frozen-plan.json').read_text());pack=json.loads((ROOT/'pack.json').read_text())
+ courses=SQLiteCourseRepository(ROOT/'course.sqlite3');captures=SQLiteCaptureRepository(ROOT/'captures.sqlite3')
+ app.dependency_overrides[get_course_repository]=lambda:courses
+ app.dependency_overrides[get_capture_repository]=lambda:captures
+ with TestClient(app) as client:
+  saved=client.post('/api/v1/courses',json=pack);assert saved.status_code==200
+  saved=saved.json();refs=[];evidence=[]
+  for label in plan['scoped_labels']:
+   index=next(i for i,x in enumerate(pack['glossary']) if any(e['locator']['page_number']==2 and label.casefold() in e['quote'].casefold() for e in x['evidence']))
+   request={'expected_version':saved['version'],'category':'glossary','item_index':index,'label':label,'value':'Course syllabus heading: '+label}
+   response=client.patch('/api/v1/courses/'+str(pack['course_id'])+'/reviews',json=request);assert response.status_code==200
+   saved=response.json();refs.append({'category':'glossary','item_index':index})
+   evidence.append({'label':label,'category':'glossary','item_index':index,'original_candidate':pack['glossary'][index]['term'],'page_number':2,'confirmed_by':'developer-script; not independent human validation'})
+  capture_id=str(uuid4());response=client.post('/api/v1/captures',json={'capture_id':capture_id,'title':'Syllabus-scoped accounting trial'});assert response.status_code==200
+  response=client.post(f'/api/v1/captures/{capture_id}/live-plan',json={'language':'en','summarize_chinese':False,'use_course_hints':True,'course_id':pack['course_id'],'course_version':saved['version'],'hint_items':refs});assert response.status_code==200
+  scoped=ASRDecodingHints.model_validate(response.json()['decoding_hints'])
+  assert [p.text for p in scoped.phrases]==plan['scoped_labels']
+  assert SQLiteCaptureRepository(captures.path).load(UUID(capture_id)).decoding_hints==scoped
+ app.dependency_overrides.clear()
+ (ROOT/'scoped-recipe.json').write_text(scoped.model_dump_json(indent=2))
+ prompt=', '.join(plan['generic_labels'])
+ generic=ASRDecodingHints.model_validate({'course':{'course_id':str(UUID(int=21)),'course_version':1,'course_name':'Independent generic developer vocabulary','content_fingerprint':hashlib.sha256(prompt.encode()).hexdigest()},'phrases':[{'text':x,'category':'glossary','item_index':i} for i,x in enumerate(plan['generic_labels'])],'prompt_sha256':hashlib.sha256(prompt.encode()).hexdigest()})
+ (ROOT/'generic-recipe.json').write_text(generic.model_dump_json(indent=2))
+ prepared={'frozen_plan_sha256':hashlib.sha256((OUT/'frozen-plan.json').read_bytes()).hexdigest(),'pdf_sha256':plan['source_pdf_sha256'],'parsed_sha256':hashlib.sha256((ROOT/'parsed.json').read_bytes()).hexdigest(),'pack_sha256':hashlib.sha256((ROOT/'pack.json').read_bytes()).hexdigest(),'course_fingerprint':pack['content_fingerprint'],'course_version':saved['version'],'review_origin':'Developer script edited metadata candidates based on actual syllabus page 2; not student-provided material or independent human confirmation','labels':evidence,'generic_recipe_sha256':fingerprint(generic),'scoped_recipe_sha256':fingerprint(scoped),'scoped_prompt_sha256':scoped.prompt_sha256,'scoped_binding_restart_verified':True,'recipes_fixed_before_caption_import':True,'context_builder':'0.1.0, before metadata extraction fix; saved pack preserved unchanged'}
+ (OUT/'course-preparation.json').write_text(json.dumps(prepared,indent=2)+'\n')
+ source=CaptionSource.model_validate_json((REPO/'benchmarks/public-caption-sources/nptel-110106147-lecture8.json').read_text())
+ imported=build(source,ROOT/'accounting.mp4',ROOT/'accounting.vtt',ROOT/'clips',plan['starts_seconds'],seconds=15)
+ corpus=EvaluationCorpus.model_validate_json((ROOT/'clips/corpus.json').read_text())
+ # Shared metric vocabulary is fixed before references, not used for hint selection.
+ for sample in corpus.samples:sample.terms=[t for t in plan['generic_labels']+['Accounting equation'] if contains(normalize(sample.reference).split(),normalize(t).split())]
+ files=AudioFiles.model_validate_json((ROOT/'clips/audio-files.json').read_text())
+ (ROOT/'corpus.json').write_text(corpus.model_dump_json(indent=2))
+ inputs={'corpus_sha256':fingerprint(corpus),'audio_files_sha256':fingerprint(files),'import':imported,'unique_audio_seconds':sum(s.duration_seconds for s in corpus.samples),'samples':len(corpus.samples),'terms':sum(len(s.terms) for s in corpus.samples),'reference_words':sum(len(normalize(s.reference).split()) for s in corpus.samples),'runtime':{n:version(n) for n in ['faster-whisper','ctranslate2','onnxruntime','av','numpy','tokenizers','docling-slim']},'sources':{str(p.relative_to(REPO)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [REPO/'tools/benchmark_domain_asr.py',REPO/'src/lecture_copilot/asr/provider.py',REPO/'src/lecture_copilot/asr/hints.py']},'driver_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'personally_audio_reviewed':False,'reused_certified_round3_or_3c_audio':False,'new_speaker':False,'call_timeout_seconds':35,'outer_timeout_seconds':300}
+ (OUT/'native-input.json').write_text(json.dumps(inputs,indent=2)+'\n')
+ model=Adapter();started=time.monotonic()
+ try:
+  with (ROOT/'private-receipts.jsonl').open('x') as journal:
+   def retain(row,result):
+    journal.write(json.dumps({'measurement':row,'result':result.model_dump(mode='json') if result else None})+'\n');journal.flush();os.fsync(journal.fileno());print(json.dumps({k:row[k] for k in ['role','sample_id','status','wall_seconds']}),flush=True)
+   role_hints={name:{s.sample_id:recipe.model_dump(mode='json') for s in corpus.samples} for name,recipe in [('generic',generic),('scoped',scoped)]}
+   report,runs=run(corpus,files,ROOT/'clips',{role:model for role in plan['roles']},role_hints['generic'],retain,hinted_roles={'generic','scoped'},role_hints=role_hints)
+  (ROOT/'private-runs.json').write_text(runs.model_dump_json(indent=2));report['trial_seconds']=time.monotonic()-started
+  (OUT/'native-report.json').write_text(json.dumps(report,indent=2)+'\n')
+ finally:model.service.close()
+if __name__=='__main__':main()

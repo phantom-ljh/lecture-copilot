@@ -1,0 +1,21 @@
+{
+  "schema_version": "1",
+  "source_id": "nptel-110106147-lecture8",
+  "title": "Financial accounting: media asset mod02lec08 / publisher captions Lec-08",
+  "page_url": "https://nptel.ac.in/courses/110106147",
+  "media_url": "https://media.dev.nptel.ac.in/content/mp4/110/106/110106147/MP4/mod02lec08.mp4",
+  "captions_url": "https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/vtt/noc26_mg52/Lec-08.vtt",
+  "license_url": "https://nptel.ac.in/faq",
+  "license_id": "CC-BY-NC-SA-version-unspecified",
+  "attribution": "Prof. Puran Singh / IIT Mandi / NPTEL, Financial accounting 110106147, lecture asset 8",
+  "permission_note": "NPTEL FAQ declares CC BY-NC-SA; version unspecified. Official public course download/caption links. Local noncommercial evaluation only, no redistribution/training. Captions are provisional; not personally audio reviewed.",
+  "usage": "noncommercial-local-evaluation",
+  "training_approved": false,
+  "reference_reviewed": false,
+  "language": "en",
+  "subject": "accounting",
+  "accent": "unverified",
+  "speaker_id": "prof-puran-singh",
+  "media_sha256": "e75ae963b62950cbfc216979fc658f25b999f14939e8a277f50f7209be224eaf",
+  "captions_sha256": "5f114a1b9530b73bd5f4a3f1428e1da1b30bd0f42773917bd1da7f07a86a29a1"
+}

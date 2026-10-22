@@ -1,0 +1,46 @@
+{
+  "source_url": "https://archive.nptel.ac.in/content/syllabus_pdf/110106147.pdf",
+  "source_pdf_sha256": "2e11162b036cf55b7228cac558dfdbb9daf9c2a3bddcead1fe9ef87795edfc8d",
+  "source_pdf_bytes": 1480334,
+  "selection_basis": "Official syllabus page 2, accounting-equation and balance-sheet lesson headings. Developer-confirmed material, not student upload or independent human review. Frozen before reading evaluation captions.",
+  "scoped_labels": [
+    "Accounting equation",
+    "Balance Sheet"
+  ],
+  "generic_labels": [
+    "Cash",
+    "Assets",
+    "Liabilities",
+    "Equity",
+    "Revenue",
+    "Expenses",
+    "Debit",
+    "Credit",
+    "Accounts receivable",
+    "Accounts payable",
+    "Balance sheet",
+    "Income statement",
+    "Cash flow statement",
+    "Financial statements",
+    "Accrual",
+    "Depreciation"
+  ],
+  "starts_seconds": [
+    60,
+    180,
+    300,
+    420,
+    540,
+    660
+  ],
+  "clip_budget_seconds": 15,
+  "roles": [
+    "unhinted",
+    "generic",
+    "scoped"
+  ],
+  "reference_reviewed": false,
+  "timings": "Shared-host diagnostic timings, not browser latency or speed acceptance",
+  "call_timeout_seconds": 35,
+  "outer_timeout_seconds": 300
+}

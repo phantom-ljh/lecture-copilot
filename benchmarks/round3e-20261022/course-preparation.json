@@ -1,0 +1,33 @@
+{
+  "frozen_plan_sha256": "aef8d5c4821b176d4b6b987c9bf23ea005080e6d7bcceeccf420604507d03de1",
+  "pdf_sha256": "2e11162b036cf55b7228cac558dfdbb9daf9c2a3bddcead1fe9ef87795edfc8d",
+  "parsed_sha256": "ad0a3fa70be0acce3289365ba8864e76621c2139fae475782de1c9c6f59cfcbd",
+  "pack_sha256": "89339ecc4d900b44dcccfeb7e714cb56f4aedf8a76305c633fb19f961c05f704",
+  "course_fingerprint": "2df344251630364b7239e8edc1669f18930a5f0675fb2497387019c6b7b4ac82",
+  "course_version": 3,
+  "review_origin": "Developer script edited metadata candidates based on actual syllabus page 2; not student-provided material or independent human confirmation",
+  "labels": [
+    {
+      "label": "Accounting equation",
+      "category": "glossary",
+      "item_index": 7,
+      "original_candidate": "Week 2",
+      "page_number": 2,
+      "confirmed_by": "developer-script; not independent human validation"
+    },
+    {
+      "label": "Balance Sheet",
+      "category": "glossary",
+      "item_index": 9,
+      "original_candidate": "Lecture No",
+      "page_number": 2,
+      "confirmed_by": "developer-script; not independent human validation"
+    }
+  ],
+  "generic_recipe_sha256": "34b3ab5ee27b7fe59368968fe947c3aa665987a20814978849cb692ac0e66c0d",
+  "scoped_recipe_sha256": "7739272409d282d2e8116d097d1a38f5c03a0a3a24ae8b822a38bd598c6ba7ea",
+  "scoped_prompt_sha256": "07dc3f5c30f01bd0f5002383b1188d5fa0abb289d9f8e55bded90a2a87ae0ad2",
+  "scoped_binding_restart_verified": true,
+  "recipes_fixed_before_caption_import": true,
+  "context_builder": "0.1.0, before metadata extraction fix; saved pack preserved unchanged"
+}

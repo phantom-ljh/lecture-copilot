@@ -254,3 +254,60 @@ def test_cli_persists_rejected_receipts_and_selects_formal_hint_model(tmp_path, 
     assert runs[2]['model_name'] == runs[3]['model_name'] == 'small5'
     assert not report['complete_comparison']
     assert 'PRIVATE CLI ERROR' not in (output / 'private-receipts.jsonl').read_text()
+
+
+def test_distinct_role_recipes_are_measured_and_fingerprinted(tmp_path):
+    corpus, files, hints = fixture(tmp_path)
+    scoped = {key: {**value, 'phrases': [{'text': 'specific topic',
+              'category': 'glossary', 'item_index': 4}],
+              'prompt_sha256': hashlib.sha256(b'specific topic').hexdigest()}
+              for key, value in hints.items()}
+    calls = []
+    models = {name: Provider(name, calls) for name in ['plain', 'generic', 'scoped']}
+    report, _ = run(corpus, files, tmp_path, models, hints,
+                    hinted_roles={'generic', 'scoped'},
+                    role_hints={'generic': hints, 'scoped': scoped})
+    for sample, role, recipe in calls[3:]:
+        assert (recipe.prompt if recipe else None) == (
+            'independent title' if role == 'generic' else 'specific topic' if role == 'scoped'
+            else None)
+        if recipe:
+            from lecture_copilot.asr.evaluation import fingerprint
+            assert report['role_hint_recipes_sha256'][role][sample] == fingerprint(recipe)
+    assert report['role_hint_recipes_sha256']['generic'] != report['role_hint_recipes_sha256']['scoped']
+
+
+@pytest.mark.parametrize('damage', ['missing_role', 'extra_role', 'missing_sample', 'invalid_recipe'])
+def test_role_recipes_fail_before_any_warmup(tmp_path, damage):
+    corpus, files, hints = fixture(tmp_path)
+    role_hints = {'generic': dict(hints), 'scoped': dict(hints)}
+    if damage == 'missing_role':
+        del role_hints['scoped']
+    elif damage == 'extra_role':
+        role_hints['plain'] = hints
+    elif damage == 'missing_sample':
+        del role_hints['scoped']['0']
+    else:
+        role_hints['scoped']['0'] = {**hints['0'], 'prompt_sha256': '0' * 64}
+    calls = []
+    models = {name: Provider(name, calls) for name in ['plain', 'generic', 'scoped']}
+    with pytest.raises(ValueError):
+        run(corpus, files, tmp_path, models, hints, hinted_roles={'generic', 'scoped'},
+            role_hints=role_hints)
+    assert calls == []
+
+
+def test_provider_cannot_mutate_the_expected_hint_recipe_in_place(tmp_path):
+    corpus, files, hints = fixture(tmp_path)
+    models = providers([])
+    original = models['hinted'].transcribe
+
+    def mutate(*args, decoding_hints, **kwargs):
+        decoding_hints.phrases[0].text = 'different prompt'
+        decoding_hints.prompt_sha256 = hashlib.sha256(b'different prompt').hexdigest()
+        return original(*args, decoding_hints=decoding_hints, **kwargs)
+
+    models['hinted'].transcribe = mutate
+    with pytest.raises(ValueError, match='hint recipe'):
+        run(corpus, files, tmp_path, models, hints)
+    assert hints['0']['phrases'][0]['text'] == 'independent title'

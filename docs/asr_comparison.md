@@ -131,3 +131,12 @@ model identity only. No automatic retries or resume are performed.
 `input-receipt.json` alone or an unfinished journal cannot establish a completed
 comparison. The journal is not signed. This is serial inference measurement, not
 browser latency. See [formal hint evidence](round3c_formal_hints_20261021.md).
+
+
+`run(..., role_hints={role: {sample_id: recipe}}, hinted_roles={...})` supports
+paired comparisons of distinct hint policies on the same input. When supplied,
+`role_hints` must cover exactly the hinted roles and every corpus sample; invalid
+recipes fail before warmup. `hint_recipes_sha256` preserves the legacy input
+fingerprints and `role_hint_recipes_sha256` identifies each role's effective
+recipes. Provider calls receive deep copies; a provider that changes the expected
+recipe in place cannot create a successful measurement. CLI behavior is unchanged.

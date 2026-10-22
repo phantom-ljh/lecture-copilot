@@ -18,12 +18,23 @@ from lecture_copilot.context.models import (
 from lecture_copilot.ingestion.models import ElementKind, ParsedDocument, ParsedElement
 from lecture_copilot.models import Course
 
-BUILDER_VERSION = "0.1.0"
+BUILDER_VERSION = "0.2.0"
 DEFINITION = re.compile(
     r"^\s*(?P<term>[A-Za-z\u4e00-\u9fff][A-Za-z0-9\u4e00-\u9fff /()'’\-]{1,79}?)"
     r"\s*(?P<separator>[:：]|\s+means\s+|\s+is defined as\s+)\s*(?P<definition>\S.+?)\s*$",
     re.IGNORECASE,
 )
+# Colon-delimited syllabus structure is not a term definition. Keep numbered
+# lesson/week lines as source-bound topics even when native PDF parsing flattens
+# them into paragraphs. Require a numeric lesson prefix to preserve real
+# definitions such as "Lecture number: an identifier".
+OUTLINE_LESSON = re.compile(r"lecture(?:\s+(?:no\.?|number))?", re.IGNORECASE)
+OUTLINE_WEEK = re.compile(r"week\s+\d+", re.IGNORECASE)
+OUTLINE_METADATA = re.compile(
+    r"(?:intended\s+audience|course\s+(?:outline|plan)|about\s+(?:the\s+)?instructor)",
+    re.IGNORECASE,
+)
+LESSON_NUMBER = re.compile(r"^\d+(?:\.\d+)*(?:\s+|[.)]\s*)\S")
 WORD = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)*")
 STOP_WORDS = {"a", "an", "and", "of", "the", "for", "to", "in"}
 
@@ -135,19 +146,38 @@ class RuleBasedContextBuilder:
                                 definition["term"].strip(),
                                 definition["definition"].strip(),
                             )
-                            key = (term.casefold(), meaning.casefold())
-                            entry = glossary.setdefault(
-                                key,
-                                GlossaryEntry(
-                                    term=term,
-                                    definition=meaning,
-                                    extraction_rule="explicit_definition",
-                                    evidence=[],
-                                ),
-                            )
-                            entry.evidence.append(
-                                _evidence(element, offset, offset + len(line.rstrip("\r\n")))
-                            )
+                            structural = (OUTLINE_WEEK.fullmatch(term) is not None
+                                          or (OUTLINE_LESSON.fullmatch(term) is not None
+                                              and LESSON_NUMBER.match(meaning) is not None))
+                            metadata = OUTLINE_METADATA.fullmatch(term) is not None
+                            if structural or metadata:
+                                warnings.append("course_outline_metadata_not_glossary")
+                                if structural:
+                                    heading = line.strip()
+                                    if len(heading) > 200:
+                                        warnings.append("long_heading_skipped")
+                                    else:
+                                        path = [*element.locator.section_path, heading]
+                                        key = tuple(part.casefold() for part in path)
+                                        topic = topics.setdefault(key, Topic(
+                                            name=heading, section_path=path, evidence=[]))
+                                        topic.evidence.append(_evidence(
+                                            element, offset, offset + len(line.rstrip("\r\n"))))
+                                definition = None
+                            if definition is not None:
+                                key = (term.casefold(), meaning.casefold())
+                                entry = glossary.setdefault(
+                                    key,
+                                    GlossaryEntry(
+                                        term=term,
+                                        definition=meaning,
+                                        extraction_rule="explicit_definition",
+                                        evidence=[],
+                                    ),
+                                )
+                                entry.evidence.append(
+                                    _evidence(element, offset, offset + len(line.rstrip("\r\n")))
+                                )
                         for short, expansion, start, end in _acronyms(line):
                             key = (short, expansion.casefold())
                             acronym = acronyms.setdefault(

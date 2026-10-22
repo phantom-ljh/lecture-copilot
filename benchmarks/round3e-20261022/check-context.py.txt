@@ -1,0 +1,25 @@
+import hashlib,json
+from pathlib import Path
+from uuid import UUID
+from fastapi.testclient import TestClient
+from lecture_copilot.main import app
+from lecture_copilot.ingestion.models import ParsedDocument
+from lecture_copilot.courses.repository import SQLiteCourseRepository
+root=Path(__file__).parent;out=root.parent/'lecture-copilot/benchmarks/round3e-20261022'
+parsed=ParsedDocument.model_validate_json((root/'parsed.json').read_text())
+before=json.loads((root/'pack.json').read_text());store=SQLiteCourseRepository(root/'course.sqlite3')
+saved_before=store.load(UUID(before['course_id'])).model_dump_json()
+with TestClient(app) as client:
+ r=client.post('/api/v1/context/build',json={'course':{'id':before['course_id'],'name':before['course_name']},'documents':[parsed.model_dump(mode='json')]})
+ assert r.status_code==200
+ after=r.json()
+ for topic in after['topics']:
+  for e in topic['evidence']:
+   original=parsed.elements[e['element_index']]
+   assert e['quote']==original.text[e['start_char']:e['end_char']]
+   assert str(original.source_document_id)==e['source_document_id']
+   assert e['locator']==original.locator.model_dump(mode='json')
+ assert store.load(UUID(before['course_id'])).model_dump_json()==saved_before
+ report={'input_pdf_sha256':hashlib.sha256((root/'syllabus.pdf').read_bytes()).hexdigest(),'input_parsed_sha256':hashlib.sha256((root/'parsed.json').read_bytes()).hexdigest(),'elements_unchanged':len(parsed.elements),'before':{'glossary':len(before['glossary']),'topics':len(before['topics']),'fingerprint':before['content_fingerprint'],'builder_version':'0.1.0'},'after':{'glossary':len(after['glossary']),'topics':len(after['topics']),'fingerprint':after['content_fingerprint'],'builder_version':'0.2.0','warnings':after['warnings']},'topic_evidence_spans_and_source_locations_verified':True,'saved_course_unchanged':True,'source_pdf_representative_of_all_courseware':False,'accuracy_improvement_measured':False}
+ assert report['before']['glossary']==121 and report['after']['glossary']==0 and report['after']['topics']==120
+ (out/'context-reimport.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))

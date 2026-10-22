@@ -6,6 +6,7 @@
     asr_phrase_hints: "识别短语", sources: "来源文件",
   };
   const warningLabels = {
+    course_outline_metadata_not_glossary: "已将课次和周次保留为目录主题，未作为术语定义",
     rule_based_candidates_require_review: "术语与缩写为候选结果，需要确认",
     no_readable_text: "未提取到可用文字，请尝试带文字层的课件",
     no_explicit_topics: "未检测到明确章节标题",

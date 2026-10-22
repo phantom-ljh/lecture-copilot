@@ -25,7 +25,7 @@ from lecture_copilot.asr.models import ASRDecodingHints, AudioSource
 from lecture_copilot.asr.provider import FasterWhisperProvider
 
 
-def run(corpus, files, audio_root, models, hints, on_result=None, *, hinted_roles=None):
+def run(corpus, files, audio_root, models, hints, on_result=None, *, hinted_roles=None, role_hints=None):
     """Verify all inputs before warming models, then rotate paired call order."""
     corpus = EvaluationCorpus.model_validate_json(corpus.model_dump_json())
     files = AudioFiles.model_validate_json(files.model_dump_json())
@@ -52,6 +52,16 @@ def run(corpus, files, audio_root, models, hints, on_result=None, *, hinted_role
         raise ValueError('exactly one audio and explicit hint recipe per sample required')
     root = audio_root.resolve(strict=True)
     recipes = {key: ASRDecodingHints.model_validate(value) for key, value in hints.items()}
+    if role_hints is not None and set(role_hints) != hinted_roles:
+        raise ValueError('role-specific hints must cover exactly the hinted roles')
+    role_recipes = {}
+    for name in hinted_roles:
+        selected = hints if role_hints is None else role_hints[name]
+        if set(selected) != identifiers:
+            raise ValueError('role-specific hints must cover every sample exactly')
+        role_recipes[name] = {key: ASRDecodingHints.model_validate_json(
+            ASRDecodingHints.model_validate(value).model_dump_json())
+            for key, value in selected.items()}
     audio = {}
     verified = {}
     for sample in corpus.samples:
@@ -70,10 +80,10 @@ def run(corpus, files, audio_root, models, hints, on_result=None, *, hinted_role
             path = folder / audio[sample.sample_id].filename
             path.write_bytes(verified[sample.sample_id])
             paths[sample.sample_id] = path
-        return _measure(corpus, audio, paths, models, recipes, on_result, hinted_roles, identities)
+        return _measure(corpus, audio, paths, models, recipes, on_result, hinted_roles, identities, role_recipes)
 
 
-def _measure(corpus, audio, paths, models, recipes, on_result, hinted_roles, identities):
+def _measure(corpus, audio, paths, models, recipes, on_result, hinted_roles, identities, role_recipes):
     timings, rows = {}, []
     predictions = {name: [] for name in models}
     for name, model in models.items():
@@ -85,12 +95,12 @@ def _measure(corpus, audio, paths, models, recipes, on_result, hinted_roles, ide
         order = roles[index % len(roles):] + roles[:index % len(roles)]
         path = paths[sample.sample_id]
         for name in order:
-            recipe = recipes[sample.sample_id] if name in hinted_roles else None
+            recipe = role_recipes[name][sample.sample_id] if name in hinted_roles else None
             started = time.monotonic()
             try:
                 result = models[name].transcribe(
                     path, audio[sample.sample_id], sample.duration_seconds, 'en',
-                    decoding_hints=recipe)
+                    decoding_hints=recipe.model_copy(deep=True) if recipe else None)
             except (ASRHintsUnsupported, ASRTimeout, ASRFailed, ASRUnavailable) as error:
                 # Only typed process/provider outcomes are recoverable. Unexpected bugs,
                 # malformed receipts and journal errors still abort instead of being scored.
@@ -140,6 +150,8 @@ def _measure(corpus, audio, paths, models, recipes, on_result, hinted_roles, ide
     report = evaluate(corpus, runs)
     report.update(kind='paired_domain_asr_trial', items=rows, warmup_seconds_excluded=timings,
                   hint_recipes_sha256={key: fingerprint(value) for key, value in recipes.items()},
+                  role_hint_recipes_sha256={name: {key: fingerprint(value)
+                      for key, value in items.items()} for name, items in role_recipes.items()},
                   order_policy=f'rotate-{len(models)}-roles-per-sample',
                   hinted_roles=sorted(hinted_roles),
                   reference_used_as_decoding_hints=False,

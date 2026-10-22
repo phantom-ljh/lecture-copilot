@@ -1,0 +1,12 @@
+{
+  "attempts_verified": 18,
+  "successful_native_calls_verified": 17,
+  "all_report_scores_recomputed": true,
+  "private_receipts_sha256": "db82c6b01997bbe48d78d6506661162a44e82ed2128ee97c1010f3e4a83c19a1",
+  "private_runs_sha256": "13ea37225d840ef5ac82e281a289dce8c225ac1a3aa021011a34e76893231047",
+  "reference_and_audio_reviewed_by_human": false,
+  "timing_limitation": "Shared host; code edits and file reads during inference, no concurrent test suite. Diagnostic native timings only, not browser latency or speed acceptance.",
+  "outer_process_exit_code": 0,
+  "call_timeout_seconds": 35,
+  "outer_timeout_seconds": 300
+}
