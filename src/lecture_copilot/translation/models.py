@@ -72,7 +72,7 @@ class TranslationResult(BaseModel):
         if any(c.source_text.strip() and not c.translated_text.strip() for c in self.chunks):
             raise ValueError("nonempty source has no translation")
         if self.numeric_review is not None and self.numeric_review != review_numbers(
-            self.source_text, self.translated_text
+            self.source_text, self.translated_text, policy=self.numeric_review.policy
         ):
             raise ValueError("numeric review must match the exact source and target")
         return self

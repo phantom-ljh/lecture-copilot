@@ -114,10 +114,10 @@ def score_samples(samples: list[QualitySample]) -> dict:
                 "target_sha256": text_hash(sample.translated_text),
                 "facts": facts,
                 "reference_to_source_numbers": review_numbers(
-                    sample.reference_text, sample.source_text
+                    sample.reference_text, sample.source_text, policy="arabic-decimal-presence-v1"
                 ).model_dump(),
                 "source_to_target_numbers": review_numbers(
-                    sample.source_text, sample.translated_text
+                    sample.source_text, sample.translated_text, policy="arabic-decimal-presence-v1"
                 ).model_dump(),
                 "translation_result": sample.translation_result.model_dump(mode="json")
                 if sample.translation_result

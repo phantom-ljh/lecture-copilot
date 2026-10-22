@@ -43,7 +43,7 @@
         || (c.decode_recovery != null && c.decode_recovery !== "punctuation_split_after_decode_limit"))
       || result.chunks.map(c => c.source_text).join("") !== result.source_text
       || result.chunks.filter(c => c.translated_text).map(c => c.translated_text).join("\n") !== result.translated_text
-      || !result.numeric_review || result.numeric_review.policy !== "arabic-decimal-presence-v1"
+      || !result.numeric_review || !["arabic-decimal-presence-v1", "scaled-number-presence-v2"].includes(result.numeric_review.policy)
       || typeof result.numeric_review.requires_review !== "boolean"
       || ["source_numbers", "target_numbers", "unmatched_source_numbers", "unexpected_target_numbers"].some(k =>
         !Array.isArray(result.numeric_review[k]) || result.numeric_review[k].some(x => typeof x !== "string"))) throw new Error("译文来源或内容校验失败。");

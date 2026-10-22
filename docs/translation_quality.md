@@ -6,7 +6,7 @@ Successful translation responses now include additive `numeric_review` metadata.
 Both manual and automatic Chinese panels show the review; downloads retain it with
 exact original ASR/source and translated text. No text or model output is rewritten.
 
-Policy `arabic-decimal-presence-v1` compares multisets of decimal values written with
+Historical policy `arabic-decimal-presence-v1` compares multisets of decimal values written with
 0–9 digits after Unicode NFKC normalization. Comma or single-space thousands groups,
 leading zeros, decimal trailing zeros, mathematical minus (−) and signed zero are normalized using
 Decimal, without float rounding. Thus `$2,000`, `2 000` and `２０００．００` can match.
@@ -14,6 +14,20 @@ Signs and repeated occurrences matter: `-2.5` versus `2.5`, `5` versus `50`, and
 occurrences versus one occurrence require review. Numbers adjacent to Chinese/ASCII
 unit names can be recognized. Embedded identifiers, scientific notation and malformed
 comma grouping are deliberately outside the policy.
+
+New runtime reviews use `scaled-number-presence-v2`. It adds standard e/E scientific
+notation (signed exponent up to three digits), English thousand/million/billion/trillion,
+and Chinese 万/百万/千万/亿/万亿. Percent, per cent, %, and 百分之 normalize to their
+fractional value: `5 percent`, `百分之5` and `0.05` match; `5%` and `5` do not.
+Exact Decimal tuple exponent shifts preserve long values without precision rounding.
+Chinese 千 is not treated as a multiplier because of unit names such as 千米.
+Unsupported scientific exponents are skipped, not partially extracted.
+
+Saved receipts are checked using their recorded policy; omitted policy retains the
+historical v1 default. Both known versions are accepted by the classroom client;
+unknown policies are rejected. Existing cached records are not migrated or rewritten.
+The offline `annotated-variant-presence-v1` benchmark deliberately retains numeric v1
+so archived reports can still be reproduced exactly.
 
 Fields: `source_numbers`, `target_numbers`, `unmatched_source_numbers`,
 `unexpected_target_numbers`, `requires_review`, and `policy`. A stored review must
@@ -23,8 +37,8 @@ rather than trusting a provider's labels.
 
 A warning means numeric surface forms could not be directly matched, not confirmed
 omission or semantic error. Chinese words such as 两千, currency/unit conversion,
-percentages expressed as fractions and equivalent scientific notation can require
-review even when correct. Space-separated three-digit groups are interpreted as
+fractions such as `1/2`, powers such as `10^3`, unsupported scientific notation,
+and Chinese numeral words can require review even when correct. Space-separated three-digit groups are interpreted as
 thousands formatting and could instead be separate values. A number associated with
 the wrong concept, wrong currency/unit, negation or sentence may still match.
 No warning does not certify accuracy; UI wording keeps this limitation visible.

@@ -1,0 +1,31 @@
+{
+  "milestone": "round4a-numeric-review",
+  "remote_baseline": "fbb3ac8f4c823baeecfcfc0f5d3cff18568a2f16",
+  "baseline_blob_count": 815,
+  "baseline_mismatches": 0,
+  "full_pytest": {
+    "passed": 1522,
+    "skipped": 23,
+    "warnings": 3,
+    "seconds": 182.29,
+    "exit_code": 0
+  },
+  "targeted_pytest": {
+    "passed": 98,
+    "skipped": 1,
+    "warnings": 1
+  },
+  "ruff": "passed",
+  "pip_check": "passed",
+  "git_diff_check": "passed",
+  "browser_contract": "node contract checks passed; not a real browser run",
+  "native_model_calls": 0,
+  "human_reviewed_units": 0,
+  "round4_acceptance": "pending",
+  "round3_hint_gate": "still blocked",
+  "next": [
+    "Freeze 100 bilingual diagnostic units and 20 summary review windows",
+    "Run pinned native models, retain failures and exact output",
+    "Human semantic review; do not equate numeric presence with accuracy"
+  ]
+}
