@@ -26,6 +26,11 @@ def translation_available(model_path: Path | None) -> bool:
 
 
 class IsolatedTranslationService:
+    result_type = TranslationResult
+
+    def is_available(self):
+        return translation_available(self.model_path)
+
     def __init__(self, model_path: Path | None, timeout_seconds: int = 60):
         self.model_path = model_path
         self.timeout_seconds = timeout_seconds
@@ -41,7 +46,7 @@ class IsolatedTranslationService:
 
     def translate(self, text: str) -> TranslationResult:
         TranslationRequest(text=text)
-        if not translation_available(self.model_path):
+        if not self.is_available():
             raise TranslationUnavailable()
         with TemporaryDirectory(prefix="lecture-translation-") as temporary:
             directory = Path(temporary)
@@ -57,7 +62,7 @@ class IsolatedTranslationService:
                 data = json.loads(result_file.read_text(encoding="utf-8"))
                 if data.get("error") == "unavailable":
                     raise TranslationUnavailable()
-                result = TranslationResult.model_validate(data)
+                result = self.result_type.model_validate(data)
                 if result.source_text != text:
                     raise TranslationFailed()
                 return result

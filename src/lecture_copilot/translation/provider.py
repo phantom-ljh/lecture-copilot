@@ -61,6 +61,8 @@ def split_source(text: str, encode) -> list[str]:
 
 
 class MarianTranslationProvider:
+    result_type = TranslationResult
+
     def __init__(self, model_path: Path):
         if not all((model_path / name).is_file() for name in MODEL_FILES):
             raise TranslationUnavailable()
@@ -123,7 +125,7 @@ class MarianTranslationProvider:
                         ))
                     continue
             chunks.append(TranslationChunk(source_text=part, translated_text=translated))
-        return TranslationResult(
+        return self.result_type(
             source_text=text,
             source_sha256=text_hash(text),
             chunks=chunks,
