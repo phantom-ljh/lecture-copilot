@@ -1,0 +1,22 @@
+[
+ {"unit_id":"newton-1","concept":"net force","target_variants":["合力","净力"]},
+ {"unit_id":"newton-2","concept":"block","target_variants":["物块","块体","木块"]},
+ {"unit_id":"electricity-1","concept":"milliampere","target_variants":["毫安","mA"]},
+ {"unit_id":"electricity-3","concept":"kilohm","target_variants":["千欧","kΩ"]},
+ {"unit_id":"thermal-2","concept":"kelvin","target_variants":["开尔文","开氏"]},
+ {"unit_id":"energy-1","concept":"spring","target_variants":["弹簧"]},
+ {"unit_id":"energy-3","concept":"Hooke law","target_variants":["胡克定律","虎克定律"]},
+ {"unit_id":"quantum-2","concept":"eigenstates","target_variants":["本征态","本征状态","特征态"]},
+ {"unit_id":"quantum-3","concept":"eigenvalue","target_variants":["本征值","特征值"]},
+ {"unit_id":"quantum-3","concept":"eigenvector","target_variants":["本征向量","特征向量","本征矢","特征矢"]},
+ {"unit_id":"crystals-1","concept":"lattice","target_variants":["晶格","点阵"]},
+ {"unit_id":"crystals-2","concept":"reciprocal lattice","target_variants":["倒易晶格","倒格子","倒易点阵"]},
+ {"unit_id":"contribution-3","concept":"contribution margin","target_variants":["边际贡献","贡献毛益","贡献边际"]},
+ {"unit_id":"breakeven-2","concept":"contribution margin","target_variants":["边际贡献","贡献毛益","贡献边际"]},
+ {"unit_id":"breakeven-3","concept":"breakeven","target_variants":["盈亏平衡","收支平衡","保本","收支相抵"]},
+ {"unit_id":"variances-3","concept":"adverse","target_variants":["不利"]},
+ {"unit_id":"cash-1","concept":"credit sale","target_variants":["赊销","赊账销售"]},
+ {"unit_id":"investment-4","concept":"net present value","target_variants":["净现值"]},
+ {"unit_id":"investment-5","concept":"payback","target_variants":["投资回收期","回收期"]},
+ {"unit_id":"costing-5","concept":"allocation","target_variants":["分配","分摊"]}
+]

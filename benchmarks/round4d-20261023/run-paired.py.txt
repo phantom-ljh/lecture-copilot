@@ -1,0 +1,52 @@
+import json
+import platform
+from pathlib import Path
+import ctranslate2
+import sentencepiece
+from lecture_copilot.translation.candidate_evaluation import evaluate_pair, run_pair
+from lecture_copilot.translation.madlad_candidate import MadladCandidateResult, MadladCandidateService
+from lecture_copilot.translation.models import TranslationResult
+from lecture_copilot.translation.review_suite import load_suite
+from lecture_copilot.translation.warm_service import WarmTranslationService
+
+
+def main():
+    root = Path.cwd()
+    out = root / 'benchmarks/round4d-20261023'
+    suite = load_suite(root / 'benchmarks/round4b-20261022/review-suite.json')
+    acquired = json.loads((out / 'acquisition.json').read_text())
+    assert all(f['status'] == 'verified' for f in acquired['results'])
+    parity = json.loads((out / 'tokenizer-parity.json').read_text())
+    assert parity['matched'] == parity['compared'] == 100
+    files = {f['path']: f for f in acquired['results']}
+    old = json.loads((root / 'benchmarks/round4b-20261022/model-binding.json').read_text())
+    fingerprints = {
+        'baseline': {k: old[k] for k in ('model_sha256','tokenizer_sha256','engine_version')},
+        'candidate': {'model_sha256': files['madlad/model.bin']['sha256'],
+                      'tokenizer_sha256': files['madlad/spiece.model']['sha256'],
+                      'engine_version': ctranslate2.__version__},
+    }
+    fingerprints['baseline']['engine_version'] = ctranslate2.__version__
+    types = {'baseline': TranslationResult, 'candidate': MadladCandidateResult}
+    services = {'baseline': WarmTranslationService(root.parent / 'round4d-assets/opus', 35),
+                'candidate': MadladCandidateService(root.parent / 'round4d-assets/madlad', 35)}
+    journal = out / 'paired-native.jsonl'
+    try:
+        run_pair(suite, services, journal, result_types=types, fingerprints=fingerprints)
+    finally:
+        for service in services.values():
+            service.close()
+    entries = [json.loads(line) for line in journal.read_text().splitlines()]
+    probes = json.loads((out / 'term-probes.json').read_text())
+    report = evaluate_pair(suite, entries, result_types=types, fingerprints=fingerprints, probes=probes)
+    report['runtime'] = {'python': platform.python_version(), 'sentencepiece': sentencepiece.__version__,
+                         'ctranslate2': ctranslate2.__version__, 'device': 'cpu', 'compute_type':'int8',
+                         'beam_size':2, 'inter_threads':1, 'intra_threads':2}
+    report['cold_calls'] = {e['role']:e['wall_seconds'] for e in entries if e['cold_call']}
+    (out / 'comparison.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n')
+    print(json.dumps({role:{k:v for k,v in row.items() if k!='probes'}
+                      for role,row in report['roles'].items()},ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

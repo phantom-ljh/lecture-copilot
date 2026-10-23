@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-23",
+  "candidate": {
+    "repository": "Nextcloud-AI/madlad400-3b-mt-ct2-int8",
+    "revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+    "license": "Apache-2.0",
+    "source": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8"
+  },
+  "upstream": {
+    "repository": "google/madlad400-3b-mt",
+    "license": "Apache-2.0",
+    "source": "https://huggingface.co/google/madlad400-3b-mt"
+  },
+  "implementation_reference": "https://opennmt.net/CTranslate2/guides/transformers.html",
+  "tokenizer_reference": {
+    "package": "transformers",
+    "version": "4.46.3",
+    "license": "Apache-2.0",
+    "source": "https://github.com/huggingface/transformers/blob/v4.46.3/src/transformers/models/t5/tokenization_t5.py"
+  },
+  "runtime_license": {
+    "ctranslate2": "MIT",
+    "sentencepiece": "Apache-2.0"
+  },
+  "runtime_policy": "CPU int8 on server; no required paid API/GPU/client model; weights not committed",
+  "probe_selection": "20 variants selected from previously observed OPUS failures and earlier interrupted work; frozen before this rerun, not blind or independently adjudicated",
+  "runtime_license_evidence": "runtime-licenses.json (installed distribution metadata)",
+  "tokenizer_source_evidence": "tokenizer-source.json (installed fixed-version source hash)",
+  "web_source_note": "GitHub source/license page retrieval failed; tokenizer behavior independently compared using installed Transformers 4.46.3."
+}

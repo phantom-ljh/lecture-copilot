@@ -1,0 +1,32 @@
+{
+  "scope": "offline candidate adapter and paired measurement",
+  "full_regression": {
+    "passed": 1571,
+    "skipped": 23,
+    "warnings": 3,
+    "seconds": 137.09
+  },
+  "targeted": {
+    "passed": 49,
+    "warnings": 1,
+    "new_tests": 10
+  },
+  "ruff": "passed",
+  "pip_check": "passed",
+  "tokenizer_parity": {
+    "matched": 100,
+    "compared": 100,
+    "transformers": "4.46.3"
+  },
+  "human_reviewed": 0,
+  "semantic_accuracy": null,
+  "summary_calls": 0,
+  "asr_calls": 0,
+  "default_backend_changed": false,
+  "real_browser_qa": false,
+  "native_calls": 200,
+  "unique_units": 100,
+  "completed": 200,
+  "failed": 0,
+  "html_data_rows": 100
+}

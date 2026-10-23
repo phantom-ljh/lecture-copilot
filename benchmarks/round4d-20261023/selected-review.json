@@ -1,0 +1,178 @@
+[
+  {
+    "unit_id": "newton-3",
+    "source_text": "Its acceleration is therefore 3 metres per second squared.",
+    "source_sha256": "a875d8eb1415faed926c9f0477ce179076d0de81457fa03d26e78994dea21496",
+    "outputs": {
+      "baseline": {
+        "text": "因此,其加速度为每秒平方厘米3米。",
+        "sha256": "905adcec0a728498fa5bd9c0ad0ef9f0d7975f3a5a2c0b1617616eaae09d366f"
+      },
+      "candidate": {
+        "text": "因此，它的加速度为每秒3米平方。",
+        "sha256": "ccea814e3abcaf9c21362af346bd9c84e6d7444f3b31ba13ca49d1b66ee57446"
+      }
+    },
+    "human_review": "pending"
+  },
+  {
+    "unit_id": "energy-1",
+    "source_text": "The spring stores 0.25 joules of elastic energy.",
+    "source_sha256": "3651e964096ee228ec3f1512fdff8cf0c83e20ec9ad478345c60548f44fab35b",
+    "outputs": {
+      "baseline": {
+        "text": "春季仓库有0.25焦耳的弹性能量",
+        "sha256": "3df59fcc5789829fc655eae6a790571b7d4f78018c16c1dbcc15670c5dee5c9b"
+      },
+      "candidate": {
+        "text": "弹簧储存0.25焦耳的弹性能量。",
+        "sha256": "1206bf25a73ae7547f7b1bd1ba96ca868f4255215be2fe3f73d01059a4854d4a"
+      }
+    },
+    "human_review": "pending"
+  },
+  {
+    "unit_id": "energy-3",
+    "source_text": "This result assumes that Hooke's law remains valid.",
+    "source_sha256": "faed107b65921dc5dea33c96d408500293b33d1e5ee00af9b35f6183aee9c235",
+    "outputs": {
+      "baseline": {
+        "text": "这个结果假定胡克的法律仍然有效。",
+        "sha256": "8f74d047492c322390baba381f72ed8c49a6bf5f711b5cf6e5e5883557c8450f"
+      },
+      "candidate": {
+        "text": "这个结果假设,胡克定律仍然有效。",
+        "sha256": "0391ab22a4e60add4a372115320a20c568a370112d260bc1a954553f2b633c89"
+      }
+    },
+    "human_review": "pending"
+  },
+  {
+    "unit_id": "electricity-1",
+    "source_text": "The resistor carries a current of 2 milliamperes.",
+    "source_sha256": "dba36da2a37bc9cd8db8c3866e2c83ad2dad4251443643f9ac6d7dfdf93ee183",
+    "outputs": {
+      "baseline": {
+        "text": "抵抗者携带2毫升的电流。",
+        "sha256": "8ec4c0d60a451eda0133407df10c7f89228ebb3c300a640a319efbf6c5dd4e1a"
+      },
+      "candidate": {
+        "text": "电阻带有2毫安的电流。",
+        "sha256": "cb40c49b9cb21a08634459b7598c059cff76f268e92e77db66b1435059b6ef72"
+      }
+    },
+    "human_review": "pending"
+  },
+  {
+    "unit_id": "electricity-3",
+    "source_text": "Its resistance is 3 kilohms under these conditions.",
+    "source_sha256": "b8ca97d42a95f85016aa484e5d43197795356a3d5bce3ccc8585b4ebba59705e",
+    "outputs": {
+      "baseline": {
+        "text": "在这种条件下,它的抵抗力是3千米。",
+        "sha256": "b23fe104b21795624a96909c73a8e78c9d274546727e145df7c30bac936a507e"
+      },
+      "candidate": {
+        "text": "在这些条件下,其电阻为3千欧姆。",
+        "sha256": "56e8828be87cbdd1013fcd7cce0dc3d907abd5edfa87244c0462a1fbf4cdc9af"
+      }
+    },
+    "human_review": "pending"
+  },
+  {
+    "unit_id": "crystals-1",
+    "source_text": "The lattice spacing is 0.3 nanometres.",
+    "source_sha256": "8064cafe0cf91eae6407c42d844edf83e70b4f240ee562aa7064b205f51e91f7",
+    "outputs": {
+      "baseline": {
+        "text": "衬衣间距是0.3纳米",
+        "sha256": "162e70e07c161631eb24acf4e5c0331f7c0a341b57f588600447a75342974d3b"
+      },
+      "candidate": {
+        "text": "晶格间距为0.3纳米。",
+        "sha256": "1418f2e77a6053dfa2e67bc1dbfec7fa1c88ecae8ad39156234a91608ff4b076"
+      }
+    },
+    "human_review": "pending"
+  },
+  {
+    "unit_id": "crystals-2",
+    "source_text": "The reciprocal lattice is defined in wavevector space.",
+    "source_sha256": "d626ef7b01ab90ea95448f45199b8a96f2d51602ccc26f9e27717ba71016665d",
+    "outputs": {
+      "baseline": {
+        "text": "对应的衬衣在波纹空间中定义。",
+        "sha256": "688cc3de239e93fce3b7fc945f1532cc3d20dca09d63da60f262fed54b7e6332"
+      },
+      "candidate": {
+        "text": "交换格子在波向量空间中定义。",
+        "sha256": "5a732f2611ea43ca454e75a7103c901aea97eca8f3e1aa7e1ad57207063141d9"
+      }
+    },
+    "human_review": "pending"
+  },
+  {
+    "unit_id": "thermal-2",
+    "source_text": "The temperature increase is 5 kelvin.",
+    "source_sha256": "b36abc89b6d889fba408359e64aa7cb9faf691b5cc826bb9abdfa523d9060ad2",
+    "outputs": {
+      "baseline": {
+        "text": "温度上升了5千卡。",
+        "sha256": "89a9987bacaa10d98d6ba4dbc6103be5bb675b614433288c8bcd0c9595fa3335"
+      },
+      "candidate": {
+        "text": "温度增加5开尔文。",
+        "sha256": "ec5aa84450a81334008372b228a13b0ecd2cd17acbc72a27fe3f44cbfa1e38f9"
+      }
+    },
+    "human_review": "pending"
+  },
+  {
+    "unit_id": "contribution-3",
+    "source_text": "Contribution is therefore 5 dollars per unit.",
+    "source_sha256": "ed08882ea59f20edb018d4ba1e9d8285b7f88fb9e1e0aa0878e94c39d314a596",
+    "outputs": {
+      "baseline": {
+        "text": "因此,每单位捐款5美元。",
+        "sha256": "143c4337f215645d405ac173e050f7483d027f636bcfbf1c34f0f7923bc70c5e"
+      },
+      "candidate": {
+        "text": "因此，捐款为每单位5美元。",
+        "sha256": "cf6bd1fa29516cc4e1643275242ae7975bc644b1a6b9d640e2c87a17c1da8014"
+      }
+    },
+    "human_review": "pending"
+  },
+  {
+    "unit_id": "budget-3",
+    "source_text": "The revenue shortfall is 200000 dollars.",
+    "source_sha256": "5e37cd6ab9154d06b13afe33e66d78bdeb2cd3d5ab439a32be0bb94cb3870101",
+    "outputs": {
+      "baseline": {
+        "text": "收入短缺为2000美元。",
+        "sha256": "3d453fc0caa650db3a67fc9f969beeb7c5eb3cb48186c497e4fbb3e98052c5f5"
+      },
+      "candidate": {
+        "text": "收入短缺为20万美元。",
+        "sha256": "d87eb3591fa155e57b263bcf086da2a5c82f288e4f0b3cdee5a9de8871e8c64f"
+      }
+    },
+    "human_review": "pending"
+  },
+  {
+    "unit_id": "investment-4",
+    "source_text": "A positive net present value depends on the assumptions used.",
+    "source_sha256": "bfe937d54997a3d3d7908cf0d22c1b97fa50ad5d2926bf0a7f12053cbf44cd40",
+    "outputs": {
+      "baseline": {
+        "text": "正现值取决于所使用的假设。",
+        "sha256": "092163c2e4e9b21c65b3575b47f05819e715ed46a8d6a43aa19c480b55321692"
+      },
+      "candidate": {
+        "text": "正净现值取决于所用的假设。",
+        "sha256": "177f46d43ec3950c7ef99ce3e617fa885519d746b71253a85618c0877f0e9e80"
+      }
+    },
+    "human_review": "pending"
+  }
+]

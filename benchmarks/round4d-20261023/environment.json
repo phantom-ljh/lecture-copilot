@@ -1,0 +1,10 @@
+{
+  "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
+  "logical_cpus": 9,
+  "cpu_affinity": 9,
+  "shared_environment": true,
+  "test_overlap_with_native": false,
+  "production_capacity_claim": false,
+  "cpu_quota": "800000 100000",
+  "memory_limit": "8589934592"
+}

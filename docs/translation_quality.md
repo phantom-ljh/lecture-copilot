@@ -134,3 +134,16 @@ Neither repeated runs nor paired models increase the unique sample count.
 Candidate adapters and their model acquisition/license checks remain separate;
 this module does not select a production backend. See
 `round4c_recovery_20261023.md` for the recovery boundary and outstanding native runs.
+
+
+## MADLAD candidate adapter (round 4d)
+
+`translation.madlad_candidate` provides an offline-only CPU int8 service. It uses
+its own typed result identity (`ctranslate2-t5`, `madlad400-3b-candidate`, target
+`zh`), shared bounded decoding/recovery and the killable warm worker. The default
+Marian schema and application backend selection remain unchanged. Before paired
+measurement, the frozen 100 inputs matched an independent Transformers 4.46.3
+T5Tokenizer check. See `round4d_translation_candidate_20261023.md` and
+`benchmarks/round4d-20261023/` for pinned acquisition, raw receipts and the measured
+quality/latency tradeoff. Tokenizer parity and selected term probes do not establish
+semantic correctness or production readiness.
