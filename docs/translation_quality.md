@@ -114,3 +114,23 @@ the same material. These are not 120 independent samples or summary outputs.
 The offline `review.html` shows both conditions and pending summary evidence.
 See `round4b_translation_diagnostics_20261022.md` for observed terminology/unit errors,
 model binding, reproduction commands and the still-open semantic acceptance gate.
+
+## Offline paired candidate diagnostics
+
+`translation.candidate_evaluation.run_pair` accepts the frozen suite, two services
+keyed `baseline` and `candidate`, a new journal path, role-specific result classes
+derived from `TranslationResult`, and pinned fingerprints containing exactly
+`model_sha256`, `tokenizer_sha256`, and `engine_version`. Each service must enforce
+its own timeout, and the caller must close both services in a `finally` block.
+Only known translation failures become redacted receipts; source, schema and
+fingerprint mismatches abort while retaining previously fsynced entries.
+
+Pass the parsed journal and the same bindings to `evaluate_pair`. Optional probes
+contain `unit_id`, `concept`, and a nonempty `target_variants` list; freeze these
+before inference and disclose how they were selected. Variant presence is a
+diagnostic, not a semantic score. Missing outputs remain unmeasured, all 100 units
+remain in each denominator, and warm latency excludes the first unit per role.
+Neither repeated runs nor paired models increase the unique sample count.
+Candidate adapters and their model acquisition/license checks remain separate;
+this module does not select a production backend. See
+`round4c_recovery_20261023.md` for the recovery boundary and outstanding native runs.

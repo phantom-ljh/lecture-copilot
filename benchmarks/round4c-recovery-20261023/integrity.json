@@ -1,0 +1,14 @@
+{
+  "benchmarks/round4c-recovery-20261023/pip-check.log.txt": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+  "benchmarks/round4c-recovery-20261023/pytest.log.txt": "986aa9a7ddce316f746a581a0ee3c0a28b40cfa97051bcfc59300804bc309423",
+  "benchmarks/round4c-recovery-20261023/restoration.json": "3070a28c42dd5d099e8691b330b351d80d81b9caae9e1249961553c3877da070",
+  "benchmarks/round4c-recovery-20261023/ruff.log.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+  "benchmarks/round4c-recovery-20261023/targeted.log.txt": "fbb2a11b2975088b701acf5da5d0a1e38fc9bc53c75918d5b10c615efb452c0d",
+  "benchmarks/round4c-recovery-20261023/validation.json": "2c87a04b04a459406ed47daabe5e183f204837d13770ada9e83cb5d591a79e25",
+  "benchmarks/round4c-recovery-20261023/verify-restored.py.txt": "7b7dfda0b87cc23dbf0626662371d2bd93aeca62c16bac8c2305e9975e3758e6",
+  "docs/finalization_plan_20261019.md": "b2d9ac5490f10af049234b8c1ade90c669a80baa01cbab35c6fedb58ef438e3e",
+  "docs/round4c_recovery_20261023.md": "5acb8b04ccf03b68ffee0c20e38eb3f9f683e4f7aabb658bd7e64b0992521a2d",
+  "docs/translation_quality.md": "256b83d5a44e7cdf42129f9b27787cde67fa833080c06274724647cfc03edb0b",
+  "src/lecture_copilot/translation/candidate_evaluation.py": "767950fe5398beba7f700584fee18417944052c56cf9dd02ebb802cda093670a",
+  "tests/test_candidate_evaluation.py": "ee300d4d4f2e6098f90459e50878e1525f7497b0cb1d4e3c4a4a521c58c2d8af"
+}

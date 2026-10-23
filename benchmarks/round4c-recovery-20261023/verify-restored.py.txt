@@ -1,0 +1,51 @@
+"""Recheck saved evidence; this script performs no native inference."""
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+
+from lecture_copilot.translation.review_suite import (
+    build_report,
+    load_suite,
+    validate_context_entries,
+)
+
+root = Path(__file__).resolve().parents[2]
+saved = root / 'benchmarks/round4b-20261022'
+manifest = json.loads((saved / 'integrity.json').read_text())
+for relative, expected in manifest.items():
+    # Documentation can advance after restoration; verify the frozen restored tree.
+    content = subprocess.check_output([
+        'git', 'show', '65fba931bcf8523880b14f4eae164c6e428da385:' + relative,
+    ], cwd=root)
+    assert hashlib.sha256(content).hexdigest() == expected, relative
+    if relative.startswith('benchmarks/'):
+        assert (root / relative).read_bytes() == content, relative
+suite = load_suite(saved / 'review-suite.json')
+entries = [json.loads(line) for line in (saved / 'native.jsonl').read_text().splitlines()]
+report = build_report(suite, entries)
+context = validate_context_entries(suite, [
+    json.loads(line) for line in (saved / 'context-native.jsonl').read_text().splitlines()
+])
+binding = json.loads((saved / 'model-binding.json').read_text())
+for entry in entries + context:
+    assert entry['status'] == 'completed'
+    for key in ('model_sha256', 'tokenizer_sha256', 'engine_version'):
+        assert entry['result'][key] == binding[key]
+output = {
+    'restored_remote_commit': 'daefe52e23b096d1657df051e80a9585ab065944',
+    'restored_tree': '65fba931bcf8523880b14f4eae164c6e428da385',
+    'integrity_entries_verified': len(manifest),
+    'suite_sha256': suite.sha256,
+    'saved_sentence_receipts': report['completed'],
+    'saved_context_receipts': len(context),
+    'saved_numeric_flags': report['numeric_review_flags'],
+    'new_native_calls': 0,
+    'human_reviewed': 0,
+    'semantic_accuracy': None,
+    'unrecovered_candidate_evidence': True,
+    'candidate_promotion': False,
+}
+target = Path(__file__).with_name('restoration.json')
+target.write_text(json.dumps(output, indent=2) + '\n')
+print(json.dumps(output))
