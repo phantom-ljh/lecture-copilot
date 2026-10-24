@@ -1,0 +1,163 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Context translation review</title>
+<style>body{font:16px/1.6 system-ui;margin:24px;background:#f8fafc;color:#152638}table{border-collapse:collapse;background:white}th,td{border:1px solid #cad3dc;padding:12px;min-width:220px;vertical-align:top;white-space:pre-wrap}th{background:#e9f0f6}.scroll{overflow:auto}</style>
+<h1>五句上下文对照 · 待人工审阅</h1><p>20 个窗口覆盖同一批 100 句。逐句输出来自第 4d 轮，上下文输出为本轮新实测；并非同时采集，不能把耗时相减解释为因果改善。术语在窗口中出现不代表每句均正确对应，也不提供逐句字幕对齐。摘要调用为 0。</p><div class="scroll"><table><tr><th>窗口</th><th>原文</th><th>OPUS 旧逐句</th><th>OPUS 新上下文</th><th>MADLAD 旧逐句</th><th>MADLAD 新上下文</th></tr><tr><td>uniform_motion</td><td>The cart travels 12 metres in 3 seconds. Its average speed is 4 metres per second. This average does not prove that the speed was constant. If the cart reverses direction, distance and displacement differ. Use displacement, not distance, to calculate average velocity.</td><td>车在三秒内行驶12米
+平均速度为每秒4米。
+这一平均数不能证明速度是不变的。
+如果车向反转,距离和移位则不同。
+使用移动而非距离来计算平均速度 。</td><td>该车在3秒内行驶12米,平均速度为每秒4米。 该平均数无法证明速度是稳定的。 如果该车逆向行驶, 距离和移位不同。 使用移位而非距离计算平均速度 。</td><td>推车在3秒钟内行驶12米。
+其平均速度为每秒4米。
+这个平均值并不能证明速度是恒定的。
+如果推车反转方向,距离和位移就会不同。
+使用位移而不是距离来计算平均速度。</td><td>车子在3秒内行进12米,平均速度为每秒4米,这一平均值并不能证明车子的速度是恒定的。 如果车子逆转方向,距离和位移是不同的。 计算平均速度时,使用位移而不是距离。</td></tr><tr><td>newton</td><td>The net force on the block is 6 newtons. The block has a mass of 2 kilograms. Its acceleration is therefore 3 metres per second squared. Zero net force does not require zero velocity. The forces balance only when their vector sum is zero.</td><td>街区的电源是6牛顿
+街区质量为2公斤。
+因此,其加速度为每秒平方厘米3米。
+零净力不需要零速度。
+只有在向量和向量为零时,力量才会平衡。</td><td>区块的净力为 6 个牛顿。 区块的重量为 2 公斤。 因此, 加速度为 每秒平方3 米 。 零 净力不需要 零 速度 。 只有在向量和 零 时才平衡 。</td><td>该块上的净力为 6 牛顿。
+该块的质量为2公斤。
+因此，它的加速度为每秒3米平方。
+零净力不需要零速度。
+只有当它们的向量和为零时,力才是平衡的。</td><td>一个物体的加速度为3米/秒,它的质量为2公斤,它所受的力为6牛顿,因此它的加速度为3米/秒平方。 零的净力并不要求速度为零,只有当它们的向量和为零时,力才会平衡。</td></tr><tr><td>energy</td><td>The spring stores 0.25 joules of elastic energy. Doubling the extension quadruples the energy in this ideal spring. This result assumes that Hooke&#x27;s law remains valid. Friction converts mechanical energy into thermal energy. A decrease in mechanical energy does not violate total energy conservation.</td><td>春季仓库有0.25焦耳的弹性能量
+将扩展面积翻倍 使这个理想的春天的能量翻了两番
+这个结果假定胡克的法律仍然有效。
+摩擦将机械能量转化为热能。
+机械能源的减少并不违反能源总节约。</td><td>弹簧储存了0. 25 焦耳的弹性能量。 扩展量将这个理想的春天的能量翻了两番。 这个结果假定胡克法则仍然有效。 Friction将机械能源转换成热能。 机械能源的减少并不违反能源总节能。</td><td>弹簧储存0.25焦耳的弹性能量。
+将延伸度加倍将使这个理想弹簧的能量增加四倍。
+这个结果假设,胡克定律仍然有效。
+摩擦将机械能转化为热能。
+机械能的减少并不违反总能量守恒。</td><td>弹簧储存0.25焦耳的弹性能量。 弹簧延伸一倍,弹簧的能量就会增加四倍。 这个结果假设胡克定律仍然有效。 摩擦将机械能转化为热能。</td></tr><tr><td>electricity</td><td>The resistor carries a current of 2 milliamperes. The potential difference across it is 6 volts. Its resistance is 3 kilohms under these conditions. Current is not consumed as it passes through a resistor. Reversing the voltage reverses the conventional current in this resistor.</td><td>抵抗者携带2毫升的电流。
+其间的潜在差异是6伏。
+在这种条件下,它的抵抗力是3千米。
+水流通过抵抗器时不会消耗
+电压的逆向 扭转了这个抵抗器中的常规电流</td><td>阻力器带有2毫升的电流。 其间的潜在差异是6伏。 在这种条件下, 阻力是3千米。 当阻力器经过时, 电流不会消耗。 电压的反转会逆转这个阻力器的常规电流 。</td><td>电阻带有2毫安的电流。
+它的电位差为6伏。
+在这些条件下,其电阻为3千欧姆。
+电流通过电阻时不会消耗。
+反转电压会反转此电阻中的常规电流。</td><td>电阻带有2毫安的电流。 电阻之间的电位差为6伏。 在这种情况下,电阻为3千欧姆。 当电流通过电阻时,电流不会消耗。 反转电压会反转电阻中的常规电流。</td></tr><tr><td>waves</td><td>The sound wave has a frequency of 500 hertz. Its period is 2 milliseconds. Increasing amplitude does not necessarily increase frequency. In the same medium, wavelength decreases when frequency increases at fixed wave speed. The particles oscillate locally while the disturbance propagates.</td><td>声音波的频率是500赫兹
+时间是2毫秒
+增加振幅不一定增加频率。
+在同一介质中,当频率以固定波速增加时,波长会降低。
+微粒在局部悬浮 扰动在蔓延</td><td>声音波的频率为500赫兹。 周期为2毫秒。 增加振幅不一定增加频率。 在同一介质中, 当频率以固定波速增长时, 波长会降低。 扰动在本地扩散时, 粒子会悬浮 。</td><td>声波的频率为500赫兹。
+其周期为2毫秒。
+增加振幅并不一定会增加频率。
+在同一介质中,当频率在固定波速下增加时,波长会减少。
+当扰动传播时,粒子在局部振荡。</td><td>声波的频率为500赫兹,周期为2毫秒。 振幅的增加并不一定会增加频率。 在同一介质中,当频率在固定波速下增加时,波长会减少。</td></tr><tr><td>quantum</td><td>The measured energy is 1.2e-3 electronvolts. The state is a superposition of two energy eigenstates. An eigenvalue is a number, whereas an eigenvector is a state vector. A measurement does not generally return the expectation value. The probabilities must sum to 1 for a normalized state.</td><td>测量的能量为1.2e-3电子伏。
+国家是两种能量的叠加。
+eigenvalue 是一个数字,而 eigenvalue 是一个状态矢量。
+测量通常不返回预期值。
+正常状态的概率必须达到1。</td><td>测量的能量为 1.2e-3 电子伏。 状态是两种能量的叠加。 一种能量值是一个数字, 而一种能量源是一个状态矢量。 测量通常不会返回预期值。 正常状态的概率必须等于 1 。</td><td>测得的能量为1.2e-3电子伏特。
+这个状态是两个能量特征状态的叠加。
+特征值是数值,而特征向量是状态向量。
+测量通常不会返回预期值。
+对于规范化状态,概率必须和为 1。</td><td>测量的能量是1.2e-3电子伏特。 状态是两个能量特征状态的叠加。 特征值是数值,而特征向量是状态向量。 测量通常不会返回预期值。</td></tr><tr><td>crystals</td><td>The lattice spacing is 0.3 nanometres. The reciprocal lattice is defined in wavevector space. A crystal lattice is not the same as its atomic basis. The structure factor can make an otherwise allowed reflection vanish. We neglect defects in this idealized calculation.</td><td>衬衣间距是0.3纳米
+对应的衬衣在波纹空间中定义。
+晶体板与其原子基础不同。
+结构因素可以使本来允许的反射消失。
+我们忽略了这一理想计算中的缺陷。</td><td>平面间距为 0.3 纳米。 平面间距在波纹空间中定义。 晶体间距与原子基不相同。 结构因素可以使本来允许的反射消失。 我们忽略了这一理想计算中的缺陷 。</td><td>晶格间距为0.3纳米。
+交换格子在波向量空间中定义。
+一个晶格与它的原子基底是不同的。
+结构因子可以使否则允许的反射消失。
+我们忽略了这种理想化计算中的缺陷。</td><td>晶格间距为0.3纳米,反向晶格在波向量空间中定义。 晶格与其原子基底不同,结构因子可以使原本允许的反射消失。 我们在理想化计算中忽略了缺陷。</td></tr><tr><td>thermal</td><td>The sample warms from 20 degrees Celsius to 25 degrees Celsius. The temperature increase is 5 kelvin. Heat capacity is not the same as specific heat capacity. The calculation assumes that no heat escapes to the surroundings. At a phase transition, added heat need not raise the temperature.</td><td>样本温度从20摄氏度到25摄氏度不等。
+温度上升了5千卡。
+热容量与特定热容量不同。
+计算时假设周围没有热能逃出
+在阶段过渡时,加热无需提高温度。</td><td>样本温度从20摄氏度升至25摄氏度。温度上升为5开尔文。热能与特定热能不同。计算假设没有热能逃往周围。在相位转换时,加热不需要提高温度。</td><td>样品从20摄氏度加热到25摄氏度。
+温度增加5开尔文。
+热容量与比热容量是不同的。
+计算假设没有热量逃逸到周围环境中。
+在相变过程中,加热不需要提高温度。</td><td>样品从20摄氏度加热到25摄氏度,温度增加5开尔文。 热容量与比热容量不同,计算假设没有热量逃逸到周围环境中,在相变时,加热不需要提高温度。</td></tr><tr><td>contribution</td><td>The selling price is 12 dollars per unit. Variable cost is 7 dollars per unit. Contribution is therefore 5 dollars per unit. Contribution is not the same as profit. Fixed costs must still be deducted to calculate profit.</td><td>售价是每单位12美元
+可变成本为每单位7美元。
+因此,每单位捐款5美元。
+缴款与利润不同。
+为了计算利润,仍须扣除固定费用。</td><td>销售价格为每单位12美元,可变成本为每单位7美元,因此,每单位5美元。 缴款与利润不同。 计算利润仍须扣除固定成本。</td><td>销售价格为每单位12美元。
+可变费用为每单位7美元。
+因此，捐款为每单位5美元。
+贡献与利润并不相同。
+固定成本仍然必须扣除以计算利润。</td><td>销售价格为每单位12美元,可变成本为每单位7美元,因此贡献为每单位5美元。 贡献与利润不同,在计算利润时仍然必须扣除固定成本。</td></tr><tr><td>breakeven</td><td>Monthly fixed costs are 2000 dollars. Contribution is 4 dollars per unit. The break-even volume is 500 units. This calculation assumes a constant selling price and unit variable cost. Selling fewer than 500 units produces a loss under these assumptions.</td><td>每月固定费用为2000美元。
+每个单位捐款4美元。
+平衡体积是500单位
+这一计算假设的是固定的销售价格和单位可变成本。
+根据这些假设,出售少于500个单位会造成损失。</td><td>每月固定费用为2000美元,每单位缴款4美元,收支相抵量为500单位,这一计算假设的是固定销售价格和单位可变成本,销售不足500单位则造成这些假设之下的损失。</td><td>每月固定费用为2 000美元。
+捐款为每个单位4美元。
+盈亏平衡量为500个单位。
+该计算假设销售价格和单位可变成本不变。
+根据这些假设，出售少于500个单位的产品会产生损失。</td><td>每月固定成本为2000美元,每单位捐款为4美元,收支平衡量为500个单位。 该计算假设销售价格和单位可变成本不变,如果销售量少于500个单位,则在这些假设下产生亏损。</td></tr><tr><td>budget</td><td>Budgeted revenue is 2 million dollars. Actual revenue is 1.8 million dollars. The revenue shortfall is 200000 dollars. Lower revenue does not by itself identify the cause of the shortfall. Check both sales volume and selling price before drawing a conclusion.</td><td>预算收入为200万美元。
+实际收入为180万美元。
+收入短缺为2000美元。
+收入减少本身并不能说明短缺的原因。
+在得出结论之前先检查销售量和销售价格。</td><td>预算收入为200万美元,实际收入为180万美元,收入短缺为2000美元,收入减少本身并不能说明短缺的原因。</td><td>预算收入为200万美元。
+实际收入为180万美元。
+收入短缺为20万美元。
+收入减少本身并不能确定短缺的原因。
+在得出结论之前,检查销售量和销售价格。</td><td>预算收入为200万美元,实际收入为180万美元,收入短缺为20万美元。 低收入本身并不能确定短缺的原因,在得出结论之前,请检查销售量和销售价格。</td></tr><tr><td>cash</td><td>A credit sale increases revenue before the cash is collected. The customer will pay 30 days after the invoice date. Profit does not guarantee that enough cash is available. The cash budget records expected receipts and payments. Do not count the same receipt twice.</td><td>信贷销售在收取现金之前增加收入。
+客户将在发票日期后30天支付费用。
+利润不能保证有足够的现金。
+现金预算将记录收支情况。
+不要两次计算相同的收据 。</td><td>信用出售会增加收入,然后收到现金。客户将在发票日期后30天支付。利润不能保证有足够的现金。现金预算记录了预期的收支。不要两次计算相同的收款。</td><td>信贷销售增加收入之前收集现金.
+客户将在发票日期后30天内付款。
+利润并不能保证有足够的现金。
+现金预算记录预期收款和付款。
+不要两次计算同一收据。</td><td>信用销售在收到现金之前增加收入。 客户将在发票日期后30天付款。 利润并不能保证有足够的现金可用。 现金预算记录预期收款和付款。</td></tr><tr><td>variances</td><td>The standard material price is 5 dollars per kilogram. The actual material price is 6 dollars per kilogram. The price difference is 1 dollar per kilogram adverse. A favourable price variance may accompany an adverse usage variance. Cheap material is not necessarily economical if it creates more waste.</td><td>标准材料价格为每公斤5美元。
+实际物质价格为每公斤6美元。
+价格差为每公斤1美元。
+价格出现有利的差异,可能伴随不利的使用差异。
+廉价材料如果造成更多的废物,则不一定经济。</td><td>标准材料价格为每公斤5美元,实际材料价格为每公斤6美元,价格差为每公斤1美元,有利的价格差异可能伴随不良的使用差异。 如果低价材料造成更多的浪费,则不一定经济。</td><td>标准材料价格为每公斤5美元。
+实际材料价格为每公斤6美元。
+价格差异是每公斤1美元不利。
+有利的价格差异可能伴随着不利的使用差异。
+如果廉价的材料产生更多的废物,那么它并不一定是经济的。</td><td>标准材料价格为每公斤5美元，实际材料价格为每公斤6美元。 价格差异为每公斤1美元，这是不利的。 有利的价格差异可能伴随着不利的使用差异。 廉价的材料如果产生更多的废物，就不一定是经济的。</td></tr><tr><td>investment</td><td>The initial investment is 100000 dollars. The discount rate is 5 percent per year. Future cash flows must be discounted to the same valuation date. A positive net present value depends on the assumptions used. Payback period ignores cash flows after the payback date.</td><td>最初投资是10万美元。
+贴现率为每年5%。
+未来的现金流量必须贴现到同一估值日期。
+正现值取决于所使用的假设。
+偿还期忽略了偿还日期之后的现金流动。</td><td>初始投资为10万美元。 贴现率为每年5%。 未来现金流量必须贴现到同一个估值日期。 正现值取决于所使用的假设。 偿还期忽略了偿还日之后的现金流量。</td><td>初始投资为100000美元。
+贴现率为每年5%。
+未来现金流量必须贴现至同一估值日期。
+正净现值取决于所用的假设。
+回报期忽略回报日期后的现金流。</td><td>初始投资为100000美元,贴现率为每年5 % , 未来现金流必须贴现到同一估值日期。 正净现值取决于使用的假设。 回报期忽略回报日期后的现金流。</td></tr><tr><td>costing</td><td>The machine setup cost pool contains 30000 dollars. There are 60 setups in the period. The allocation rate is 500 dollars per setup. Using labour hours instead may change the cost assigned to each product. An allocation is not evidence that the allocated cost is avoidable.</td><td>机器安装费用池包括30 000美元。
+在此期间有60个设置。
+拨款率为每套设备500美元。
+相反,使用劳动时间可能会改变分配给每种产品的成本。
+拨款不能证明所分配的费用是可以避免的。</td><td>机器安装成本池包含30 000美元。 这一期间有60个设置。 分配率是每套安装500美元。 使用人工小时可以改变每件产品的成本。 分配不能证明所分配的成本是可以避免的。</td><td>机器设置成本池包含30000美元。
+在这一时期有60个设置。
+分配率为每个设置500美元。
+使用劳动小时可能会改变分配给每个产品的成本。
+分配并不证明所分配的费用是可以避免的。</td><td>机器设置成本池包含30000美元。 在该期间有60个设置。 分配率为每个设置500美元。 使用劳动小时可能会改变分配给每个产品的成本。 分配并不是分配成本是可以避免的证据。</td></tr><tr><td>decision</td><td>The special order requires 100 additional units. Spare capacity is available for the whole order. The existing factory rent will not change if the order is accepted. Only future cash flows that differ between alternatives are relevant here. If capacity becomes scarce, include the opportunity cost.</td><td>特别令要求增加100个单元。
+备用能力可供整个订单使用。
+如果接受订单,现有的工厂租金不会改变。
+这里只涉及不同选择方案之间不同的未来现金流量。
+如果能力不足,包括机会成本。</td><td>特殊订单要求增加100个单位。 剩余容量可用于整个订单。 如果接受订单, 现有的工厂租金不会改变。 这里只涉及不同的未来现金流。 如果容量不足, 包括机会成本 。</td><td>特殊订单需要100个额外的单位。
+整个订单都有剩余产能。
+如果订单被接受,现有的工厂租金不会改变。
+只有在不同备选方案之间存在差异的未来现金流量才与此相关。
+如果生产能力变得稀缺，则包括机会成本。</td><td>特殊订单需要增加100个单位。 整个订单有可用的剩余产能。 如果订单被接受,现有的工厂租金不会改变。 只有在替代方案之间不同的未来现金流量才与此相关。 如果产能变得稀缺,包括机会成本。</td></tr><tr><td>hypothetical_offer</td><td>In this fictional example, the seller offers the bicycle for 200 dollars. The buyer asks whether payment can be delayed by 7 days. The question alone does not tell us whether the buyer accepted the offer. Assume for this exercise that the offer remains open until Friday. Do not infer facts about a reply that the example does not provide.</td><td>在这个虚构的例子中,卖方提供200美元的自行车。
+买方询问付款是否可以推迟7天。
+仅凭问题并不能说明买方是否接受了报价。
+假定这项活动将持续到星期五。
+不得推断该例子没有提供的答复的事实。</td><td>在这个虚构的例子中,卖方提供200美元的自行车。买方询问付款是否可以推迟7天。仅此问题并不能告诉我们买方是否接受了报价。 假定这项报价在星期五之前一直开放。 不要推断出该例子没有提供的答复的事实。</td><td>在这个虚构的例子中,卖方提供的自行车为200美元。
+买方询问是否可以延迟付款7天。
+单单这个问题并不能告诉我们买方是否接受了要约。
+对于这一练习,假设报价保持开放到星期五。
+不要推断例子没有提供的答案的事实。</td><td>在这个虚构的例子中,卖方以200美元的价格出售一辆自行车,买方询问是否可以推迟付款7天。 仅仅这个问题并不能告诉我们买方是否接受了出价。 为了这个练习,假设出价一直持续到星期五。</td></tr><tr><td>hypothetical_evidence</td><td>The fictional agreement mentions delivery on 15 June. The witness says that the package arrived on 16 June. The witness did not see the package being opened. We cannot conclude from this statement alone that the contents were damaged. Separate what the witness observed from what the witness inferred.</td><td>虚构协议提到6月15日交货。
+证人说包裹是6月16日运到的。
+证人没有看到包裹被打开。
+我们不能仅仅从这一发言中得出结论,内容受到了破坏。
+把证人所见与证人所推断的分开。</td><td>虚构的协议提到6月15日交货。 证人说包裹是6月16日运到的。 证人没有看到包裹打开。 我们不能仅仅从这一陈述中断定货物损坏。 证人从证人的推断中可以分辨出所观察到的东西。</td><td>虚构协议提到6月15日交货。
+证人说，包裹于6月16日抵达。
+证人没有看到包裹被打开。
+我们不能仅仅从这一陈述中得出内容受损的结论。
+将证人观察到的情况与证人推断的情况分开。</td><td>虚构的协议提到6月15日交货，证人说包裹于6月16日到达，证人没有看到包裹被打开，我们不能仅从这一说法得出结论，认为包裹内的物品受到损坏，将证人观察到的情况与证人推断的情况分开。</td></tr><tr><td>correction</td><td>The first slide shows 50 participants. Correction: the final sample contains 45 participants. Five participants withdrew before the second session. Use the corrected sample size in the summary. Do not present the earlier figure as the final result.</td><td>第一张幻灯片显示50名参加者。
+更正:最后抽样有45人参加。
+5名与会者在第二届会议之前退席。
+使用摘要中的校正样本大小 。
+不将先前的数字作为最后结果。</td><td>第一张幻灯片显示50名与会者,更正:最后样本中有45名与会者,5名与会者在第二届会议之前退席,在摘要中使用经更正的样本大小,不将先前的数字作为最后结果。</td><td>第一张幻灯片显示了 50 名参与者。
+更正：最后抽样包括45名参与者。
+5名与会者在第二届会议之前退出。
+在汇总中使用更正的样本大小。
+不要将较早的数字作为最终结果。</td><td>第一张幻灯片显示50名参加者。 更正：最后样本包括45名参加者。 5名参加者在第二次会议之前退出。 在摘要中使用更正的样本规模。 不要将早先的数字作为最后结果。</td></tr><tr><td>uncertainty</td><td>The preliminary survey suggests that 60 percent prefer option A. Only 20 people answered the survey. The result may not represent the entire class. We have not tested whether the difference is statistically significant. Report this as a preliminary observation rather than a proven conclusion.</td><td>初步调查表明,60%的人倾向于备选案文A。
+只有20人对调查作了答复。
+结果可能不能代表整个阶级。
+我们尚未检验这种差异在统计上是否重要。
+将此作为初步意见而不是经证明的结论来报告。</td><td>初步调查表明,60%的人更喜欢选项A。 只有20人回答调查。 结果可能不能代表整个阶级。 我们没有测试这一差异是否具有统计意义。 将此报告为初步观察,而不是经证实的结论。</td><td>初步调查显示，60%的人倾向于选择A。
+只有20人回答了调查。
+结果可能不代表整个类。
+我们没有测试这种差异是否具有统计学上的显著性。
+报告这是一个初步的观察,而不是经过证实的结论。</td><td>初步调查表明,60%的人更喜欢选择A。 只有20人回答了调查。 结果可能不代表整个班级。 我们没有测试这种差异是否具有统计学意义。</td></tr></table></div></html>

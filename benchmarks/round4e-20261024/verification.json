@@ -1,0 +1,13 @@
+{
+  "context_attempts": 40,
+  "prewarm_attempts": 4,
+  "completed": 44,
+  "failed": 0,
+  "source_sentences": 100,
+  "context_windows": 20,
+  "summary_calls": 0,
+  "human_reviewed": 0,
+  "semantic_accuracy": null,
+  "report_recomputed": true,
+  "prewarm_bindings_verified": true
+}

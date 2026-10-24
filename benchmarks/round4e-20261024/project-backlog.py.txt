@@ -1,0 +1,35 @@
+import hashlib
+import json
+from pathlib import Path
+from lecture_copilot.translation.candidate_evaluation import evaluate_pair
+from lecture_copilot.translation.madlad_candidate import MadladCandidateResult
+from lecture_copilot.translation.models import TranslationResult
+from lecture_copilot.translation.queue_projection import project_queue
+from lecture_copilot.translation.review_suite import load_suite
+
+root=Path.cwd(); saved=root/'benchmarks/round4d-20261023'
+suite=load_suite(root/'benchmarks/round4b-20261022/review-suite.json')
+path=saved/'paired-native.jsonl'
+entries=[json.loads(line) for line in path.read_text().splitlines()]
+prior=json.loads((saved/'comparison.json').read_text())
+evaluate_pair(suite,entries,result_types={'baseline':TranslationResult,'candidate':MadladCandidateResult},
+              fingerprints={r:row['fingerprint'] for r,row in prior['roles'].items()})
+rows=[]
+for role in ('baseline','candidate'):
+    observed=[e for e in entries if e['role']==role]
+    assert len(observed)==100 and all(e['status']=='completed' for e in observed)
+    warm=[e['wall_seconds'] for e in observed if not e['cold_call']]
+    cold=next(e['wall_seconds'] for e in observed if e['cold_call'])
+    for interval in (1,2,3,5):
+        for mode in ('cold','prewarmed'):
+            rows.append({'role':role,'mode':mode,**project_queue(warm,
+                arrival_interval_seconds=interval,first_call_seconds=cold if mode=='cold' else None)})
+report={'source':'round4d saved measured service times, not new timing observations',
+        'receipt_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
+        'assumptions':['One serial worker, fixed repeated 99-sample warm trace',
+        'Constant arrivals, no drops, no retries, unlimited FIFO',
+        'No ASR, network, memory or CPU contention model',
+        '3600-second synthetic schedule, not a live endurance test',
+        'Cold override and first warm sample use different source sentences; not a causal prewarm benefit estimate'], 'scenarios':rows}
+Path('benchmarks/round4e-20261024/backlog-projection.json').write_text(json.dumps(report,indent=2)+'\n')
+print(json.dumps([{k:r[k] for k in ('role','mode','arrival_interval_seconds','max_wait_seconds','drain_seconds','unfinished_at_horizon')} for r in rows]))

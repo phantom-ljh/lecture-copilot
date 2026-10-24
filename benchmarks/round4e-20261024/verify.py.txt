@@ -1,0 +1,48 @@
+import json
+from pathlib import Path
+from types import SimpleNamespace
+from lecture_copilot.translation.candidate_evaluation import _bound_result, evaluate_pair
+from lecture_copilot.translation.context_evaluation import context_batch, context_probes
+from lecture_copilot.translation.madlad_candidate import MadladCandidateResult
+from lecture_copilot.translation.models import TranslationResult
+from lecture_copilot.translation.review_suite import digest, load_suite
+
+root=Path.cwd(); out=root/'benchmarks/round4e-20261024'
+suite=load_suite(root/'benchmarks/round4b-20261022/review-suite.json'); batch=context_batch(suite)
+prior=json.loads((root/'benchmarks/round4d-20261023/comparison.json').read_text())
+binding={r:x['fingerprint'] for r,x in prior['roles'].items()}
+types={'baseline':TranslationResult,'candidate':MadladCandidateResult}
+entries=[json.loads(x) for x in (out/'context-native.jsonl').read_text().splitlines()]
+probes=json.loads((root/'benchmarks/round4d-20261023/term-probes.json').read_text())
+report=evaluate_pair(batch,entries,result_types=types,fingerprints=binding,
+                     probes=context_probes(suite,probes))
+saved=json.loads((out/'context-report.json').read_text())
+assert all(saved[k]==v for k,v in report.items())
+inputs=json.loads((out/'context-inputs.json').read_text())
+expected=json.loads(json.dumps({'parent_suite_sha256':suite.sha256,'batch_sha256':batch.sha256,
+                                'windows':[u.__dict__ for u in batch.units]}))
+assert inputs==expected
+warm=[json.loads(x) for x in (out/'prewarm-native.jsonl').read_text().splitlines()]
+seen={}
+for e in warm:
+ key=(e['role'],e['phase'])
+ assert key not in seen and e['role'] in types
+ assert e['batch_sha256']==batch.sha256 and e['parent_suite_sha256']==suite.sha256
+ if e['phase']=='readiness': text='This is a translation readiness check.'
+ else:
+  assert e['phase']=='first_window_after_readiness'
+  assert seen[(e['role'],'readiness')]['status']=='completed'
+  text=batch.units[0].source_text
+ assert e['source_text']==text and e['source_sha256']==digest(text)
+ if e['status']=='completed':
+  _bound_result(e['result'],SimpleNamespace(source_text=text),types[e['role']],binding[e['role']])
+ else:
+  assert e['status']=='failed' and e['error_type'] in ('TranslationFailed','TranslationTimeout','TranslationUnavailable') and 'result' not in e
+ seen[key]=e
+receipt={'context_attempts':len(entries),'prewarm_attempts':len(warm),
+         'completed':sum(e['status']=='completed' for e in entries+warm),
+         'failed':sum(e['status']=='failed' for e in entries+warm),
+         'source_sentences':100,'context_windows':20,'summary_calls':0,'human_reviewed':0,
+         'semantic_accuracy':None,'report_recomputed':True,'prewarm_bindings_verified':True}
+(out/'verification.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print(json.dumps(receipt))

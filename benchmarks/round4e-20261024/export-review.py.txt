@@ -1,0 +1,23 @@
+import html
+import json
+from pathlib import Path
+root=Path.cwd(); out=root/'benchmarks/round4e-20261024'
+inputs=json.loads((out/'context-inputs.json').read_text())
+context=[json.loads(x) for x in (out/'context-native.jsonl').read_text().splitlines()]
+by_context={(e['role'],e['unit_id']):e for e in context}
+single=[json.loads(x) for x in (root/'benchmarks/round4d-20261023/paired-native.jsonl').read_text().splitlines()]
+by_single={(e['role'],e['unit_id']):e for e in single}
+rows=[]
+for window in inputs['windows']:
+ cells=[window['id'],window['source_text']]
+ for role in ('baseline','candidate'):
+  cells.append('\n'.join(by_single[role,uid]['result']['translated_text'] for uid in window['sentence_ids']))
+  e=by_context.get((role,window['id']),{'status':'not_run'})
+  cells.append(e['result']['translated_text'] if e['status']=='completed' else e['status'])
+ rows.append('<tr>'+''.join('<td>'+html.escape(x)+'</td>' for x in cells)+'</tr>')
+page='''<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Context translation review</title>
+<style>body{font:16px/1.6 system-ui;margin:24px;background:#f8fafc;color:#152638}table{border-collapse:collapse;background:white}th,td{border:1px solid #cad3dc;padding:12px;min-width:220px;vertical-align:top;white-space:pre-wrap}th{background:#e9f0f6}.scroll{overflow:auto}</style>
+<h1>五句上下文对照 · 待人工审阅</h1><p>20 个窗口覆盖同一批 100 句。逐句输出来自第 4d 轮，上下文输出为本轮新实测；并非同时采集，不能把耗时相减解释为因果改善。术语在窗口中出现不代表每句均正确对应，也不提供逐句字幕对齐。摘要调用为 0。</p><div class="scroll"><table><tr><th>窗口</th><th>原文</th><th>OPUS 旧逐句</th><th>OPUS 新上下文</th><th>MADLAD 旧逐句</th><th>MADLAD 新上下文</th></tr>'''+''.join(rows)+'</table></div></html>'
+(out/'review.html').write_text(page)
+assert page.count('<tr>')==21 and '<script' not in page
+print(json.dumps({'windows':len(rows),'sentences':sum(len(w['sentence_ids']) for w in inputs['windows'])}))

@@ -1,0 +1,73 @@
+import json
+import os
+import time
+from pathlib import Path
+from types import SimpleNamespace
+
+import ctranslate2
+import sentencepiece
+from lecture_copilot.translation.candidate_evaluation import _bound_result, evaluate_pair, run_pair
+from lecture_copilot.translation.context_evaluation import context_batch, context_probes
+from lecture_copilot.translation.madlad_candidate import MadladCandidateResult, MadladCandidateService
+from lecture_copilot.translation.models import TranslationResult, TranslationFailed, TranslationTimeout, TranslationUnavailable
+from lecture_copilot.translation.quality import review_numbers
+from lecture_copilot.translation.review_suite import load_suite, digest
+from lecture_copilot.translation.warm_service import WarmTranslationService
+
+
+def main():
+    root=Path.cwd(); out=root/'benchmarks/round4e-20261024'
+    suite=load_suite(root/'benchmarks/round4b-20261022/review-suite.json')
+    batch=context_batch(suite)
+    prior=json.loads((root/'benchmarks/round4d-20261023/comparison.json').read_text())
+    binding={role:row['fingerprint'] for role,row in prior['roles'].items()}
+    assert ctranslate2.__version__=='4.8.3' and sentencepiece.__version__=='0.2.2'
+    acquired=json.loads((out/'acquisition.json').read_text())
+    assert len(acquired['results'])==15 and all(f['status']=='verified' for f in acquired['results'])
+    types={'baseline':TranslationResult,'candidate':MadladCandidateResult}
+    def service(role):
+        cls=WarmTranslationService if role=='baseline' else MadladCandidateService
+        return cls(root.parent/'round4e-assets'/('opus' if role=='baseline' else 'madlad'),35)
+    services={r:service(r) for r in types}
+    (out/'context-inputs.json').write_text(json.dumps({'parent_suite_sha256':suite.sha256,
+        'batch_sha256':batch.sha256,'windows':[u.__dict__ for u in batch.units]},indent=2)+'\n')
+    journal=out/'context-native.jsonl'
+    try:
+        run_pair(batch,services,journal,result_types=types,fingerprints=binding)
+    finally:
+        for s in services.values(): s.close()
+    entries=[json.loads(line) for line in journal.read_text().splitlines()]
+    probes=json.loads((root/'benchmarks/round4d-20261023/term-probes.json').read_text())
+    report=evaluate_pair(batch,entries,result_types=types,fingerprints=binding,
+                         probes=context_probes(suite,probes))
+    report.update(parent_suite_sha256=suite.sha256,window_count=20,source_sentence_count=100,
+        probe_scope='Presence anywhere in five-sentence window, not aligned per-sentence correctness',
+        cold_calls={e['role']:e['wall_seconds'] for e in entries if e['cold_call']},
+        summary_calls=0)
+    (out/'context-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+    print(json.dumps({r:{k:v for k,v in x.items() if k!='probes'} for r,x in report['roles'].items()}),flush=True)
+    with (out/'prewarm-native.jsonl').open('x') as stream:
+        for role in types:
+            s=service(role)
+            try:
+                for phase,text in [('readiness','This is a translation readiness check.'),
+                                   ('first_window_after_readiness',batch.units[0].source_text)]:
+                    entry={'role':role,'phase':phase,'source_text':text,'source_sha256':digest(text),
+                           'parent_suite_sha256':suite.sha256,'batch_sha256':batch.sha256}
+                    before=time.monotonic()
+                    try:
+                        result=s.translate(text)
+                        data=result.model_dump(mode='json')
+                        data['numeric_review']=review_numbers(text,data['translated_text']).model_dump()
+                        result=_bound_result(data,SimpleNamespace(source_text=text),types[role],binding[role])
+                        entry.update(status='completed',result=result.model_dump(mode='json'))
+                    except (TranslationFailed,TranslationTimeout,TranslationUnavailable) as exc:
+                        entry.update(status='failed',error_type=type(exc).__name__)
+                    entry['wall_seconds']=time.monotonic()-before
+                    stream.write(json.dumps(entry,ensure_ascii=False)+'\n');stream.flush();os.fsync(stream.fileno())
+                    if entry['status']!='completed': break
+            finally:
+                s.close()
+
+
+if __name__=='__main__': main()

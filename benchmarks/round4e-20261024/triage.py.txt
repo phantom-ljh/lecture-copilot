@@ -1,0 +1,20 @@
+import hashlib
+import json
+from pathlib import Path
+out=Path('benchmarks/round4e-20261024')
+entries=[json.loads(x) for x in (out/'context-native.jsonl').read_text().splitlines()]
+notes={
+ 'newton':'Candidate introduces an initial 3 metres/second expression that is not the source acceleration unit; retaining later squared-unit wording does not repair this added claim.',
+ 'energy':'Candidate does not explicitly translate the final mechanical-energy/total-conservation sentence. Increasing energy by four times is also ambiguous relative to quadrupling.',
+ 'crystals':'Candidate changes reciprocal lattice to 反向晶格, still not the selected standard 倒易晶格/倒格子 variants.',
+ 'contribution':'Candidate now uses 贡献 instead of the isolated sentence 捐款, but does not use the selected full accounting term variants. Partial disambiguation is not adjudicated semantic acceptance.',
+ 'breakeven':'Candidate still uses 每单位捐款 despite the fixed-cost and breakeven context.'}
+rows=[]
+for e in entries:
+ if e['role']=='candidate' and e['unit_id'] in notes and e['status']=='completed':
+  text=e['result']['translated_text']
+  rows.append({'window_id':e['unit_id'],'batch_sha256':e['suite_sha256'],
+               'source_sha256':e['source_sha256'],'source_text':e['result']['source_text'],
+               'translation':text,'translation_sha256':hashlib.sha256(text.encode()).hexdigest(),
+               'assistant_observation':notes[e['unit_id']],'human_review_status':'pending'})
+(out/'assistant-triage.json').write_text(json.dumps({'selection':'non-exhaustive assistant inspection, not independent semantic scoring','human_reviewed':0,'rows':rows},ensure_ascii=False,indent=2)+'\n')

@@ -147,3 +147,18 @@ T5Tokenizer check. See `round4d_translation_candidate_20261023.md` and
 `benchmarks/round4d-20261023/` for pinned acquisition, raw receipts and the measured
 quality/latency tradeoff. Tokenizer parity and selected term probes do not establish
 semantic correctness or production readiness.
+
+## Context and backlog diagnostics (round 4e)
+
+`context_evaluation.context_batch` derives twenty five-sentence inputs from the
+frozen suite, preserving sentence IDs, order and exact source text. Each batch hash
+binds the parent suite and window mapping. Inputs beyond the service text limit are
+rejected before inference. Window-level term presence is not per-sentence alignment;
+this diagnostic does not register context batching as a real-time backend.
+
+`queue_projection.project_queue` repeats a bounded trace of measured service times
+under a constant-arrival, single-worker FIFO assumption. It reports waiting,
+response time, unfinished requests and drain time without sleeping or running an
+hour of inference. Prewarming only changes the initial service cost in this model.
+Never report this projection as a live endurance pass or browser latency result.
+See `round4e_context_and_backlog_20261024.md` for the measured/context distinction.
