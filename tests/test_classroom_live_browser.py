@@ -831,3 +831,29 @@ def test_overlap_option_locked_during_recording_and_reported(page):
     assert report['includes_private_content'] is False
     stop(page)
     playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+
+
+def test_translation_busy_auto_recovers_without_pausing_raw_or_duplicating_saved_work(page):
+    identifier = begin(page, translate=True, summarize=False)
+    pattern = f'**/captures/{identifier}/chunks/0/translation'
+    attempts = []
+
+    def reject_once(route):
+        if route.request.method == 'POST':
+            attempts.append(route.request.url)
+            if len(attempts) == 1:
+                route.fulfill(status=429, headers={'Retry-After': '1'}, json={'detail': 'busy'})
+                return
+        route.continue_()
+
+    page.route(pattern, reject_once)
+    append(page, 1)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 1 段译文', timeout=20000)
+    assert len(attempts) == 2
+    assert page.evaluate('window.testCapture.phase') == 'recording'
+    append(page, 2)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 2 段译文', timeout=20000)
+    assert len(attempts) == 2
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    assert all(e['state'] == 'completed' for e in translation_index(page, identifier)['entries'])

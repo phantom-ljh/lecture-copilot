@@ -74,3 +74,7 @@
 优先复用已有审查记录中的 faster-whisper、Whisper-Streaming、sherpa-onnx、FunASR 和相关项目的合适模块；具体审查见 `open_source_asr_20261018.md` 及固定源码记录。每次采用都记录代码/权重来源、版本、许可、依赖与配对实测。工具许可和权重许可分别核对，不能把一份许可外推至所有组件。
 
 用户已说明拥有逆向访问许可。若采用其授权软件的资料，记录具体目标、版本、授权范围和借鉴内容，再进行实现与验证；本轮没有收到具体二进制或源码，未声称完成任何逆向提取。已有合适开源模块时直接复用，不为“自研”重复实现成熟功能。
+
+### Round 4g — classroom overload recovery (2026-10-25)
+
+Formal classroom translation HTTP 429 now isolates translation rather than pausing ASR. Two delayed recovery attempts reread saved progress; new chunks cannot bypass the budget. Pending stages prevent a false completed state. See `round4g_busy_recovery_20261025.md` and `benchmarks/round4g-20261025/`. Accuracy, summary configuration and real one-hour acceptance gates remain open.

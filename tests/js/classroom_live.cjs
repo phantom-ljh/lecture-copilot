@@ -498,5 +498,59 @@ async function test(fn, budgetMilliseconds=5000) {
    assert.equal(p.failed,false,p.error);assert.equal(p.translations,6);assert.equal(grew,true);
    assert.deepEqual(order,[...Array.from({length:6},()=>['asr','translation']).flat(),'summary']);
  });
+ await test(async()=>{
+   for (const overlapTranslation of [false,true]) {
+     const originalSet=global.setTimeout, originalClear=global.clearTimeout, timers=[];
+     global.setTimeout=(cb,ms,...args)=>{if(ms!==1000&&ms!==2000)return originalSet(cb,ms,...args);const t={cb,ms};timers.push(t);return t;};
+     global.clearTimeout=t=>{if(t?.cb)t.cancelled=true;else originalClear(t);};
+     try {
+       const api=server(3);global.fetch=api.fetch;
+       api.setHandler((url,options)=>url.includes('/translation')&&options.method==='POST'?Response.json({}, {status:429}):null);
+       const r=bilingual(3);r.state='completed';r.live_plan.summarize_chinese=false;
+       const p=new live.Pipeline(config,r,()=>{},undefined,{overlapTranslation});await p.pump();
+       assert.equal(p.failed,false);assert.equal(p.transcripts,3);assert.equal(p.translations,0);
+       assert.equal(p.closed,false);assert.equal(p.report().queue.translation_chunks,3);
+       assert.equal(timers.length,1);assert.equal(timers[0].ms,1000);
+       assert.equal(p.report().translation_busy_responses,1);
+       // Another owner saved the rejected segment before recovery: no repeated POST.
+       api.saved.set(0,translated(0));api.setHandler(null);timers[0].cb();
+       while(p.running)await new Promise(r=>setImmediate(r));
+       assert.equal(p.translations,3);assert.equal(p.closed,true);assert.equal(p.failed,false);
+       assert.equal(api.calls.filter(c=>c==='translate:0').length,1);
+       assert.equal(p.report().queue.translation_chunks,0);
+       assert.equal(p.report().automatic_busy_recoveries,1);assert.equal(timers.length,1);
+     } finally {global.setTimeout=originalSet;global.clearTimeout=originalClear;}
+   }
+ });
+ await test(async()=>{
+   const originalSet=global.setTimeout, originalClear=global.clearTimeout, timers=[];
+   global.setTimeout=(cb,ms,...args)=>{if(ms!==1000&&ms!==2000)return originalSet(cb,ms,...args);const t={cb,ms};timers.push(t);return t;};
+   global.clearTimeout=t=>{if(t?.cb)t.cancelled=true;else originalClear(t);};
+   try {
+     const api=server(3);global.fetch=api.fetch;
+     api.setHandler((url,options)=>url.includes('/translation')&&options.method==='POST'?Response.json({}, {status:429}):null);
+     const r=bilingual(2);r.live_plan.summarize_chinese=false;
+     const p=new live.Pipeline(config,r,()=>{});await p.pump();
+     for(let i=0;i<2;i++){assert.equal(timers[i].ms,1000*2**i);timers[i].cb();while(p.running)await new Promise(r=>setImmediate(r));}
+     assert.equal(p.busyResponses,3);assert.equal(p.busyRecoveries,2);assert.equal(timers.length,2);
+     const grown=bilingual(3);grown.live_plan.summarize_chinese=false;p.update(grown);
+     while(p.running)await new Promise(r=>setImmediate(r));
+     assert.equal(p.transcripts,3);assert.equal(p.busyResponses,3);assert.equal(timers.length,2);
+     assert.equal(p.failed,false);assert.ok(p.stageErrors.translation);
+     api.setHandler(null);await p.retry();assert.equal(p.translations,3);assert.equal(p.busyRecoveries,0);
+   } finally {global.setTimeout=originalSet;global.clearTimeout=originalClear;}
+ });
+ await test(async()=>{
+   const originalSet=global.setTimeout, originalClear=global.clearTimeout, timers=[];
+   global.setTimeout=(cb,ms,...args)=>{if(ms!==1000&&ms!==2000)return originalSet(cb,ms,...args);const t={cb,ms};timers.push(t);return t;};
+   global.clearTimeout=t=>{if(t?.cb)t.cancelled=true;else originalClear(t);};
+   try {
+     const api=server();global.fetch=api.fetch;
+     api.setHandler((url,options)=>url.includes('/translation')&&options.method==='POST'?Response.json({}, {status:429}):null);
+     const p=new live.Pipeline(config,bilingual(),()=>{});await p.pump();p.cancel();
+     assert.equal(timers[0].cancelled,true);timers[0].cb();
+     assert.equal(p.busyRecoveries,0);assert.equal(p.running,false);assert.equal(p.busyTimer,null);
+   } finally {global.setTimeout=originalSet;global.clearTimeout=originalClear;}
+ });
  console.log(`${passed} live checks passed`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

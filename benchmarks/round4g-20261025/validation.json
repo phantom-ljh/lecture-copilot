@@ -1,0 +1,17 @@
+{
+  "date": "2026-10-25",
+  "pytest": {
+    "passed": 1600,
+    "skipped": 23,
+    "warnings": 3,
+    "seconds": 122.52
+  },
+  "scheduler_checks": 43,
+  "ruff": "passed",
+  "git_diff_check": "passed",
+  "browser": "not executed: missing Chromium; downloads had invalid/truncated ZIP contents",
+  "native_model_calls": 0,
+  "real_one_hour_endurance": false,
+  "external_code_added": false,
+  "broad_node_glob": "interrupted; use repository pytest wrappers for supported script execution"
+}
