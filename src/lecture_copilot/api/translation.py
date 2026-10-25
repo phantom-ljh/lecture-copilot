@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from typing import Annotated
 
 import anyio
@@ -22,6 +23,36 @@ router = APIRouter(
     dependencies=[Depends(private_response)],
 )
 limiter = anyio.CapacityLimiter(1)
+admission = anyio.CapacityLimiter(2)
+worker_limiter = anyio.CapacityLimiter(1)
+MAX_QUEUE_WAIT_SECONDS = 2
+
+
+def translation_busy():
+    return HTTPException(429, 'translation busy; original transcript retained; retry later',
+                         headers={'Retry-After': '1'})
+
+
+@asynccontextmanager
+async def translation_slot():
+    """One executing job plus one bounded waiter, shared by both formal routes."""
+    try:
+        admission.acquire_nowait()
+    except anyio.WouldBlock as exc:
+        raise translation_busy() from exc
+    acquired = False
+    try:
+        with anyio.move_on_after(MAX_QUEUE_WAIT_SECONDS):
+            await limiter.acquire()
+            acquired = True
+        if not acquired:
+            raise translation_busy()
+        # to_thread.run_sync callers retain this slot through shielded completion.
+        yield
+    finally:
+        if acquired:
+            limiter.release()
+        admission.release()
 
 
 def get_translation_service(request: Request) -> IsolatedTranslationService:
@@ -37,7 +68,9 @@ async def translate_text(
     service: Annotated[IsolatedTranslationService, Depends(get_translation_service)],
 ) -> TranslationResult:
     try:
-        result = await anyio.to_thread.run_sync(service.translate, request.text, limiter=limiter)
+        async with translation_slot():
+            result = await anyio.to_thread.run_sync(service.translate, request.text,
+                                                    limiter=worker_limiter)
         if result.source_text != request.text:
             raise TranslationFailed()
         result.numeric_review = review_numbers(result.source_text, result.translated_text)

@@ -17,7 +17,7 @@
       body: JSON.stringify({text, source_language: "en", target_language: "zh-Hans"})
     });
     checkAbort();
-    if (!response.ok) throw new Error({503: "本地翻译服务不可用。", 504: "翻译服务超时。"}[response.status]
+    if (!response.ok) throw new Error({429: "翻译服务繁忙，原文保留，请稍后重试。", 503: "本地翻译服务不可用。", 504: "翻译服务超时。"}[response.status]
       || "翻译服务失败。");
     return validate(await response.json(), text, signal);
   }

@@ -162,3 +162,19 @@ response time, unfinished requests and drain time without sleeping or running an
 hour of inference. Prewarming only changes the initial service cost in this model.
 Never report this projection as a live endurance pass or browser latency result.
 See `round4e_context_and_backlog_20261024.md` for the measured/context distinction.
+
+
+## Bounded formal admission (round 4f)
+
+Both plain-text translation and uncached saved-chunk translation share one executing
+slot and at most one queued request per application process. A full admission gate
+or two seconds waiting for execution returns HTTP 429 with Retry-After: 1. Cached
+chunk receipts remain readable; retries retain exact-source validation and do not
+repeat committed work. Structured AnyIO cancellation keeps running worker ownership
+until thread completion. Existing native inference timeouts still apply separately.
+
+The UI explains that source material is retained and does not automatically loop on
+429. Automatic Chinese translation may pause under overload; English and recording
+continue under the existing behavior. This is bounded backpressure, not a model
+speedup or a real-time coverage guarantee. Slow quality candidates remain offline.
+See `stage_review_20261025.md` for stage gates and controlled HTTP evidence.

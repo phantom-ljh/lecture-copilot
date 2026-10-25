@@ -10,8 +10,8 @@ from lecture_copilot.api.notes import get_notes_service
 from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.api.sessions import storage
 from lecture_copilot.api.transcription import get_transcription_service, limiter
-from lecture_copilot.api.translation import get_translation_service
-from lecture_copilot.api.translation import limiter as translation_limiter
+from lecture_copilot.api.translation import get_translation_service, translation_slot
+from lecture_copilot.api.translation import worker_limiter as translation_worker_limiter
 from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, AudioError
 from lecture_copilot.asr.hint_policy import UNSUPPORTED_HINT_MESSAGE, ASRHintsUnsupported
 from lecture_copilot.asr.hints import build_decoding_hints
@@ -222,10 +222,10 @@ async def generate_capture_translation(capture_id: UUID, sequence: Sequence, pay
             raise HTTPException(409, 'source transcript changed')
         return existing
     try:
-        async with translation_limiter:
+        async with translation_slot():
             return await anyio.to_thread.run_sync(lambda: storage(lambda: translate_chunk(
                 repository, service, capture_id, sequence, payload.language,
-                payload.source_transcript_sha256)))
+                payload.source_transcript_sha256)), limiter=translation_worker_limiter)
     except TranslationUnavailable as exc:
         raise HTTPException(503, 'local translation model or package unavailable') from exc
     except TranslationTimeout as exc:

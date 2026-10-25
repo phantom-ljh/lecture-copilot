@@ -68,7 +68,7 @@
     async fetch(path, options, owner, duration = 15000) {
       const response = await fetch(`${this.config.captures_url}/${this.record.capture_id}${path}`, {...options,
         signal: AbortSignal.any([owner.signal, AbortSignal.timeout(duration)]), cache: "no-store", redirect: "error"});
-      if (!response.ok) throw new Error({503: "本地翻译模型不可用。", 504: "翻译超时，请刷新后继续。", 502: "本段翻译失败，原文未改变。",
+      if (!response.ok) throw new Error({429: "翻译服务繁忙，原文与录音已保留，请稍后重试。", 503: "本地翻译模型不可用。", 504: "翻译超时，请刷新后继续。", 502: "本段翻译失败，原文未改变。",
         413: "翻译存储容量不足。", 409: "原始转录来源发生冲突。", 404: "录制或原文已不存在。", 422: "原文不适用于当前翻译器。"}[response.status] || "翻译读取失败，请重试。");
       return response.json();
     }

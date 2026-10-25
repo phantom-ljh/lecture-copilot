@@ -205,6 +205,18 @@ async def test_duplicate_requests_share_translation_slot_with_short_workflow(rep
             payload = {'language': 'en', 'source_transcript_sha256': raw.result_sha256}
             a,b,c = await asyncio.gather(client.post(path,json=payload),client.post(path,json=payload),
                 client.post('/api/v1/translation/translate',json={'text':'Short input.'}))
+            assert all(r.status_code in (200, 429) for r in (a, b, c))
+            # A third uncached request may exceed bounded admission. Retrying after
+            # completion must still deduplicate the saved translation.
+            if a.status_code == 429:
+                assert a.headers['Retry-After'] == '1'
+                a = await client.post(path, json=payload)
+            if b.status_code == 429:
+                assert b.headers['Retry-After'] == '1'
+                b = await client.post(path, json=payload)
+            if c.status_code == 429:
+                assert c.headers['Retry-After'] == '1'
+                c = await client.post('/api/v1/translation/translate', json={'text':'Short input.'})
             assert a.status_code == b.status_code == c.status_code == 200
             assert a.json() == b.json() and len(service.calls) == 2 and service.maximum == 1
     finally: app.dependency_overrides.clear()
