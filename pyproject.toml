@@ -18,6 +18,7 @@ dependencies = [
 
 [project.scripts]
 lecture-copilot = "lecture_copilot.launcher:main"
+lecture-copilot-deploy = "lecture_copilot.deployment:main"
 lecture-copilot-doctor = "lecture_copilot.doctor:main"
 lecture-copilot-models = "lecture_copilot.free_models:main"
 

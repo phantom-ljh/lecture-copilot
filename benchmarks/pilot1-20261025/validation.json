@@ -1,0 +1,36 @@
+{
+  "scope": "private classroom pilot deployment package; not live service",
+  "package_sha256": "d40bb734eab5de330c4720d3b583041b4a52cbe3f22edfe2421c567015fc6a70",
+  "package_source": {
+    "release": "private-classroom-pilot-1",
+    "source_commit": "3b5501493a452395a8ed8b3e02328a36ba9b0b45",
+    "source_dirty": false,
+    "includes_models": false,
+    "includes_private_data": false,
+    "public_deployment_verified": false,
+    "real_one_hour_endurance_verified": false,
+    "sha256": {
+      "lecture_copilot-0.0.1-py3-none-any.whl": "ae01b9ff8ffba30d55e08d11d8f1bb2bbcce24e15a93597564e2d02ca222968f",
+      "pilot_release.md": "bd234b70a3a499d8810db8acd808c0c31567af2e7c692246bf4b6ed82b0ea1b7",
+      "five_round_delivery_20261025.md": "eeeb91eefaef9536845e33d0b926dc56d8237974295db4f9887732ecc80de2dc",
+      "free_models.md": "8831cd06f48e4a9a90b4d09fe9f414cbcf62621a0889b0d2fd9b1d27f5f92f1b",
+      "local_setup.md": "3eb10a6253846de70f47b912b8f5cd2b042f0b4b3f1e88a4cb8da4e80d260339",
+      "network_browser_client.md": "6de17f543936df63410dc5086dc9e15fbf60f309d57e970e4906e42a2285b50b"
+    }
+  },
+  "package_checks": [
+    "all archive payload SHA256 verified",
+    "wheel installed with --no-deps into isolated target",
+    "deployment module imported from installed wheel",
+    "CLI --help passed",
+    "web/index.html present",
+    "entry point present",
+    "no database/env/gguf in wheel"
+  ],
+  "targeted_tests": 30,
+  "pytest_summary": "1614 passed, 23 skipped, 3 warnings in 123.98s (0:02:03)",
+  "native_model_calls": 0,
+  "browser_verified": false,
+  "deployment_verified": false,
+  "one_hour_endurance_verified": false
+}
