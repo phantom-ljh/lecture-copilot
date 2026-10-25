@@ -1,0 +1,8 @@
+{
+  "summary_endpoint_configured": false,
+  "summary_model_configured": false,
+  "native_calls_this_round": 0,
+  "real_browser_test": false,
+  "one_hour_endurance_run": false,
+  "production_deployment_this_round": false
+}

@@ -1,0 +1,25 @@
+{
+  "full_regression": {
+    "passed": 1600,
+    "skipped": 23,
+    "warnings": 3,
+    "seconds": 170.46
+  },
+  "targeted": {
+    "passed": 70,
+    "skipped": 1,
+    "warnings": 1,
+    "new_tests": 8
+  },
+  "ruff": "passed",
+  "pip_check": "passed",
+  "diff_check": "passed",
+  "native_model_calls": 0,
+  "real_http_runs": 2,
+  "requests_per_burst": 20,
+  "accepted_per_burst": 2,
+  "busy_per_burst": 18,
+  "max_concurrent_fixture_calls": 1,
+  "real_browser_qa": false,
+  "one_hour_endurance_run": false
+}

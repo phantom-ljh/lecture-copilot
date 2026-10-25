@@ -1,0 +1,81 @@
+.F..............................s.................F..................    [100%]
+=================================== FAILURES ===================================
+__________ test_wait_deadline_never_starts_job_and_releases_admission __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe558809fa0>
+
+    @pytest.mark.asyncio
+    async def test_wait_deadline_never_starts_job_and_releases_admission(monkeypatch):
+        fresh(monkeypatch, .02)
+        async with api.limiter:
+            with pytest.raises(api.HTTPException) as error:
+>               async with api.translation_slot():
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_translation_admission.py:68:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/lecture_copilot/api/translation.py:45: in translation_slot
+    await limiter.acquire()
+.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2188: in acquire
+    return await self.acquire_on_behalf_of(current_task())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2193: in acquire_on_behalf_of
+    self.acquire_on_behalf_of_nowait(borrower)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <anyio._backends._asyncio.CapacityLimiter object at 0x7fe5586e67b0>
+borrower = <Task finished name='Task-3' coro=<test_wait_deadline_never_starts_job_and_releases_admission() done, defined at /work...ation_admission.py:63> exception=RuntimeError("this borrower is already holding one of this CapacityLimiter's tokens")>
+
+    def acquire_on_behalf_of_nowait(self, borrower: object) -> None:
+        if borrower in self._borrowers:
+>           raise RuntimeError(
+                "this borrower is already holding one of this CapacityLimiter's tokens"
+            )
+E           RuntimeError: this borrower is already holding one of this CapacityLimiter's tokens
+
+.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2178: RuntimeError
+______ test_duplicate_requests_share_translation_slot_with_short_workflow ______
+
+repository = <lecture_copilot.capture.repository.SQLiteCaptureRepository object at 0x7fe55869f5f0>
+
+    @pytest.mark.asyncio
+    async def test_duplicate_requests_share_translation_slot_with_short_workflow(repository):
+        import asyncio
+        import time
+
+        import httpx
+        capture, raw = prepared(repository)
+        class Slow(FakeTranslator):
+            def __init__(self): super().__init__(); self.active = self.maximum = 0
+            def translate(self, text):
+                self.active += 1; self.maximum = max(self.maximum, self.active)
+                try: time.sleep(.05); return super().translate(text)
+                finally: self.active -= 1
+        service = Slow()
+        app.dependency_overrides[get_capture_repository] = lambda: repository
+        app.dependency_overrides[get_translation_service] = lambda: service
+        try:
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+                path = f'/api/v1/captures/{capture.capture_id}/chunks/0/translation'
+                payload = {'language': 'en', 'source_transcript_sha256': raw.result_sha256}
+                a,b,c = await asyncio.gather(client.post(path,json=payload),client.post(path,json=payload),
+                    client.post('/api/v1/translation/translate',json={'text':'Short input.'}))
+>               assert a.status_code == b.status_code == c.status_code == 200
+E               assert 429 == 200
+E                +  where 429 = <Response [429 Too Many Requests]>.status_code
+E                +  and   200 = <Response [200 OK]>.status_code
+
+tests/test_capture_translations.py:208: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_translation_admission.py::test_wait_deadline_never_starts_job_and_releases_admission
+FAILED tests/test_capture_translations.py::test_duplicate_requests_share_translation_slot_with_short_workflow
+2 failed, 66 passed, 1 skipped, 1 warning in 3.00s

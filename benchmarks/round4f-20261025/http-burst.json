@@ -1,0 +1,159 @@
+{
+  "kind": "real_local_http_with_synthetic_translator",
+  "requests": [
+    {
+      "text": "first",
+      "status": 200,
+      "seconds": 0.2653904999999668,
+      "retry_after": null,
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-0",
+      "status": 200,
+      "seconds": 0.22316492400000243,
+      "retry_after": null,
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-1",
+      "status": 429,
+      "seconds": 0.0412350610000658,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-2",
+      "status": 429,
+      "seconds": 0.038687994000042636,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-3",
+      "status": 429,
+      "seconds": 0.041341777999946316,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-4",
+      "status": 429,
+      "seconds": 0.056778162999989945,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-5",
+      "status": 429,
+      "seconds": 0.05203832900008365,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-6",
+      "status": 429,
+      "seconds": 0.04641999000000396,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-7",
+      "status": 429,
+      "seconds": 0.03870046200006527,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-8",
+      "status": 429,
+      "seconds": 0.053925951999985955,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-9",
+      "status": 429,
+      "seconds": 0.05040623500008223,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-10",
+      "status": 429,
+      "seconds": 0.04658854000001611,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-11",
+      "status": 429,
+      "seconds": 0.04482024099991122,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-12",
+      "status": 429,
+      "seconds": 0.04168347500001346,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-13",
+      "status": 429,
+      "seconds": 0.04108239900006083,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-14",
+      "status": 429,
+      "seconds": 0.0377523070000052,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-15",
+      "status": 429,
+      "seconds": 0.03245674599997983,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-16",
+      "status": 429,
+      "seconds": 0.17028851299994585,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-17",
+      "status": 429,
+      "seconds": 0.16028728899993894,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    },
+    {
+      "text": "burst-18",
+      "status": 429,
+      "seconds": 0.027711543999998867,
+      "retry_after": "1",
+      "cache_control": "no-store"
+    }
+  ],
+  "accepted": 2,
+  "busy": 18,
+  "recovery": {
+    "text": "recovery",
+    "status": 200,
+    "seconds": 0.04698064600006546,
+    "retry_after": null,
+    "cache_control": "no-store"
+  },
+  "max_concurrent_fixture_calls": 1,
+  "fixture_calls_including_recovery": 3,
+  "native_model_calls": 0,
+  "browser_test": false,
+  "endurance_test": false
+}
