@@ -87,7 +87,7 @@
     const kind = /(?:^\/translations|\/translation(?:\?|$))/.test(path) ? "翻译" : /(?:^\/transcripts|\/transcript(?:\?|$))/.test(path) ? "识别" : "摘要";
     if (!response.ok) {
       const message = kind !== "摘要" ? `${kind}请求失败（${response.status}），原文与已保存结果保留，请核查配置或重试。`
-        : {409: "摘要来源尚未齐全或已变化，请刷新进度。", 502: "摘要生成或引用核查失败，原文保留，可重试。",
+        : {409: "摘要来源尚未齐全或已变化，请刷新进度。", 502: "摘要生成或输出核查失败，原文保留，可检查原句后重试。",
           503: "本地摘要服务未配置或不可用。", 504: "摘要生成超时，可重试。", 413: "摘要存储或导出超过限制。"}[response.status] || "摘要读取失败，请刷新核查。";
       const error = new Error(message); error.status = response.status; throw error;
     }
@@ -146,5 +146,23 @@
       finally { if (this.controller === owner) { this.active = false; this.controller = null; this.notify(this); } }
     }
   }
-  return {ends, labels, index, metadata, verify, request, readJSON, checkedSources, checked, Queue};
+  function appendEvidenceReview(parent, value) {
+    const doc = parent.ownerDocument, cited = new Set(value.output.draft.points.flatMap(p => p.citations));
+    const uncited = value.source.segments.filter(s => !cited.has(s.id));
+    const note = doc.createElement("p");
+    note.textContent = "引用存在不代表原句支持结论；请核对术语、数量关系、条件、否定和不确定性。";
+    parent.append(note);
+    if (!uncited.length) return;
+    const details = doc.createElement("details"), title = doc.createElement("summary");
+    title.textContent = `未被摘要引用的原句（${uncited.length} 条）`;
+    details.append(title);
+    const caution = doc.createElement("p");
+    caution.textContent = "未引用不等于遗漏或不重要；展开与摘要对照检查。"; details.append(caution);
+    for (const segment of uncited) {
+      const quote = doc.createElement("blockquote"); quote.textContent = `${segment.id}: ${segment.text}`;
+      details.append(quote);
+    }
+    parent.append(details);
+  }
+  return {appendEvidenceReview, ends, labels, index, metadata, verify, request, readJSON, checkedSources, checked, Queue};
 });

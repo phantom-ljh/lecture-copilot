@@ -210,3 +210,21 @@ def test_api_private_sources_retry_and_safe_model_errors(repository):  # noqa: F
     finally:
         app.dependency_overrides.pop(get_capture_repository)
         app.dependency_overrides.pop(get_summary_service)
+
+
+def test_conflicting_new_summary_is_not_saved_but_historical_receipt_is_readable(repository):  # noqa: F811
+    capture = prepared(repository, 1, text='The discount rate is 5 percent.')
+    source = repository.summary_input(capture.capture_id, 0, 'en')
+    class ConflictingSummary(SyntheticSummary):
+        def summarize(self, value):
+            result = super().summarize(value)
+            result.draft.points[0].text = '折旧率为5%。'
+            return result
+    service = ConflictingSummary()
+    with pytest.raises(SummaryFailed):
+        generate(repository, service, capture, 0)
+    assert repository.summary(capture.capture_id, 0, 'en') is None
+    assert repository.summary_input(capture.capture_id, 0, 'en') == source
+    # Simulate an already persisted historical receipt under the structural contract.
+    old = repository.save_summary(capture.capture_id, 0, 'en', source, service.summarize(source))
+    assert generate(repository, service, capture, 0) == old

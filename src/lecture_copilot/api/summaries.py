@@ -61,4 +61,4 @@ async def create_summary(capture_id: UUID, end_sequence: End, payload: GenerateS
     except SummaryTimeout as exc:
         raise HTTPException(504, 'summary request exceeded time limit') from exc
     except SummaryFailed as exc:
-        raise HTTPException(502, 'summary generation or citation validation failed; source text unchanged') from exc
+        raise HTTPException(502, 'summary generation or output validation failed; source text unchanged') from exc

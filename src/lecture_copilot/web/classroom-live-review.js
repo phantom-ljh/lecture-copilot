@@ -162,6 +162,7 @@
       const r = value.summary, first = r.source.sources[0], last = r.source.sources.at(-1);
       $("classroom-review-info").textContent = `摘要 · ${seconds(first.start_sample)}–${seconds(last.start_sample + last.sample_count)} 秒 · ${r.output.model_name}`;
       if (!r.output.draft.points.length) list.append(text("p", "此窗口无可总结的已保存识别文字，请核对录音。"));
+      window.LectureClassroomSummaryClient.appendEvidenceReview(list, r);
       for (const point of r.output.draft.points) {
         const article = document.createElement("article"); article.append(text("p", point.text));
         for (const id of point.citations) {

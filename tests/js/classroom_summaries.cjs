@@ -30,6 +30,23 @@ function progress(completed = []) {
 let passed = 0;
 async function test(name, fn) { await fn(); passed++; console.log(name); }
 (async () => {
+  await test("uncited evidence remains ordered, literal and separate from model output", () => {
+    const doc = {createElement(tag) { return {tag, children: [], textContent: "", append(...items) { this.children.push(...items); }}; }};
+    const parent = {ownerDocument: doc, children: [], append(...items) { this.children.push(...items); }};
+    const value = saved(3), before = JSON.stringify(value);
+    value.source.segments[1].text = "<img src=x onerror=alert(1)>";
+    const original = JSON.stringify(value);
+    client.appendEvidenceReview(parent, value);
+    assert.equal(parent.children.length, 2);
+    const details = parent.children[1];
+    assert.match(details.children[0].textContent, /3 条/);
+    assert.equal(details.children[2].textContent, "1:0: <img src=x onerror=alert(1)>");
+    assert.equal(details.children[4].textContent, "3:0:  original ");
+    assert.equal(JSON.stringify(value), original);
+    const all = JSON.parse(before); all.output.draft.points[0].citations = all.source.segments.map(s => s.id);
+    parent.children = []; client.appendEvidenceReview(parent, all); assert.equal(parent.children.length, 1);
+  });
+
   await test("fixed windows include a short tail and indexes reject source and order mismatches", () => {
     assert.deepEqual(client.ends(5), [3, 4]); assert.deepEqual(client.ends(0), []);
     assert.equal(client.index(record, "en", progress()).entries.length, 2);

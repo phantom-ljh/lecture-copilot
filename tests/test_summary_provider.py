@@ -46,6 +46,7 @@ def chat_server():
             if mode == 'stall': time.sleep(1)
             draft = {'points': [{'text': '成本为 7，并非 9。', 'citations': ['0:0']}]}
             if mode == 'unknown': draft['points'][0]['citations'] = ['1:7']
+            if mode == 'term': draft['points'][0]['text'] = '折旧率为5%。'
             if mode == 'english': draft['points'][0]['text'] = 'Cost is seven.'
             if mode == 'blank': draft['points'][0]['text'] = ' '
             if mode == 'extra': draft['outside'] = 'private prompt'
@@ -187,3 +188,13 @@ def test_language_check_does_not_change_historical_structural_validation(source)
         validate_generated_language(draft)
     draft.points[0].text = '成本为七。'
     validate_generated_language(draft)
+
+
+@pytest.mark.parametrize('isolated', [False, True])
+def test_known_term_conflict_is_rejected_over_real_loopback(source, chat_server, isolated):
+    source.segments[0].text = 'The discount rate is 5 percent.'
+    endpoint, _, settings = chat_server
+    settings['mode'] = 'term'
+    service = (IsolatedSummaryService if isolated else LocalChatSummaryProvider)(endpoint, 'fixture')
+    with pytest.raises(SummaryFailed):
+        service.summarize(source)

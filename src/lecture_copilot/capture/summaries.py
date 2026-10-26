@@ -21,7 +21,9 @@ from lecture_copilot.summaries.models import (
     SummaryOutput,
     SummarySource,
     validate_draft,
+    validate_generated_language,
 )
+from lecture_copilot.summaries.quality import validate_generated_terms
 
 
 class GenerateSummary(StrictModel):
@@ -109,6 +111,8 @@ def generate_summary(repository, service, capture_id, end_sequence, language, in
             output = service.summarize(source.model_copy(deep=True))
             output = SummaryOutput.model_validate_json(output.model_dump_json())
             verify_output(output, source)
+            validate_generated_language(output.draft)
+            validate_generated_terms(output.draft, source)
         except (ValueError, TypeError, AttributeError) as exc:
             raise SummaryFailed from exc
     return repository.save_summary(capture_id, end_sequence, language, source, output)

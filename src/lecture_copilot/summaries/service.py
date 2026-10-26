@@ -17,6 +17,7 @@ from lecture_copilot.summaries.models import (
     validate_generated_language,
 )
 from lecture_copilot.summaries.provider import chat_payload, summary_available
+from lecture_copilot.summaries.quality import validate_generated_terms
 
 
 class IsolatedSummaryService:
@@ -56,6 +57,7 @@ class IsolatedSummaryService:
                     raise SummaryFailed
                 validate_draft(result.draft, source)
                 validate_generated_language(result.draft)
+                validate_generated_terms(result.draft, source)
                 return result
             except subprocess.TimeoutExpired as exc:
                 raise SummaryTimeout from exc

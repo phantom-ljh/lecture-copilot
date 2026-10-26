@@ -17,6 +17,7 @@ from lecture_copilot.summaries.models import (
     validate_draft,
     validate_generated_language,
 )
+from lecture_copilot.summaries.quality import validate_generated_terms
 
 MAX_HTTP_BYTES = 64 * 1024
 SYSTEM_PROMPT = (
@@ -112,6 +113,7 @@ class LocalChatSummaryProvider:
             draft = SummaryDraft.model_validate_json(choices[0]['message']['content'])
             validate_draft(draft, source)
             validate_generated_language(draft)
+            validate_generated_terms(draft, source)
             # Store the configured route identifier, not an unverified model-file fingerprint.
             return SummaryOutput(input_sha256=source.sha256, draft=draft,
                 engine='loopback-chat-v1', model_name=self.model_name,
