@@ -44,9 +44,15 @@ python3.12 -m venv /tmp/lecture-setup
 
 ## 从源码重建
 
-在源码根目录运行 `python scripts/build_pilot_release.py`，输出 `dist/lecture-copilot-private-pilot-2.zip`。
+在源码根目录运行 `python scripts/build_pilot_release.py`，输出 `dist/lecture-copilot-private-pilot-3.zip`。
 生成器白名单收集 wheel 与操作文档，不收集本地数据库、环境文件或模型。
 
 ## 第二轮增量
 
 新增 `lecture-copilot-check-url --env-file /srv/lecture-copilot-pilot/.env`，核查 HTTPS 访问与配置，不代表推理通过。服务器/免费子域名注册步骤见 `hosting_registration_20261026.md`。
+
+## 第三轮增量
+
+新增可选 CPU 摘要服务入口、权重 SHA256 核验、精确引用约束与中文最低检查。
+基础 wheel 不包含摘要运行库或模型；需另行安装 `llama-cpp-python[server]==0.3.36`，
+按 summary_native_20261026.md 准备权重和启动。摘要默认关闭，专业语义质量未验收。

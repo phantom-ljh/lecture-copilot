@@ -46,6 +46,7 @@ def chat_server():
             if mode == 'stall': time.sleep(1)
             draft = {'points': [{'text': '成本为 7，并非 9。', 'citations': ['0:0']}]}
             if mode == 'unknown': draft['points'][0]['citations'] = ['1:7']
+            if mode == 'english': draft['points'][0]['text'] = 'Cost is seven.'
             if mode == 'blank': draft['points'][0]['text'] = ' '
             if mode == 'extra': draft['outside'] = 'private prompt'
             message = {'content': json.dumps(draft)}
@@ -92,7 +93,8 @@ def test_real_http_and_isolated_worker_preserve_exact_inputs_and_recipe(source, 
     assert result.draft.points[0].citations == ['0:0']
     assert result.request_sha256 == hashlib.sha256(chat_payload(source, 'fixture-local-model')).hexdigest()
     assert requests[0]['messages'][0]['role'] == 'system'
-    assert json.loads(requests[0]['messages'][1]['content']) == source.model_dump(mode='json')
+    assert json.loads(requests[0]['messages'][1]['content'])['segments'] == [
+        {'id': x.id, 'text': x.text} for x in source.segments]
     assert requests[0]['temperature'] == 0 and requests[0]['stream'] is False
     assert 'schema' in requests[0]['response_format']
 
@@ -106,12 +108,13 @@ def test_probe_uses_real_isolated_loopback_call_without_quality_claim(chat_serve
     assert report['components'][0]['status'] == 'completed'
     assert report['components'][0]['output_units'] == 1
     assert not report['quality_verified'] and report['components'][0]['input_kind'] == 'builtin_synthetic'
-    assert json.loads(requests[0]['messages'][1]['content']) == summary_source().model_dump(mode='json')
+    assert json.loads(requests[0]['messages'][1]['content'])['segments'] == [
+        {'id': x.id, 'text': x.text} for x in summary_source().segments]
     # The server deliberately replies about unrelated costs: source IDs alone cannot prove meaning.
     assert 'private-route' not in json.dumps(report) and '成本' not in json.dumps(report)
 
 
-@pytest.mark.parametrize('mode', ['unknown', 'blank', 'extra', 'tools', 'truncated', 'redirect', 'html', 'oversize', 'oversize_stream'])
+@pytest.mark.parametrize('mode', ['unknown', 'english', 'blank', 'extra', 'tools', 'truncated', 'redirect', 'html', 'oversize', 'oversize_stream'])
 def test_invalid_native_response_rejected(source, chat_server, mode):
     endpoint, _, settings = chat_server; settings['mode'] = mode
     with pytest.raises(SummaryFailed):
@@ -126,7 +129,7 @@ def test_worker_wall_timeout_bounds_blocked_response(source, chat_server):
     assert time.monotonic() - started < 2
 
 
-@pytest.mark.parametrize('mutation', ['input', 'model', 'recipe', 'oversize', 'error', 'missing'])
+@pytest.mark.parametrize('mutation', ['input', 'model', 'recipe', 'english', 'oversize', 'error', 'missing'])
 def test_worker_output_cannot_change_pinned_recipe(source, chat_server, mutation):
     endpoint, _, _ = chat_server
     class WrongWorker(IsolatedSummaryService):
@@ -136,6 +139,7 @@ def test_worker_output_cannot_change_pinned_recipe(source, chat_server, mutation
             if mutation == 'input': result['input_sha256'] = 'f' * 64
             if mutation == 'model': result['model_name'] = 'another-model'
             if mutation == 'recipe': result['request_sha256'] = 'f' * 64
+            if mutation == 'english': result['draft']['points'][0]['text'] = 'Cost is seven.'
             if mutation == 'error': result = {'error': 'private diagnostics'}
             data = json.dumps(result) if mutation != 'oversize' else 'x' * (512 * 1024 + 1)
             (directory / 'result.json').write_text(data)
@@ -146,7 +150,8 @@ def test_schema_constrains_citations_to_exact_source_ids(source):
     payload = json.loads(chat_payload(source, 'fixture'))
     items = payload['response_format']['schema']['$defs']['SummaryPoint']['properties']['citations']['items']
     assert items == {'type': 'string', 'enum': ['0:0']}
-    assert json.loads(payload['messages'][1]['content']) == source.model_dump(mode='json')
+    assert json.loads(payload['messages'][1]['content'])['segments'] == [
+        {'id': x.id, 'text': x.text} for x in source.segments]
     assert '简体中文' in payload['messages'][0]['content']
 
 
@@ -161,3 +166,24 @@ def test_prefixed_model_citation_is_not_silently_repaired(source):
     bad = SummaryDraft(points=[{'text': '中文要点', 'citations': ['sequence:0:0']}])
     with pytest.raises(ValueError, match='citations'):
         validate_draft(bad, source)
+
+
+def test_compact_payload_omits_storage_ids_and_preserves_evidence(source):
+    user = json.loads(json.loads(chat_payload(source, 'fixture'))['messages'][1]['content'])
+    assert set(user) == {'task', 'segments'}
+    assert user['segments'] == [{'id': s.id, 'text': s.text} for s in source.segments]
+    assert str(source.capture_id) not in json.dumps(user)
+
+
+def test_language_check_does_not_change_historical_structural_validation(source):
+    from lecture_copilot.summaries.models import (
+        SummaryDraft,
+        validate_draft,
+        validate_generated_language,
+    )
+    draft = SummaryDraft(points=[{'text': 'Cost is seven.', 'citations': ['0:0']}])
+    validate_draft(draft, source)
+    with pytest.raises(ValueError, match='Chinese'):
+        validate_generated_language(draft)
+    draft.points[0].text = '成本为七。'
+    validate_generated_language(draft)

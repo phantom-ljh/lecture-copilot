@@ -1,4 +1,5 @@
 import hashlib
+import re
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -97,3 +98,9 @@ class SummaryFailed(Exception):
 
 class SummaryTimeout(Exception):
     pass
+
+
+def validate_generated_language(draft):
+    """Minimum Han presence check, not a language or factual quality score."""
+    if any(re.search('[一-鿿]', point.text) is None for point in draft.points):
+        raise ValueError('generated summary point must contain Chinese text')

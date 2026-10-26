@@ -15,6 +15,7 @@ from lecture_copilot.summaries.models import (
     SummaryTimeout,
     SummaryUnavailable,
     validate_draft,
+    validate_generated_language,
 )
 
 MAX_HTTP_BYTES = 64 * 1024
@@ -71,7 +72,10 @@ def chat_payload(source, model_name):
     return json.dumps({
         'model': model_name, 'stream': False, 'temperature': 0, 'max_tokens': 1800,
         'messages': [{'role': 'system', 'content': SYSTEM_PROMPT},
-                     {'role': 'user', 'content': source.model_dump_json()}],
+                     {'role': 'user', 'content': json.dumps({
+                         'task': '请用简体中文概括以下原文，不要复制英文。',
+                         'segments': [{'id': s.id, 'text': s.text} for s in source.segments],
+                     }, ensure_ascii=False, separators=(',', ':'))}],
         'response_format': {'type': 'json_object', 'schema': schema},
     }, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
 
@@ -107,6 +111,7 @@ class LocalChatSummaryProvider:
                 raise SummaryFailed
             draft = SummaryDraft.model_validate_json(choices[0]['message']['content'])
             validate_draft(draft, source)
+            validate_generated_language(draft)
             # Store the configured route identifier, not an unverified model-file fingerprint.
             return SummaryOutput(input_sha256=source.sha256, draft=draft,
                 engine='loopback-chat-v1', model_name=self.model_name,
