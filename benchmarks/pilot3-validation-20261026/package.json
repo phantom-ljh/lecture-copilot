@@ -1,0 +1,13 @@
+{
+  "archive": "releases/lecture-copilot-private-pilot-3.zip",
+  "sha256": "e52f957200d30b4bf0fe80dc867ff388c95f700714c4d474477ebe8f2cdb2147",
+  "source_local_commit": "5664bef5a74da70af75e1227f36e9a6d39105e39",
+  "source_remote_commit": "79be5a3e9a65503dcf051541a3583bae32f42b76",
+  "source_tree": "1b7f0165b6120ff90f6f1edee923b5f371aa75b0",
+  "source_dirty": false,
+  "manifest_hashes_verified": true,
+  "wheel_entrypoint_help_verified": true,
+  "native_model_rerun": false,
+  "browser_verified": false,
+  "endurance_verified": false
+}
