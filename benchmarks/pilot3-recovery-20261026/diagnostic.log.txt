@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/8d164939169d/lecture-copilot/src/lecture_copilot/summaries/provider.py", line 102, in summarize
+    validate_draft(draft, source)
+  File "/workspace/scratch/8d164939169d/lecture-copilot/src/lecture_copilot/summaries/models.py", line 87, in validate_draft
+    raise ValueError('summary citations must refer to supplied native segments')
+ValueError: summary citations must refer to supplied native segments
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/workspace/scratch/8d164939169d/lecture-copilot/benchmarks/pilot3-recovery-20261026/native.py.txt", line 30, in <module>
+    result=service.summarize(source);entry.update(status='completed',result=result.model_dump(mode='json'));failures=0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/8d164939169d/lecture-copilot/src/lecture_copilot/summaries/provider.py", line 111, in summarize
+    raise SummaryFailed from exc
+lecture_copilot.summaries.models.SummaryFailed
+uniform_motion failed 25.613

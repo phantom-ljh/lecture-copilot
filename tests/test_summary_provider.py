@@ -140,3 +140,24 @@ def test_worker_output_cannot_change_pinned_recipe(source, chat_server, mutation
             data = json.dumps(result) if mutation != 'oversize' else 'x' * (512 * 1024 + 1)
             (directory / 'result.json').write_text(data)
     with pytest.raises(SummaryFailed): WrongWorker(endpoint, 'fixture').summarize(source)
+
+
+def test_schema_constrains_citations_to_exact_source_ids(source):
+    payload = json.loads(chat_payload(source, 'fixture'))
+    items = payload['response_format']['schema']['$defs']['SummaryPoint']['properties']['citations']['items']
+    assert items == {'type': 'string', 'enum': ['0:0']}
+    assert json.loads(payload['messages'][1]['content']) == source.model_dump(mode='json')
+    assert '简体中文' in payload['messages'][0]['content']
+
+
+def test_no_speech_schema_allows_no_invented_points(source):
+    source.segments = []
+    payload = json.loads(chat_payload(source, 'fixture'))
+    assert payload['response_format']['schema']['properties']['points']['maxItems'] == 0
+
+
+def test_prefixed_model_citation_is_not_silently_repaired(source):
+    from lecture_copilot.summaries.models import SummaryDraft, validate_draft
+    bad = SummaryDraft(points=[{'text': '中文要点', 'citations': ['sequence:0:0']}])
+    with pytest.raises(ValueError, match='citations'):
+        validate_draft(bad, source)
