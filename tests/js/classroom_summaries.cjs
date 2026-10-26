@@ -82,7 +82,7 @@ async function test(name, fn) { await fn(); passed++; console.log(name); }
       posts.push(url); assert.equal(options.method, "POST"); return Response.json({}, {status: 502});
     };
     const queue = new client.Queue(config, record, "en", () => {}); await queue.run();
-    assert.equal(posts.length, 1); assert.equal(queue.completed, 0); assert.match(queue.error, /引用核查失败/);
+    assert.equal(posts.length, 1); assert.equal(queue.completed, 0); assert.match(queue.error, /输出核查失败.*原文保留/);
   });
   await test("cancelled late result cannot advance or start another window", async () => {
     let release, began; const ready = new Promise(resolve => { began = resolve; }), posts = [];
