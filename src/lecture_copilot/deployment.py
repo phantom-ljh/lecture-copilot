@@ -74,7 +74,9 @@ unrelated customers into one workspace. Browser users install no models.
 6. Point the domain at this server, provide its valid TLS certificate/key at the
    paths in nginx.conf, review and test nginx configuration, then enable the proxy.
    Only expose HTTPS. The application listens on loopback, never public HTTP.
-7. Visit {origin}/ and log in using the token from the private .env file.
+7. Run `{directory}/.venv/bin/lecture-copilot-check-url --env-file {directory}/.env`.
+   This verifies HTTPS access/configuration, not model inference or browser behavior.
+8. Visit {origin}/ and log in using the token from the private .env file.
    Make a short recording, check the original and translation, stop, export,
    reload and reopen it before inviting pilot users. Keep the service running.
 

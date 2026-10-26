@@ -1,0 +1,33 @@
+{
+  "scope": "HTTPS access/configuration only; no public deployment",
+  "package_sha256": "5a17a6d2ec94ecef97115afb0cdab6b82ed77406a1822bea4b47588474a15ee9",
+  "package_source": {
+    "release": "private-classroom-pilot-2",
+    "source_commit": "4eaebcafa378b441c202c49451332a7a79533ac3",
+    "source_dirty": false,
+    "includes_models": false,
+    "includes_private_data": false,
+    "public_deployment_verified": false,
+    "real_one_hour_endurance_verified": false,
+    "sha256": {
+      "lecture_copilot-0.0.1-py3-none-any.whl": "10fe8044a1f0a06c64e1ab00bc1a225d526855a64dccdf44eea0217156c7589d",
+      "pilot_release.md": "599281d63e5339a9e7f16a9016ee6c4f3553b9b493fc1e19d814024903adf566",
+      "five_round_delivery_20261025.md": "5a3b163fb9dfce327be4dd30755a386943507e2605f5104862da79a9a5d4e88b",
+      "hosting_registration_20261026.md": "925efec9ab10760dd668ff0cf007b3eb568711e2b6a4472d65f01b2ae32f6662",
+      "free_models.md": "8831cd06f48e4a9a90b4d09fe9f414cbcf62621a0889b0d2fd9b1d27f5f92f1b",
+      "local_setup.md": "3eb10a6253846de70f47b912b8f5cd2b042f0b4b3f1e88a4cb8da4e80d260339",
+      "network_browser_client.md": "6de17f543936df63410dc5086dc9e15fbf60f309d57e970e4906e42a2285b50b"
+    }
+  },
+  "targeted_tests": 60,
+  "pytest_summary": "1624 passed, 23 skipped, 3 warnings in 118.57s (0:01:58)",
+  "real_local_https_tcp": true,
+  "self_signed_without_trust_rejected": true,
+  "explicit_trusted_test_ca_passed": true,
+  "model_configuration": "test doubles in HTTPS tests",
+  "native_model_calls": 0,
+  "browser_verified": false,
+  "public_deployment_verified": false,
+  "one_hour_endurance_verified": false,
+  "package_install_help_and_hashes": "passed"
+}
