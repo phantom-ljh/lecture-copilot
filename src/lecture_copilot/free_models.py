@@ -18,6 +18,7 @@ class FreeModel:
     files: tuple[str, ...]
     setting: str | None
     weight_sha256: str | None = None
+    weight_filename: str = "model.bin"
 
 
 MODELS = (
@@ -33,7 +34,9 @@ MODELS = (
               'f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9'),
     FreeModel('summary', 'Qwen/Qwen2.5-1.5B-Instruct-GGUF',
               '91cad51170dc346986eccefdc2dd33a9da36ead9', 'Apache-2.0',
-              ('qwen2.5-1.5b-instruct-q4_k_m.gguf', 'README.md', 'LICENSE'), None),
+              ('qwen2.5-1.5b-instruct-q4_k_m.gguf', 'README.md', 'LICENSE'), None,
+              '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e',
+              'qwen2.5-1.5b-instruct-q4_k_m.gguf'),
     FreeModel('asr-preview-en-experimental', 'Systran/faster-distil-whisper-small.en',
               'ef77d90526ccd62cde3808ee70626a01e5cf83e4', 'MIT',
               ('model.bin', 'config.json', 'tokenizer.json', 'vocabulary.json', 'README.md'),
@@ -77,7 +80,7 @@ def validate_files(model: FreeModel, directory: Path) -> dict:
             for block in iter(lambda: stream.read(1024 * 1024), b''):
                 digest.update(block)
         records[name] = {'sha256': digest.hexdigest(), 'bytes': path.stat().st_size}
-    if model.weight_sha256 and records['model.bin']['sha256'] != model.weight_sha256:
+    if model.weight_sha256 and records[model.weight_filename]['sha256'] != model.weight_sha256:
         raise ValueError('unexpected_weight_hash')
     return records
 
