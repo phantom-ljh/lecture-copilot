@@ -19,6 +19,25 @@ from lecture_copilot.summaries.models import SummaryInput
 from lecture_copilot.summaries.provider import MAX_HTTP_BYTES, chat_payload, endpoint_address
 from lecture_copilot.summaries.service import IsolatedSummaryService
 
+RECIPE = 'baseline'
+
+
+def apply_recipe(name):
+    global RECIPE, chat_payload
+    if name == 'baseline':
+        return
+    if name != 'scoped-terms-experiment':
+        raise ValueError('unknown diagnostic recipe')
+    from lecture_copilot.summaries import provider, service
+    # This module is deliberately outside the installed application package.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from summary_recipe_candidate import payload
+    original = provider.chat_payload
+    def candidate(source, model):
+        return payload(original, source, model)
+    provider.chat_payload = service.chat_payload = chat_payload = candidate
+    RECIPE = name
+
 
 def durable_json(path, value):
     with path.open('x', encoding='utf-8') as handle:
@@ -49,7 +68,7 @@ class RecordedService(IsolatedSummaryService):
 
     def _run_worker(self, directory):
         subprocess.run([sys.executable, str(Path(__file__).resolve()), 'worker',
-            str(directory), str(self.raw_path.resolve())], check=True, timeout=self.timeout_seconds,
+            str(directory), str(self.raw_path.resolve()), RECIPE], check=True, timeout=self.timeout_seconds,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
@@ -90,7 +109,7 @@ def run(suite_path, output, endpoint, model, timeout=45, budget=360, service_fac
     output.mkdir(parents=True, exist_ok=False)
     durable_json(output / 'plan.json', {'suite_sha256': suite_hash, 'cases': cases,
         'endpoint': endpoint, 'model': model, 'timeout_seconds': timeout, 'budget_seconds': budget,
-        'scope': 'synthetic text only; no audio; no independent semantic accuracy'})
+        'recipe': RECIPE, 'scope': 'synthetic text only; no audio; no independent semantic accuracy'})
     failures = 0; started = time.monotonic()
     with (output / 'events.jsonl').open('x', encoding='utf-8') as journal:
         for index, (case, source) in enumerate(zip(cases, sources, strict=True)):
@@ -137,6 +156,7 @@ def report(output):
 
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == 'worker':
+        apply_recipe(sys.argv[4])
         recorded_worker(sys.argv[2], sys.argv[3]); return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--suite', type=Path, required=True)
@@ -145,7 +165,9 @@ def main():
     parser.add_argument('--model', default='lecture-local')
     parser.add_argument('--timeout', type=float, default=45)
     parser.add_argument('--budget', type=float, default=360)
+    parser.add_argument('--recipe', choices=['baseline', 'scoped-terms-experiment'], default='baseline')
     args = parser.parse_args()
+    apply_recipe(args.recipe)
     print(json.dumps(run(args.suite, args.output, args.endpoint, args.model, args.timeout, args.budget), indent=2))
 
 

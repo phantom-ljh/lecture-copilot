@@ -64,3 +64,21 @@ def test_invalid_endpoint_does_not_create_output(tmp_path):
     with pytest.raises(SummaryUnavailable):
         run(suite(tmp_path), output, 'https://example.com', 'test')
     assert not output.exists()
+
+
+def test_experimental_recipe_preserves_originals_and_scopes_hints():
+    from lecture_copilot.summaries.provider import chat_payload
+    from tools.benchmark_summary_native import make_source
+    from tools.summary_recipe_candidate import payload
+    source = make_source({'id': 'scope', 'sentences': [
+        'The discount rate is 8 percent.', 'Spring semester starts in April.',
+        'The ideal spring stores energy.']}, 'a' * 64)
+    original = source.model_dump_json()
+    normal = json.loads(chat_payload(source, 'test'))
+    candidate = json.loads(payload(chat_payload, source, 'test'))
+    user = json.loads(candidate['messages'][1]['content'])
+    assert user['segments'] == json.loads(normal['messages'][1]['content'])['segments']
+    assert [h['id'] for h in user['terminology_hints']] == ['0:0', '0:2']
+    assert candidate['response_format'] == normal['response_format']
+    assert source.model_dump_json() == original
+    assert chat_payload(source, 'test') != payload(chat_payload, source, 'test')

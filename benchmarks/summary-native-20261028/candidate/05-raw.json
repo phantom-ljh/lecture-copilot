@@ -1,0 +1,1 @@
+{"id":"chatcmpl-328b86a9-b7e3-48f2-b335-f560766f2df2","object":"chat.completion","created":1793167320,"model":"lecture-local","choices":[{"index":0,"message":{"content":"{\"points\":[{\"text\":\"小样本可能不代表整个班级\",\"citations\":[\"0:0\"]}]}","role":"assistant"},"logprobs":null,"finish_reason":"stop"}],"usage":{"prompt_tokens":337,"completion_tokens":21,"total_tokens":358}}
