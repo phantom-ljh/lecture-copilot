@@ -33,6 +33,7 @@
   "comparison.json": "a3fb6fd57e2ff4454d11f5a10b1040ebfa1cace98a418458c1fc579f82b08ce9",
   "control.py.txt": "0b55bae31f92b39ddfb8de173d9a1dcd65ea1a8cf7fc4b3d7ff557146690cbe9",
   "dependencies.txt": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+  "full-tests.txt": "1daafb7b254032e590eb3c7e0f13921ae258a3695b2252aa81d86e1b64d72842",
   "harness-tests-initial.txt": "74b94b9fa97b20d10ee398c8382650a93a4d4fac57f5467c7532c331968c263d",
   "harness-tests.txt": "7517664b89111669a5d4ca6b5a47ee28eb6f1944b80558fa0be13669e4509513",
   "lint.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
