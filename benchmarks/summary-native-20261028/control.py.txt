@@ -1,0 +1,20 @@
+import os,subprocess,time,http.client,sys
+from pathlib import Path
+root=Path.cwd();mode='baseline';folder=root/'benchmarks/summary-native-20261028';env=dict(os.environ,PYTHONPATH=str(root/'src'))
+with (folder/(mode+'-server.log.txt')).open('w') as logs:
+ server=subprocess.Popen([str(root.parent/'summary-runtime/bin/python'),'-m','lecture_copilot.summary_server','--model-directory',str(root.parent/'summary-assets'),'--port','8088','--threads','2','--context','8192'],env=env,stdout=logs,stderr=logs)
+ try:
+  ready=False
+  for _ in range(60):
+   if server.poll() is not None:break
+   try:
+    c=http.client.HTTPConnection('127.0.0.1',8088,timeout=1);c.request('GET','/v1/models');r=c.getresponse();r.read();c.close()
+    if r.status==200:ready=True;break
+   except OSError:pass
+   time.sleep(.5)
+  if not ready:raise RuntimeError('server readiness failed')
+  subprocess.run([str(root/'.venv/bin/python'),str(root/'tools/benchmark_summary_native.py'),'--suite',str(folder/'suite.json'),'--output',str(folder/mode),'--endpoint','http://127.0.0.1:8088/v1/chat/completions'],check=True,timeout=390)
+ finally:
+  server.terminate()
+  try:server.wait(timeout=15)
+  except subprocess.TimeoutExpired:server.kill();server.wait(timeout=5)

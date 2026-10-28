@@ -1,0 +1,1 @@
+{"id":"chatcmpl-9f26cd4c-4f9e-439f-88c4-1c301f434c78","object":"chat.completion","created":1793167106,"model":"lecture-local","choices":[{"index":0,"message":{"content":"{\"points\":[{\"text\":\"年折旧率是8%。\",\"citations\":[\"0:0\"]}]}","role":"assistant"},"logprobs":null,"finish_reason":"stop"}],"usage":{"prompt_tokens":268,"completion_tokens":22,"total_tokens":290}}

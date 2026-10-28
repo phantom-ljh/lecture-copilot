@@ -1,0 +1,55 @@
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+_________________ test_invalid_endpoint_does_not_create_output _________________
+
+endpoint = 'https://example.com'
+
+    def endpoint_address(endpoint):
+        try:
+            parsed = urlsplit(endpoint)
+            host = parsed.hostname
+            if (parsed.scheme != 'http' or parsed.username or parsed.password or parsed.query
+                    or parsed.fragment or parsed.path != '/v1/chat/completions'
+                    or host is None):
+>               raise ValueError('local endpoint required')
+E               ValueError: local endpoint required
+
+src/lecture_copilot/summaries/provider.py:46: ValueError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_invalid_endpoint_does_not0')
+
+    def test_invalid_endpoint_does_not_create_output(tmp_path):
+        output = tmp_path / 'run'
+        with pytest.raises(ValueError):
+>           run(suite(tmp_path), output, 'https://example.com', 'test')
+
+tests/test_summary_native_benchmark.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/benchmark_summary_native.py:79: in run
+    endpoint_address(endpoint)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+endpoint = 'https://example.com'
+
+    def endpoint_address(endpoint):
+        try:
+            parsed = urlsplit(endpoint)
+            host = parsed.hostname
+            if (parsed.scheme != 'http' or parsed.username or parsed.password or parsed.query
+                    or parsed.fragment or parsed.path != '/v1/chat/completions'
+                    or host is None):
+                raise ValueError('local endpoint required')
+            host = '127.0.0.1' if host == 'localhost' else host
+            if not ipaddress.ip_address(host).is_loopback:
+                raise ValueError('loopback only')
+            return host, parsed.port or 80
+        except (ValueError, TypeError, AttributeError) as exc:
+>           raise SummaryUnavailable from exc
+E           lecture_copilot.summaries.models.SummaryUnavailable
+
+src/lecture_copilot/summaries/provider.py:52: SummaryUnavailable
+=========================== short test summary info ============================
+FAILED tests/test_summary_native_benchmark.py::test_invalid_endpoint_does_not_create_output
+1 failed, 3 passed in 0.29s
