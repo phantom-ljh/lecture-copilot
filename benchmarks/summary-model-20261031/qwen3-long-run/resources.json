@@ -1,0 +1,12 @@
+{
+  "status": "completed",
+  "ready": true,
+  "ready_seconds": 6.637632408999934,
+  "elapsed_seconds": 58.997421483999915,
+  "peak_sampled_server_rss_kib": 0,
+  "server_vm_hwm_kib": 0,
+  "samples": 0,
+  "server_returncode": -15,
+  "runner_returncode": 0,
+  "note": "Server process RSS only, excludes other application models, system and filesystem cache; not a hosting capacity guarantee"
+}

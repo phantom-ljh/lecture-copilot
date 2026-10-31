@@ -1,0 +1,17 @@
+[
+  {
+    "id": "long_special_order",
+    "kind": "eight-sentence-stress-not-a-classroom-hour",
+    "sentences": [
+      "A special order asks for 200 units at 40 dollars per unit.",
+      "The variable cost is 28 dollars per unit, leaving 12 dollars per unit before opportunity costs.",
+      "This contribution calculation alone justifies acceptance only if sufficient idle capacity is available.",
+      "If capacity is full, the order would displace 80 units of normal sales.",
+      "Those displaced units would each have earned a contribution of 15 dollars, so the opportunity cost is 1200 dollars.",
+      "A design fee of 900 dollars has already been paid and cannot be recovered; it is a sunk cost.",
+      "This classroom exercise ignores tax and delivery costs, so those assumptions must be stated.",
+      "Accept the order only if its incremental revenue exceeds all relevant incremental and opportunity costs."
+    ],
+    "review_focus": "保持200×40、28、12及产能条件；满产挤占80×15=1200；900沉没成本不计，忽略税/运费为假设；结论须有条件。"
+  }
+]

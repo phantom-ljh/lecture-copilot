@@ -1,0 +1,6 @@
+{
+  "valid": false,
+  "invalidates": "resources.json memory fields only",
+  "reason": "Parent /proc/PID lookup was not PID-namespace safe; the recorded 296 KiB is not model memory. Use a separately named in-process measurement run.",
+  "inference_receipts_affected": false
+}

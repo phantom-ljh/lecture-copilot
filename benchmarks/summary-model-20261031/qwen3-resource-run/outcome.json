@@ -1,0 +1,7 @@
+{
+  "outcome": "stopped_by_6_GiB_process_RSS_budget",
+  "journal_unfinished": 1,
+  "native_quality_successes": 0,
+  "resource_measurement_valid": true,
+  "note": "resources.json status=starting is the old controller status label; controller-error.txt and process return codes establish interruption."
+}
