@@ -20,22 +20,22 @@ from lecture_copilot.summaries.provider import MAX_HTTP_BYTES, chat_payload, end
 from lecture_copilot.summaries.service import IsolatedSummaryService
 
 RECIPE = 'baseline'
+BASE_CHAT_PAYLOAD = chat_payload
 
 
 def apply_recipe(name):
     global RECIPE, chat_payload
-    if name == 'baseline':
-        return
-    if name != 'scoped-terms-experiment':
+    if name not in {'baseline', 'scoped-terms-experiment'}:
         raise ValueError('unknown diagnostic recipe')
     from lecture_copilot.summaries import provider, service
-    # This module is deliberately outside the installed application package.
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from summary_recipe_candidate import payload
-    original = provider.chat_payload
-    def candidate(source, model):
-        return payload(original, source, model)
-    provider.chat_payload = service.chat_payload = chat_payload = candidate
+    selected = BASE_CHAT_PAYLOAD
+    if name == 'scoped-terms-experiment':
+        # This module is deliberately outside the installed application package.
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from summary_recipe_candidate import payload
+        def selected(source, model):
+            return payload(BASE_CHAT_PAYLOAD, source, model)
+    provider.chat_payload = service.chat_payload = chat_payload = selected
     RECIPE = name
 
 
@@ -142,15 +142,31 @@ def report(output):
     # A crash may leave a partial final write; keep its byte count visible.
     partial = len(lines[-1]) if lines and not lines[-1].endswith(b'\n') else 0
     rows = [json.loads(line) for line in (lines[:-1] if partial else lines)]
-    starts = {r['index'] for r in rows if r['event'] == 'started'}
-    ends = {r['index']: r for r in rows if r['event'] == 'finished'}
+    starts, ends = set(), {}
+    for row in rows:
+        index = row['index']
+        if (type(index) is not int or not 0 <= index < len(plan['cases'])
+                or row['case_id'] != plan['cases'][index]['id']):
+            raise ValueError('journal case identity mismatch')
+        if row['event'] == 'started' and index not in starts:
+            starts.add(index)
+        elif (row['event'] == 'finished' and index in starts and index not in ends
+                and row['status'] in {'completed', 'failed'}
+                and isinstance(row['wall_seconds'], (int, float))
+                and math.isfinite(row['wall_seconds']) and row['wall_seconds'] >= 0):
+            ends[index] = row
+        else:
+            raise ValueError('invalid or duplicate journal event')
     completed = [r for r in ends.values() if r['status'] == 'completed']
     times = sorted(r['wall_seconds'] for r in completed)
+    all_times = sorted(r['wall_seconds'] for r in ends.values())
     return {'planned': len(plan['cases']), 'attempted': len(starts), 'completed': len(completed),
         'failed': len(ends) - len(completed), 'unfinished': len(starts - ends.keys()),
         'not_run': len(plan['cases']) - len(starts), 'incomplete_tail_bytes': partial,
         'completed_mean_seconds': statistics.mean(times) if times else None,
         'completed_p95_seconds': times[math.ceil(.95 * len(times)) - 1] if times else None,
+        'finished_mean_seconds': statistics.mean(all_times) if all_times else None,
+        'finished_p95_seconds': all_times[math.ceil(.95 * len(all_times)) - 1] if all_times else None,
         'semantic_accuracy': None, 'independent_human_reviews': 0}
 
 

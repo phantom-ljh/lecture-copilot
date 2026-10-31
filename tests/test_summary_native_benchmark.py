@@ -82,3 +82,38 @@ def test_experimental_recipe_preserves_originals_and_scopes_hints():
     assert candidate['response_format'] == normal['response_format']
     assert source.model_dump_json() == original
     assert chat_payload(source, 'test') != payload(chat_payload, source, 'test')
+
+
+
+def test_recipe_switch_is_idempotent_and_restores_baseline():
+    from lecture_copilot.summaries import provider, service
+    from tools import benchmark_summary_native as benchmark
+    source = benchmark.make_source({'id': 'terms', 'sentences': ['The discount rate is 6 percent.']}, 'b' * 64)
+    original = benchmark.BASE_CHAT_PAYLOAD(source, 'test')
+    try:
+        benchmark.apply_recipe('scoped-terms-experiment')
+        first = benchmark.chat_payload(source, 'test')
+        benchmark.apply_recipe('scoped-terms-experiment')
+        assert first == benchmark.chat_payload(source, 'test')
+        assert first != original
+        benchmark.apply_recipe('baseline')
+        assert benchmark.chat_payload(source, 'test') == original
+        assert provider.chat_payload is service.chat_payload is benchmark.BASE_CHAT_PAYLOAD
+    finally:
+        benchmark.apply_recipe('baseline')
+
+
+@pytest.mark.parametrize('mutation', ['duplicate_start', 'duplicate_end', 'orphan_end', 'case_id', 'negative_time'])
+def test_corrupt_journal_cannot_report_success(tmp_path, mutation):
+    output = tmp_path / 'run'
+    run(suite(tmp_path, 1), output, 'http://127.0.0.1:8088/v1/chat/completions', 'test', service_factory=Success)
+    journal = output / 'events.jsonl'
+    rows = [json.loads(x) for x in journal.read_text().splitlines()]
+    if mutation == 'duplicate_start': rows.insert(1, rows[0])
+    if mutation == 'duplicate_end': rows.append(rows[-1])
+    if mutation == 'orphan_end': rows = rows[1:]
+    if mutation == 'case_id': rows[-1]['case_id'] = 'another-window'
+    if mutation == 'negative_time': rows[-1]['wall_seconds'] = -1
+    journal.write_text(''.join(json.dumps(x) + '\n' for x in rows))
+    with pytest.raises(ValueError):
+        report(output)
