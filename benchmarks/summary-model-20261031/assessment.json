@@ -1,0 +1,62 @@
+{
+  "short_windows": {
+    "planned": 16,
+    "attempted": 16,
+    "completed": 16,
+    "failed": 0,
+    "unfinished": 0,
+    "not_run": 0,
+    "incomplete_tail_bytes": 0,
+    "completed_mean_seconds": 14.320415416499998,
+    "completed_p95_seconds": 26.711015210000028,
+    "finished_mean_seconds": 14.320415416499998,
+    "finished_p95_seconds": 26.711015210000028,
+    "semantic_accuracy": null,
+    "independent_human_reviews": 0
+  },
+  "common_eight_exact_request_hashes_match": true,
+  "historical_comparison_is_not_controlled_hardware_trial": true,
+  "short_run_memory_valid": false,
+  "reason": "parent PID-based sampling was invalid in this namespace; invalidation sidecars retained",
+  "independent_human_reviews": 0,
+  "semantic_accuracy": null,
+  "old_common_eight": {
+    "attempted": 8,
+    "accepted": 5,
+    "all_finished_mean_seconds": 5.219149206625012
+  },
+  "new_common_eight": {
+    "attempted": 8,
+    "accepted": 8,
+    "all_finished_mean_seconds": 15.707759310124999
+  },
+  "default_long_seconds": 51.905187952000006,
+  "default_memory_probe": {
+    "outcome": "stopped_over_6_GiB",
+    "unfinished": 1,
+    "measured_before_stop": {
+      "valid": true,
+      "peak_sampled_rss_kib": 6409572,
+      "vm_hwm_kib": 6409572,
+      "getrusage_maxrss_kib": 6409168,
+      "measurement": "in-process /proc/self/status and RUSAGE_SELF",
+      "elapsed_seconds": 41.670973688000004,
+      "cpu_seconds": 73.120892,
+      "pid": 7,
+      "interval_seconds": 0.5
+    }
+  },
+  "batch128_resources": {
+    "valid": true,
+    "peak_sampled_rss_kib": 6110464,
+    "vm_hwm_kib": 6110464,
+    "getrusage_maxrss_kib": 6110204,
+    "measurement": "in-process /proc/self/status and RUSAGE_SELF",
+    "elapsed_seconds": 60.241631194999854,
+    "cpu_seconds": 109.308835,
+    "pid": 8,
+    "interval_seconds": 0.5
+  },
+  "batch128_long_seconds": 53.50311169999986,
+  "single_long_window_drafts_equal": true
+}

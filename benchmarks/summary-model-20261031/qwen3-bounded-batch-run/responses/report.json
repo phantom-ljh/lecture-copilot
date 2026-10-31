@@ -1,0 +1,15 @@
+{
+  "planned": 1,
+  "attempted": 1,
+  "completed": 1,
+  "failed": 0,
+  "unfinished": 0,
+  "not_run": 0,
+  "incomplete_tail_bytes": 0,
+  "completed_mean_seconds": 53.50311169999986,
+  "completed_p95_seconds": 53.50311169999986,
+  "finished_mean_seconds": 53.50311169999986,
+  "finished_p95_seconds": 53.50311169999986,
+  "semantic_accuracy": null,
+  "independent_human_reviews": 0
+}
