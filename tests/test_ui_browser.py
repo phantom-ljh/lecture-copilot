@@ -81,7 +81,8 @@ def page(server):
                 "--use-fake-ui-for-media-stream",
             ],
         )
-        page = browser.new_page(viewport={"width": 1440, "height": 1100})
+        context = browser.new_context(viewport={"width": 1440, "height": 1100})
+        page = context.new_page()
         page.on("pageerror", lambda error: errors.append(str(error)))
         # Existing cross-feature contracts exercise the explicit expanded workspace.
         page.on("domcontentloaded", lambda: page.locator('[data-workspace-target="all"]').click())
@@ -1110,7 +1111,10 @@ def test_cancel_bilingual_late_response_cannot_touch_next_recording(page, button
     page.evaluate("data => window.releaseTranslation(0, data)", translation_response("OLD recording"))
     page.wait_for_timeout(100)
     playwright.expect(page.locator("#live-translation-cancel")).to_be_visible()
-    playwright.expect(page.locator("#live-translation-source")).to_have_text("raw one")
+    # The new recording has no completed translation yet. The old response
+    # must not populate its output ("raw one" belongs to a different test).
+    playwright.expect(page.locator("#live-translation-source")).to_have_text("")
+    playwright.expect(page.locator("#live-translation-output")).to_be_hidden()
     page.evaluate("data => window.releaseTranslation(1, data)", translation_response("NEW recording"))
     playwright.expect(page.locator("#live-translation-output")).to_be_visible()
     assert page.locator("#live-translation-source").text_content() == "NEW recording"

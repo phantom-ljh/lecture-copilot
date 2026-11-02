@@ -1,0 +1,43 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests/test_classroom_live_browser.py:2:1
+   |
+ 1 |   """Opt-in live processing with synthetic providers and real capture persistence."""
+ 2 | / import pytest
+ 3 | |
+ 4 | | from test_classroom_browser import inject, reopen, start
+ 5 | | from test_classroom_summaries_browser import calls, configure
+ 6 | | from test_classroom_transcripts_browser import server as synthetic_server
+ 7 | | from test_ui_browser import page as browser_page
+ 8 | | from test_ui_browser import playwright
+   | |______________________________________^
+ 9 |
+10 |   server = synthetic_server
+   |
+help: Organize imports
+  |
+2 | import pytest
+  -
+3 | from test_classroom_browser import inject, reopen, start
+  |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+  --> tests/test_classroom_summary_overlap.py:12:14
+   |
+10 |     if not shutil.which('node'):
+11 |         pytest.skip('Node is required for scheduler tests')
+12 |     result = subprocess.run(
+   |              ^^^^^^^^^^^^^^
+13 |         ['node', 'tests/js/classroom_summary_overlap.cjs'],
+14 |         cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True, timeout=30,
+   |
+help: Add explicit `check=False`
+   |
+13 |         ['node', 'tests/js/classroom_summary_overlap.cjs'],
+   -         cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True, timeout=30,
+14 +         check=False, cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True, timeout=30,
+15 |     )
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+Found 2 errors.
+[*] 1 fixable with `--fix`.

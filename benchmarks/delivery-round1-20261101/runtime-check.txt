@@ -1,0 +1,27 @@
+仅检查依赖与配置是否存在；未加载模型、联系模型服务或测试准确率。
+
+课件解析 (ingestion)：配置检查通过，运行未验证
+
+原文识别 (asr)：需要设置
+  - 缺少可发现的 Python 依赖：faster_whisper。
+  - 尚未配置本地模型目录。
+  在运行本服务的 Python 环境安装：python -m pip install -e ".[asr]"
+  安装 FFmpeg 并加入 PATH。
+  免费公开模型安装：python -m lecture_copilot.free_models install asr --directory storage/models/whisper-small（先安装 .[models]）。
+  设置 LECTURE_COPILOT_ASR_MODEL_PATH 为完整的本地 CTranslate2 Whisper 模型目录；修改后重启服务。
+
+英译中文 (translation)：需要设置
+  - 缺少可发现的 Python 依赖：ctranslate2。
+  - 缺少可发现的 Python 依赖：sentencepiece。
+  - 尚未配置本地模型目录。
+  在运行本服务的 Python 环境安装：python -m pip install -e ".[translation]"
+  免费公开模型安装：python -m lecture_copilot.free_models install translation --directory storage/models/opus-mt-en-zh（先安装 .[models]）。
+  设置 LECTURE_COPILOT_TRANSLATION_MODEL_PATH 为本地兼容 Marian 模型目录；修改后重启服务。
+  当前翻译方向为英语到简体中文；模型权重许可需单独核对。
+
+中文摘要 (summary)：需要设置
+  - 本地摘要接口和模型名称尚未完整配置，或接口不符合回环地址规则。
+  可复用 llama.cpp 的 llama-server；先启动支持中文与 JSON 输出的本地模型。
+  设置 LECTURE_COPILOT_SUMMARY_ENDPOINT 为 http://127.0.0.1:8080/v1/chat/completions。
+  设置 LECTURE_COPILOT_SUMMARY_MODEL_NAME 为服务的模型路由名称；修改后重启本应用。
+  配置检查不会确认模型服务在线；完整接入步骤见仓库 docs/local_setup.md。

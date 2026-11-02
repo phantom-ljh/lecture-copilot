@@ -1,0 +1,32 @@
+{
+  "base_commit": "dd402bdfca2658b42d644559915b0da28e2a247c",
+  "verification_completed": "2026-11-02",
+  "core": {
+    "passed": 1681,
+    "skipped": 22,
+    "warnings": 3,
+    "log": "pytest.txt"
+  },
+  "browser": {
+    "unique_cases_passed_across_batches": 157,
+    "single_clean_full_run": false,
+    "passing_counts": [
+      119,
+      3,
+      33,
+      2
+    ],
+    "logs": [
+      "browser-final.txt",
+      "browser-recovery-hints.txt",
+      "browser-summary-live-verified.txt",
+      "browser-last-two.txt"
+    ],
+    "fake_media": true,
+    "synthetic_model_outputs": true
+  },
+  "native_inference": false,
+  "physical_microphone": false,
+  "endurance_verified": false,
+  "deployed": false
+}

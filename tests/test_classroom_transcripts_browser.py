@@ -107,6 +107,9 @@ def test_explicit_course_binding_survives_edit_refresh_and_partial_queue_resume(
     page.wait_for_function("id => !!document.querySelector(`#saved-courses option[value='${id}']`)", arg=course_id)
     page.locator("#saved-courses").select_option(course_id)
     page.locator("#load-button").click()
+    # Course terms now require an explicit, scoped selection before binding.
+    page.locator('#classroom-options').evaluate('element => { element.open = true; }')
+    page.locator('#course-hint-options input[type=checkbox]').first.check()
     playwright.expect(page.locator("#classroom-bind-hints")).to_be_enabled()
     page.locator("#classroom-bind-hints").click()
     playwright.expect(page.locator("#classroom-hints-info")).to_contain_text("版本 2")

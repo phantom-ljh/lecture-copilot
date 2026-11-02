@@ -296,17 +296,24 @@
     async pump() {
       if (this.running || !this.enabled || this.failed) return;
       this.running = true; this.controller = new AbortController(); const owner = this.controller; this.notify(this);
-      // At most one translation belongs to this pump. Join it before allowing
-      // retry/new ownership; audio upload and each model stage retain their order.
-      let flight = null;
+      // One translation and one summary may belong to this pump. Join both
+      // before retry/new ownership; a slow optional summary must not hold up
+      // newly saved audio. This bounds requests, not server CPU consumption.
+      let flight = null, summaryFlight = null;
       const joinTranslation = async () => {
         if (!flight) return;
         const task = flight; await task.promise; flight = null;
         if (task.error) throw task.error;
       };
+      const joinSummary = async () => {
+        if (!summaryFlight) return;
+        const task = summaryFlight; await task.promise; summaryFlight = null;
+        if (task.error) throw task.error;
+      };
       try {
         do {
           if (flight?.settled) await joinTranslation();
+          if (summaryFlight?.settled) await joinSummary();
           this.dirty = false; const record = structuredClone(this.record);
           const needsTranslation = Boolean(record.live_plan.translate_chinese && !this.stageErrors.translation && !flight);
           let combined = null;
@@ -390,6 +397,17 @@
             if (!this.enabled || owner.signal.aborted) return;
             this.dirty = true; continue;
           }
+          // Captions above keep draining while the current summary runs.
+          // Wake on new audio or completion; do not poll or launch another window.
+          if (summaryFlight) {
+            if (!this.dirty && !summaryFlight.settled) {
+              await new Promise(resolve => { this.wakePump = resolve; });
+              this.wakePump = null;
+            }
+            if (summaryFlight.settled) await joinSummary();
+            if (!this.enabled || owner.signal.aborted) return;
+            this.dirty = true; continue;
+          }
           const snapshot = record.live_plan.summarize_chinese === false || this.stageErrors.summary ? {entries: []}
             : summaryProgress(record, this.language, await summaries.request(this.config, record, `/summaries?language=${this.language}`, {}, owner.signal));
           if (!this.enabled || owner.signal.aborted) return;
@@ -398,14 +416,20 @@
           if (this.dirty) continue; // A save received during metadata retrieval takes priority.
           const pending = snapshot.entries.find(e => e.state === "pending");
           if (pending) {
-            const value = await this.generate("summary", record, `/summaries/${pending.end_sequence}`, {method: "POST",
-              headers: {"Content-Type": "application/json"}, body: JSON.stringify({language: this.language, input_sha256: pending.input_sha256})}, owner);
-            if (!value) continue;
-            if (!this.enabled || owner.signal.aborted) return;
-            if (value.end_sequence !== pending.end_sequence || value.output?.input_sha256 !== pending.input_sha256) throw new Error("自动摘要来源不一致。");
-            await summaries.checked(this.config, record, this.language, value, owner.signal);
-            if (!this.enabled || owner.signal.aborted) return;
-            this.latest = value; this.summaryCount++; this.dirty = true; this.notify(this); continue;
+            const summarize = async () => {
+              const value = await this.generate("summary", record, `/summaries/${pending.end_sequence}`, {method: "POST",
+                headers: {"Content-Type": "application/json"}, body: JSON.stringify({language: this.language, input_sha256: pending.input_sha256})}, owner);
+              if (!value || !this.enabled || owner.signal.aborted) return;
+              if (value.end_sequence !== pending.end_sequence || value.output?.input_sha256 !== pending.input_sha256) throw new Error("自动摘要来源不一致。");
+              await summaries.checked(this.config, record, this.language, value, owner.signal);
+              if (!this.enabled || owner.signal.aborted) return;
+              this.latest = value; this.summaryCount++; this.dirty = true; this.notify(this);
+            };
+            const task = {settled: false, error: null, promise: null};
+            task.promise = summarize().then(() => { task.settled = true; this.wakePump?.(); }, error => {
+              task.error = error; task.settled = true; this.pause(error, owner); this.wakePump?.();
+            });
+            summaryFlight = task; this.dirty = true; continue;
           }
           if (snapshot.entries.some(e => e.state === "completed")) {
             const last = snapshot.entries.filter(e => e.state === "completed").at(-1);
@@ -437,6 +461,7 @@
         this.pause(error, owner);
       } finally {
         if (flight) await flight.promise;
+        if (summaryFlight) await summaryFlight.promise;
         if (this.controller === owner) { this.running = false; this.controller = null; this.wakePump = null; this.notify(this); }
         this.scheduleNetworkRecovery();
         this.scheduleBusyRecovery();

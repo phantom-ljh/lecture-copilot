@@ -20,6 +20,9 @@ def configure(page, *, translation=False, summary=True, asr=True):
     page.route('**/ui/config', route_config)
     page.reload()
     # These cross-feature tests explicitly exercise advanced classroom controls.
+    # Select the view after reload rather than relying on the fixture's
+    # DOMContentLoaded click during consecutive navigations.
+    page.locator('[data-workspace-target="all"]').click()
     page.locator('#classroom-options > summary').click()
 
 
@@ -45,7 +48,8 @@ def test_generate_quote_seek_mobile_export_and_restore_without_model(page):
     assert [c['end_sequence'] for c in calls(page, identifier)] == [3, 4]
     page.locator('#classroom-summary-window').select_option('4')
     page.locator('#classroom-summary-open').click()
-    playwright.expect(page.locator('#classroom-summary-points blockquote')).to_have_count(2)
+    playwright.expect(page.locator('#classroom-summary-points > article blockquote')).to_have_count(2)
+    playwright.expect(page.locator('#classroom-summary-points > details blockquote')).to_have_count(99)
     playwright.expect(page.locator('#classroom-summary-info')).to_contain_text('120.00–150.00')
     playwright.expect(page.locator('#classroom-summary-points')).to_contain_text('测试中文归纳 <img')
     assert page.evaluate('window.injected') is None
@@ -122,7 +126,7 @@ def test_changed_native_quote_is_rejected_and_languages_remain_separate(page):
     playwright.expect(page.locator('#classroom-summary-status')).to_contain_text('缺少原文 1 窗')
     generate(page, 1); summarize(page, 1)
     page.locator('#classroom-summary-open').click()
-    playwright.expect(page.locator('#classroom-summary-points blockquote')).to_contain_text(['原始中文', '原始中文'])
+    playwright.expect(page.locator('#classroom-summary-points > article blockquote')).to_contain_text(['原始中文', '原始中文'])
 
 
 def test_empty_window_has_explicit_message_and_no_model_call(page):

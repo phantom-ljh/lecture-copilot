@@ -1,0 +1,94 @@
+FF.F                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_cancel_bilingual_late_response_cannot_touch_next_recording[live-translation-cancel] _
+
+page = <Page url='http://127.0.0.1:59927/'>, button = 'live-translation-cancel'
+
+    @pytest.mark.parametrize("button", ["live-translation-cancel", "live-cancel"])
+    def test_cancel_bilingual_late_response_cannot_touch_next_recording(page, button):
+        prepare_bilingual_ui(page)
+        bilingual_preview(page, "OLD recording")
+        page.locator(f"#{button}").click()
+        if button == "live-translation-cancel":
+            finish_bilingual_asr(page)
+        else:
+            page.locator("#record-stop").click()
+            playwright.expect(page.locator("#record-clear")).to_be_enabled()
+        page.locator("#record-clear").click()
+        page.locator("#record-start").click()
+        playwright.expect(page.locator("#live-status")).to_contain_text("周期字幕已开启")
+        bilingual_preview(page, "NEW recording")
+        page.wait_for_function("() => window.translationRequests.length === 2")
+        page.evaluate("data => window.releaseTranslation(0, data)", translation_response("OLD recording"))
+        page.wait_for_timeout(100)
+        playwright.expect(page.locator("#live-translation-cancel")).to_be_visible()
+>       playwright.expect(page.locator("#live-translation-source")).to_have_text("raw one")
+E       AssertionError: Locator expected to have text 'raw one'
+E       Actual value:  
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for locator("#live-translation-source")
+E           9 × locator resolved to <pre id="live-translation-source"></pre>
+E             - unexpected value ""
+
+tests/test_ui_browser.py:1113: AssertionError
+_ test_cancel_bilingual_late_response_cannot_touch_next_recording[live-cancel] _
+
+page = <Page url='http://127.0.0.1:59927/'>, button = 'live-cancel'
+
+    @pytest.mark.parametrize("button", ["live-translation-cancel", "live-cancel"])
+    def test_cancel_bilingual_late_response_cannot_touch_next_recording(page, button):
+        prepare_bilingual_ui(page)
+        bilingual_preview(page, "OLD recording")
+        page.locator(f"#{button}").click()
+        if button == "live-translation-cancel":
+            finish_bilingual_asr(page)
+        else:
+            page.locator("#record-stop").click()
+            playwright.expect(page.locator("#record-clear")).to_be_enabled()
+        page.locator("#record-clear").click()
+        page.locator("#record-start").click()
+        playwright.expect(page.locator("#live-status")).to_contain_text("周期字幕已开启")
+        bilingual_preview(page, "NEW recording")
+        page.wait_for_function("() => window.translationRequests.length === 2")
+        page.evaluate("data => window.releaseTranslation(0, data)", translation_response("OLD recording"))
+        page.wait_for_timeout(100)
+        playwright.expect(page.locator("#live-translation-cancel")).to_be_visible()
+>       playwright.expect(page.locator("#live-translation-source")).to_have_text("raw one")
+E       AssertionError: Locator expected to have text 'raw one'
+E       Actual value:  
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for locator("#live-translation-source")
+E           9 × locator resolved to <pre id="live-translation-source"></pre>
+E             - unexpected value ""
+
+tests/test_ui_browser.py:1113: AssertionError
+_____________ test_workspace_navigation_default_and_preserved_form _____________
+
+page = <Page url='http://127.0.0.1:59927/'>, server = 'http://127.0.0.1:59927'
+
+    def test_workspace_navigation_default_and_preserved_form(page, server):
+>       separate = page.context.new_page()
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ui_browser.py:1307: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:12884: in new_page
+    return mapping.from_impl(self._sync(self._impl_obj.new_page()))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <BrowserContext browser=<Browser type=<BrowserType name=chromium executable_path=/root/.cache/ms-playwright/chromium-1208/chrome-linux64/chrome> version=153.0.8010.0>>
+
+    async def new_page(self) -> Page:
+        if self._owner_page:
+>           raise Error("Please use browser.new_context()")
+E           playwright._impl._errors.Error: Please use browser.new_context()
+
+.venv/lib/python3.12/site-packages/playwright/_impl/_browser_context.py:330: Error
+=========================== short test summary info ============================
+FAILED tests/test_ui_browser.py::test_cancel_bilingual_late_response_cannot_touch_next_recording[live-translation-cancel]
+FAILED tests/test_ui_browser.py::test_cancel_bilingual_late_response_cannot_touch_next_recording[live-cancel]
+FAILED tests/test_ui_browser.py::test_workspace_navigation_default_and_preserved_form
+3 failed, 1 passed, 39 deselected in 16.56s

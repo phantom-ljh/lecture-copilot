@@ -1,0 +1,3 @@
+Error: New captions blocked by pending summary
+    at until (/workspace/scratch/d3c2e3dd2265/lecture-copilot/tests/js/classroom_summary_overlap.cjs:86:54)
+    at async /workspace/scratch/d3c2e3dd2265/lecture-copilot/tests/js/classroom_summary_overlap.cjs:97:7

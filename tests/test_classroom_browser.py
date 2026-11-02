@@ -46,6 +46,7 @@ def reopen(page, identifier):
 
 
 def test_real_worklet_crosses_segment_boundary_saves_tail_and_replays_after_refresh(page):
+    segment_seconds = int(page.locator('#classroom-segment-seconds').input_value())
     start(page)
     playwright.expect(page.locator("#record-start")).to_be_disabled()
     page.wait_for_function("() => window.testCapture.saved.chunk_count >= 1", timeout=45000)
@@ -53,42 +54,56 @@ def test_real_worklet_crosses_segment_boundary_saves_tail_and_replays_after_refr
     finish(page)
     record = page.request.get(page.url.rstrip("/") + f"/api/v1/captures/{identifier}").json()
     assert record["state"] == "completed" and record["chunk_count"] == 2
-    assert record["chunks"][0]["sample_count"] == 480000
+    assert record["chunks"][0]["sample_count"] == segment_seconds * 16000
     assert record["chunks"][1]["sample_count"] > 0
     audio = page.request.get(page.url.rstrip("/") + f"/api/v1/captures/{identifier}/chunks/0/audio").body()
     assert hashlib.sha256(audio).hexdigest() == record["chunks"][0]["sha256"]
-    assert len(audio) == 960044
+    assert len(audio) == 44 + segment_seconds * 16000 * 2
     page.reload(); reopen(page, identifier)
     page.locator("#classroom-chunks button").first.click()
     playwright.expect(page.locator("#classroom-audio-output")).to_be_visible()
-    page.wait_for_function("() => document.getElementById('classroom-player').duration === 30")
+    page.wait_for_function("seconds => document.getElementById('classroom-player').duration === seconds",
+                           arg=segment_seconds)
     with page.expect_download() as download:
         page.locator("#classroom-audio-download").click()
     assert hashlib.sha256(Path(download.value.path()).read_bytes()).hexdigest() == record["chunks"][0]["sha256"]
 
 
-def test_lost_upload_acknowledgement_is_idempotent_and_manual_retry_preserves_audio(page):
+@pytest.mark.parametrize('reconciliation_failure', [False, True])
+def test_lost_upload_acknowledgement_preserves_audio_on_auto_or_manual_retry(page, reconciliation_failure):
     start(page)
-    page.evaluate("""() => {
-      const fetchOriginal = window.fetch; let dropped = false;
+    page.evaluate("""failReconciliation => {
+      const fetchOriginal = window.fetch; let dropped = false, failedRead = false;
       window.fetch = async (...args) => {
+        if (failReconciliation && dropped && !failedRead
+            && String(args[0]).endsWith('/' + window.testCapture.id) && !args[1]?.method) {
+          failedRead = true; throw new TypeError('reconciliation unavailable');
+        }
         const response = await fetchOriginal(...args);
         if (!dropped && String(args[0]).includes('/chunks/0') && args[1]?.method === 'PUT') {
           dropped = true; throw new TypeError('lost acknowledgement');
         }
         return response;
       };
-    }""")
+    }""", reconciliation_failure)
     inject(page)
-    page.wait_for_function("() => window.testCapture.failed && window.testCapture.phase === 'pending' && !window.testCapture.pumping")
+    if reconciliation_failure:
+        page.wait_for_function("() => window.testCapture.failed && window.testCapture.phase === 'pending' && !window.testCapture.pumping")
+    else:
+        page.wait_for_function("() => window.testCapture.saved.chunk_count === 1 && !window.testCapture.pumping")
+        assert page.evaluate('window.testCapture.phase') == 'recording'
+        assert page.evaluate('window.testCapture.failed') is False
     identifier = page.evaluate("window.testCapture.id")
     assert page.request.get(page.url.rstrip("/") + f"/api/v1/captures/{identifier}").json()["chunk_count"] == 1
-    playwright.expect(page.locator("#classroom-retry")).to_be_enabled()
-    assert page.evaluate("window.testCapture.stream") is None
-    page.locator("#classroom-retry").click()
+    if reconciliation_failure:
+        playwright.expect(page.locator("#classroom-retry")).to_be_enabled()
+        assert page.evaluate("window.testCapture.stream") is None
+        page.locator("#classroom-retry").click()
+    else:
+        finish(page)
     page.wait_for_function("() => window.testCapture.phase === 'done'")
     record = page.request.get(page.url.rstrip("/") + f"/api/v1/captures/{identifier}").json()
-    assert record["state"] == "interrupted"
+    assert record["state"] == ("interrupted" if reconciliation_failure else "completed")
     assert record["chunks"][0]["sample_count"] == 1600
     assert page.request.get(page.url.rstrip("/") + f"/api/v1/captures/{identifier}/chunks/0/audio").body() == wav()
 

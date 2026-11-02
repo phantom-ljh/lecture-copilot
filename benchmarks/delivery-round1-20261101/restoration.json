@@ -1,0 +1,2059 @@
+{
+  "base_commit": "dd402bdfca2658b42d644559915b0da28e2a247c",
+  "verified_unchanged_files": 511,
+  "mismatches": [],
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha": "ff3323b5ced968606c9fb14a9a0b0b41328fdf0e"
+    },
+    {
+      "path": ".gitignore",
+      "sha": "e55be9243ca965f3d68c6de40b1cef89eea8c5e7"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha": "3a61f18c1fbfffd9cb028063b27d71eba317d182"
+    },
+    {
+      "path": "README.md",
+      "sha": "9029024d749b12632095f749d360125facfa559f"
+    },
+    {
+      "path": "docs/architecture.md",
+      "sha": "8be299c211f478694b39f02b7e6b25e3d89e191d"
+    },
+    {
+      "path": "docs/asr_collection.md",
+      "sha": "d91f19548c1630d732746f9d93128a6615115f4a"
+    },
+    {
+      "path": "docs/asr_comparison.md",
+      "sha": "849d4022029244f0802a12e6ad6d32a357af16af"
+    },
+    {
+      "path": "docs/asr_course_hints.md",
+      "sha": "1f32bf6f48d6d0ae5b681124949a3e62c5d3a316"
+    },
+    {
+      "path": "docs/asr_evaluation.md",
+      "sha": "78f665d1b9704300a3f35b68eeeb5013f826b3b6"
+    },
+    {
+      "path": "docs/audio_capture.md",
+      "sha": "dfde08e0da12fe0f37070fd8cbdaf6b5bed625e2"
+    },
+    {
+      "path": "docs/balanced_preview_decoding.md",
+      "sha": "b9e16012f4a1b403f4115d7beaabfa39829df222"
+    },
+    {
+      "path": "docs/capture_upload_recovery_20261017.md",
+      "sha": "975bd97005986541b53be642766a5522c67944bf"
+    },
+    {
+      "path": "docs/ci_budget.md",
+      "sha": "91d9b3ec34002d4c7ef774c6b6414c9b6f3eb95b"
+    },
+    {
+      "path": "docs/classroom_acceptance.md",
+      "sha": "80bfea2cd1860a761a88381bf19f8d999242774a"
+    },
+    {
+      "path": "docs/classroom_bilingual_search.md",
+      "sha": "4ce592825b1b343fa7a51d164f3c9601cd45a079"
+    },
+    {
+      "path": "docs/classroom_capture.md",
+      "sha": "5a40ce18fba88b16774629fbaa4e75fcf547e2e6"
+    },
+    {
+      "path": "docs/classroom_interface_simplification.md",
+      "sha": "d54aa88a1beaf74cad54bda594897ad400007635"
+    },
+    {
+      "path": "docs/classroom_notes.md",
+      "sha": "085841354ff1a7048c04cd71254656a8bfe7835f"
+    },
+    {
+      "path": "docs/classroom_overview.md",
+      "sha": "68498136d951c7996e44451f4b5c0cf405526be6"
+    },
+    {
+      "path": "docs/classroom_parallel_processing.md",
+      "sha": "56ee7071632f27740c6e206a4fcb4fb31ea79807"
+    },
+    {
+      "path": "docs/classroom_pilot_quickstart.md",
+      "sha": "a7150aa2b6f06adc1470162b69c2e38db1fd016a"
+    },
+    {
+      "path": "docs/classroom_search.md",
+      "sha": "93ed8675d5f2836dabbc7bc369c6cacf4ed2ac6e"
+    },
+    {
+      "path": "docs/classroom_subtitles.md",
+      "sha": "2d351a410ccfff4f4d8f4c737f83e3d34fb5a08a"
+    },
+    {
+      "path": "docs/classroom_summaries.md",
+      "sha": "d23c830456244fc765b9585ec71e976ca438cf35"
+    },
+    {
+      "path": "docs/classroom_timing.md",
+      "sha": "54489ecc1084f81687cbf64ad83a1d646c16d5a1"
+    },
+    {
+      "path": "docs/classroom_transcription.md",
+      "sha": "fea556b9686b01a462aeb7cc89967da919d18ead"
+    },
+    {
+      "path": "docs/classroom_translation.md",
+      "sha": "53a2c2280824a0b98b4365d72d645fe8bd30e6c2"
+    },
+    {
+      "path": "docs/combined_caption_progress.md",
+      "sha": "8993c21ff937138f464a1a4c64fd5fc48b486009"
+    },
+    {
+      "path": "docs/context_contract.md",
+      "sha": "12a797f42ae4ba04617c9dd5029e8fdcf4e5b6e5"
+    },
+    {
+      "path": "docs/course_storage.md",
+      "sha": "b6d67fd7fbf383cece14ac4af9e8bef0c8b3cb81"
+    },
+    {
+      "path": "docs/development_status_2026-10-10.md",
+      "sha": "4b934896ac4da28346ee5122e715016363e129ab"
+    },
+    {
+      "path": "docs/encoder_reuse_native_20261017.md",
+      "sha": "41aa8ee064877af13b059baf7907065e6f9e4cc7"
+    },
+    {
+      "path": "docs/exact_preview_asr_cache.md",
+      "sha": "ba185e083c3276c7922d5bc2b5890e748c23c706"
+    },
+    {
+      "path": "docs/finalization_plan_20261019.md",
+      "sha": "445e331244cecfe87344115bf88acf2d6d585b85"
+    },
+    {
+      "path": "docs/five_round_delivery_20261025.md",
+      "sha": "cea537e541691736e86df662a369ce2604d0df6b"
+    },
+    {
+      "path": "docs/free_models.md",
+      "sha": "e62baddd3bac771eff7bca782adff086efdee19f"
+    },
+    {
+      "path": "docs/hosting_registration_20261026.md",
+      "sha": "bfbaad651f39d09e6a0e81fa655380f671c65425"
+    },
+    {
+      "path": "docs/hour_classroom_progress.md",
+      "sha": "061ddb6c15769f45bad8ec1289e83e674294207a"
+    },
+    {
+      "path": "docs/incremental_preview_audio.md",
+      "sha": "92aa09cbfaeb017e2dbc0156d65654984a22c7cc"
+    },
+    {
+      "path": "docs/ingestion_contract.md",
+      "sha": "7ffffcfb15f6754280f897206c976152c88f97a8"
+    },
+    {
+      "path": "docs/latest_preview_window.md",
+      "sha": "a4b66c065090bcf276ae61f526628ccfa69a06b8"
+    },
+    {
+      "path": "docs/live_cadence_baseline_20261019.md",
+      "sha": "54ea39c6596bd179241127d1727390167c3dd275"
+    },
+    {
+      "path": "docs/live_captions.md",
+      "sha": "936f2e9ee7a64d81b307e199a1311223155500fa"
+    },
+    {
+      "path": "docs/live_capture_retest_20261018.md",
+      "sha": "f64712ebe5a54565dc46baed1d1c3f72274f01f3"
+    },
+    {
+      "path": "docs/live_translation.md",
+      "sha": "a6e56455714f7ee4e4ca6c12fb6d8e5ee1a82d18"
+    },
+    {
+      "path": "docs/local_classroom_benchmark.md",
+      "sha": "a4d8d122410406a36c1623958f8a8f85cbbb74c1"
+    },
+    {
+      "path": "docs/local_setup.md",
+      "sha": "cfaf9c61d75c255045c893f6a90e576c0485d4fb"
+    },
+    {
+      "path": "docs/main_integration_20261019.md",
+      "sha": "84ef3c8a0518d4030f3a3efb80227a5dbb1d0c5d"
+    },
+    {
+      "path": "docs/native_asr_tuning_20261018.md",
+      "sha": "ce6db8f4d1da3fb2829a2f69cfbe4f8de7799cd2"
+    },
+    {
+      "path": "docs/native_retest_attempt_20261018.md",
+      "sha": "6968d3e516b8883b1bbbe3c25cbec2f00fdf8edf"
+    },
+    {
+      "path": "docs/network_browser_client.md",
+      "sha": "b314b797146bba410d253edc6487191dbf19c11e"
+    },
+    {
+      "path": "docs/network_jitter_recovery_20261017.md",
+      "sha": "41c5ae2bcd07236fecaf40313463878cd70abff5"
+    },
+    {
+      "path": "docs/new_lecture3_native_20261017.md",
+      "sha": "60fc2f940f896e6ad4d743c35ad1881215f08223"
+    },
+    {
+      "path": "docs/notes_contract.md",
+      "sha": "8e5c6295ed466a341fd3bc1166b0fa1fcb62a37d"
+    },
+    {
+      "path": "docs/open_source_asr_20261018.md",
+      "sha": "a99552a6e960b71efd323baef1d8a01869f1a1b2"
+    },
+    {
+      "path": "docs/open_source_reuse.md",
+      "sha": "98680e8cb9b743448d828d94f7717898542aff57"
+    },
+    {
+      "path": "docs/pilot_release.md",
+      "sha": "b242a18439307a8701ae6f6b51e1e51e4b7ea9af"
+    },
+    {
+      "path": "docs/preview_backpressure_20261018.md",
+      "sha": "8fd39a893f50da896126d0122a2e67fa45c60305"
+    },
+    {
+      "path": "docs/preview_busy_recovery_20261018.md",
+      "sha": "0ba8b8b00716db1b9de7ffc806403e1864cbdcbc"
+    },
+    {
+      "path": "docs/preview_cadence_20261018.md",
+      "sha": "1ec9d3c5a54f789bb973f7e44320780b89ac0600"
+    },
+    {
+      "path": "docs/preview_capture_handoff.md",
+      "sha": "24ec5b218b682a98b276dbbfc17c11aeea213523"
+    },
+    {
+      "path": "docs/preview_confirmation_cleanup.md",
+      "sha": "e1bcdbf3af478cbc8232f37db182fcdd0f1a8bd0"
+    },
+    {
+      "path": "docs/preview_formal_priority_20261017.md",
+      "sha": "f5598e3105125a272b60b5971df4b5d627435203"
+    },
+    {
+      "path": "docs/preview_startup_warmup_native_20261018.md",
+      "sha": "e4ccd92f5e9d3fc29e7cc939d74dfa8215ee65f9"
+    },
+    {
+      "path": "docs/preview_tail_latency_20261017.md",
+      "sha": "bd61807b99acb318cb764091d87186b5dd4ae19f"
+    },
+    {
+      "path": "docs/preview_tcp_validation.md",
+      "sha": "eac1c968b81d5f6c217a2216d169db2d843ef525"
+    },
+    {
+      "path": "docs/preview_temperature_policy.md",
+      "sha": "16feeb7f67a73c1604e1c67a956fdb8d9cd05ae3"
+    },
+    {
+      "path": "docs/preview_word_agreement.md",
+      "sha": "349893b08388009b20a5056e150d82e7836257cb"
+    },
+    {
+      "path": "docs/product_spec.md",
+      "sha": "94f4e6d1de346d8ed1589701f4bc198ed4be29f8"
+    },
+    {
+      "path": "docs/provisional_captions.md",
+      "sha": "88f1a48be44d127d1522f021cc758e9f046905d3"
+    },
+    {
+      "path": "docs/public_caption_corpus.md",
+      "sha": "ea93eeb51ec75f16cd66ee257c4712ae9d334011"
+    },
+    {
+      "path": "docs/public_native_retest.md",
+      "sha": "d02e17c3f8c723da08b8e135edb0ca669a7652a1"
+    },
+    {
+      "path": "docs/public_native_retest_20261017.md",
+      "sha": "440323b7f0f8383414ea9a9d76971574935f4f75"
+    },
+    {
+      "path": "docs/public_video_native_validation.md",
+      "sha": "5c0e2c48645fddb4c1f60288464db29708944c94"
+    },
+    {
+      "path": "docs/public_video_recovery_2026-10-10.md",
+      "sha": "d380baf401d0a4f434c2324668ddc80131e3b798"
+    },
+    {
+      "path": "docs/real_world_pilot.md",
+      "sha": "537a431637a188e5b2aac0423ba65ae9c97c8f80"
+    },
+    {
+      "path": "docs/repeated_network_outages_20261017.md",
+      "sha": "cf96ccb2cad0eee755f6d6b7c592a1b6ecb9a6ff"
+    },
+    {
+      "path": "docs/replay_checkpoints.md",
+      "sha": "caf90be4c06a4eb7df4cfe138f028eee6532d210"
+    },
+    {
+      "path": "docs/retrieval_contract.md",
+      "sha": "cd98b65e21e6a3bfbf69b17156e861146b2b77b6"
+    },
+    {
+      "path": "docs/roadmap.md",
+      "sha": "f87427cb74b2d88e7029a00f35a8e623fa2485e0"
+    },
+    {
+      "path": "docs/rolling_preview_context.md",
+      "sha": "fb168817b443254c532c0cfc71b50059fb1c52a5"
+    },
+    {
+      "path": "docs/round2_asr_scheduling_20261019.md",
+      "sha": "ce9785675431a9827b736e30fce09988ebbb24c0"
+    },
+    {
+      "path": "docs/round3_asr_quality_20261019.md",
+      "sha": "3fcb1222e073c56ab8a88edd29eb6af5db681925"
+    },
+    {
+      "path": "docs/round3b_hint_quality_20261019.md",
+      "sha": "1ed81750effa90655d94ddf3b6e622a45eed5aa6"
+    },
+    {
+      "path": "docs/round3c_formal_hints_20261021.md",
+      "sha": "e569f71cc84a0f5225f90a85cd1764c2e98b869c"
+    },
+    {
+      "path": "docs/round3d_scoped_hints_20261022.md",
+      "sha": "0767bd8679d4cc7673c6598c3b18f58dc4a3f22e"
+    },
+    {
+      "path": "docs/round3e_course_material_quality_20261022.md",
+      "sha": "fcdefd81108906a2b470f380bd9242031d8c8da6"
+    },
+    {
+      "path": "docs/round4a_numeric_review_20261022.md",
+      "sha": "8c4801f2d726ffb5a9f4fda0b6dc6bdc3d2a292f"
+    },
+    {
+      "path": "docs/round4b_translation_diagnostics_20261022.md",
+      "sha": "13ab5ebf5b3695b3e352a967f63b7f7254c92188"
+    },
+    {
+      "path": "docs/round4c_recovery_20261023.md",
+      "sha": "6a33302d5d8b74738b442f709706074ccb6f2f8b"
+    },
+    {
+      "path": "docs/round4d_translation_candidate_20261023.md",
+      "sha": "6a1b9cb150d1d80c263fbc5c563c866563c3fd6a"
+    },
+    {
+      "path": "docs/round4e_context_and_backlog_20261024.md",
+      "sha": "1c6b06c07fba24e7a0800965ab5bc4d334a3ac01"
+    },
+    {
+      "path": "docs/round4g_busy_recovery_20261025.md",
+      "sha": "dac123ed07108dc7a4d6f000a91024b73782b853"
+    },
+    {
+      "path": "docs/session_archives.md",
+      "sha": "bf49e903c5735d142395763f7db1e279b6141c8d"
+    },
+    {
+      "path": "docs/short_asr_alignment_comparison.md",
+      "sha": "e08dc80a1d4bb6c1d92d562cee07da83a4e25878"
+    },
+    {
+      "path": "docs/short_text_decode_native_20261017.md",
+      "sha": "ef035817d94569bbd7eeed8be039efd029957e69"
+    },
+    {
+      "path": "docs/stage_review_20261025.md",
+      "sha": "7ae3cbee1a9813790698bd0b11d90f16d55d97dc"
+    },
+    {
+      "path": "docs/streaming_design_review.md",
+      "sha": "cf17737b89e336a2539b0fd2e5cf47995aeaa96b"
+    },
+    {
+      "path": "docs/summary_guard_20261026.md",
+      "sha": "615b749376675f2f0ba2ab936c92161a7e9a1995"
+    },
+    {
+      "path": "docs/summary_model_20261031.md",
+      "sha": "5be7e22b721c3af0f56993a55a17d5109472c7e9"
+    },
+    {
+      "path": "docs/summary_native_20261026.md",
+      "sha": "886f7e4293fe3f22bb2fa9c2a5cd9617dbe69564"
+    },
+    {
+      "path": "docs/summary_native_20261028.md",
+      "sha": "7cef7a21ee791f285343a9e58c8aba0726d538c9"
+    },
+    {
+      "path": "docs/supervised_caption_training.md",
+      "sha": "2e68519d8db054e7278a9a638d6448a1c8da76db"
+    },
+    {
+      "path": "docs/transcription_contract.md",
+      "sha": "5281fd4490f7a85f9fff72bb33b08ca78bfc4f9f"
+    },
+    {
+      "path": "docs/translation_contract.md",
+      "sha": "669d5426c0809e63b4347c80fce7b108d6920d59"
+    },
+    {
+      "path": "docs/translation_quality.md",
+      "sha": "cb5fe2d663e082458a8f271571ca0ee670494295"
+    },
+    {
+      "path": "docs/upstream/whisper-streaming-LICENSE.txt",
+      "sha": "2adef7778eb4d8450e83915500fc17cdd3538788"
+    },
+    {
+      "path": "docs/vad_retention_native_20261018.md",
+      "sha": "9f0add94db0689a71b01113355f99f71e85d346d"
+    },
+    {
+      "path": "docs/warm_translation.md",
+      "sha": "dca1be87c8d2eca3896a19c265a976abfce088f3"
+    },
+    {
+      "path": "docs/warm_worker.md",
+      "sha": "1a40eb58a98c6e8e7cfab5e33a81feec3ef8df57"
+    },
+    {
+      "path": "docs/windows_pilot.md",
+      "sha": "4ebce490503e92df878acc2c351aafc18aa3457d"
+    },
+    {
+      "path": "docs/workspace_ui.md",
+      "sha": "fb15c43ba0f81f28ed12935ce283c53efc6e349d"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha": "2f7fbbd1f4d35368d5fce07159d82d566ddda1c0"
+    },
+    {
+      "path": "scripts/build_pilot_release.py",
+      "sha": "e8c3f7e277563d9c90f13c5e902c562277f3e45a"
+    },
+    {
+      "path": "src/lecture_copilot/__init__.py",
+      "sha": "5ceb1e374314e92758c2d18598b74d32b951457c"
+    },
+    {
+      "path": "src/lecture_copilot/__main__.py",
+      "sha": "d34e98e7b06c7196884a8e37d1fa8d244680619b"
+    },
+    {
+      "path": "src/lecture_copilot/api/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "src/lecture_copilot/api/capture.py",
+      "sha": "952c56c30db74a477617f06ac7dc83c353cb6877"
+    },
+    {
+      "path": "src/lecture_copilot/api/context.py",
+      "sha": "95e1d44a22413631bbf1f600474096ba84d34bb2"
+    },
+    {
+      "path": "src/lecture_copilot/api/courses.py",
+      "sha": "c6c92f4579c5143a8ab1054da0f29826f333db8c"
+    },
+    {
+      "path": "src/lecture_copilot/api/health.py",
+      "sha": "ace404e0ed012396aaa2029e3d8c956c0fea5038"
+    },
+    {
+      "path": "src/lecture_copilot/api/ingestion.py",
+      "sha": "1187b3f96c6b0ee12a25154122b655a94926526d"
+    },
+    {
+      "path": "src/lecture_copilot/api/notes.py",
+      "sha": "dd32a962886e40e15b9cdaf1f2caf152ef2e2f07"
+    },
+    {
+      "path": "src/lecture_copilot/api/online_asr.py",
+      "sha": "ea9141ef44415d7fc6cbfddc5c3f2c8eb67d624e"
+    },
+    {
+      "path": "src/lecture_copilot/api/preview.py",
+      "sha": "6138202ffdc253d790325e715a88c81829202dcd"
+    },
+    {
+      "path": "src/lecture_copilot/api/private.py",
+      "sha": "a52cca2d54b64415cb03522117f01da052c9696b"
+    },
+    {
+      "path": "src/lecture_copilot/api/sessions.py",
+      "sha": "2b5f50e236498975d2d3b446b61008f7f3be87d4"
+    },
+    {
+      "path": "src/lecture_copilot/api/summaries.py",
+      "sha": "ad3d5cfb0e3ad66e7cffa91cf860a467002320c3"
+    },
+    {
+      "path": "src/lecture_copilot/api/transcription.py",
+      "sha": "abaaa9c5c274dac10eab3503d620e4694c5800a5"
+    },
+    {
+      "path": "src/lecture_copilot/api/translation.py",
+      "sha": "8f77193122f063280a2c604269d2301a7ecd0c25"
+    },
+    {
+      "path": "src/lecture_copilot/api/ui.py",
+      "sha": "ffa1fccd0d158573dd633031823a8a0d08d396a0"
+    },
+    {
+      "path": "src/lecture_copilot/asr/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "src/lecture_copilot/asr/audio.py",
+      "sha": "173e66c5c89b692c0893553c92ac79ebd7aec76c"
+    },
+    {
+      "path": "src/lecture_copilot/asr/benchmark.py",
+      "sha": "1603681980271baa9aaaf9e46c657496b85f7574"
+    },
+    {
+      "path": "src/lecture_copilot/asr/caption_corpus.py",
+      "sha": "f9b79647505618f388d21a6771c8dc8910b01bc6"
+    },
+    {
+      "path": "src/lecture_copilot/asr/collect.py",
+      "sha": "6f936aa2ae3f561258461bd3c8dab74ff8c1710c"
+    },
+    {
+      "path": "src/lecture_copilot/asr/compare.py",
+      "sha": "2c4daac01bd7f29a3529a0cb5f0556c34257304a"
+    },
+    {
+      "path": "src/lecture_copilot/asr/encoder_reuse.py",
+      "sha": "218d98d743670201263e03694decdb156fdd37a7"
+    },
+    {
+      "path": "src/lecture_copilot/asr/evaluation.py",
+      "sha": "5ec73c18f213944bdf78df44cb120a9df1bb9225"
+    },
+    {
+      "path": "src/lecture_copilot/asr/faster-whisper-MIT.txt",
+      "sha": "2d92330dc294fea86caf785fa626d22917850141"
+    },
+    {
+      "path": "src/lecture_copilot/asr/hint_policy.py",
+      "sha": "17a68dede7a1fdeac87ad41682f841cb1de80ff9"
+    },
+    {
+      "path": "src/lecture_copilot/asr/hints.py",
+      "sha": "ac26a0636e7e4063425d24253bdf860f1ef0892d"
+    },
+    {
+      "path": "src/lecture_copilot/asr/lane.py",
+      "sha": "84d30a32d02c57b06347a5ec688533eac427a264"
+    },
+    {
+      "path": "src/lecture_copilot/asr/models.py",
+      "sha": "20929b3bc1866f63007419d4decb4d45fe75b97e"
+    },
+    {
+      "path": "src/lecture_copilot/asr/online.py",
+      "sha": "e6abe847f30ac21de794e248d8c9bd158e5eb2b4"
+    },
+    {
+      "path": "src/lecture_copilot/asr/online_model.py",
+      "sha": "65d9b74a25c2904c0deda48a779756c8b0bd6a1e"
+    },
+    {
+      "path": "src/lecture_copilot/asr/online_service.py",
+      "sha": "0407e7557cc643440314afe328d390499f90c246"
+    },
+    {
+      "path": "src/lecture_copilot/asr/provider.py",
+      "sha": "4628ae3e81ba10d303de00e4699fd78308f29358"
+    },
+    {
+      "path": "src/lecture_copilot/asr/quality.py",
+      "sha": "dbb665eb697273862b66d7ea60fca75987f85ec4"
+    },
+    {
+      "path": "src/lecture_copilot/asr/readiness.py",
+      "sha": "bac8b530cfffeb31cd7c3db7756326a421675ac4"
+    },
+    {
+      "path": "src/lecture_copilot/asr/service.py",
+      "sha": "9cc0f299d77a84cba86c1cebe0656957977db307"
+    },
+    {
+      "path": "src/lecture_copilot/asr/sherpa_online.py",
+      "sha": "83f786ea75ee26dea678a68f46d6de9af980329c"
+    },
+    {
+      "path": "src/lecture_copilot/asr/supervision.py",
+      "sha": "ac8ebdcb0098f1269c7e25733f2d3a02ad772a1c"
+    },
+    {
+      "path": "src/lecture_copilot/asr/timing.py",
+      "sha": "15e9e5b00e601f11c2751d51c972d30b3b3471c2"
+    },
+    {
+      "path": "src/lecture_copilot/asr/train_whisper.py",
+      "sha": "0503f6b08c8e750e43a4f1d06c92a1686b556b28"
+    },
+    {
+      "path": "src/lecture_copilot/asr/warm_service.py",
+      "sha": "06c3c9eb4ce2bb8a74a7889f4d9b5a376da06770"
+    },
+    {
+      "path": "src/lecture_copilot/asr/warm_worker.py",
+      "sha": "c258e79486a5bb4db9ae508f7e174491e6410817"
+    },
+    {
+      "path": "src/lecture_copilot/asr/worker.py",
+      "sha": "3ec3be1cbd9f42ceee3fbd08b5d7e8437c0b315d"
+    },
+    {
+      "path": "src/lecture_copilot/asr_alignment_benchmark.py",
+      "sha": "811d0aa39dcfbd1d114d193171763b2e425b3713"
+    },
+    {
+      "path": "src/lecture_copilot/capture/__init__.py",
+      "sha": "6704a0b733485aa70038ca4e58bb7f2142cbce47"
+    },
+    {
+      "path": "src/lecture_copilot/capture/bilingual_search.py",
+      "sha": "1f51212b7d8f7b6fe6da7552733c1d09e3997a95"
+    },
+    {
+      "path": "src/lecture_copilot/capture/decoding.py",
+      "sha": "c4e52a516372f0c4c12eaba31b72a5a600066027"
+    },
+    {
+      "path": "src/lecture_copilot/capture/exporting.py",
+      "sha": "f7a23b81dcdd46909544d20f758f49312fad473f"
+    },
+    {
+      "path": "src/lecture_copilot/capture/limits.py",
+      "sha": "3b391599b77b64a8e7ef62889b5f6564c7a9ca00"
+    },
+    {
+      "path": "src/lecture_copilot/capture/live.py",
+      "sha": "9efb9a51a80fc44589325f4e845d1e715f3c79a3"
+    },
+    {
+      "path": "src/lecture_copilot/capture/live_store.py",
+      "sha": "b16765bc67916046dd4712a019741618bed2d5b6"
+    },
+    {
+      "path": "src/lecture_copilot/capture/models.py",
+      "sha": "0b5e0d166141366b1fa2a56ce79bcd2497a8c9a4"
+    },
+    {
+      "path": "src/lecture_copilot/capture/notes.py",
+      "sha": "c7178f9be10b06d6a1d7ea1960aa2af48827cee0"
+    },
+    {
+      "path": "src/lecture_copilot/capture/notes_export.py",
+      "sha": "c1b55dba0c6dae48964a5aa567c72698314b7e66"
+    },
+    {
+      "path": "src/lecture_copilot/capture/notes_store.py",
+      "sha": "960109def4cb491de8445e619f0e9cef92161e1c"
+    },
+    {
+      "path": "src/lecture_copilot/capture/overview.py",
+      "sha": "69d839d929ca96fea2e260127cc00d55a665eb6d"
+    },
+    {
+      "path": "src/lecture_copilot/capture/preview.py",
+      "sha": "4e25077d6b1fb613acd866b45b6cac918c99be47"
+    },
+    {
+      "path": "src/lecture_copilot/capture/preview_audio_buffer.py",
+      "sha": "365eaf1b5af5fc55330ec4394f55949e7b028b11"
+    },
+    {
+      "path": "src/lecture_copilot/capture/progress.py",
+      "sha": "22fc69b89d789bc04a9592143c709024033df8f6"
+    },
+    {
+      "path": "src/lecture_copilot/capture/progress_compression.py",
+      "sha": "afa7c1c0c068c7a8aab1546f4389bf3614ef0d51"
+    },
+    {
+      "path": "src/lecture_copilot/capture/repository.py",
+      "sha": "25c0cb6b4fd347fb2bf43977c80ade3245ae7149"
+    },
+    {
+      "path": "src/lecture_copilot/capture/search.py",
+      "sha": "7f32e63ed0dba3542d2af70c460621f27d32fb78"
+    },
+    {
+      "path": "src/lecture_copilot/capture/summaries.py",
+      "sha": "972b7772a7fa056ad6b9389c00c89866a9349d96"
+    },
+    {
+      "path": "src/lecture_copilot/capture/summary_store.py",
+      "sha": "f9d4780d0408b35f663eb672c78046d7f3054ccf"
+    },
+    {
+      "path": "src/lecture_copilot/capture/transcription.py",
+      "sha": "9b4fe7ec509bcc122b63c1874fee1a973abf7362"
+    },
+    {
+      "path": "src/lecture_copilot/capture/transcripts.py",
+      "sha": "cd485d8bf38560b63deb43746c62e3289bca04c2"
+    },
+    {
+      "path": "src/lecture_copilot/capture/translation_export.py",
+      "sha": "385486ae30d46011223f34e9d7ea2db3cac62fa4"
+    },
+    {
+      "path": "src/lecture_copilot/capture/translation_service.py",
+      "sha": "644c988d1236400bf9510b8888328be8f80d198b"
+    },
+    {
+      "path": "src/lecture_copilot/capture/translation_store.py",
+      "sha": "c48428f82fb94242a3b3bbf1144bca9b61f98086"
+    },
+    {
+      "path": "src/lecture_copilot/capture/translations.py",
+      "sha": "7744eb898d7084db7945196fc0133c00b5177666"
+    },
+    {
+      "path": "src/lecture_copilot/capture/word_agreement.py",
+      "sha": "a4cd34d6def06c0577e424fd626e52cd36ce4f44"
+    },
+    {
+      "path": "src/lecture_copilot/classroom_benchmark.py",
+      "sha": "d390cc7c41e2d2f3fc919265a180430b98ce69a6"
+    },
+    {
+      "path": "src/lecture_copilot/classroom_caption_reference.py",
+      "sha": "4a92ed8e12eaf4f07f3d38265b32ac77d45b08b9"
+    },
+    {
+      "path": "src/lecture_copilot/classroom_overlap_benchmark.py",
+      "sha": "bebadd7bf76c24d9a741d0f3be8d8ac69df96f3a"
+    },
+    {
+      "path": "src/lecture_copilot/config.py",
+      "sha": "e95d63f566381eb17fc82fbaaea5f70610dd5519"
+    },
+    {
+      "path": "src/lecture_copilot/context/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "src/lecture_copilot/context/builder.py",
+      "sha": "257476086f683a2a8076ad5eee3cc80755fbf5b3"
+    },
+    {
+      "path": "src/lecture_copilot/context/models.py",
+      "sha": "0a28e720b62ca6973c0b659d78065e0d0f33656a"
+    },
+    {
+      "path": "src/lecture_copilot/courses/__init__.py",
+      "sha": "7b49adfec22e22274f9d202c3fe0bd88da7dd9eb"
+    },
+    {
+      "path": "src/lecture_copilot/courses/models.py",
+      "sha": "0e2b56d4783ede9689ecd2b46cc5b63aec85060b"
+    },
+    {
+      "path": "src/lecture_copilot/courses/repository.py",
+      "sha": "b0d6204928cb355136c65fff76298554363d728a"
+    },
+    {
+      "path": "src/lecture_copilot/deployment.py",
+      "sha": "e5eb76b88e8e0ec93170f20d4dcddeee8408a2ab"
+    },
+    {
+      "path": "src/lecture_copilot/deployment_check.py",
+      "sha": "e243381a01c6d46fea61b5e0d549a6db8c84d3e1"
+    },
+    {
+      "path": "src/lecture_copilot/doctor.py",
+      "sha": "470c4dc867f4b62a97ea78def7cbdbb2ecce30f0"
+    },
+    {
+      "path": "src/lecture_copilot/free_models.py",
+      "sha": "cd55e21837af11ad47e825b43bb5302f476a3ba1"
+    },
+    {
+      "path": "src/lecture_copilot/ingestion/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "src/lecture_copilot/ingestion/docling_adapter.py",
+      "sha": "4056d7451b7a74b2bd796cdcbe07da3c125fad37"
+    },
+    {
+      "path": "src/lecture_copilot/ingestion/models.py",
+      "sha": "c31c5a7f732563ca17edb7b222714a86a8f78514"
+    },
+    {
+      "path": "src/lecture_copilot/ingestion/parser.py",
+      "sha": "c66221a2a4d4a6e478dc050469255d38afb00ddb"
+    },
+    {
+      "path": "src/lecture_copilot/ingestion/service.py",
+      "sha": "8f7fd28ae8b07bd709c97440d8112f2fb4afc3fa"
+    },
+    {
+      "path": "src/lecture_copilot/ingestion/upload.py",
+      "sha": "c8d9a7687fd64a54e04649d854ba6946e7d4b2a7"
+    },
+    {
+      "path": "src/lecture_copilot/ingestion/worker.py",
+      "sha": "1550cc776bb6a737591efc16c0b8fe6d69cbb421"
+    },
+    {
+      "path": "src/lecture_copilot/launcher.py",
+      "sha": "2bfa27799cba1668c63e95df96e819b146b78e2a"
+    },
+    {
+      "path": "src/lecture_copilot/main.py",
+      "sha": "53220dc02cd57618bee9c7a7c9a9b46d3b52d366"
+    },
+    {
+      "path": "src/lecture_copilot/models.py",
+      "sha": "c652a4a2a0ae840aaf17a0401eac1db2f8a111dc"
+    },
+    {
+      "path": "src/lecture_copilot/network.py",
+      "sha": "35fff202eb1e287af111e4fec42abefcadb6c70d"
+    },
+    {
+      "path": "src/lecture_copilot/notes/__init__.py",
+      "sha": "ebc960c5b7de6f9998756de2d442dd707483f69c"
+    },
+    {
+      "path": "src/lecture_copilot/notes/course_links.py",
+      "sha": "e6ce4ab1a5b42dcb30e2b50b659c6a5eaaf1be80"
+    },
+    {
+      "path": "src/lecture_copilot/notes/models.py",
+      "sha": "15e2f370bede60e806d700510971ef7af456295e"
+    },
+    {
+      "path": "src/lecture_copilot/notes/service.py",
+      "sha": "6a84351ad0c8791e5b12f92f9cd265b919f290a6"
+    },
+    {
+      "path": "src/lecture_copilot/profile.py",
+      "sha": "1d98c9cb9e6366ad3a5a730fbc1441d75cb42d21"
+    },
+    {
+      "path": "src/lecture_copilot/replay_checkpoint.py",
+      "sha": "d0d8b9996e82be5d7b238ed1043ab0e8778eee1c"
+    },
+    {
+      "path": "src/lecture_copilot/replay_metrics.py",
+      "sha": "b7d62fe14fe6898e18e4121d13e9fc6e0e30e170"
+    },
+    {
+      "path": "src/lecture_copilot/retrieval/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "src/lecture_copilot/retrieval/models.py",
+      "sha": "cb78f865043b11a787961066fa5b3ef88c67289b"
+    },
+    {
+      "path": "src/lecture_copilot/retrieval/service.py",
+      "sha": "f0a69b353402c139df8118b166adb04f113fe88f"
+    },
+    {
+      "path": "src/lecture_copilot/runtime_probe.py",
+      "sha": "4cad84471f96f3351ed0409aedca42f7270cb68c"
+    },
+    {
+      "path": "src/lecture_copilot/sessions/__init__.py",
+      "sha": "0ecd46287d4d121d67971908dd13d763198e6aa7"
+    },
+    {
+      "path": "src/lecture_copilot/sessions/audio.py",
+      "sha": "f2c1453ceeb8cf066da9525656b236e0d2ac86a1"
+    },
+    {
+      "path": "src/lecture_copilot/sessions/importing.py",
+      "sha": "652276f15e1fe7ee78ac7652f6d7f412c0cc6de7"
+    },
+    {
+      "path": "src/lecture_copilot/sessions/models.py",
+      "sha": "0f3b06295cd270d5c67e485289c966f3035311dc"
+    },
+    {
+      "path": "src/lecture_copilot/sessions/repository.py",
+      "sha": "5c78239aad7e927dae3942cc291a34e876c9c187"
+    },
+    {
+      "path": "src/lecture_copilot/setup_checks.py",
+      "sha": "c2660cbe94876eb98a06b73e08286ff5821400c7"
+    },
+    {
+      "path": "src/lecture_copilot/summaries/__init__.py",
+      "sha": "c96ffca9c866ac42550d4d18482e9fc404604190"
+    },
+    {
+      "path": "src/lecture_copilot/summaries/models.py",
+      "sha": "c7c8852d8a1adcef92c417f7287faa96cef6e36c"
+    },
+    {
+      "path": "src/lecture_copilot/summaries/provider.py",
+      "sha": "4c462e6ce297257f16460ca26f9539be0270d6ff"
+    },
+    {
+      "path": "src/lecture_copilot/summaries/quality.py",
+      "sha": "85315bdbbb09fa0b9408d29ab38ff5a0a9a2f120"
+    },
+    {
+      "path": "src/lecture_copilot/summaries/service.py",
+      "sha": "25e9b99b18260313fe7d8e5c11f4367b78c73908"
+    },
+    {
+      "path": "src/lecture_copilot/summaries/worker.py",
+      "sha": "df1d6066c3323fe30f1a8d8dd54b764e81185ae1"
+    },
+    {
+      "path": "src/lecture_copilot/summary_server.py",
+      "sha": "ec13653e41dfb1eb0b4df6e797f42ec68b7e191e"
+    },
+    {
+      "path": "src/lecture_copilot/translation/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "src/lecture_copilot/translation/benchmark.py",
+      "sha": "ceec8e7d6ddd0f768f68e5f8fa2dbf03a4e84de0"
+    },
+    {
+      "path": "src/lecture_copilot/translation/candidate_evaluation.py",
+      "sha": "a606d5510e95e7efe5cd8097fef0367c63614a86"
+    },
+    {
+      "path": "src/lecture_copilot/translation/context_evaluation.py",
+      "sha": "e4ec1123c434d9dc97709ba42339aa74c205e44d"
+    },
+    {
+      "path": "src/lecture_copilot/translation/madlad_candidate.py",
+      "sha": "adb641580fe65c6d66cd1db366e8962172e5fe8a"
+    },
+    {
+      "path": "src/lecture_copilot/translation/models.py",
+      "sha": "b5e19fe5bfbd019ca0e3549099a6e79dae035eb9"
+    },
+    {
+      "path": "src/lecture_copilot/translation/provider.py",
+      "sha": "25a539e4e2725d0373e3dffb71588b9ee604e763"
+    },
+    {
+      "path": "src/lecture_copilot/translation/quality.py",
+      "sha": "329de9869da4ce1e73bb96ecdc8310ffaf290018"
+    },
+    {
+      "path": "src/lecture_copilot/translation/queue_projection.py",
+      "sha": "9b508f5943862844413cbf2c58ae50782bfa6daa"
+    },
+    {
+      "path": "src/lecture_copilot/translation/review_suite.py",
+      "sha": "4173b99c5350d3daa3f85051086e22248116ec39"
+    },
+    {
+      "path": "src/lecture_copilot/translation/service.py",
+      "sha": "ba58cf4e17c658227fe0ec8bddfe920c69227100"
+    },
+    {
+      "path": "src/lecture_copilot/translation/warm_service.py",
+      "sha": "4ca634cfd50a9d875619008bf42a10f65fa174dc"
+    },
+    {
+      "path": "src/lecture_copilot/translation/warm_worker.py",
+      "sha": "fe6148958e23cdd7b05d8edf73292442245eb820"
+    },
+    {
+      "path": "src/lecture_copilot/translation/worker.py",
+      "sha": "63ee1ddbf5aa1a988d1daf00eeee3be138e0c6e4"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-bilingual-search-client.js",
+      "sha": "bd88c49b2eeedc036aa73cdda908092107b7932f"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-capture.js",
+      "sha": "aeeebd8b8251e434adb74846b47dac39c79b5162"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-live-review-client.js",
+      "sha": "56d0cd7ae920cdfad68d2fc3532a243cad31cbd9"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-live-review.js",
+      "sha": "f434c339d98bc153c3f602e6ff182000b26036c9"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-live.js",
+      "sha": "707a3e4870dda2d8a0d30edffce79ee352ae9c47"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-notes-client.js",
+      "sha": "427eb3a7d112c5fe9a0a2f5275056f9c2c0b7411"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-notes.js",
+      "sha": "589fcfbe54f8c358c3dee46fa2fe489915c9519f"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-overview-client.js",
+      "sha": "4c365d03b6547d3aacf04e041e95ca1272df872c"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-preview-client.js",
+      "sha": "906265528dde09290e75afb0576c7ecdbcd74134"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-review-export-client.js",
+      "sha": "5d9aea7e9b8eabc4bd6bcf79331eebf9fac5a316"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-search-client.js",
+      "sha": "6bb1fc23c0adc46e412592f3c2e64cc5b2ab034c"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-search.js",
+      "sha": "3e0d4503dbe8aea1c438b6ec5d12c7121cec8982"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-subtitles.js",
+      "sha": "ddc711b102cd485f1a0c735a6d984547f4c29574"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-summaries.js",
+      "sha": "b98b94a9bbc378632bb0da190bbc95c02fa8cb61"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-summary-client.js",
+      "sha": "4170bb8cee3c1a034d5b6329529f03091b72b86c"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-transcript-client.js",
+      "sha": "cd0a8b9be1742cb6a67edd3e04fd7f779acd166c"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-transcripts.js",
+      "sha": "b85b653b7b4e3cfbb7ecee4021c9cbd67d56a6b4"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-translation-client.js",
+      "sha": "46502cf23881f04ea857aa090ebc2d0d08b8a952"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-translations.js",
+      "sha": "ef596ebcbb56512fd145044579f7d4e376e2e37d"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-whole-audio.js",
+      "sha": "18bce9e2c7294eac7a7f9caab8ec998b4c0ab738"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom-worklet.js",
+      "sha": "899a4d5cec896c3659af2c8646f6d581a6247137"
+    },
+    {
+      "path": "src/lecture_copilot/web/classroom.js",
+      "sha": "a50f948be4dfdf0c85ffbfa0530629eda334a404"
+    },
+    {
+      "path": "src/lecture_copilot/web/course-hint-picker.js",
+      "sha": "fb234402df6d73de1f7dde26a6fa3ea1e5dd24f3"
+    },
+    {
+      "path": "src/lecture_copilot/web/index.html",
+      "sha": "4a965764bf2cfab0c1aba3d4626900820db503ce"
+    },
+    {
+      "path": "src/lecture_copilot/web/live-captions.js",
+      "sha": "9fe911c06c8df8a1ec18a22eb88417c8ee2c22f9"
+    },
+    {
+      "path": "src/lecture_copilot/web/live-translation.js",
+      "sha": "7b2cc0eedcb7a7264f5dfdb72e9c4ee254c78f7c"
+    },
+    {
+      "path": "src/lecture_copilot/web/notes-client.js",
+      "sha": "e01f5c54cd9098b3333885fff0387d86f8c4f8a5"
+    },
+    {
+      "path": "src/lecture_copilot/web/notes.js",
+      "sha": "019fb47e4e47e923b37e6ec7cd8748b4dd1b7c5e"
+    },
+    {
+      "path": "src/lecture_copilot/web/pcm-capture.js",
+      "sha": "8d103a796b6fe5698b7869d02edd2d75c3a4e766"
+    },
+    {
+      "path": "src/lecture_copilot/web/pcm-window.js",
+      "sha": "c3e1660c1a272f5021ca3b640605790d7aef6459"
+    },
+    {
+      "path": "src/lecture_copilot/web/recorder.js",
+      "sha": "88847e8eb381cd11777aae237f7d4340b31a4fa4"
+    },
+    {
+      "path": "src/lecture_copilot/web/session-audio-client.js",
+      "sha": "84724178747a12ed796f03ded212f027fe0d9526"
+    },
+    {
+      "path": "src/lecture_copilot/web/sessions.js",
+      "sha": "50420c2e96d8be1365c4f6903c51234b4f2984da"
+    },
+    {
+      "path": "src/lecture_copilot/web/setup.js",
+      "sha": "a4bd6ed76d80198916143769c4fbf3818614948c"
+    },
+    {
+      "path": "src/lecture_copilot/web/transcript-timeline.js",
+      "sha": "c48f46b35eb6e2cfd5739330caa3ca807e566244"
+    },
+    {
+      "path": "src/lecture_copilot/web/transcript-view.js",
+      "sha": "70d576620b822c0059a427bd0f875f85f2368c7f"
+    },
+    {
+      "path": "src/lecture_copilot/web/translation-client.js",
+      "sha": "353fb9f21cecde81ac077f20f5a2bfc82cbf978d"
+    },
+    {
+      "path": "src/lecture_copilot/web/translation.js",
+      "sha": "1832219ca8d57b1a33f57d649c5254bd31287ec0"
+    },
+    {
+      "path": "src/lecture_copilot/web/workspace-navigation.js",
+      "sha": "201f8045ea18db677118a91aabfb11e71c70f246"
+    },
+    {
+      "path": "src/lecture_copilot/web/workspace.css",
+      "sha": "dc4c26a0d77b7ee39a7df5982f057291016be449"
+    },
+    {
+      "path": "src/lecture_copilot/web/workspace.js",
+      "sha": "91563ba4b4a4560526b4c78242a4cc83b5b6725f"
+    },
+    {
+      "path": "tests/browser_asr_server.py",
+      "sha": "fb70ae9780da654a4e4925add65d7e19e8bc1a86"
+    },
+    {
+      "path": "tests/fixtures/course_label_matches.json",
+      "sha": "903379316e60d8c594f656b7a8d23ba4549121ef"
+    },
+    {
+      "path": "tests/installed_runtime_smoke.py",
+      "sha": "006188bbebcae96f558bcda5365f5a8f257b71ed"
+    },
+    {
+      "path": "tests/js/caption_progress.cjs",
+      "sha": "914662a5f4f8ea306b8ebb845a300a6cd9ecbb9c"
+    },
+    {
+      "path": "tests/js/classroom_bilingual_search.cjs",
+      "sha": "a73f826dfd336e470d7e14a6f7153ff0eef8a296"
+    },
+    {
+      "path": "tests/js/classroom_export.cjs",
+      "sha": "863f978b74ac867b2ce34196aa6c87ab2d13a02f"
+    },
+    {
+      "path": "tests/js/classroom_live.cjs",
+      "sha": "b75d555ad904a4c5725d7a4b54cbf86a25f20f78"
+    },
+    {
+      "path": "tests/js/classroom_live_review.cjs",
+      "sha": "eb7b427af6849a551283d4984f10d2071b5bccd7"
+    },
+    {
+      "path": "tests/js/classroom_network_recovery.cjs",
+      "sha": "2e4891153c9d39e40fde9fb9e2b89f97bcbfd2d0"
+    },
+    {
+      "path": "tests/js/classroom_notes.cjs",
+      "sha": "e044a83b2155463baa3542ad88ee1cc5b2560bc6"
+    },
+    {
+      "path": "tests/js/classroom_options_ui.cjs",
+      "sha": "5fdc94e46b53337fd8fc84f2977e748f7095bd85"
+    },
+    {
+      "path": "tests/js/classroom_overview.cjs",
+      "sha": "e2ba766e60c7f84bf867b02ea92508d412014c1e"
+    },
+    {
+      "path": "tests/js/classroom_preview.cjs",
+      "sha": "d1388eda99242e635643bb4190118c5adb6d0ebf"
+    },
+    {
+      "path": "tests/js/classroom_search.cjs",
+      "sha": "9558409adad5078738cd73dc414b7523e69eb2c7"
+    },
+    {
+      "path": "tests/js/classroom_subtitles.cjs",
+      "sha": "4efd618a975a8ae64a7eebb729de45aada89701c"
+    },
+    {
+      "path": "tests/js/classroom_summaries.cjs",
+      "sha": "32a81746057dce06fb93330388f59a14453e3b45"
+    },
+    {
+      "path": "tests/js/classroom_timing.cjs",
+      "sha": "64853e147705e481837fd3ac999122171c8e6024"
+    },
+    {
+      "path": "tests/js/classroom_transcripts.cjs",
+      "sha": "a042d50d3ee5f705e12d229f23b30616443e68f8"
+    },
+    {
+      "path": "tests/js/classroom_translations.cjs",
+      "sha": "bf204127f9d15005d402412d539d80431c6afcd1"
+    },
+    {
+      "path": "tests/js/classroom_whole_audio.cjs",
+      "sha": "1ed9e0b44df1f0b942f1ec59310ac155cb9198ff"
+    },
+    {
+      "path": "tests/js/classroom_worklet.cjs",
+      "sha": "2644b6d117d4c7b8d13484eaffb8622cd3b87b3a"
+    },
+    {
+      "path": "tests/js/course_hint_picker.cjs",
+      "sha": "9090938e5a08deca8c3542a56a66e82e603e8853"
+    },
+    {
+      "path": "tests/js/live_caption_recovery.cjs",
+      "sha": "07e977b0c6ac8c55bad053914742916745f7b76c"
+    },
+    {
+      "path": "tests/js/live_translation.cjs",
+      "sha": "734c421c8aeadd00169d1b2d30242d8311261def"
+    },
+    {
+      "path": "tests/js/notes_client.cjs",
+      "sha": "af45a1e9ce3ba8e4de64b1ec675e7d0454862fe1"
+    },
+    {
+      "path": "tests/js/preview_busy_recovery.cjs",
+      "sha": "7f65f8a0a89d1b7c7f0920f0121baf9879eab092"
+    },
+    {
+      "path": "tests/js/preview_busy_tcp.cjs",
+      "sha": "75480603049c681252c3fc647011ffd5da976f28"
+    },
+    {
+      "path": "tests/js/preview_capture_flow.cjs",
+      "sha": "1058985cdf4a6770be18c9ffc39faaaa3cff06de"
+    },
+    {
+      "path": "tests/js/preview_transport.cjs",
+      "sha": "96af642fc8d2bbd62d19546591305e3a52b2ea59"
+    },
+    {
+      "path": "tests/js/session_audio_client.cjs",
+      "sha": "fa7fcdf6f426f95ba51cf68ebe2aa5dc71b9ca2e"
+    },
+    {
+      "path": "tests/js/transcript_timeline.cjs",
+      "sha": "e8f70b8345833544eeea7a93bca830369c26958d"
+    },
+    {
+      "path": "tests/js/workspace_navigation.cjs",
+      "sha": "d56bf296c1bd312cef2861e7de0a2d9287371863"
+    },
+    {
+      "path": "tests/native_tokenizer_smoke.py",
+      "sha": "858c11241765b3a6242d99a19a6fa87b75b515b2"
+    },
+    {
+      "path": "tests/preview_transport_server.py",
+      "sha": "8eb9a69c92bac1c2cc6fa96bdaeaaf05b0630d3f"
+    },
+    {
+      "path": "tests/test_asr_alignment_benchmark.py",
+      "sha": "8fb40523ff22d9d706104ada5f46ec950eb2fdfe"
+    },
+    {
+      "path": "tests/test_asr_benchmark.py",
+      "sha": "5732eb127ee221aef162bad51930aef9f6a98dac"
+    },
+    {
+      "path": "tests/test_asr_collect.py",
+      "sha": "5056b7901a3ee875d4ca9f5d2c33e73568649ced"
+    },
+    {
+      "path": "tests/test_asr_compare.py",
+      "sha": "7c87c6d7ed2e3cdfa95a9a91b41153c2ef2e271b"
+    },
+    {
+      "path": "tests/test_asr_decode_timing.py",
+      "sha": "1b313716afb6bb7e38cadadae54635e006c9c46d"
+    },
+    {
+      "path": "tests/test_asr_evaluation.py",
+      "sha": "6102ecb2cb851441b51af056489a2f157ee55db9"
+    },
+    {
+      "path": "tests/test_asr_hints.py",
+      "sha": "cdfa21a6068ad0a5ad1ba9399394634fd7bbfa26"
+    },
+    {
+      "path": "tests/test_asr_lane.py",
+      "sha": "b48f29ed180a66d2064cd427d476367f08f4d7a8"
+    },
+    {
+      "path": "tests/test_asr_model_benchmark.py",
+      "sha": "28ff58f7010d533488f06a4ac5e13dbb4373281e"
+    },
+    {
+      "path": "tests/test_asr_quality_gates.py",
+      "sha": "a76dcc9fc59bdbb73f162e9fc9292dc609625566"
+    },
+    {
+      "path": "tests/test_asr_readiness.py",
+      "sha": "30e3b337408a38c528724484290cd2a018fcddfe"
+    },
+    {
+      "path": "tests/test_asr_runtime_privacy.py",
+      "sha": "5fb5eeedba51e6e8d55da8c2129baf11b6878886"
+    },
+    {
+      "path": "tests/test_asr_short_alignment.py",
+      "sha": "084eb801a0d6883c4c89e2cf1975be60b808c821"
+    },
+    {
+      "path": "tests/test_asr_temperature_benchmark.py",
+      "sha": "63b411e3aa679e84d4c88fe5ee778f57e124a6be"
+    },
+    {
+      "path": "tests/test_batched_caption_progress.py",
+      "sha": "18b98410fb4f318194a109165a395e1e12963b02"
+    },
+    {
+      "path": "tests/test_candidate_evaluation.py",
+      "sha": "3ffea83430168fe1657922cfc6febc27463a084d"
+    },
+    {
+      "path": "tests/test_caption_corpus.py",
+      "sha": "22e2a70f1a358221f48c03bdad54df80c8676ecf"
+    },
+    {
+      "path": "tests/test_caption_progress.py",
+      "sha": "d473c6bb73023311b79fff01e99063bc647e9a9a"
+    },
+    {
+      "path": "tests/test_caption_progress_client.py",
+      "sha": "c95aa6e09c402038f3f74b10ebc1fdf21223d4fa"
+    },
+    {
+      "path": "tests/test_capture.py",
+      "sha": "463b1da27d2ca1f922ff7096652d115abfc6afcf"
+    },
+    {
+      "path": "tests/test_capture_bilingual_search.py",
+      "sha": "434bba53f67deb869880594ce840dea6c833fed7"
+    },
+    {
+      "path": "tests/test_capture_decoding.py",
+      "sha": "2dc462d2006290b6fc68c59ba83322917be08299"
+    },
+    {
+      "path": "tests/test_capture_live.py",
+      "sha": "552d420e211b44aacb240a20a7296a38d1a2f4b0"
+    },
+    {
+      "path": "tests/test_capture_live_translation.py",
+      "sha": "c608889bd02a1ff9a2962321f2d02e6dfffecbf4"
+    },
+    {
+      "path": "tests/test_capture_notes.py",
+      "sha": "8aff5b0039ba50d5b5238a557c6a9f09a4680f1f"
+    },
+    {
+      "path": "tests/test_capture_optional_live.py",
+      "sha": "1e64a87abc299b1c28f3e26d5419aabcb3696d41"
+    },
+    {
+      "path": "tests/test_capture_overview.py",
+      "sha": "86c776974de74832c634f969f8b86e3cd88780cf"
+    },
+    {
+      "path": "tests/test_capture_pcm_decode.py",
+      "sha": "cf6be069b94a279de3076c42c5f5393bf698fa7a"
+    },
+    {
+      "path": "tests/test_capture_search.py",
+      "sha": "ff74d29b510171a9706b5414e42821d67e7506c2"
+    },
+    {
+      "path": "tests/test_capture_summaries.py",
+      "sha": "18fb9c6cf3e84d43dcee2dd4f92306c381b2d284"
+    },
+    {
+      "path": "tests/test_capture_transcripts.py",
+      "sha": "1e0ba068ce0f358ec3b46c416795f378cb9b8992"
+    },
+    {
+      "path": "tests/test_capture_translations.py",
+      "sha": "ee8751c509186f9d2ac61dfd1e239d5f47ea12b2"
+    },
+    {
+      "path": "tests/test_capture_upload_recovery.py",
+      "sha": "f01844b79be124cf70d36d12d1e96687e90a3b4b"
+    },
+    {
+      "path": "tests/test_classroom_benchmark.py",
+      "sha": "a9f2d81248c8164d6d1555cc050497a7a4bef48e"
+    },
+    {
+      "path": "tests/test_classroom_caption_reference.py",
+      "sha": "1a74b0ca23472d0469ed52f76ed4aad23084b5d4"
+    },
+    {
+      "path": "tests/test_classroom_export.py",
+      "sha": "4c219943a2f318f069c21bbebf747ec80eddbe13"
+    },
+    {
+      "path": "tests/test_classroom_export_client.py",
+      "sha": "c572980cabf8688d891f369271a8efb6192f1530"
+    },
+    {
+      "path": "tests/test_classroom_live_client.py",
+      "sha": "7eff3a0dddbb827875fe20d17fd4103294339cb7"
+    },
+    {
+      "path": "tests/test_classroom_notes_browser.py",
+      "sha": "a38e8e21cd7c00ae27c49c2c9524942e28409d76"
+    },
+    {
+      "path": "tests/test_classroom_notes_client.py",
+      "sha": "ce06b3b71eee3e9b6d6cfc5fd3a64821a2655a52"
+    },
+    {
+      "path": "tests/test_classroom_overlap_benchmark.py",
+      "sha": "19274aa93a0f96fc91ddac101c281872b280bb94"
+    },
+    {
+      "path": "tests/test_classroom_search_browser.py",
+      "sha": "bd6a9e4f79ef46d53f3dc4ef5a5d1a0c922b021a"
+    },
+    {
+      "path": "tests/test_classroom_summary_client.py",
+      "sha": "8cb9d244acc7fcf894da18b8e240495b46e18d7e"
+    },
+    {
+      "path": "tests/test_classroom_timing.py",
+      "sha": "5682330a68be64e40b8dd1baa7c986bc8b11c9dd"
+    },
+    {
+      "path": "tests/test_classroom_transcript_client.py",
+      "sha": "7b880a71fec4bbc84a2ff36764bff65a741a71c3"
+    },
+    {
+      "path": "tests/test_classroom_translation_client.py",
+      "sha": "c3034c6d3cf37c5dda6f8a9dacc2876cf202fdaa"
+    },
+    {
+      "path": "tests/test_classroom_translations_browser.py",
+      "sha": "3f1a2faaa2924088738d2a282aa9f9616076f1e9"
+    },
+    {
+      "path": "tests/test_classroom_ui_structure.py",
+      "sha": "b064297ae18818276e7f5db0f8bf299c16a188c5"
+    },
+    {
+      "path": "tests/test_classroom_worklet.py",
+      "sha": "35eabc646b367fcdf0ac61412cb0bc3b2c451182"
+    },
+    {
+      "path": "tests/test_context_api.py",
+      "sha": "015cb24b7ee7a02e7f381dd981a7e5d288e66f60"
+    },
+    {
+      "path": "tests/test_context_builder.py",
+      "sha": "0dbf2a6bb68008546c82b536e57af6cd0c095be6"
+    },
+    {
+      "path": "tests/test_context_evaluation.py",
+      "sha": "804e7dafef2fdf3e83acb8ccd5216dc7bcdb9ab1"
+    },
+    {
+      "path": "tests/test_course_links.py",
+      "sha": "115db85b63461a47fbf3d6f4b1c0569bbac5cbde"
+    },
+    {
+      "path": "tests/test_courses.py",
+      "sha": "71752f497170da27b37774d34869fc35b55448b2"
+    },
+    {
+      "path": "tests/test_deployment.py",
+      "sha": "a64d0af993710572c5c17c0b5a6ca3d61288db55"
+    },
+    {
+      "path": "tests/test_deployment_check.py",
+      "sha": "84c78251ba31d1d94c59716ec8efe2b4e6035624"
+    },
+    {
+      "path": "tests/test_docling_adapter.py",
+      "sha": "7cf2021ff28265915b2794bc6164ca80428e4c97"
+    },
+    {
+      "path": "tests/test_docling_core_contract.py",
+      "sha": "3089fb4f065f79b5fc7562ffe9fad3b840d9957e"
+    },
+    {
+      "path": "tests/test_domain_asr_benchmark.py",
+      "sha": "31fe8b4dd860b0b2aa756c2648d14713ef60c771"
+    },
+    {
+      "path": "tests/test_encoder_reuse.py",
+      "sha": "9bff906bc52c6da532e39c6157d73f1c6c259f7e"
+    },
+    {
+      "path": "tests/test_encoder_reuse_benchmark.py",
+      "sha": "ac536ff7c5b367e362fe3785eb88aa0ceceb83f6"
+    },
+    {
+      "path": "tests/test_free_models.py",
+      "sha": "a93fde1e23a84f07507da836013af5820fa01342"
+    },
+    {
+      "path": "tests/test_health.py",
+      "sha": "a9e56da688d23737367bb397d1a4805fca64aaa8"
+    },
+    {
+      "path": "tests/test_hint_quality_policy.py",
+      "sha": "2b8bb310c322d81fdd1bac6663d683f5d4aff8a2"
+    },
+    {
+      "path": "tests/test_ingestion_api.py",
+      "sha": "6c223185ac8f9ea142ee6e3c70f113dac537cc26"
+    },
+    {
+      "path": "tests/test_ingestion_models.py",
+      "sha": "d307006fb2553fc7effec18348c9f2b774fcced1"
+    },
+    {
+      "path": "tests/test_ingestion_smoke.py",
+      "sha": "2effa07e32711ea0473ff194aac6c997c1046a6f"
+    },
+    {
+      "path": "tests/test_ingestion_upload.py",
+      "sha": "aa6aa6ba6b82029833ee86600b379868300938fa"
+    },
+    {
+      "path": "tests/test_launcher.py",
+      "sha": "107dee6ad938c5dfedb9a43e73edb2f268e9779e"
+    },
+    {
+      "path": "tests/test_live_audio.py",
+      "sha": "65aecf2a2a406338a3a94f56813c638f6a0f729a"
+    },
+    {
+      "path": "tests/test_live_cadence_analysis.py",
+      "sha": "b8b5bdfdc42d7362c148a800003385a452a6b3eb"
+    },
+    {
+      "path": "tests/test_live_caption_recovery.py",
+      "sha": "2602b1bb2f86370e3e9396963ec665b769a6e72b"
+    },
+    {
+      "path": "tests/test_live_capture_benchmark.py",
+      "sha": "0dd19e49acd13802e57cf8a1ab83e7fbc8fe70c1"
+    },
+    {
+      "path": "tests/test_live_partial_english.py",
+      "sha": "962357ca89cab49f5890879f47eef8c2d333f696"
+    },
+    {
+      "path": "tests/test_live_translation.py",
+      "sha": "18d1d0ee41bd4bf4d27c48c2a3587c96fa82899e"
+    },
+    {
+      "path": "tests/test_local_profile.py",
+      "sha": "1d9b379b04e97634e02241809ea2283de40b2b93"
+    },
+    {
+      "path": "tests/test_madlad_candidate.py",
+      "sha": "322f399e3e7deb52003cee9ad6ec96124cc4fb11"
+    },
+    {
+      "path": "tests/test_models.py",
+      "sha": "59ea19493ef6f24e2b81ba7f875dc5bc3ae9da47"
+    },
+    {
+      "path": "tests/test_native_capture_pcm.py",
+      "sha": "7b3f853c6a7dc534488153a31e4321a3b0904f01"
+    },
+    {
+      "path": "tests/test_native_classroom_capture.py",
+      "sha": "5a340684a5aecbe657494d677277793de9943015"
+    },
+    {
+      "path": "tests/test_native_provisional_preview.py",
+      "sha": "6a43c11a4008014e8b5970c975cf97b887c75b93"
+    },
+    {
+      "path": "tests/test_native_word_provider.py",
+      "sha": "585b40e8d95b09c331c322e4303e9101f51679e7"
+    },
+    {
+      "path": "tests/test_network_recovery_client.py",
+      "sha": "dde206a59cda88b64d26256c97809fd48dcac064"
+    },
+    {
+      "path": "tests/test_network_workspace.py",
+      "sha": "bee69637906bf9daae2c3b3d2c46abd6212788e5"
+    },
+    {
+      "path": "tests/test_notes.py",
+      "sha": "e308d3b26b501b1c4104a95a9b7db5aa4103db20"
+    },
+    {
+      "path": "tests/test_notes_browser.py",
+      "sha": "7f6add6637e58721ca2e395fe72952f7f56d7e37"
+    },
+    {
+      "path": "tests/test_notes_client.py",
+      "sha": "b516722dac058bbcf2f3e2fdd683dcdf2602cec4"
+    },
+    {
+      "path": "tests/test_online_benchmark.py",
+      "sha": "392ed1ce056af63a4be55b0c7a0ce0b2d8f6a830"
+    },
+    {
+      "path": "tests/test_online_core.py",
+      "sha": "9a2656906ed8d34f07168baee26e55ee6b2a153a"
+    },
+    {
+      "path": "tests/test_online_http.py",
+      "sha": "7eeaa38c687bd1b9fa3d09223de2e06ebbf095e6"
+    },
+    {
+      "path": "tests/test_online_model.py",
+      "sha": "29594fdf6e6b7da038c57b04437381730867b009"
+    },
+    {
+      "path": "tests/test_online_process.py",
+      "sha": "a6bcc890eb1d5412722dfc0964fd1a6a23dcfa21"
+    },
+    {
+      "path": "tests/test_parsing_api.py",
+      "sha": "ffa5fc359eef28b909bf1f855c29517eee467f10"
+    },
+    {
+      "path": "tests/test_parsing_service.py",
+      "sha": "b3c84c1e8c702bbb72cd17b5af8335e9a3681cda"
+    },
+    {
+      "path": "tests/test_pipeline_warmup.py",
+      "sha": "3cccb6a4dcc87909515fc8e7908fe52a22ec44df"
+    },
+    {
+      "path": "tests/test_preview_alignment_context.py",
+      "sha": "ffa4084b8c7d957e70d4501ba6f3b701f38b9176"
+    },
+    {
+      "path": "tests/test_preview_asr_cache.py",
+      "sha": "3ac8e4627e979a946ac90d163606ab6c6e6ba81a"
+    },
+    {
+      "path": "tests/test_preview_audio_delta.py",
+      "sha": "4933dca71f88f10fe04b41e292283abad30966f2"
+    },
+    {
+      "path": "tests/test_preview_beam.py",
+      "sha": "4f2278b2dc36a7f6db8e42c935f6e34cf1d13ce3"
+    },
+    {
+      "path": "tests/test_preview_busy_recovery_client.py",
+      "sha": "f903af19756330d741452086fee28e029dd6dec3"
+    },
+    {
+      "path": "tests/test_preview_capture_flow.py",
+      "sha": "ae89330f8cd5e1b3d7cda33e6d7e7c33cfea8c8f"
+    },
+    {
+      "path": "tests/test_preview_formal_priority.py",
+      "sha": "7cf193694183d0fb1e8b8ad4568b4a8a725aefef"
+    },
+    {
+      "path": "tests/test_preview_model_benchmark.py",
+      "sha": "e736f210951e56026cb1525e2c70923f3b3a7767"
+    },
+    {
+      "path": "tests/test_preview_model_override.py",
+      "sha": "165eedbdc98efae1e8f9c25d625b36ff9e99624e"
+    },
+    {
+      "path": "tests/test_preview_send_deadline.py",
+      "sha": "55e19bfdb706b8e1032481989af71b2346341e0b"
+    },
+    {
+      "path": "tests/test_preview_startup_warmup.py",
+      "sha": "12df2ec282b15c0e2d8cab35bbc77e85211db117"
+    },
+    {
+      "path": "tests/test_preview_stream.py",
+      "sha": "72a5f6acd9905435427bc76f9d1812b8335c0466"
+    },
+    {
+      "path": "tests/test_preview_stream_benchmark.py",
+      "sha": "77eccb74a02285a60e06a768b41c7b7fe9d3c7bf"
+    },
+    {
+      "path": "tests/test_preview_tcp.py",
+      "sha": "ebe53c93e6043e44525ff0f48b531e82ecc444f2"
+    },
+    {
+      "path": "tests/test_preview_temperature_policy.py",
+      "sha": "5a5ecb3aed6188a255706416addc073d9fccf037"
+    },
+    {
+      "path": "tests/test_preview_threads.py",
+      "sha": "e8afc57beec11ead3a7a54200d6031e181308db5"
+    },
+    {
+      "path": "tests/test_provisional_preview.py",
+      "sha": "4ec8e28b1344ef42894beda15bdb60c7437276ed"
+    },
+    {
+      "path": "tests/test_provisional_preview_browser.py",
+      "sha": "5dc2ff617132e4218441b1503589defce794b08b"
+    },
+    {
+      "path": "tests/test_provisional_preview_client.py",
+      "sha": "0fa19f427bcdec86906562505394a0dc128e18b5"
+    },
+    {
+      "path": "tests/test_public_native_retest.py",
+      "sha": "b66b8811498890338e3ecbb668257c6d769f04e4"
+    },
+    {
+      "path": "tests/test_queue_projection.py",
+      "sha": "1e1e2522600bd25355969b9bca72c7c1671c5bf0"
+    },
+    {
+      "path": "tests/test_replay_checkpoint.py",
+      "sha": "0c90e9476f6188a4b67717ff6535dd2699e5b582"
+    },
+    {
+      "path": "tests/test_replay_metrics.py",
+      "sha": "40bc91b7a0c1a15153446d38dfa259aee0ed5348"
+    },
+    {
+      "path": "tests/test_retrieval.py",
+      "sha": "8940bded8f8befd49dee35e1259f21707482bd17"
+    },
+    {
+      "path": "tests/test_runtime_probe.py",
+      "sha": "9cb8fdf942b272bd6e8dc81aca4d6af7047f06f4"
+    },
+    {
+      "path": "tests/test_scoped_asr_hints.py",
+      "sha": "66950e6ebb397c9906de4a3fcee2b35c8948cbf6"
+    },
+    {
+      "path": "tests/test_session_audio.py",
+      "sha": "3bde02d8ddb8a64b06d890611414a5d7b9e61100"
+    },
+    {
+      "path": "tests/test_session_audio_client.py",
+      "sha": "3b426d19e4066cf074b30b6c30e7c7e91f2876b5"
+    },
+    {
+      "path": "tests/test_session_import.py",
+      "sha": "8efd0af93d0f676ecb154f08935258843b5f11af"
+    },
+    {
+      "path": "tests/test_sessions.py",
+      "sha": "976fe06e7cb29586904a853e0d66297912c46de2"
+    },
+    {
+      "path": "tests/test_sessions_browser.py",
+      "sha": "aae0820afd835edd09a369d1ff35e48f40fc00e2"
+    },
+    {
+      "path": "tests/test_setup_checks.py",
+      "sha": "8068fa8f26e7d19c4a9b9ed9a2043c42e54c8af5"
+    },
+    {
+      "path": "tests/test_short_cadence_benchmark.py",
+      "sha": "2e5116ad8a6f814a38d2da067d4302aa3f0bfb57"
+    },
+    {
+      "path": "tests/test_short_text_decode.py",
+      "sha": "72bbc4d614dddc95d27e2c7114e178287575c604"
+    },
+    {
+      "path": "tests/test_short_vad_policy.py",
+      "sha": "0f3327e207c8e34a90acafc4a9347509d94c362a"
+    },
+    {
+      "path": "tests/test_summary_native_benchmark.py",
+      "sha": "904d2fc67331423a4bd4a5b6712a1ab27ed2405a"
+    },
+    {
+      "path": "tests/test_summary_provider.py",
+      "sha": "4a96a15e6b1ca801f154abf1f193f62675da52ec"
+    },
+    {
+      "path": "tests/test_summary_quality.py",
+      "sha": "e95afea214b972bc913835b413a8b3d3b56595ff"
+    },
+    {
+      "path": "tests/test_summary_runtime_metrics.py",
+      "sha": "1b4424e7bf3ba49cb72183a38e5c6c4829861f53"
+    },
+    {
+      "path": "tests/test_summary_server.py",
+      "sha": "70024c5b10adccea287efebabeec53ea55eeb60a"
+    },
+    {
+      "path": "tests/test_supervision.py",
+      "sha": "4a5dbc9584c9924c6d2c3709ff298c508e6d8457"
+    },
+    {
+      "path": "tests/test_tokenizer_paths.py",
+      "sha": "4baae2c89c48d8490e78d711ca833e16face5330"
+    },
+    {
+      "path": "tests/test_train_whisper.py",
+      "sha": "331cd3ba14dc02b8969f5a7997061473dd128685"
+    },
+    {
+      "path": "tests/test_transcript_browser.py",
+      "sha": "16501474bb6ab2e872b72c312ed94fc3721bba10"
+    },
+    {
+      "path": "tests/test_transcript_timeline.py",
+      "sha": "c0f11ebfeb7075ce07e4ff561364b16ebbc20647"
+    },
+    {
+      "path": "tests/test_transcription.py",
+      "sha": "0ddbfa22363854c5fb3c2b00936f0e972635d5dd"
+    },
+    {
+      "path": "tests/test_translation.py",
+      "sha": "51e09a86c64db3fcd5648bf89242bb320c3ba782"
+    },
+    {
+      "path": "tests/test_translation_admission.py",
+      "sha": "3f9f13cf3bebff0d625fb8ed46f3d77238c239e3"
+    },
+    {
+      "path": "tests/test_translation_busy_client.py",
+      "sha": "0e1b28de71ae81f50e1a2e64d672b18f8bcec267"
+    },
+    {
+      "path": "tests/test_translation_quality.py",
+      "sha": "aaefd32f020384f8c4a223fb6b14be7efbf86219"
+    },
+    {
+      "path": "tests/test_translation_recovery.py",
+      "sha": "7132689e7a6c6e16535de01c6e28f8fb9dbf7fe1"
+    },
+    {
+      "path": "tests/test_translation_review_suite.py",
+      "sha": "0726e7f78e52d5768a2c736fd67119b60a4d67b3"
+    },
+    {
+      "path": "tests/test_ui.py",
+      "sha": "6892b5c7c39eeff64caa359ef86252dae321f15a"
+    },
+    {
+      "path": "tests/test_warm_transcription.py",
+      "sha": "6f7d70367fe41693c9b4f95536c7b0081a312e53"
+    },
+    {
+      "path": "tests/test_warm_translation.py",
+      "sha": "651a7a0518279f9c7283f5cb488d39f3f09ceed7"
+    },
+    {
+      "path": "tests/test_word_agreement.py",
+      "sha": "3474bdacc3a154cf5ff10c174ae4ba662e13b1b9"
+    },
+    {
+      "path": "tests/test_workspace_navigation.py",
+      "sha": "49e090f810aed5a3df01d3711f3e304d9fc01b19"
+    },
+    {
+      "path": "tools/analyze_live_cadence.py",
+      "sha": "0c808c77bf790dd09ad74c766dc93c376b120b7d"
+    },
+    {
+      "path": "tools/benchmark_asr_beam.py",
+      "sha": "e25215afab1c0b0a01200376fc4dd59360f70ad5"
+    },
+    {
+      "path": "tools/benchmark_asr_fixture.py",
+      "sha": "d137c99610888ec78d0ee56691c2c36085f7e1f1"
+    },
+    {
+      "path": "tools/benchmark_asr_models.py",
+      "sha": "3a4834254c220aec66c122396e3adc97dd5027fb"
+    },
+    {
+      "path": "tools/benchmark_asr_profiles.py",
+      "sha": "86103266b041652816140d719ae303a746e184f9"
+    },
+    {
+      "path": "tools/benchmark_asr_temperature.py",
+      "sha": "d90972fd02eadc4b926d223c91ce6f1dcea73193"
+    },
+    {
+      "path": "tools/benchmark_capture_upload.cjs",
+      "sha": "1308645d017bd0fcebade5474d0f705643afb04a"
+    },
+    {
+      "path": "tools/benchmark_domain_asr.py",
+      "sha": "0704dda46336e9ea2a808a86eaf7d77678127a6b"
+    },
+    {
+      "path": "tools/benchmark_encoder_reuse.py",
+      "sha": "27e74238cb536f199e712275e61d443b148be53e"
+    },
+    {
+      "path": "tools/benchmark_live_capture.py",
+      "sha": "78bae3e46e16a41c4925156a59bdeb8ca0e943c8"
+    },
+    {
+      "path": "tools/benchmark_network_faults.cjs",
+      "sha": "dc1e06f6793dd32831fc000bd3401fad32aef7e3"
+    },
+    {
+      "path": "tools/benchmark_notes_efficiency.py",
+      "sha": "654801f9c36cd7d3e6b175ebd77d0bd9192e8fe4"
+    },
+    {
+      "path": "tools/benchmark_online_asr.py",
+      "sha": "a6ea07558a34107c898b56851497b29215672844"
+    },
+    {
+      "path": "tools/benchmark_online_control.py",
+      "sha": "0a8e1d717dace11dfbf82473616133f84e89d063"
+    },
+    {
+      "path": "tools/benchmark_preview_contention.py",
+      "sha": "8cf098b1fb0b1c562983427d518b6d8bdb4cb67b"
+    },
+    {
+      "path": "tools/benchmark_preview_models.py",
+      "sha": "25404fd191620b0ae9de1d24b30a80157880bb1f"
+    },
+    {
+      "path": "tools/benchmark_preview_recovery.cjs",
+      "sha": "2a789a0d7b719f5bae013ab3d6baf1b4467db61b"
+    },
+    {
+      "path": "tools/benchmark_preview_stream.py",
+      "sha": "fb91fa50c5904c1b84850187d7273a282dff6690"
+    },
+    {
+      "path": "tools/benchmark_short_cadence.py",
+      "sha": "a42ffbf708bba3b91bab0e6a7803b20c4a7b266f"
+    },
+    {
+      "path": "tools/benchmark_short_text_decode.py",
+      "sha": "f2da91994b36c610166282bd32c42b7ac37ee5d0"
+    },
+    {
+      "path": "tools/benchmark_summary_native.py",
+      "sha": "1ec75621a106e6ef7121e41fe70732ad40f95243"
+    },
+    {
+      "path": "tools/run_public_native_benchmark.py",
+      "sha": "5253968082c2b0412a6ec9c48f463e364b6278c8"
+    },
+    {
+      "path": "tools/summary_recipe_candidate.py",
+      "sha": "0d62c97b665be43d714e93edc7dc533d513dae03"
+    },
+    {
+      "path": "tools/summary_runtime_metrics.py",
+      "sha": "6aa162e0e2e8d38fbe5266042b6abb8924109ccb"
+    },
+    {
+      "path": "tools/test_online_protocol.py",
+      "sha": "cf0eb5f74285c7a032954c2e9169c3430acdd890"
+    },
+    {
+      "path": "benchmarks/asr_evaluation/corpus.json",
+      "sha": "84d7c223c174935c24de9a1ee6d0f1cc71f6e692"
+    },
+    {
+      "path": "benchmarks/asr_evaluation/report.json",
+      "sha": "1d129744cb421a8f49c9b861bf9b8d056dc2b96a"
+    },
+    {
+      "path": "benchmarks/asr_evaluation/runs.json",
+      "sha": "a3933c0f752d87e499a61981e99624b655397477"
+    },
+    {
+      "path": "benchmarks/preview-cadence-20261018/pipeline-preview-zero-300s.json",
+      "sha": "aee4490cbdab7a8de0d8dc03857e0b1d380c030f"
+    },
+    {
+      "path": "benchmarks/public-caption-sources/mit-804-lecture1.json",
+      "sha": "437179c2295fd840381c721ea3e4e66558af237a"
+    },
+    {
+      "path": "benchmarks/public-caption-sources/mit-804-lecture2-acquisition.json",
+      "sha": "754ed6fc7dfc19d42a284e4894f9dbb2781030d9"
+    },
+    {
+      "path": "benchmarks/public-caption-sources/mit-804-lecture2.json",
+      "sha": "4bba04df573b36a69bef408eb99e98fdfe15cba8"
+    },
+    {
+      "path": "benchmarks/round4b-20261022/review-suite.json",
+      "sha": "1b1ad4c6880405b93f3b8eeb74c5506f2ac04360"
+    },
+    {
+      "path": "benchmarks/translation_model_smoke.json",
+      "sha": "f067b1d1f38466d98bec53a4959cc92a21742ec4"
+    },
+    {
+      "path": "benchmarks/translation_presence_samples.json",
+      "sha": "1c64d51e58cd0bcd32a3edfd508044d2a80d606c"
+    }
+  ],
+  "intentionally_modified_base_paths": [
+    "src/lecture_copilot/web/classroom-live-client.js",
+    "tests/test_classroom_browser.py",
+    "tests/test_classroom_live_browser.py",
+    "tests/test_classroom_summaries_browser.py",
+    "tests/test_classroom_transcripts_browser.py",
+    "tests/test_ui_browser.py"
+  ]
+}
