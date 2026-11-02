@@ -2,12 +2,30 @@
 import argparse
 import hashlib
 import json
+import math
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def native_execution_recorded(directory):
+    """A report file alone is not evidence that an inference request completed."""
+    for name in ('baseline', 'aligned'):
+        try:
+            report = json.loads((directory/f'{name}.json').read_text())
+            if (report.get('scope') == 'native_staged_preview_loopback_tcp'
+                    and any(item.get('source_binding_valid') is True
+                            and type(item.get('asr_result_inference_seconds')) in (int, float)
+                            and math.isfinite(item['asr_result_inference_seconds'])
+                            and item['asr_result_inference_seconds'] >= 0
+                            for item in report.get('items', []) if isinstance(item, dict))):
+                return True
+        except (OSError, ValueError, AttributeError, TypeError):
+            continue
+    return False
 
 
 def acquire(url, target, expected_hash, expected_bytes, *, opener=None):
@@ -81,11 +99,24 @@ def run(directory):
         raise ValueError('new run directory required; verified files can be copied into it')
     directory.mkdir(parents=True, exist_ok=True)
     stage = 'acquisition'
+    current_path = None
+    started = time.monotonic()
+    def checkpoint():
+        report.update(current_stage=stage, current_path=current_path,
+                      elapsed_seconds=time.monotonic() - started)
+        temporary = output.with_suffix('.json.partial')
+        temporary.write_text(json.dumps(report, indent=2) + '\n')
+        temporary.replace(output)
     try:
         for path, (url, digest, size) in recipes.items():
+            current_path = path
+            checkpoint()
             state = acquire(url, directory/path, digest, size)
             report['files'].append({'path': path, 'state': state, 'sha256': digest, 'bytes': size})
+            checkpoint()
         stage = 'audio_extraction'
+        current_path = None
+        checkpoint()
         audio = directory/'sample.wav'
         subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i',
             str(directory/'public-corpus/mit-804-lecture2/video.mp4'), '-t', '120',
@@ -95,10 +126,14 @@ def run(directory):
                   '--translation-model', str(directory/'models/opus-mt-en-zh')]
         stage = 'native_preview'
         for name, extra in [('baseline', []), ('aligned', ['--word-agreement'])]:
+            current_path = f'{name}.json'
+            checkpoint()
             subprocess.run([sys.executable, str(ROOT/'tools/benchmark_preview_stream.py'), *common,
                 '--source-id', source['source_id'], '--output', str(directory/f'{name}.json'), *extra],
                 check=True, timeout=180, cwd=ROOT)
         stage = 'native_caption_comparison'
+        current_path = 'caption-comparison.json'
+        checkpoint()
         subprocess.run([sys.executable, str(ROOT/'tools/benchmark_short_cadence.py'), *common,
             '--captions', str(directory/'public-corpus/mit-804-lecture2/captions.vtt'),
             '--caption-source', str(source_file), '--output', str(directory/'caption-comparison.json')],
@@ -111,10 +146,11 @@ def run(directory):
         if isinstance(exc, subprocess.CalledProcessError):
             report['process_exit_code'] = exc.returncode
         # Preserve positive stage evidence without claiming that the whole retest passed.
-        report['native_model_executed'] = any((directory/f'{name}.json').exists()
-                                               for name in ('baseline', 'aligned'))
     finally:
-        output.write_text(json.dumps(report, indent=2) + '\n')
+        report['native_model_executed'] = native_execution_recorded(directory)
+        if report['status'] != 'completed':
+            report['failed_path'] = current_path
+        checkpoint()
     print(json.dumps({'status': report['status'], 'failed_stage': report.get('failed_stage')}))
     return 0 if report['status'] == 'completed' else 2
 

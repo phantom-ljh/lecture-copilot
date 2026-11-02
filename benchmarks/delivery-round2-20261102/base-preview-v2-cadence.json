@@ -1,0 +1,88 @@
+{
+  "schema_version": "1",
+  "scope": "derived_paced_http_arrival_cadence",
+  "new_native_inference_measured": false,
+  "browser_display_measured": false,
+  "release_ready_verified": false,
+  "source_status": "completed",
+  "unique_audio_seconds": 120,
+  "planned_attempts": 40,
+  "recorded_attempts": 40,
+  "missing_attempts": 0,
+  "all_scheduled_attempts_recorded": true,
+  "outcome_counts": {
+    "completed": 38,
+    "server_busy": 2
+  },
+  "failed_attempts_without_preserved_english": 0,
+  "english": {
+    "verified_arrivals": 38,
+    "arrivals_during_capture": 37,
+    "first_arrival_from_capture_start_seconds": 3.6505582259997027,
+    "successful_arrival_gap_seconds": {
+      "count": 37,
+      "mean": 3.1712656591621697,
+      "p95": 5.836305971000002,
+      "max": 6.057116511999993
+    },
+    "max_update_free_seconds_during_capture": 6.057116511999993
+  },
+  "bilingual": {
+    "verified_arrivals": 38,
+    "arrivals_during_capture": 37,
+    "first_arrival_from_capture_start_seconds": 3.703540831999817,
+    "successful_arrival_gap_seconds": {
+      "count": 37,
+      "mean": 3.172987335108111,
+      "p95": 5.745345228999668,
+      "max": 6.045022590000372
+    },
+    "max_update_free_seconds_during_capture": 6.045022590000372
+  },
+  "changed_english_payload": {
+    "verified_arrivals": 38,
+    "arrivals_during_capture": 37,
+    "first_arrival_from_capture_start_seconds": 3.6505582259997027,
+    "successful_arrival_gap_seconds": {
+      "count": 37,
+      "mean": 3.1712656591621697,
+      "p95": 5.836305971000002,
+      "max": 6.057116511999993
+    },
+    "max_update_free_seconds_during_capture": 6.057116511999993,
+    "empty_frames": 0,
+    "duplicate_frames": 0,
+    "unknown_fingerprint_frames": 0,
+    "definition": "nonempty payload fingerprint differs from preceding known nonempty payload; not semantic novelty, speech coverage or browser display"
+  },
+  "changed_chinese_payload": {
+    "verified_arrivals": 38,
+    "arrivals_during_capture": 37,
+    "first_arrival_from_capture_start_seconds": 3.703540831999817,
+    "successful_arrival_gap_seconds": {
+      "count": 37,
+      "mean": 3.172987335108111,
+      "p95": 5.745345228999668,
+      "max": 6.045022590000372
+    },
+    "max_update_free_seconds_during_capture": 6.045022590000372,
+    "empty_frames": 0,
+    "duplicate_frames": 0,
+    "unknown_fingerprint_frames": 0,
+    "definition": "nonempty payload fingerprint differs from preceding known nonempty payload; not semantic novelty, speech coverage or browser display"
+  },
+  "completion_after_english_seconds": {
+    "count": 38,
+    "mean": 0.10909453605265633,
+    "p95": 0.1941928950000147,
+    "max": 0.23990940299972863
+  },
+  "successful_asr_inference_seconds": {
+    "count": 38,
+    "mean": 0.7702457624209992,
+    "p95": 0.9154333090000364,
+    "max": 0.9715845969999464
+  },
+  "source_receipt_sha256": "9b1f6bfe210f74f395fafb16e60cc6d2bb422afa6909116422de928e0f2ccb20",
+  "analyzer_sha256": "7d271df5443e22f62aeb18f62dbe63bab83f07930fac69bc23d786f411e7eda8"
+}

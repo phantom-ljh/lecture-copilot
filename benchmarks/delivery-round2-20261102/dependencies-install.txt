@@ -1,0 +1,91 @@
+Obtaining file:///workspace/scratch/d3c2e3dd2265/lecture-copilot
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Installing backend dependencies: started
+  Installing backend dependencies: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: fastapi<1,>=0.115 in ./.venv/lib/python3.12/site-packages (from lecture-copilot==0.0.1) (0.162.0)
+Requirement already satisfied: pydantic-settings<3,>=2.5 in ./.venv/lib/python3.12/site-packages (from lecture-copilot==0.0.1) (2.16.2)
+Requirement already satisfied: pydantic<3,>=2.9 in ./.venv/lib/python3.12/site-packages (from lecture-copilot==0.0.1) (2.14.2)
+Requirement already satisfied: python-multipart<1,>=0.0.20 in ./.venv/lib/python3.12/site-packages (from lecture-copilot==0.0.1) (0.0.33)
+Requirement already satisfied: uvicorn<1,>=0.30 in ./.venv/lib/python3.12/site-packages (from lecture-copilot==0.0.1) (0.54.0)
+Collecting faster-whisper<2,>=1.2.1 (from lecture-copilot==0.0.1)
+  Downloading faster_whisper-1.2.1-py3-none-any.whl.metadata (16 kB)
+Collecting huggingface-hub<2,>=1 (from lecture-copilot==0.0.1)
+  Downloading huggingface_hub-1.33.0-py3-none-any.whl.metadata (16 kB)
+Collecting ctranslate2<5,>=4.4 (from lecture-copilot==0.0.1)
+  Downloading ctranslate2-4.8.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (11 kB)
+Collecting sentencepiece<0.3,>=0.2 (from lecture-copilot==0.0.1)
+  Downloading sentencepiece-0.2.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (33 kB)
+Requirement already satisfied: numpy in ./.venv/lib/python3.12/site-packages (from ctranslate2<5,>=4.4->lecture-copilot==0.0.1) (2.5.4)
+Requirement already satisfied: pyyaml<7,>=5.3 in ./.venv/lib/python3.12/site-packages (from ctranslate2<5,>=4.4->lecture-copilot==0.0.1) (6.0.3)
+Requirement already satisfied: starlette>=0.46.0 in ./.venv/lib/python3.12/site-packages (from fastapi<1,>=0.115->lecture-copilot==0.0.1) (1.10.0)
+Requirement already satisfied: typing-extensions>=4.8.0 in ./.venv/lib/python3.12/site-packages (from fastapi<1,>=0.115->lecture-copilot==0.0.1) (4.16.0)
+Requirement already satisfied: typing-inspection>=0.4.2 in ./.venv/lib/python3.12/site-packages (from fastapi<1,>=0.115->lecture-copilot==0.0.1) (0.4.4)
+Requirement already satisfied: annotated-doc>=0.0.2 in ./.venv/lib/python3.12/site-packages (from fastapi<1,>=0.115->lecture-copilot==0.0.1) (0.0.5)
+Requirement already satisfied: opentelemetry-api>=1.44.0 in ./.venv/lib/python3.12/site-packages (from fastapi<1,>=0.115->lecture-copilot==0.0.1) (1.45.2)
+Collecting tokenizers<1,>=0.13 (from faster-whisper<2,>=1.2.1->lecture-copilot==0.0.1)
+  Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (9.8 kB)
+Collecting onnxruntime<2,>=1.14 (from faster-whisper<2,>=1.2.1->lecture-copilot==0.0.1)
+  Downloading onnxruntime-1.31.1-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (5.8 kB)
+Collecting av>=11 (from faster-whisper<2,>=1.2.1->lecture-copilot==0.0.1)
+  Downloading av-19.0.2-cp312-abi3-manylinux_2_28_x86_64.whl.metadata (5.0 kB)
+Requirement already satisfied: tqdm in ./.venv/lib/python3.12/site-packages (from faster-whisper<2,>=1.2.1->lecture-copilot==0.0.1) (4.70.1)
+Requirement already satisfied: click<9.0.0,>=8.4.2 in ./.venv/lib/python3.12/site-packages (from huggingface-hub<2,>=1->lecture-copilot==0.0.1) (8.5.0)
+Collecting filelock>=3.10.0 (from huggingface-hub<2,>=1->lecture-copilot==0.0.1)
+  Downloading filelock-4.2.6-py3-none-any.whl.metadata (2.0 kB)
+Collecting fsspec>=2023.5.0 (from huggingface-hub<2,>=1->lecture-copilot==0.0.1)
+  Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+Collecting hf-xet<2.0.0,>=1.6.0 (from huggingface-hub<2,>=1->lecture-copilot==0.0.1)
+  Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+Requirement already satisfied: httpx<1,>=0.23.0 in ./.venv/lib/python3.12/site-packages (from huggingface-hub<2,>=1->lecture-copilot==0.0.1) (0.28.1)
+Requirement already satisfied: packaging>=20.9 in ./.venv/lib/python3.12/site-packages (from huggingface-hub<2,>=1->lecture-copilot==0.0.1) (26.3)
+Requirement already satisfied: annotated-types>=0.6.0 in ./.venv/lib/python3.12/site-packages (from pydantic<3,>=2.9->lecture-copilot==0.0.1) (0.8.0)
+Requirement already satisfied: pydantic-core==2.50.2 in ./.venv/lib/python3.12/site-packages (from pydantic<3,>=2.9->lecture-copilot==0.0.1) (2.50.2)
+Requirement already satisfied: python-dotenv>=1.2.2 in ./.venv/lib/python3.12/site-packages (from pydantic-settings<3,>=2.5->lecture-copilot==0.0.1) (1.2.4)
+Requirement already satisfied: h11>=0.8 in ./.venv/lib/python3.12/site-packages (from uvicorn<1,>=0.30->lecture-copilot==0.0.1) (0.16.0)
+Requirement already satisfied: anyio in ./.venv/lib/python3.12/site-packages (from httpx<1,>=0.23.0->huggingface-hub<2,>=1->lecture-copilot==0.0.1) (4.16.0)
+Requirement already satisfied: certifi in ./.venv/lib/python3.12/site-packages (from httpx<1,>=0.23.0->huggingface-hub<2,>=1->lecture-copilot==0.0.1) (2026.10.23)
+Requirement already satisfied: httpcore==1.* in ./.venv/lib/python3.12/site-packages (from httpx<1,>=0.23.0->huggingface-hub<2,>=1->lecture-copilot==0.0.1) (1.0.9)
+Requirement already satisfied: idna in ./.venv/lib/python3.12/site-packages (from httpx<1,>=0.23.0->huggingface-hub<2,>=1->lecture-copilot==0.0.1) (3.20)
+Collecting flatbuffers (from onnxruntime<2,>=1.14->faster-whisper<2,>=1.2.1->lecture-copilot==0.0.1)
+  Downloading flatbuffers-25.12.19-py2.py3-none-any.whl.metadata (1.0 kB)
+Collecting protobuf>=4.25.8 (from onnxruntime<2,>=1.14->faster-whisper<2,>=1.2.1->lecture-copilot==0.0.1)
+  Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+Downloading ctranslate2-4.8.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (42.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 42.7/42.7 MB 51.1 MB/s eta 0:00:00
+Downloading faster_whisper-1.2.1-py3-none-any.whl (1.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 MB 50.1 MB/s eta 0:00:00
+Downloading huggingface_hub-1.33.0-py3-none-any.whl (846 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 846.4/846.4 kB 10.7 MB/s eta 0:00:00
+Downloading sentencepiece-0.2.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (1.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 16.9 MB/s eta 0:00:00
+Downloading av-19.0.2-cp312-abi3-manylinux_2_28_x86_64.whl (35.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.0/35.0 MB 55.5 MB/s eta 0:00:00
+Downloading filelock-4.2.6-py3-none-any.whl (164 kB)
+Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 31.8 MB/s eta 0:00:00
+Downloading onnxruntime-1.31.1-cp312-cp312-manylinux_2_28_x86_64.whl (23.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 23.8/23.8 MB 51.3 MB/s eta 0:00:00
+Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.4/3.4 MB 30.9 MB/s eta 0:00:00
+Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
+Building wheels for collected packages: lecture-copilot
+  Building editable for lecture-copilot (pyproject.toml): started
+  Building editable for lecture-copilot (pyproject.toml): finished with status 'done'
+  Created wheel for lecture-copilot: filename=lecture_copilot-0.0.1-py3-none-any.whl size=12622 sha256=d1a24931069a5c32808b96e0d335d0bf722ec4ee29661c178afbb3a432986934
+  Stored in directory: /tmp/pip-ephem-wheel-cache-yo5vaiqf/wheels/48/57/e7/18f25fbb9f9441e89dcd5db56f844b9dda4ea0ecab5376ba8d
+Successfully built lecture-copilot
+Installing collected packages: flatbuffers, sentencepiece, protobuf, hf-xet, fsspec, filelock, ctranslate2, av, onnxruntime, huggingface-hub, tokenizers, lecture-copilot, faster-whisper
+  Attempting uninstall: lecture-copilot
+    Found existing installation: lecture-copilot 0.0.1
+    Uninstalling lecture-copilot-0.0.1:
+      Successfully uninstalled lecture-copilot-0.0.1
+Successfully installed av-19.0.2 ctranslate2-4.8.4 faster-whisper-1.2.1 filelock-4.2.6 flatbuffers-25.12.19 fsspec-2026.9.0 hf-xet-1.8.0 huggingface-hub-1.33.0 lecture-copilot-0.0.1 onnxruntime-1.31.1 protobuf-7.36.2 sentencepiece-0.2.2 tokenizers-0.23.3

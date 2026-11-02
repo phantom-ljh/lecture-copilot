@@ -1,0 +1,23 @@
+{
+  "date_utc": "2026-11-02",
+  "base_commit": "fafaefd25647e5fceec60cc358eeb483e9ae9f1c",
+  "python": "3.12.14",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.39",
+  "cpu_quota": "800000 100000",
+  "memory_limit_bytes": 8589934592,
+  "audio_excerpt_seconds": 120,
+  "audio_excerpt_sha256": "833a7496fa716c5ade91025ca7ee924fcda10f80904c5d199aaf5e93d8c62dbd",
+  "native_models_executed": true,
+  "browser_latency_measured": false,
+  "physical_microphone_measured": false,
+  "one_hour_endurance_verified": false,
+  "default_configuration_changed": false,
+  "summary_model_executed": false,
+  "target_server_configured": false,
+  "validation": "86 passed, 1 deprecation warning; targeted harness and live capture regressions",
+  "invalid_resource_records": [
+    "initial-small-preview-resources.json",
+    "small-preview-resources.json"
+  ],
+  "note": "Initial successful small-preview model receipt retained, but resource recording failed; v2 paired recordings are used for resource comparison. Runtime differs from historical runs; no cross-date speedup attribution."
+}

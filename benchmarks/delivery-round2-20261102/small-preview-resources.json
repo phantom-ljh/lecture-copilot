@@ -1,0 +1,23 @@
+{
+  "scope": "linux_benchmark_process_session_resources",
+  "status": "failed",
+  "exit_code": 1,
+  "wall_seconds": 0.40200491200039323,
+  "waited_process_tree_cpu_seconds": 0.259815,
+  "average_cpu_cores": 0.6462980730935592,
+  "peak_sampled_rss_sum_bytes": 0,
+  "sampling_interval_seconds": 0.2,
+  "samples": [
+    {
+      "elapsed_seconds": 0.00037493900026674964,
+      "rss_sum_bytes": 0,
+      "processes": 0
+    },
+    {
+      "elapsed_seconds": 0.20106103000034636,
+      "rss_sum_bytes": 0,
+      "processes": 0
+    }
+  ],
+  "limitations": "RSS sum double-counts shared pages; sampling misses brief peaks; CPU excludes descendants not waited for by their parent; not total host usage or one-hour endurance."
+}

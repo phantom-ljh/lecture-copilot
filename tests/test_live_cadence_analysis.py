@@ -110,3 +110,29 @@ def test_saved_baseline_reconstructs_known_cadence_without_new_inference():
     assert result['recorded_attempts'] == 100
     assert result['bilingual']['verified_arrivals'] == 33
     assert result['bilingual']['successful_arrival_gap_seconds']['mean'] == pytest.approx(9.325, abs=.001)
+
+
+def test_changed_text_excludes_duplicate_empty_and_unknown_payloads_in_arrival_order():
+    import hashlib
+
+    from tools.analyze_live_cadence import changed_content_summary
+    a, b = hashlib.sha256(b'a').hexdigest(), hashlib.sha256(b'b').hexdigest()
+    empty = hashlib.sha256(b'').hexdigest()
+    result = changed_content_summary([(12, b), (2, a), (4, a), (6, empty), (8, None), (10, a)], 15)
+    assert result['verified_arrivals'] == 2
+    assert result['duplicate_frames'] == 2
+    assert result['empty_frames'] == result['unknown_fingerprint_frames'] == 1
+    assert result['successful_arrival_gap_seconds']['max'] == 10
+    assert result['max_update_free_seconds_during_capture'] == 10
+
+
+def test_missing_hashes_do_not_invent_effective_updates_and_partial_english_is_retained():
+    import hashlib
+    source = receipt()
+    result = analyze(source)
+    assert result['changed_english_payload']['verified_arrivals'] == 0
+    assert result['changed_english_payload']['unknown_fingerprint_frames'] == 2
+    source['items'][3]['english_transcript_sha256'] = hashlib.sha256(b'partial').hexdigest()
+    result = analyze(source)
+    assert result['changed_english_payload']['verified_arrivals'] == 1
+    assert result['changed_chinese_payload']['verified_arrivals'] == 0

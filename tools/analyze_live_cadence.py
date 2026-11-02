@@ -4,6 +4,7 @@ import hashlib
 import itertools
 import json
 import math
+import re
 from pathlib import Path
 
 
@@ -31,6 +32,26 @@ def stage_summary(arrivals, duration):
             'max_update_free_seconds_during_capture': max(b - a for a, b in itertools.pairwise(boundaries))}
 
 
+def changed_content_summary(frames, duration):
+    """Exclude empty, repeated and unverifiable payloads from text-change cadence."""
+    changed, previous = [], None
+    counts = {'empty_frames': 0, 'duplicate_frames': 0, 'unknown_fingerprint_frames': 0}
+    empty = hashlib.sha256(b'').hexdigest()
+    for arrival, fingerprint in sorted(frames, key=lambda frame: frame[0]):
+        if not isinstance(fingerprint, str) or not re.fullmatch('[0-9a-f]{64}', fingerprint):
+            counts['unknown_fingerprint_frames'] += 1
+        elif fingerprint == empty:
+            counts['empty_frames'] += 1
+        elif fingerprint == previous:
+            counts['duplicate_frames'] += 1
+        else:
+            changed.append(arrival)
+            previous = fingerprint
+    return {**stage_summary(changed, duration), **counts,
+            'definition': 'nonempty payload fingerprint differs from preceding known nonempty payload; '
+                          'not semantic novelty, speech coverage or browser display'}
+
+
 def analyze(report):
     if (not isinstance(report, dict)
             or report.get('scope') != 'native_wall_clock_capture_and_preview_loopback_http'
@@ -44,6 +65,7 @@ def analyze(report):
     if not isinstance(items, list) or len(items) > 1000:
         raise ValueError('invalid receipt budget')
     english, bilingual, tails, asr, observations, statuses = [], [], [], [], {}, {}
+    english_frames, chinese_frames = [], []
     for item in items:
         if not isinstance(item, dict) or item.get('kind') not in ('formal', 'preview'):
             raise ValueError('invalid receipt kind')
@@ -70,11 +92,14 @@ def analyze(report):
         if drain is not None and arrival > number(drain) + .05:
             raise ValueError('arrival exceeds observation period')
         english.append(arrival)
+        english_frames.append((arrival, item.get('transcript_sha256') if status == 'completed'
+                               else item.get('english_transcript_sha256')))
         if status == 'completed':
             final = number(item.get('bilingual_completed_seconds'))
             if final < first or (drain is not None and end + lag + final > drain + .05):
                 raise ValueError('invalid stage order')
             bilingual.append(end + lag + final)
+            chinese_frames.append((end + lag + final, item.get('translated_text_sha256')))
             tails.append(final - first)
             if item.get('asr_result_inference_seconds') is not None:
                 asr.append(number(item['asr_result_inference_seconds']))
@@ -90,6 +115,8 @@ def analyze(report):
                 i['status'] == 'failed' and i.get('english_source_binding_valid') is not True
                 for i in observations.values()),
             'english': stage_summary(english, duration), 'bilingual': stage_summary(bilingual, duration),
+            'changed_english_payload': changed_content_summary(english_frames, duration),
+            'changed_chinese_payload': changed_content_summary(chinese_frames, duration),
             'completion_after_english_seconds': distribution(tails),
             'successful_asr_inference_seconds': distribution(asr)}
 
