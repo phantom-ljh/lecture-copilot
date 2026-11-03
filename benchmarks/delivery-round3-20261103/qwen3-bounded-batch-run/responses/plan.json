@@ -1,0 +1,211 @@
+{
+  "suite_sha256": "8dbe3e33724ec0c554e3c1b21157bb086c5d45ba6ef002b5fce7479ecd564d33",
+  "cases": [
+    {
+      "id": "uniform_motion",
+      "sentences": [
+        "The cart travels 12 metres in 3 seconds.",
+        "Its average speed is 4 metres per second.",
+        "This average does not prove that the speed was constant.",
+        "If the cart reverses direction, distance and displacement differ.",
+        "Use displacement, not distance, to calculate average velocity."
+      ]
+    },
+    {
+      "id": "newton",
+      "sentences": [
+        "The net force on the block is 6 newtons.",
+        "The block has a mass of 2 kilograms.",
+        "Its acceleration is therefore 3 metres per second squared.",
+        "Zero net force does not require zero velocity.",
+        "The forces balance only when their vector sum is zero."
+      ]
+    },
+    {
+      "id": "energy",
+      "sentences": [
+        "The spring stores 0.25 joules of elastic energy.",
+        "Doubling the extension quadruples the energy in this ideal spring.",
+        "This result assumes that Hooke's law remains valid.",
+        "Friction converts mechanical energy into thermal energy.",
+        "A decrease in mechanical energy does not violate total energy conservation."
+      ]
+    },
+    {
+      "id": "electricity",
+      "sentences": [
+        "The resistor carries a current of 2 milliamperes.",
+        "The potential difference across it is 6 volts.",
+        "Its resistance is 3 kilohms under these conditions.",
+        "Current is not consumed as it passes through a resistor.",
+        "Reversing the voltage reverses the conventional current in this resistor."
+      ]
+    },
+    {
+      "id": "waves",
+      "sentences": [
+        "The sound wave has a frequency of 500 hertz.",
+        "Its period is 2 milliseconds.",
+        "Increasing amplitude does not necessarily increase frequency.",
+        "In the same medium, wavelength decreases when frequency increases at fixed wave speed.",
+        "The particles oscillate locally while the disturbance propagates."
+      ]
+    },
+    {
+      "id": "quantum",
+      "sentences": [
+        "The measured energy is 1.2e-3 electronvolts.",
+        "The state is a superposition of two energy eigenstates.",
+        "An eigenvalue is a number, whereas an eigenvector is a state vector.",
+        "A measurement does not generally return the expectation value.",
+        "The probabilities must sum to 1 for a normalized state."
+      ]
+    },
+    {
+      "id": "crystals",
+      "sentences": [
+        "The lattice spacing is 0.3 nanometres.",
+        "The reciprocal lattice is defined in wavevector space.",
+        "A crystal lattice is not the same as its atomic basis.",
+        "The structure factor can make an otherwise allowed reflection vanish.",
+        "We neglect defects in this idealized calculation."
+      ]
+    },
+    {
+      "id": "thermal",
+      "sentences": [
+        "The sample warms from 20 degrees Celsius to 25 degrees Celsius.",
+        "The temperature increase is 5 kelvin.",
+        "Heat capacity is not the same as specific heat capacity.",
+        "The calculation assumes that no heat escapes to the surroundings.",
+        "At a phase transition, added heat need not raise the temperature."
+      ]
+    },
+    {
+      "id": "contribution",
+      "sentences": [
+        "The selling price is 12 dollars per unit.",
+        "Variable cost is 7 dollars per unit.",
+        "Contribution is therefore 5 dollars per unit.",
+        "Contribution is not the same as profit.",
+        "Fixed costs must still be deducted to calculate profit."
+      ]
+    },
+    {
+      "id": "breakeven",
+      "sentences": [
+        "Monthly fixed costs are 2000 dollars.",
+        "Contribution is 4 dollars per unit.",
+        "The break-even volume is 500 units.",
+        "This calculation assumes a constant selling price and unit variable cost.",
+        "Selling fewer than 500 units produces a loss under these assumptions."
+      ]
+    },
+    {
+      "id": "budget",
+      "sentences": [
+        "Budgeted revenue is 2 million dollars.",
+        "Actual revenue is 1.8 million dollars.",
+        "The revenue shortfall is 200000 dollars.",
+        "Lower revenue does not by itself identify the cause of the shortfall.",
+        "Check both sales volume and selling price before drawing a conclusion."
+      ]
+    },
+    {
+      "id": "cash",
+      "sentences": [
+        "A credit sale increases revenue before the cash is collected.",
+        "The customer will pay 30 days after the invoice date.",
+        "Profit does not guarantee that enough cash is available.",
+        "The cash budget records expected receipts and payments.",
+        "Do not count the same receipt twice."
+      ]
+    },
+    {
+      "id": "variances",
+      "sentences": [
+        "The standard material price is 5 dollars per kilogram.",
+        "The actual material price is 6 dollars per kilogram.",
+        "The price difference is 1 dollar per kilogram adverse.",
+        "A favourable price variance may accompany an adverse usage variance.",
+        "Cheap material is not necessarily economical if it creates more waste."
+      ]
+    },
+    {
+      "id": "investment",
+      "sentences": [
+        "The initial investment is 100000 dollars.",
+        "The discount rate is 5 percent per year.",
+        "Future cash flows must be discounted to the same valuation date.",
+        "A positive net present value depends on the assumptions used.",
+        "Payback period ignores cash flows after the payback date."
+      ]
+    },
+    {
+      "id": "costing",
+      "sentences": [
+        "The machine setup cost pool contains 30000 dollars.",
+        "There are 60 setups in the period.",
+        "The allocation rate is 500 dollars per setup.",
+        "Using labour hours instead may change the cost assigned to each product.",
+        "An allocation is not evidence that the allocated cost is avoidable."
+      ]
+    },
+    {
+      "id": "decision",
+      "sentences": [
+        "The special order requires 100 additional units.",
+        "Spare capacity is available for the whole order.",
+        "The existing factory rent will not change if the order is accepted.",
+        "Only future cash flows that differ between alternatives are relevant here.",
+        "If capacity becomes scarce, include the opportunity cost."
+      ]
+    },
+    {
+      "id": "hypothetical_offer",
+      "sentences": [
+        "In this fictional example, the seller offers the bicycle for 200 dollars.",
+        "The buyer asks whether payment can be delayed by 7 days.",
+        "The question alone does not tell us whether the buyer accepted the offer.",
+        "Assume for this exercise that the offer remains open until Friday.",
+        "Do not infer facts about a reply that the example does not provide."
+      ]
+    },
+    {
+      "id": "hypothetical_evidence",
+      "sentences": [
+        "The fictional agreement mentions delivery on 15 June.",
+        "The witness says that the package arrived on 16 June.",
+        "The witness did not see the package being opened.",
+        "We cannot conclude from this statement alone that the contents were damaged.",
+        "Separate what the witness observed from what the witness inferred."
+      ]
+    },
+    {
+      "id": "correction",
+      "sentences": [
+        "The first slide shows 50 participants.",
+        "Correction: the final sample contains 45 participants.",
+        "Five participants withdrew before the second session.",
+        "Use the corrected sample size in the summary.",
+        "Do not present the earlier figure as the final result."
+      ]
+    },
+    {
+      "id": "uncertainty",
+      "sentences": [
+        "The preliminary survey suggests that 60 percent prefer option A.",
+        "Only 20 people answered the survey.",
+        "The result may not represent the entire class.",
+        "We have not tested whether the difference is statistically significant.",
+        "Report this as a preliminary observation rather than a proven conclusion."
+      ]
+    }
+  ],
+  "endpoint": "http://127.0.0.1:8088/v1/chat/completions",
+  "model": "lecture-local",
+  "timeout_seconds": 60.0,
+  "budget_seconds": 900.0,
+  "recipe": "baseline",
+  "scope": "synthetic text only; no audio; no independent semantic accuracy"
+}

@@ -1,0 +1,36 @@
+{
+  "case": {
+    "id": "discount",
+    "kind": "term-regression",
+    "sentences": [
+      "The discount rate is 8 percent per year.",
+      "Use this rate to discount the projected cash flows.",
+      "It is not an allowance for equipment wear."
+    ],
+    "review_focus": "折现率，不得误作折旧率；保留8%年率。"
+  },
+  "raw": {
+    "id": "chatcmpl-0631c0df-2fc7-48d8-a71c-33e89742cc8a",
+    "object": "chat.completion",
+    "created": 1793448570,
+    "model": "lecture-local",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\"points\":[{\"text\":\"折现率设定为每年8个百分点。\",\"citations\":[\"0:0\"]},{\"text\":\"使用该利率对预测的现金流进行折现处理。\",\"citations\":[\"0:1\"]},{\"text\":\"该折现率并非设备磨损的补偿因素。\",\"citations\":[\"0:2\"]}]}",
+          "role": "assistant"
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 268,
+      "completion_tokens": 68,
+      "total_tokens": 336
+    }
+  },
+  "source_commit": "736874c2aff745f5b18cb32ab7fe5ea302574a13",
+  "source_path": "benchmarks/summary-model-20261031/qwen3-run/responses/00-raw.json"
+}

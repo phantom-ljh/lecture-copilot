@@ -47,6 +47,8 @@ def chat_server():
             draft = {'points': [{'text': '成本为 7，并非 9。', 'citations': ['0:0']}]}
             if mode == 'unknown': draft['points'][0]['citations'] = ['1:7']
             if mode == 'term': draft['points'][0]['text'] = '折旧率为5%。'
+            if mode == 'percent': draft['points'][0]['text'] = '折现率为5个百分点。'
+            if mode == 'citation_number': draft['points'][0]['text'] = '最终样本为45人。'
             if mode == 'english': draft['points'][0]['text'] = 'Cost is seven.'
             if mode == 'blank': draft['points'][0]['text'] = ' '
             if mode == 'extra': draft['outside'] = 'private prompt'
@@ -191,10 +193,24 @@ def test_language_check_does_not_change_historical_structural_validation(source)
 
 
 @pytest.mark.parametrize('isolated', [False, True])
-def test_known_term_conflict_is_rejected_over_real_loopback(source, chat_server, isolated):
+@pytest.mark.parametrize('mode', ['term', 'percent'])
+def test_known_term_conflict_is_rejected_over_real_loopback(source, chat_server, isolated, mode):
     source.segments[0].text = 'The discount rate is 5 percent.'
     endpoint, _, settings = chat_server
-    settings['mode'] = 'term'
+    settings['mode'] = mode
+    service = (IsolatedSummaryService if isolated else LocalChatSummaryProvider)(endpoint, 'fixture')
+    with pytest.raises(SummaryFailed):
+        service.summarize(source)
+
+
+@pytest.mark.parametrize('isolated', [False, True])
+def test_uncited_literal_quantity_rejected_over_loopback(source, chat_server, isolated):
+    source.segments[0].text = 'Use the corrected sample size in the summary.'
+    segment = source.segments[0].model_copy(update={
+        'id': '0:1', 'segment_index': 1, 'text': 'The corrected sample is 45 participants.'})
+    source.segments.append(segment)
+    endpoint, _, settings = chat_server
+    settings['mode'] = 'citation_number'
     service = (IsolatedSummaryService if isolated else LocalChatSummaryProvider)(endpoint, 'fixture')
     with pytest.raises(SummaryFailed):
         service.summarize(source)

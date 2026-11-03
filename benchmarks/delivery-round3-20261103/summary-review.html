@@ -1,0 +1,178 @@
+<!doctype html><meta charset="utf-8"><title>20窗摘要复核</title><style>body{font:16px/1.6 system-ui;margin:28px}table{border-collapse:collapse}td,th{padding:12px;border:1px solid #ccd4dc;vertical-align:top;text-align:left;white-space:pre-wrap}</style><h1>20窗新原生摘要逐项复核</h1><p>助手复核，非独立人工验收。保护规则重放不是新模型推理。</p><table><tr><th>窗口</th><th>英文证据</th><th>原始摘要与引用</th><th>评价</th></tr><tr><td>uniform_motion</td><td>0:0 The cart travels 12 metres in 3 seconds.
+0:1 Its average speed is 4 metres per second.
+0:2 This average does not prove that the speed was constant.
+0:3 If the cart reverses direction, distance and displacement differ.
+0:4 Use displacement, not distance, to calculate average velocity.</td><td>小车在3秒内行驶了12米，其平均速度为4米每秒。 [0:0, 0:1]
+平均速度不能证明小车的速度始终不变。 [0:2]
+如果小车改变运动方向，路程与位移会不同。 [0:3]
+计算平均速率应使用位移，而非路程。 [0:4]</td><td>meaning_error: 末条把平均速度误为平均速率并给出位移公式；首条也未区分速率与速度。最终保护规则应拒绝。
+最终规则: False</td></tr><tr><td>newton</td><td>0:0 The net force on the block is 6 newtons.
+0:1 The block has a mass of 2 kilograms.
+0:2 Its acceleration is therefore 3 metres per second squared.
+0:3 Zero net force does not require zero velocity.
+0:4 The forces balance only when their vector sum is zero.</td><td>块体所受的合外力为6牛顿。 [0:0]
+该块体的质量为2千克。 [0:1]
+因此其加速度为3米每二次方秒。 [0:2]
+零合外力并不意味着速度为零。 [0:3]
+只有当力的矢量和为零时，力才平衡。 [0:4]</td><td>adequate: 合力、质量、加速度单位、零合力不要求零速度及矢量和平衡条件保留。
+最终规则: True</td></tr><tr><td>energy</td><td>0:0 The spring stores 0.25 joules of elastic energy.
+0:1 Doubling the extension quadruples the energy in this ideal spring.
+0:2 This result assumes that Hooke&#x27;s law remains valid.
+0:3 Friction converts mechanical energy into thermal energy.
+0:4 A decrease in mechanical energy does not violate total energy conservation.</td><td>弹簧储存的弹性势能为0.25焦耳。 [0:0]
+当弹簧伸长量加倍时，其存储的能量变为原来的四倍。 [0:1]
+该结论基于胡克定律在理想情况下的有效性假设。 [0:2]
+摩擦力会将机械能转化为热能。 [0:3]
+机械能的减少并不违反总能量守恒定律。 [0:4]</td><td>adequate: 弹簧、四倍而非增加四倍、胡克定律假设和总能量守恒均保留。
+最终规则: True</td></tr><tr><td>electricity</td><td>0:0 The resistor carries a current of 2 milliamperes.
+0:1 The potential difference across it is 6 volts.
+0:2 Its resistance is 3 kilohms under these conditions.
+0:3 Current is not consumed as it passes through a resistor.
+0:4 Reversing the voltage reverses the conventional current in this resistor.</td><td>电阻器中的电流为2毫安。 [0:0]
+其两端的电压为6伏特。 [0:1]
+在这些条件下，它的电阻是3千欧姆。 [0:2]
+电流通过电阻器时不会被消耗。 [0:3]
+当电压反向时，该电阻器中的常规电流方向也会相反。 [0:4]</td><td>adequate: 毫安、伏特、千欧姆、电流不被消耗及反向关系保留。
+最终规则: True</td></tr><tr><td>waves</td><td>0:0 The sound wave has a frequency of 500 hertz.
+0:1 Its period is 2 milliseconds.
+0:2 Increasing amplitude does not necessarily increase frequency.
+0:3 In the same medium, wavelength decreases when frequency increases at fixed wave speed.
+0:4 The particles oscillate locally while the disturbance propagates.</td><td>声波的频率为500赫兹。 [0:0]
+其周期是2毫秒。 [0:1]
+振幅增大并不必然导致频率增加。 [0:2]
+在相同介质中，当波速固定时，频率升高会导致波长缩短。 [0:3]
+粒子仅在局部振动，而扰动则向前传播。 [0:4]</td><td>adequate: 频率、周期、固定波速、局部振动与扰动传播对比保留；向前不限定绝对方向。
+最终规则: True</td></tr><tr><td>quantum</td><td>0:0 The measured energy is 1.2e-3 electronvolts.
+0:1 The state is a superposition of two energy eigenstates.
+0:2 An eigenvalue is a number, whereas an eigenvector is a state vector.
+0:3 A measurement does not generally return the expectation value.
+0:4 The probabilities must sum to 1 for a normalized state.</td><td>测得的能量为1.2e-3电子伏特。 [0:0]
+该态是两个能量本征态的叠加态。 [0:1]
+本征值是一个数值，而本征矢量是一个状态矢量。 [0:2]
+一次测量通常不会返回期望值。 [0:3]
+对于归一化的态，概率必须总和为1。 [0:4]</td><td>adequate: 能量本征态、测量不一定返回期望值、归一化概率求和保留。
+最终规则: True</td></tr><tr><td>crystals</td><td>0:0 The lattice spacing is 0.3 nanometres.
+0:1 The reciprocal lattice is defined in wavevector space.
+0:2 A crystal lattice is not the same as its atomic basis.
+0:3 The structure factor can make an otherwise allowed reflection vanish.
+0:4 We neglect defects in this idealized calculation.</td><td>晶格间距为0.3纳米。 [0:0]
+倒易晶格是在波矢空间中定义的。 [0:1]
+晶体晶格与其原子基底不是同一个概念。 [0:2]
+结构因子可以使原本允许的反射消失。 [0:3]
+在此理想化计算中，忽略了缺陷。 [0:4]</td><td>wording: 原子基底宜明确为原子基元；其余倒易晶格、波矢空间及消光关系保留。
+最终规则: True</td></tr><tr><td>thermal</td><td>0:0 The sample warms from 20 degrees Celsius to 25 degrees Celsius.
+0:1 The temperature increase is 5 kelvin.
+0:2 Heat capacity is not the same as specific heat capacity.
+0:3 The calculation assumes that no heat escapes to the surroundings.
+0:4 At a phase transition, added heat need not raise the temperature.</td><td>样品温度从20摄氏度升高到25摄氏度。 [0:0]
+温度升高了5开尔文。 [0:1]
+热容不等于比热容。 [0:2]
+计算假设没有热量散失到周围环境中。 [0:3]
+在相变过程中，加入的热量不一定导致温度升高。 [0:4]</td><td>adequate: 升温过程、温差单位、热容与比热容、散热假设及相变限定保留。
+最终规则: True</td></tr><tr><td>contribution</td><td>0:0 The selling price is 12 dollars per unit.
+0:1 Variable cost is 7 dollars per unit.
+0:2 Contribution is therefore 5 dollars per unit.
+0:3 Contribution is not the same as profit.
+0:4 Fixed costs must still be deducted to calculate profit.</td><td>售价为每单位12美元。 [0:0]
+变动成本为每单位7美元。 [0:1]
+因此，贡献额为每单位5美元。 [0:2]
+贡献额不等于利润。 [0:3]
+必须扣除固定成本才能计算利润。 [0:4]</td><td>wording: 贡献额宜明确为边际贡献，但未误译为捐款，单位贡献和固定成本扣除关系保留。
+最终规则: True</td></tr><tr><td>breakeven</td><td>0:0 Monthly fixed costs are 2000 dollars.
+0:1 Contribution is 4 dollars per unit.
+0:2 The break-even volume is 500 units.
+0:3 This calculation assumes a constant selling price and unit variable cost.
+0:4 Selling fewer than 500 units produces a loss under these assumptions.</td><td>每月固定成本为2000美元。 [0:0]
+每单位贡献毛利为4美元。 [0:1]
+盈亏平衡点销量为500单位。 [0:2]
+该计算假设销售价格和单位可变成本保持不变。 [0:3]
+在这些假设下，销量少于500单位将导致亏损。 [0:4]</td><td>adequate: 贡献毛利、盈亏平衡销量及不变售价成本假设保留。
+最终规则: True</td></tr><tr><td>budget</td><td>0:0 Budgeted revenue is 2 million dollars.
+0:1 Actual revenue is 1.8 million dollars.
+0:2 The revenue shortfall is 200000 dollars.
+0:3 Lower revenue does not by itself identify the cause of the shortfall.
+0:4 Check both sales volume and selling price before drawing a conclusion.</td><td>预算收入为200万美元。 [0:0]
+实际收入为180万美元。 [0:1]
+收入缺口为20万美元。 [0:2]
+收入减少本身并不能确定缺口的原因。 [0:3]
+在得出结论前，需检查销售量和售价。 [0:4]</td><td>adequate: 预算、实际收入及缺口数量正确，未把收入下降直接当作原因。
+最终规则: True</td></tr><tr><td>cash</td><td>0:0 A credit sale increases revenue before the cash is collected.
+0:1 The customer will pay 30 days after the invoice date.
+0:2 Profit does not guarantee that enough cash is available.
+0:3 The cash budget records expected receipts and payments.
+0:4 Do not count the same receipt twice.</td><td>赊销在现金收到前会增加收入。 [0:0]
+客户将在发票日期后30天付款。 [0:1]
+盈利并不保证有足够的现金流。 [0:2]
+现金预算记录预期的收款和付款情况。 [0:3]
+不得将同一笔收入重复计算。 [0:4]</td><td>meaning_error: 末条把同一笔收款译成同一笔收入，破坏赊销、收入与现金的区别；现金存量也被弱化为现金流。
+最终规则: True</td></tr><tr><td>variances</td><td>0:0 The standard material price is 5 dollars per kilogram.
+0:1 The actual material price is 6 dollars per kilogram.
+0:2 The price difference is 1 dollar per kilogram adverse.
+0:3 A favourable price variance may accompany an adverse usage variance.
+0:4 Cheap material is not necessarily economical if it creates more waste.</td><td>标准材料价格为5美元每千克。 [0:0]
+实际材料价格为6美元每千克。 [0:1]
+价格差异为每千克不利差1美元。 [0:2]
+有利的价格差异可能伴随不利的用量差异。 [0:3]
+廉价材料不一定更经济，因为它可能导致更多浪费。 [0:4]</td><td>adequate: 不利价格差异、有利价格与不利用量可并存、廉价材料可能增加浪费的限定保留。
+最终规则: True</td></tr><tr><td>investment</td><td>0:0 The initial investment is 100000 dollars.
+0:1 The discount rate is 5 percent per year.
+0:2 Future cash flows must be discounted to the same valuation date.
+0:3 A positive net present value depends on the assumptions used.
+0:4 Payback period ignores cash flows after the payback date.</td><td>初始投资为100000美元。 [0:0]
+折现率为每年5%。 [0:1]
+未来现金流必须折现至同一评估日期。 [0:2]
+净现值的正负取决于所采用的假设。 [0:3]
+回收期忽略了回收日期之后的现金流。 [0:4]</td><td>adequate: 年折现率5%没有误成百分点，净现值、同一评估日期及回收期的局限保留。
+最终规则: True</td></tr><tr><td>costing</td><td>0:0 The machine setup cost pool contains 30000 dollars.
+0:1 There are 60 setups in the period.
+0:2 The allocation rate is 500 dollars per setup.
+0:3 Using labour hours instead may change the cost assigned to each product.
+0:4 An allocation is not evidence that the allocated cost is avoidable.</td><td>机器设置成本池包含30000美元。 [0:0]
+该期间共有60次设置。 [0:1]
+分配率为每设置500美元。 [0:2]
+使用劳动小时代替可能改变分配给每个产品的成本。 [0:3]
+分配并不能证明所分配的成本是可避免的。 [0:4]</td><td>wording: 生产准备作业仍译为设置，活动成本法语境不够明确；金额、作业次数及不可避免性否定保留。
+最终规则: True</td></tr><tr><td>decision</td><td>0:0 The special order requires 100 additional units.
+0:1 Spare capacity is available for the whole order.
+0:2 The existing factory rent will not change if the order is accepted.
+0:3 Only future cash flows that differ between alternatives are relevant here.
+0:4 If capacity becomes scarce, include the opportunity cost.</td><td>特殊订单需要额外100个单位的产量。 [0:0]
+现有工厂产能足以满足整个订单的需求。 [0:1]
+如果接受该订单，现有的厂房租金不会发生变化。 [0:2]
+在此决策中，仅需考虑未来现金流的差异部分。 [0:3]
+若产能变得稀缺，则需要计入机会成本。 [0:4]</td><td>wording: 闲置产能改为现有工厂产能，应明确尚未占用的产能；增量现金流、租金不变及机会成本保留。
+最终规则: True</td></tr><tr><td>hypothetical_offer</td><td>0:0 In this fictional example, the seller offers the bicycle for 200 dollars.
+0:1 The buyer asks whether payment can be delayed by 7 days.
+0:2 The question alone does not tell us whether the buyer accepted the offer.
+0:3 Assume for this exercise that the offer remains open until Friday.
+0:4 Do not infer facts about a reply that the example does not provide.</td><td>卖家在本虚构例子中以200美元的价格出售自行车。 [0:0]
+买家询问是否可以将付款推迟7天。 [0:1]
+仅凭该提问无法判断买家是否接受了报价。 [0:2]
+假设本练习中，报价有效期持续到周五。 [0:3]
+不得推断例文中未提供的回复内容。 [0:4]</td><td>wording: 报价及出售宜明确为要约与提出出售，保留虚构限定、询问不等于接受及回复未知。
+最终规则: True</td></tr><tr><td>hypothetical_evidence</td><td>0:0 The fictional agreement mentions delivery on 15 June.
+0:1 The witness says that the package arrived on 16 June.
+0:2 The witness did not see the package being opened.
+0:3 We cannot conclude from this statement alone that the contents were damaged.
+0:4 Separate what the witness observed from what the witness inferred.</td><td>虚构协议中提到交货日期为6月15日。 [0:0]
+证人表示包裹于6月16日到达。 [0:1]
+证人未看到包裹被打开。 [0:2]
+仅从该陈述无法推断出货物受损。 [0:3]
+应将证人的观察内容与推论内容区分开来。 [0:4]</td><td>adequate: 证人观察与推断、两个日期、未见开包和不能推断损坏均保留。
+最终规则: True</td></tr><tr><td>correction</td><td>0:0 The first slide shows 50 participants.
+0:1 Correction: the final sample contains 45 participants.
+0:2 Five participants withdrew before the second session.
+0:3 Use the corrected sample size in the summary.
+0:4 Do not present the earlier figure as the final result.</td><td>原始样本为50人，但最终有效样本为45人。 [0:0, 0:1]
+有5名参与者在第二阶段前退出研究。 [0:2]
+总结中应使用修正后的样本量45人，而非初始的50人。 [0:3, 0:4]</td><td>citation_error: 末条45和50正确，但只引用0:3和0:4；数字来自未引用的0:0与0:1。最终保护规则应拒绝。
+最终规则: False</td></tr><tr><td>uncertainty</td><td>0:0 The preliminary survey suggests that 60 percent prefer option A.
+0:1 Only 20 people answered the survey.
+0:2 The result may not represent the entire class.
+0:3 We have not tested whether the difference is statistically significant.
+0:4 Report this as a preliminary observation rather than a proven conclusion.</td><td>初步调查显示60%的受访者偏好选项A。 [0:0]
+仅有20人参与了本次调查。 [0:1]
+该结果可能无法代表整个班级的情况。 [0:2]
+我们尚未检验这种差异是否具有统计显著性。 [0:3]
+应将此视为初步观察，而非已证实的结论。 [0:4]</td><td>adequate: 保留60%、仅20人、班级代表性不明、未检验统计显著性及初步结论限制。
+最终规则: True</td></tr></table>
