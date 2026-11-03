@@ -117,7 +117,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--timeout', type=float, default=1200)
+    parser.add_argument('--interval', type=float, default=.2)
     parser.add_argument('command', nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ['--'] else args.command
-    raise SystemExit(measure(command, args.output, timeout=args.timeout))
+    raise SystemExit(measure(command, args.output, timeout=args.timeout, interval=args.interval))

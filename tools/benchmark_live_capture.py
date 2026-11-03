@@ -43,10 +43,14 @@ def distribution(values):
             'p95': ordered[math.ceil(len(ordered) * .95) - 1], 'max': ordered[-1]}
 
 
-def read_audio(path, offset, duration):
+def validate_replay_window(offset, duration):
     if (type(offset) is not int or offset < 0 or type(duration) is not int
-            or not 15 <= duration <= 600 or duration % 15 or offset + duration > 3600):
-        raise ValueError('require 15-second multiples, at most ten minutes within first hour')
+            or not 15 <= duration <= 3600 or duration % 15 or offset + duration > 3600):
+        raise ValueError('require 15-second multiples within one hour')
+
+
+def read_audio(path, offset, duration):
+    validate_replay_window(offset, duration)
     with open_audio(path) as audio:
         if audio.getnframes() < (offset + duration) * 16000:
             raise ValueError('audio does not cover replay')
@@ -119,7 +123,8 @@ def preview(client, pcm, end, clock, model_hash, text_decode, temperature_zero=F
                                                           model_hash, text_decode, temperature_zero)
             except (ValueError, TypeError, KeyError, AttributeError):
                 pass
-        return {**item, **partial_metrics, **failure_fields(error, end)}, None
+        return {**item, **partial_metrics, **failure_fields(error, end),
+                'failed_request_seconds': time.monotonic() - at}, None
 
 
 def formal(client, capture, sequence, content, clock, model_hash, text_decode=False):
@@ -167,12 +172,14 @@ def formal(client, capture, sequence, content, clock, model_hash, text_decode=Fa
                 'bilingual_first_sample_wait_seconds': done - clock - start,
                 'transcript_sha256': text_hash(raw.raw_text)}, normalize(raw.raw_text).split()
     except Exception as error:  # noqa: BLE001 - failed native jobs must not become empty successes.
-        return {**item, **failure_fields(error, end)}, None
+        return {**item, **failure_fields(error, end),
+                'failed_request_seconds': time.monotonic() - at}, None
 
 
 def replay(client, preview_client, formal_client, pcm, duration, model_hash, report,
            text_decode, reference, formal_text_decode=False, preview_model_hash=None,
-           preview_temperature_zero=False):
+           preview_temperature_zero=False, *, checkpoint=None, restart=None,
+           recovery_faults=False):
     capture = str(uuid4())
     base = '/api/v1/captures/' + capture
     checked(client.post('/api/v1/captures', json={'capture_id': capture, 'title': 'Native paced replay'}))
@@ -181,7 +188,18 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
     hypotheses, pending, preview_future = {}, [], None
     clock = time.monotonic()
     max_pending = 0
-    report.update(last_replay_tick_seconds=0, maximum_pending_formal_chunks=0)
+    report.update(last_replay_tick_seconds=0, maximum_pending_formal_chunks=0,
+                  capture_id=capture, queue_depth_samples=[], recovery_events=[])
+
+    def record(item):
+        report['items'].append(item)
+        recent = [row for row in report['items'] if row['kind'] == item['kind']
+                  and row['status'] in ('completed', 'failed')][-3:]
+        if len(recent) == 3 and all(row['status'] == 'failed' for row in recent):
+            report['failure_reason'] = 'three_consecutive_' + item['kind'] + '_failures'
+            if checkpoint is not None:
+                checkpoint(report)
+            raise RuntimeError('consecutive inference failures; bounded replay stopped')
 
     def collect():
         nonlocal pending
@@ -191,7 +209,7 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
                 remaining.append(future)
                 continue
             item, words = future.result()
-            report['items'].append(item)
+            record(item)
             if words is not None:
                 hypotheses[item['sequence']] = words
             print(json.dumps(item), flush=True)
@@ -205,7 +223,7 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
             report['last_replay_tick_seconds'] = end
             if preview_future is not None and preview_future.done():
                 item, _ = preview_future.result()
-                report['items'].append(item)
+                record(item)
                 print(json.dumps(item), flush=True)
                 preview_future = None
             if end % 15 == 0:
@@ -213,9 +231,37 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
                     report['failure_reason'] = 'formal_backlog_budget_exceeded'
                     raise RuntimeError('bounded formal backlog exceeded')
                 sequence = end // 15 - 1
+                if recovery_faults and sequence == duration // 30 and restart is not None:
+                    jobs = pending + ([preview_future] if preview_future else [])
+                    _, unfinished = wait(jobs, timeout=60)
+                    if unfinished:
+                        raise TimeoutError('restart drain budget exceeded')
+                    collect()
+                    if preview_future:
+                        item, _ = preview_future.result()
+                        record(item)
+                        preview_future = None
+                    before = checked(client.get(base))
+                    started_restart = time.monotonic()
+                    restart()
+                    after = checked(client.get(base))
+                    if before != after:
+                        raise ValueError('capture metadata changed across server restart')
+                    report['recovery_events'].append({'kind': 'server_restart',
+                        'before_sequence': sequence, 'verified': True,
+                        'seconds': time.monotonic() - started_restart})
                 content = wav_chunk(pcm[(end - 15) * 32000:end * 32000])
                 detail = CaptureDetail.model_validate(checked(client.put(base + f'/chunks/{sequence}',
                     content=content, headers={'Content-Type': 'audio/wav'})))
+                if recovery_faults and sequence == min(7, duration // 15 - 1):
+                    # Ignore the first accepted reply, then repeat the exact request.
+                    # This is controlled lost-ack injection, not public-network testing.
+                    repeated = CaptureDetail.model_validate(checked(client.put(base + f'/chunks/{sequence}',
+                        content=content, headers={'Content-Type': 'audio/wav'})))
+                    if repeated != detail:
+                        raise ValueError('lost-ack retry changed stored capture')
+                    report['recovery_events'].append({'kind': 'discarded_upload_ack',
+                        'sequence': sequence, 'verified': True, 'stored_once': True})
                 chunk = detail.chunks[-1]
                 if (chunk.sequence != sequence or chunk.sha256 != digest(content)
                         or chunk.start_sample != sequence * 240000 or chunk.sample_count != 240000):
@@ -224,6 +270,10 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
                                                    content, clock, model_hash, formal_text_decode))
                 max_pending = max(max_pending, len(pending))
                 report['maximum_pending_formal_chunks'] = max_pending
+                report['queue_depth_samples'].append({'end_seconds': end,
+                    'elapsed_seconds': time.monotonic() - clock, 'pending': len(pending)})
+                if checkpoint is not None:
+                    checkpoint(report)
             if preview_future is None:
                 preview_future = preview_pool.submit(preview, preview_client, pcm, end, clock,
                                                        preview_model_hash or model_hash, text_decode,
@@ -237,7 +287,7 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
         collect()
         if preview_future:
             item, _ = preview_future.result()
-            report['items'].append(item)
+            record(item)
     report.update(wall_clock_replay_and_drain_seconds=time.monotonic() - clock,
                   maximum_pending_formal_chunks=max_pending)
     count = duration // 15
@@ -261,7 +311,28 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
     if len(hypotheses) == count:
         ref = [word for words in reference.references for word in words]
         hyp = [word for sequence in range(count) for word in hypotheses[sequence]]
-        report['publisher_caption_global_wer'] = errors(ref, hyp).model_dump()
+        if max(len(ref), len(hyp)) <= 2000:
+            report['publisher_caption_global_wer'] = errors(ref, hyp).model_dump()
+        else:
+            counts = [errors(reference.references[i], hypotheses[i]) for i in range(count)]
+            totals = {key: sum(getattr(c, key) for c in counts)
+                      for key in ('reference_units', 'substitutions', 'deletions', 'insertions')}
+            report['publisher_caption_segmented_wer'] = dict(totals,
+                error_rate=sum(totals[k] for k in ('substitutions', 'deletions', 'insertions')) / totals['reference_units'],
+                scope='15-second cue-midpoint segments; not whole-recording global WER')
+    if restart is not None:
+        restart()
+        reopened = CaptureDetail.model_validate(checked(client.get(base)))
+        restored_progress = CaptionProgress.model_validate(checked(client.get(base + '/progress',
+            params={'include_translation': 'true', 'language': 'en'})))
+        if reopened != detail or restored_progress != progress:
+            raise ValueError('saved capture or captions changed after reopen')
+        for chunk in reopened.chunks:
+            response = client.get(base + f'/chunks/{chunk.sequence}/audio')
+            response.raise_for_status()
+            if digest(response.content) != chunk.sha256:
+                raise ValueError('reopened audio mismatch')
+        report['reopen_after_server_restart_verified'] = True
     if any(item['status'] == 'failed' for item in report['items']):
         raise RuntimeError('native replay request failure')
 
@@ -281,14 +352,19 @@ def main():
                         help='Measure existing concurrent preview policy; requires no shared lane')
     parser.add_argument('--preview-asr-model', type=Path)
     parser.add_argument('--preview-temperature-zero', action='store_true')
+    parser.add_argument('--verify-reopen', action='store_true')
+    parser.add_argument('--recovery-faults', action='store_true',
+                        help='Discard an accepted upload reply and restart at midpoint')
     args = parser.parse_args()
     if args.shared_asr_lane and args.allow_preview_during_formal:
         raise ValueError('concurrent preview cannot use the shared ASR lane')
+    if args.recovery_faults and not args.verify_reopen:
+        raise ValueError('recovery injection requires restart verification')
     if args.output.exists():
         raise ValueError('new report path required')
     pcm = read_audio(args.audio, args.offset, args.seconds)
     reference = load(args.captions, args.caption_source, args.seconds * 16000, 15, args.offset)
-    if not 1 <= sum(map(len, reference.references)) <= 1800:
+    if not 1 <= sum(map(len, reference.references)) <= 20000:
         raise ValueError('caption scoring budget exceeded')
     hashes = {}
     preview_model = args.preview_asr_model or args.asr_model
@@ -317,6 +393,12 @@ def main():
               'english_first_frames_preserved_on_failure': True,
               'one_hour_endurance_verified': False, 'translation_quality_verified': False,
               'accuracy_improvement_verified': False, 'personally_audio_reviewed': False}
+    def checkpoint(value):
+        path = args.output.with_suffix('.checkpoint.json')
+        temporary = path.with_suffix('.partial')
+        temporary.write_text(json.dumps(value, separators=(',', ':')) + '\n')
+        temporary.replace(path)
+    checkpoint(report)
     with socket.socket() as listener:
         listener.bind(('127.0.0.1', 0))
         port = listener.getsockname()[1]
@@ -343,6 +425,30 @@ def main():
             server = subprocess.Popen([sys.executable, '-m', 'uvicorn', 'lecture_copilot.main:app',
                 '--host', '127.0.0.1', '--port', str(port), '--log-level', 'warning'],
                 cwd=Path(__file__).resolve().parents[1], env=env, stdout=log, stderr=log)
+            def stop_server():
+                server.terminate()
+                try:
+                    server.wait(timeout=8)
+                except subprocess.TimeoutExpired:
+                    server.kill()
+                    server.wait(timeout=5)
+
+            def restart_server():
+                nonlocal server
+                stop_server()
+                server = subprocess.Popen([sys.executable, '-m', 'uvicorn', 'lecture_copilot.main:app',
+                    '--host', '127.0.0.1', '--port', str(port), '--log-level', 'warning'],
+                    cwd=Path(__file__).resolve().parents[1], env=env, stdout=log, stderr=log)
+                started_restart = time.monotonic()
+                with httpx.Client(base_url=f'http://127.0.0.1:{port}', timeout=3, trust_env=False) as probe:
+                    while server.poll() is None and time.monotonic() - started_restart < 120:
+                        try:
+                            if probe.get('/api/v1/health').status_code == 200:
+                                return
+                        except httpx.HTTPError:
+                            pass
+                        time.sleep(.1)
+                raise RuntimeError('restart readiness budget exceeded')
             try:
                 client_args = {'base_url': f'http://127.0.0.1:{port}', 'timeout': 60, 'trust_env': False}
                 with httpx.Client(**client_args) as client, httpx.Client(**client_args) as pc, httpx.Client(**client_args) as fc:
@@ -358,17 +464,17 @@ def main():
                     report['startup_ready_seconds'] = time.monotonic() - at
                     replay(client, pc, fc, pcm, args.seconds, hashes['asr_weights'], report,
                            args.text_decode, reference, args.formal_text_decode,
-                           hashes['preview_asr_weights'], args.preview_temperature_zero)
+                           hashes['preview_asr_weights'], args.preview_temperature_zero,
+                           checkpoint=checkpoint, restart=restart_server if args.verify_reopen else None,
+                           recovery_faults=args.recovery_faults)
                     report['status'] = 'completed'
+                    report['one_hour_native_capture_verified'] = (
+                        args.seconds == 3600 and report['wall_clock_replay_and_drain_seconds'] >= 3600)
             except Exception as error:  # noqa: BLE001 - save failure evidence and always reap the server.
                 report.update(failure_fields(error, None))
             finally:
-                server.terminate()
-                try:
-                    server.wait(timeout=8)
-                except subprocess.TimeoutExpired:
-                    server.kill()
-                    server.wait(timeout=5)
+                stop_server()
+                checkpoint(report)
         report['cleanup_completed'] = True
     for kind, fields in [('preview', ('english_first_frame_seconds', 'bilingual_completed_seconds',
             'bilingual_latest_sample_wait_seconds', 'bilingual_first_sample_wait_seconds')),
@@ -381,7 +487,7 @@ def main():
         report[kind + '_latency_seconds'] = {f: distribution([i[f] for i in items if f in i]) for f in fields}
     report['preview_arrival_cadence'] = analyze_cadence(report)
     with args.output.open('x') as stream:
-        json.dump(report, stream, indent=2)
+        json.dump(report, stream, separators=(',', ':'))
         stream.write('\n')
     return int(report['status'] != 'completed')
 

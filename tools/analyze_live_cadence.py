@@ -16,7 +16,7 @@ def distribution(values):
 
 
 def number(value):
-    if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 1200:
+    if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 7200:
         raise ValueError('invalid timing receipt')
     return value
 
@@ -56,13 +56,13 @@ def analyze(report):
     if (not isinstance(report, dict)
             or report.get('scope') != 'native_wall_clock_capture_and_preview_loopback_http'
             or type(report.get('unique_audio_seconds')) is not int
-            or not 15 <= report['unique_audio_seconds'] <= 600
+            or not 15 <= report['unique_audio_seconds'] <= 3600
             or report['unique_audio_seconds'] % 15
             or report.get('status') not in ('completed', 'failed', 'incomplete')):
         raise ValueError('unsupported paced replay receipt')
     duration = report['unique_audio_seconds']
     items = report.get('items')
-    if not isinstance(items, list) or len(items) > 1000:
+    if not isinstance(items, list) or len(items) > 2000:
         raise ValueError('invalid receipt budget')
     english, bilingual, tails, asr, observations, statuses = [], [], [], [], {}, {}
     english_frames, chinese_frames = [], []

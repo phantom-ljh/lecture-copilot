@@ -136,3 +136,19 @@ def test_missing_hashes_do_not_invent_effective_updates_and_partial_english_is_r
     result = analyze(source)
     assert result['changed_english_payload']['verified_arrivals'] == 1
     assert result['changed_chinese_payload']['verified_arrivals'] == 0
+
+
+def test_hourly_report_retains_all_1200_scheduled_attempts_and_drain_arrivals():
+    source = {'scope': 'native_wall_clock_capture_and_preview_loopback_http',
+              'unique_audio_seconds': 3600, 'status': 'completed',
+              'wall_clock_replay_and_drain_seconds': 3605,
+              'items': [{'kind': 'preview', 'end_seconds': end, 'status': 'server_busy'}
+                        for end in range(3, 3601, 3)]}
+    source['items'][-1] = {'kind': 'preview', 'end_seconds': 3600, 'status': 'completed',
+        'schedule_lag_seconds': 0, 'english_first_frame_seconds': 1,
+        'bilingual_completed_seconds': 2, 'source_binding_valid': True}
+    result = analyze(source)
+    assert result['planned_attempts'] == result['recorded_attempts'] == 1200
+    assert result['all_scheduled_attempts_recorded']
+    assert result['english']['max_update_free_seconds_during_capture'] == 3600
+    assert result['english']['first_arrival_from_capture_start_seconds'] == 3601

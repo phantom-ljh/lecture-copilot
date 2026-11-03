@@ -42,6 +42,10 @@ def test_preview_busy_and_failure_are_distinct_and_diagnostics_are_text_free(sta
     assert item['http_status'] == status
     assert words is None and 'PRIVATE' not in json.dumps(item)
     assert 'bilingual_completed_seconds' not in item
+    if status == 504:
+        assert item['failed_request_seconds'] >= 0
+    else:
+        assert 'failed_request_seconds' not in item
 
 
 def test_formal_failure_cannot_be_scored_as_empty_success():
@@ -52,6 +56,7 @@ def test_formal_failure_cannot_be_scored_as_empty_success():
                                    value.time.monotonic(), 'f'*64)
     assert item['status'] == 'failed' and words is None
     assert 'transcript_sha256' not in item and 'PRIVATE' not in json.dumps(item)
+    assert item['failed_request_seconds'] >= 0
 
 
 def test_existing_report_is_not_overwritten_or_used_to_start_server(tmp_path, monkeypatch):
@@ -105,3 +110,12 @@ def test_preview_requires_its_own_model_and_selected_policy(monkeypatch, expecte
     assert words is None  # Overlapping live previews are never scored as formal chunks.
     assert ('transcript_sha256' in item) == (status == 'completed')
     assert 'PRIVATE SPEECH' not in json.dumps(item)
+
+
+def test_full_hour_window_is_allowed_but_not_extended_or_offset():
+    value = module()
+    value.validate_replay_window(0, 3600)
+    value.validate_replay_window(1800, 1800)
+    for offset, seconds in [(0, 3615), (15, 3600), (0, 0), (False, 3600)]:
+        with pytest.raises(ValueError):
+            value.validate_replay_window(offset, seconds)
