@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "lecture-copilot"
-version = "0.0.1"
+version = "0.1.0rc5"
 description = "Context-first AI lecture copilot for transcription, translation and summarization"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"

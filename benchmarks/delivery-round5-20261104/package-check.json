@@ -1,0 +1,21 @@
+{
+  "archive_sha256": "8c4df89cddc94ac9d0912b63273ea6c75509b0a03d7d2555dae9fb6e90708e4a",
+  "archive_bytes": 415715,
+  "members": [
+    "lecture_copilot-0.1.0rc5-py3-none-any.whl",
+    "pilot_release.md",
+    "hosting_registration_20261026.md",
+    "summary_native_20261026.md",
+    "free_models.md",
+    "local_setup.md",
+    "network_browser_client.md",
+    "delivery_round4_20261103.md",
+    "candidate_rc5_known_issues.md",
+    "verify_install.py",
+    "manifest.json"
+  ],
+  "wheel_members": 181,
+  "source_files": 189,
+  "checksums_verified": true,
+  "private_data_or_weights_found": false
+}

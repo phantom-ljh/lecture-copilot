@@ -1,3 +1,6 @@
+import tomllib
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from lecture_copilot.main import app
@@ -11,4 +14,5 @@ def test_health_endpoint() -> None:
     body = response.json()
     assert body["status"] == "ok"
     assert body["service"] == "Lecture Copilot"
-    assert body["version"] == "0.0.1"
+    release_version = tomllib.loads(Path('pyproject.toml').read_text())['project']['version']
+    assert body["version"] == app.version == release_version

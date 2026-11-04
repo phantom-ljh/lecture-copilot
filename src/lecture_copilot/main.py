@@ -5,6 +5,7 @@ import anyio
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from lecture_copilot import __version__
 from lecture_copilot.api.capture import router as capture_router
 from lecture_copilot.api.context import router as context_router
 from lecture_copilot.api.courses import router as courses_router
@@ -82,7 +83,7 @@ async def lifespan(application: FastAPI):
 app = FastAPI(
     lifespan=lifespan,
     title=settings.app_name,
-    version="0.0.1",
+    version=__version__,
     description="Context-first AI lecture copilot API",
 )
 app.add_middleware(CaptionProgressCompression, prefix=settings.api_prefix)

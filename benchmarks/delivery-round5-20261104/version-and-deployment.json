@@ -1,0 +1,8 @@
+{
+  "installed_distribution": "0.1.0rc5",
+  "module_version": "0.1.0rc5",
+  "api_version": "0.1.0rc5",
+  "deployment_template_generated": true,
+  "private_env_permissions": "0600",
+  "network_deployed": false
+}

@@ -1,0 +1,28 @@
+{
+  "version": "0.1.0rc5",
+  "fresh_install": "passed",
+  "upgrade_and_offline_backup_restore": "passed",
+  "full_core_first_run": {
+    "passed": 1740,
+    "failed": 1,
+    "skipped": 22,
+    "warnings": 3,
+    "seconds": 254.81
+  },
+  "failure": "health test hardcoded old version; production correctly returned RC5",
+  "test_only_fix": "assert health, app and pyproject versions agree",
+  "focused_regression": {
+    "passed": 31,
+    "warnings": 1,
+    "seconds": 7.42
+  },
+  "full_suite_rerun_after_test_only_fix": false,
+  "ruff": "passed",
+  "installed_pip_check": "passed",
+  "diff_check": "passed",
+  "native_inference_rerun": false,
+  "preview_timeout_fixed": false,
+  "two_hour_acceptance": false,
+  "publicly_deployed": false,
+  "library_file_id": "libfile_ef1572371e6881918ea8ad48b6eeb5be"
+}

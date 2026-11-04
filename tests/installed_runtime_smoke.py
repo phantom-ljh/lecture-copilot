@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import signal
 import socket
 import subprocess
@@ -50,7 +51,7 @@ class Assets(HTMLParser):
                 self.paths.add(value)
 
 
-def exercise(python, root):
+def exercise(python, root, upgrade_wheel=None):
     scripts = python.parent
     suffix = '.exe' if sys.platform == 'win32' else ''
     commands = {name: scripts / (name + suffix) for name in
@@ -107,6 +108,18 @@ assert not any(n in sys.modules for n in ['faster_whisper','ctranslate2','senten
             'acronyms': [], 'formulas': [], 'asr_phrase_hints': [], 'warnings': []}
     outcomes = []
     for index, cwd in enumerate((first, second)):
+        if index == 1 and upgrade_wheel is not None:
+            # The previous server has stopped. Keep the original, snapshot the
+            # entire data directory, upgrade offline, then restore to an empty path.
+            backup = root / 'backup'
+            shutil.copytree(data, backup)
+            execute([str(python), '-m', 'pip', 'install', '--no-deps',
+                     str(upgrade_wheel)], second)
+            data.rename(root / 'original-kept')
+            shutil.copytree(backup, data)
+            for original in backup.rglob('*'):
+                if original.is_file() and original.read_bytes() != (data / original.relative_to(backup)).read_bytes():
+                    raise RuntimeError('restored backup bytes differ')
         with socket.socket() as reserved:
             reserved.bind(('127.0.0.1', 0)); port = reserved.getsockname()[1]
         log_path = cwd / 'runtime.log'
@@ -174,17 +187,20 @@ assert not any(n in sys.modules for n in ['faster_whisper','ctranslate2','senten
         outcomes.append({'working_directory': index + 1, 'startup': True, 'shutdown': True})
     return {'kind': 'installed_core_runtime_smoke', 'platform': sys.platform,
             'runs': outcomes, 'console_commands': 3, 'original_audio_verified': True,
+            'upgrade_and_backup_restore_tested': upgrade_wheel is not None,
             'native_inference_tested': False, 'microphone_tested': False}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--python', type=Path, required=True, help='Python in the clean wheel-installed environment')
+    parser.add_argument('--upgrade-wheel', type=Path, help='Install this wheel between stopped runs, then restore the full data backup')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='lecture-installed-') as folder:
         # Keep venv interpreter symlinks: resolving them would select the base
         # interpreter and console scripts instead of the installed environment.
-        print(json.dumps(exercise(args.python.absolute(), Path(folder))))
+        print(json.dumps(exercise(args.python.absolute(), Path(folder),
+                                 args.upgrade_wheel.absolute() if args.upgrade_wheel else None)))
 
 
 if __name__ == '__main__':

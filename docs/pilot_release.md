@@ -9,7 +9,7 @@
 
 ```bash
 python3.12 -m venv /tmp/lecture-setup
-/tmp/lecture-setup/bin/pip install ./lecture_copilot-0.0.1-py3-none-any.whl
+/tmp/lecture-setup/bin/pip install ./lecture_copilot-0.1.0rc5-py3-none-any.whl
 /tmp/lecture-setup/bin/lecture-copilot-deploy --directory /srv/lecture-copilot-pilot --origin https://classroom.example.com
 ```
 
@@ -44,7 +44,7 @@ python3.12 -m venv /tmp/lecture-setup
 
 ## 从源码重建
 
-在源码根目录运行 `python scripts/build_pilot_release.py`，输出 `dist/lecture-copilot-private-pilot-3.zip`。
+在源码根目录运行 `python scripts/build_pilot_release.py --source-base-commit <40位基础提交SHA>`，输出 `dist/lecture-copilot-0.1.0rc5-server.zip`。
 生成器白名单收集 wheel 与操作文档，不收集本地数据库、环境文件或模型。
 
 ## 第二轮增量
@@ -56,3 +56,11 @@ python3.12 -m venv /tmp/lecture-setup
 新增可选 CPU 摘要服务入口、权重 SHA256 核验、精确引用约束与中文最低检查。
 基础 wheel 不包含摘要运行库或模型；需另行安装 `llama-cpp-python[server]==0.3.36`，
 按 summary_native_20261026.md 准备权重和启动。摘要默认关闭，专业语义质量未验收。
+
+## RC5 候选
+
+本包为0.1.0rc5。先阅读 candidate_rc5_known_issues.md 的阻断清单及升级回退步骤。
+manifest.json 记录基础提交和实际源码SHA256，基础提交不表示包含本轮改动的最终提交。
+包内 verify_install.py 可在独立、已安装wheel的虚拟环境上执行：
+`python verify_install.py --python /absolute/path/to/venv/bin/python`。
+此检查使用临时数据并启动本机HTTP，不调用模型或证明真实麦克风可用。
