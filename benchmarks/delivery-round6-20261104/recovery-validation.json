@@ -1,0 +1,18 @@
+{
+  "core_tests": {
+    "passed": 1744,
+    "skipped": 22,
+    "warnings": 3,
+    "seconds": 168.9
+  },
+  "saved_rc6_wheel_install": "passed",
+  "installed_runtime_and_reopen": "passed",
+  "installed_preset": "passed",
+  "ruff": "passed",
+  "pip_check": "passed",
+  "diff_check": "passed",
+  "original_native_receipts_available": false,
+  "native_retest_completed": false,
+  "upgrade_retested_this_continuation": false,
+  "final_acceptance": false
+}
