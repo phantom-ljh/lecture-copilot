@@ -21,9 +21,14 @@ preview = preview_fixtures.preview
 @pytest.mark.parametrize('stream', [False, True])
 @pytest.mark.parametrize('stage', ['asr', 'translation', 'capture'])
 @pytest.mark.parametrize('priority', [False, True])
-def test_formal_work_skips_preview_then_recovers(preview, monkeypatch, stream, stage, priority):
+@pytest.mark.parametrize('budget', [0, 3])
+def test_formal_work_skips_preview_then_recovers(preview, monkeypatch, stream, stage, priority, budget):
     client, runtime, _ = preview
     entered, release = threading.Event(), threading.Event()
+    from lecture_copilot.capture.preview_priority import PreviewPriorityGate
+    now = [0.0]
+    monkeypatch.setattr(preview_api, 'priority_gate', PreviewPriorityGate(lambda: now[0]))
+    monkeypatch.setattr(settings, 'preview_formal_wait_seconds', budget)
     prepared = []
     prepare = runtime.prepare_audio
 
@@ -73,6 +78,11 @@ def test_formal_work_skips_preview_then_recovers(preview, monkeypatch, stream, s
             assert len(runtime.translator.calls) == (0 if priority else 1)
             assert len(prepared) == (0 if priority else 1)
             assert not future.done()
+            if priority and budget:
+                now[0] = 3.0
+                assert client.post(path, content=wav(48000),
+                    headers={'Content-Type': 'audio/wav'}).status_code == 200
+                assert not future.done()
             # Busy admission leaves the preview slot available and does not queue work.
             with runtime.admission():
                 pass

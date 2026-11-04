@@ -352,10 +352,13 @@ def main():
                         help='Measure existing concurrent preview policy; requires no shared lane')
     parser.add_argument('--preview-asr-model', type=Path)
     parser.add_argument('--preview-temperature-zero', action='store_true')
+    parser.add_argument('--preview-formal-wait-seconds', type=float, default=0)
     parser.add_argument('--verify-reopen', action='store_true')
     parser.add_argument('--recovery-faults', action='store_true',
                         help='Discard an accepted upload reply and restart at midpoint')
     args = parser.parse_args()
+    if not 0 <= args.preview_formal_wait_seconds <= 10:
+        raise ValueError('bounded preview wait must be between zero and ten seconds')
     if args.shared_asr_lane and args.allow_preview_during_formal:
         raise ValueError('concurrent preview cannot use the shared ASR lane')
     if args.recovery_faults and not args.verify_reopen:
@@ -384,6 +387,7 @@ def main():
               'formal_text_decode_enabled': args.formal_text_decode,
               'shared_asr_lane_enabled': args.shared_asr_lane,
               'preview_formal_priority_enabled': not args.allow_preview_during_formal,
+              'preview_formal_wait_seconds': args.preview_formal_wait_seconds,
               'preview_beam_size': 3, 'preview_cpu_threads': 2,
               'formal_asr_profile': ('beam5 short-English text decode, native VAD, CPU2'
                                     if args.formal_text_decode else
@@ -414,6 +418,7 @@ def main():
                     'ENABLE_FORMAL_TEXT_DECODE': str(args.formal_text_decode).lower(),
                     'ENABLE_SHARED_ASR_LANE': str(args.shared_asr_lane).lower(),
                     'ENABLE_PREVIEW_FORMAL_PRIORITY': str(not args.allow_preview_during_formal).lower(),
+                    'PREVIEW_FORMAL_WAIT_SECONDS': str(args.preview_formal_wait_seconds),
                     'ASR_MODEL_PATH': str(args.asr_model.resolve()),
                     'PREVIEW_ASR_MODEL_PATH': str(preview_model.resolve()),
                     'TRANSLATION_MODEL_PATH': str(args.translation_model.resolve()),

@@ -14,18 +14,21 @@ from lecture_copilot.api.translation import limiter as translation_limiter
 from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, AudioError
 from lecture_copilot.capture.preview import MAX_PREVIEW_BYTES, PreviewBusy, PreviewResult
 from lecture_copilot.capture.preview_audio_buffer import PreviewBaseMissing
+from lecture_copilot.capture.preview_priority import PreviewPriorityGate
 from lecture_copilot.config import settings
 
 PREVIEW_SEND_TIMEOUT_SECONDS = 5
+priority_gate = PreviewPriorityGate()
 
 
 def require_preview_capacity():
     # Called on the event loop, immediately before admission: do not queue stale
     # provisional audio or update its delta base while formal inference is busy.
-    if settings.enable_preview_formal_priority and any(
+    busy = settings.enable_preview_formal_priority and any(
         limiter.borrowed_tokens or limiter.statistics().tasks_waiting
         for limiter in (transcription_limiter, translation_limiter)
-    ):
+    )
+    if priority_gate.blocked(busy, settings.preview_formal_wait_seconds):
         raise PreviewBusy()
 
 

@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     preview_cpu_threads: int = Field(default=2, ge=2, le=4)
     enable_preview_alignment_first: bool = True
     enable_preview_formal_priority: bool = True
+    preview_formal_wait_seconds: float = Field(default=0, ge=0, le=10, allow_inf_nan=False)
     enable_preview_busy_recovery: bool = False
     asr_timeout_seconds: int = Field(default=180, ge=10, le=600)
     translation_model_path: Path | None = None
@@ -64,6 +65,9 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_network(self):
         from urllib.parse import urlsplit
+
+        if self.enable_shared_asr_lane and self.preview_formal_wait_seconds:
+            raise ValueError('bounded preview waiting requires independent ASR workers')
 
         if (self.online_asr_manifest_path is None) != (self.online_asr_manifest_sha256 is None):
             raise ValueError('online ASR requires both local model manifest and its pinned SHA-256')
