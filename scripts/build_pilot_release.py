@@ -13,7 +13,7 @@ from pathlib import Path
 DOCUMENTS = ('pilot_release.md', 'hosting_registration_20261026.md',
              'summary_native_20261026.md', 'free_models.md', 'local_setup.md',
              'network_browser_client.md', 'delivery_round4_20261103.md',
-             'candidate_rc5_known_issues.md')
+             'candidate_rc6_known_issues.md')
 
 
 def build(root, output, source_base_commit):

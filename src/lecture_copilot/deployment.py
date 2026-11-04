@@ -9,7 +9,9 @@ from urllib.parse import urlsplit
 from lecture_copilot.config import Settings
 
 
-def prepare(directory: Path, origin: str) -> Path:
+def prepare(directory: Path, origin: str, *, preview_mode: str = 'disabled') -> Path:
+    if preview_mode not in ('disabled', 'text'):
+        raise ValueError('unsupported preview mode')
     directory = directory.expanduser().absolute()
     # These paths enter shell, nginx and systemd syntax. Keep one portable subset.
     if not re.fullmatch(r'/[A-Za-z0-9_./-]+', str(directory)) or '..' in directory.parts:
@@ -33,6 +35,23 @@ LECTURE_COPILOT_COURSE_DATABASE_PATH={directory}/data/courses.sqlite3
 LECTURE_COPILOT_SESSION_DATABASE_PATH={directory}/data/sessions.sqlite3
 LECTURE_COPILOT_ENABLE_LIVE_PREVIEW=false
 '''
+    if preview_mode == 'text':
+        env = env.replace('LECTURE_COPILOT_ENABLE_LIVE_PREVIEW=false',
+                          'LECTURE_COPILOT_ENABLE_LIVE_PREVIEW=true')
+        env += f'''LECTURE_COPILOT_PREVIEW_ASR_MODEL_PATH={directory}/models/asr-small
+LECTURE_COPILOT_ENABLE_PREVIEW_TEXT_DECODE=true
+LECTURE_COPILOT_ENABLE_PREVIEW_ALIGNMENT_FIRST=false
+LECTURE_COPILOT_ENABLE_PREVIEW_WORD_AGREEMENT=false
+LECTURE_COPILOT_ENABLE_PREVIEW_TEMPERATURE_ZERO=false
+LECTURE_COPILOT_ENABLE_FORMAL_TEXT_DECODE=false
+LECTURE_COPILOT_PREVIEW_BEAM_SIZE=3
+LECTURE_COPILOT_PREVIEW_CPU_THREADS=2
+LECTURE_COPILOT_ENABLE_SHARED_ASR_LANE=false
+LECTURE_COPILOT_ENABLE_PREVIEW_FORMAL_PRIORITY=true
+'''
+    preview_note = ('Experimental provisional text preview is enabled. It can omit words; '
+                    'check stable archived captions. Ten-minute testing is not one-hour acceptance.'
+                    if preview_mode == 'text' else 'Experimental preview is disabled.')
     start = f'''#!/bin/sh
 set -eu
 cd '{directory}'
@@ -85,7 +104,7 @@ invalidates existing sessions after server restart. Back up the whole data direc
 while the application is stopped. Restore only into an empty workspace using the
 same release; do not overwrite a live database. Models can be downloaded again.
 
-Summary and experimental preview are not enabled by this template. Professional
+Summary is not enabled by this template. {preview_note} Professional
 translation quality and one-hour endurance have not passed final acceptance.
 Hosting, hardware and bandwidth must already be available to the operator;
 this package does not provision or charge for them. See release acceptance plan.
@@ -102,9 +121,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='生成私人课堂首版服务端配置；不安装、不联网发布、不覆盖目录。')
     parser.add_argument('--directory', required=True, type=Path)
     parser.add_argument('--origin', required=True, help='例如 https://classroom.example.com')
+    parser.add_argument('--preview-mode', choices=('disabled', 'text'), default='disabled',
+                        help='text：显式试用临时预览；正式归档识别保持原配置，尚未完成课堂验收。')
     args = parser.parse_args(argv)
     try:
-        result = prepare(args.directory, args.origin)
+        result = prepare(args.directory, args.origin, preview_mode=args.preview_mode)
     except (ValueError, OSError):
         print('无法创建部署配置：请检查 HTTPS 域名、目录格式及权限；目标目录必须不存在。')
         return 2

@@ -39,6 +39,32 @@ def test_existing_workspace_never_overwritten(tmp_path):
     assert (root / '.env').read_bytes() == original
 
 
+def test_explicit_text_preview_preserves_formal_decoding(tmp_path):
+    root = prepare(tmp_path / 'pilot', 'https://classroom.example.com', preview_mode='text')
+    settings = Settings(_env_file=root / '.env')
+    assert settings.enable_live_preview and settings.enable_preview_text_decode
+    assert not settings.enable_preview_alignment_first
+    assert not settings.enable_formal_text_decode
+    assert not settings.enable_preview_temperature_zero
+    assert settings.preview_cpu_threads == 2 and settings.enable_preview_formal_priority
+    assert 'provisional' in (root / 'OPERATIONS.md').read_text()
+    assert stat.S_IMODE((root / '.env').stat().st_mode) == 0o600
+
+
+def test_invalid_preview_mode_creates_nothing(tmp_path):
+    target = tmp_path / 'pilot'
+    with pytest.raises(ValueError):
+        prepare(target, 'https://classroom.example.com', preview_mode='unbounded')
+    assert not target.exists()
+
+
+def test_cli_explicit_text_preview(tmp_path):
+    root = tmp_path / 'pilot'
+    assert main(['--directory', str(root), '--origin', 'https://classroom.example.com',
+                 '--preview-mode', 'text']) == 0
+    assert Settings(_env_file=root / '.env').enable_preview_text_decode
+
+
 @pytest.mark.parametrize('origin', ['http://classroom.example.com', 'https://x/y',
     'https://x;evil', 'https://x:8443', 'https://u:p@x', 'https://x\nfoo', 'https://x..y'])
 def test_invalid_origin_creates_nothing(tmp_path, origin):
