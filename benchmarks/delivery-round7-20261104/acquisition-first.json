@@ -1,0 +1,97 @@
+{
+  "status": "failed",
+  "files": [
+    {
+      "path": "models/faster-whisper-small/config.json",
+      "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+      "bytes": 2370,
+      "seconds": 12.56,
+      "status": "downloaded_verified"
+    },
+    {
+      "path": "models/faster-whisper-small/model.bin",
+      "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "bytes": 483546902,
+      "seconds": 34.1,
+      "status": "downloaded_verified"
+    },
+    {
+      "path": "models/faster-whisper-small/tokenizer.json",
+      "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+      "bytes": 2203239,
+      "seconds": 12.69,
+      "status": "downloaded_verified"
+    },
+    {
+      "path": "models/faster-whisper-small/vocabulary.txt",
+      "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+      "bytes": 459861,
+      "seconds": 12.62,
+      "status": "downloaded_verified"
+    },
+    {
+      "path": "models/faster-whisper-small/README.md",
+      "sha256": "329373481008c7c38654aff8ecdcf0163c211557cc7ba8e2ef6f2f84b4f75ec8",
+      "bytes": 1998,
+      "seconds": 5.97,
+      "status": "downloaded_verified"
+    },
+    {
+      "path": "models/opus-mt-en-zh/config.json",
+      "sha256": "ce02c0c0d02f285d2ff34c80b0867ccb5c4a3b250a275e6d1d2884f5499a6e46",
+      "bytes": 215,
+      "seconds": 5.98,
+      "status": "downloaded_verified"
+    },
+    {
+      "path": "models/opus-mt-en-zh/model.bin",
+      "sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+      "bytes": 155502615,
+      "seconds": 12.92,
+      "status": "downloaded_verified"
+    },
+    {
+      "path": "models/opus-mt-en-zh/shared_vocabulary.json",
+      "sha256": "37314a6abb25ed8f8497498aeeb31fcea98de892bf00ff7c2e8c966b26fe0b82",
+      "bytes": 1303887,
+      "seconds": 5.9,
+      "status": "downloaded_verified"
+    },
+    {
+      "path": "models/opus-mt-en-zh/source.spm",
+      "sha256": "5775ddc9e3ff2fae91554da56468ad35ff56edaba870fea74447bc7234bfdaa8",
+      "bytes": 806435,
+      "seconds": 20.15,
+      "status": "downloaded_verified"
+    },
+    {
+      "path": "models/opus-mt-en-zh/target.spm",
+      "sha256": "81dc94efa84e4025ef38d25d5d07429fe41e3eb29d44003f1db6fe98487b0052",
+      "bytes": 804600,
+      "seconds": 14.3,
+      "status": "downloaded_verified"
+    },
+    {
+      "path": "models/opus-mt-en-zh/README.md",
+      "sha256": "e26c20de87b00a2a1330f6736a59e0f2d8b4aae3109064da1b8433242f213679",
+      "bytes": 6720,
+      "seconds": 6.11,
+      "status": "downloaded_verified"
+    },
+    {
+      "path": "public-corpus/mit-804-lecture2/video.mp4",
+      "sha256": "28869f04314368d3721a567aa6c2c08984285d4995c2d360fcae57ee814dc91a",
+      "bytes": 187266468,
+      "seconds": 15.85,
+      "status": "failed",
+      "error": "CalledProcessError"
+    },
+    {
+      "path": "public-corpus/mit-804-lecture2/captions.vtt",
+      "sha256": "7d5e4fe7f841a986f9c97ca6b8287b5fae78656022d64fb05db0469bc7ca3b87",
+      "bytes": 102639,
+      "seconds": 6.42,
+      "status": "downloaded_verified"
+    }
+  ]
+}
