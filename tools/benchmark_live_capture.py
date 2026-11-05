@@ -353,6 +353,7 @@ def main():
     parser.add_argument('--preview-asr-model', type=Path)
     parser.add_argument('--preview-temperature-zero', action='store_true')
     parser.add_argument('--preview-formal-wait-seconds', type=float, default=0)
+    parser.add_argument('--preview-alignment-first', action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument('--verify-reopen', action='store_true')
     parser.add_argument('--recovery-faults', action='store_true',
                         help='Discard an accepted upload reply and restart at midpoint')
@@ -388,6 +389,7 @@ def main():
               'shared_asr_lane_enabled': args.shared_asr_lane,
               'preview_formal_priority_enabled': not args.allow_preview_during_formal,
               'preview_formal_wait_seconds': args.preview_formal_wait_seconds,
+              'preview_alignment_first_enabled': args.preview_alignment_first,
               'preview_beam_size': 3, 'preview_cpu_threads': 2,
               'formal_asr_profile': ('beam5 short-English text decode, native VAD, CPU2'
                                     if args.formal_text_decode else
@@ -410,7 +412,7 @@ def main():
         data = Path(directory)
         env = {k: v for k, v in os.environ.items() if not k.startswith('LECTURE_COPILOT_')}
         settings = {'ENABLE_LIVE_PREVIEW': 'true', 'PREVIEW_BEAM_SIZE': '3', 'PREVIEW_CPU_THREADS': '2',
-                    'ENABLE_PREVIEW_ALIGNMENT_FIRST': 'true',
+                    'ENABLE_PREVIEW_ALIGNMENT_FIRST': str(args.preview_alignment_first).lower(),
                     'ENABLE_PREVIEW_TEXT_DECODE': str(args.text_decode).lower(),
                     'ENABLE_PREVIEW_TEMPERATURE_ZERO': str(args.preview_temperature_zero).lower(),
                     'ENABLE_PREVIEW_STARTUP_WARMUP': str(args.startup_warmup).lower(),
