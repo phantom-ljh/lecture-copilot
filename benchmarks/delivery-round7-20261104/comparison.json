@@ -1,0 +1,55 @@
+{
+  "unique_source_seconds": 90,
+  "source_offset_seconds": 300,
+  "sequential_native_http_runs": 2,
+  "rows": [
+    {
+      "policy": "strict",
+      "wait_budget_seconds": 0.0,
+      "status": "completed",
+      "audio_sha256": "33185168fdf51f6b1a74c9cafc818d85e7127239caa1f01e38ce41e1e7caaeb5",
+      "planned_previews": 30,
+      "preview_outcomes": {
+        "client_busy": 4,
+        "completed": 12,
+        "server_busy": 14
+      },
+      "english_gap_p95": 41.3515341960001,
+      "chinese_gap_p95": 41.38930919500001,
+      "max_english_gap": 41.3515341960001,
+      "max_chinese_gap": 41.38930919500001,
+      "maximum_pending": 3,
+      "formal_archived": 6,
+      "translations_archived": 6,
+      "verified_reopen": true,
+      "wall_and_drain": 95.37521007200007,
+      "publisher_wer": 0.14516129032258066,
+      "peak_rss_sum_bytes": 1901518848,
+      "average_cpu_cores": 2.0666521875814916
+    },
+    {
+      "policy": "bounded",
+      "wait_budget_seconds": 3.0,
+      "status": "completed",
+      "audio_sha256": "33185168fdf51f6b1a74c9cafc818d85e7127239caa1f01e38ce41e1e7caaeb5",
+      "planned_previews": 30,
+      "preview_outcomes": {
+        "client_busy": 13,
+        "completed": 15,
+        "server_busy": 2
+      },
+      "english_gap_p95": 9.441188774000011,
+      "chinese_gap_p95": 9.566254825000215,
+      "max_english_gap": 9.441188774000011,
+      "max_chinese_gap": 10.303511926000056,
+      "maximum_pending": 3,
+      "formal_archived": 6,
+      "translations_archived": 6,
+      "verified_reopen": true,
+      "wall_and_drain": 96.48234141199987,
+      "publisher_wer": 0.14516129032258066,
+      "peak_rss_sum_bytes": 2247507968,
+      "average_cpu_cores": 2.5301693507517053
+    }
+  ]
+}

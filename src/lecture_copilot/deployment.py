@@ -10,7 +10,7 @@ from lecture_copilot.config import Settings
 
 
 def prepare(directory: Path, origin: str, *, preview_mode: str = 'disabled') -> Path:
-    if preview_mode not in ('disabled', 'text'):
+    if preview_mode not in ('disabled', 'text', 'text-bounded'):
         raise ValueError('unsupported preview mode')
     directory = directory.expanduser().absolute()
     # These paths enter shell, nginx and systemd syntax. Keep one portable subset.
@@ -35,7 +35,7 @@ LECTURE_COPILOT_COURSE_DATABASE_PATH={directory}/data/courses.sqlite3
 LECTURE_COPILOT_SESSION_DATABASE_PATH={directory}/data/sessions.sqlite3
 LECTURE_COPILOT_ENABLE_LIVE_PREVIEW=false
 '''
-    if preview_mode == 'text':
+    if preview_mode != 'disabled':
         env = env.replace('LECTURE_COPILOT_ENABLE_LIVE_PREVIEW=false',
                           'LECTURE_COPILOT_ENABLE_LIVE_PREVIEW=true')
         env += f'''LECTURE_COPILOT_PREVIEW_ASR_MODEL_PATH={directory}/models/asr-small
@@ -49,9 +49,11 @@ LECTURE_COPILOT_PREVIEW_CPU_THREADS=2
 LECTURE_COPILOT_ENABLE_SHARED_ASR_LANE=false
 LECTURE_COPILOT_ENABLE_PREVIEW_FORMAL_PRIORITY=true
 '''
+    if preview_mode == 'text-bounded':
+        env += 'LECTURE_COPILOT_PREVIEW_FORMAL_WAIT_SECONDS=3\n'
     preview_note = ('Experimental provisional text preview is enabled. It can omit words; '
                     'check stable archived captions. Ten-minute testing is not one-hour acceptance.'
-                    if preview_mode == 'text' else 'Experimental preview is disabled.')
+                    if preview_mode != 'disabled' else 'Experimental preview is disabled.')
     start = f'''#!/bin/sh
 set -eu
 cd '{directory}'
@@ -121,7 +123,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='生成私人课堂首版服务端配置；不安装、不联网发布、不覆盖目录。')
     parser.add_argument('--directory', required=True, type=Path)
     parser.add_argument('--origin', required=True, help='例如 https://classroom.example.com')
-    parser.add_argument('--preview-mode', choices=('disabled', 'text'), default='disabled',
+    parser.add_argument('--preview-mode', choices=('disabled', 'text', 'text-bounded'), default='disabled',
                         help='text：显式试用临时预览；正式归档识别保持原配置，尚未完成课堂验收。')
     args = parser.parse_args(argv)
     try:

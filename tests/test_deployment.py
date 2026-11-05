@@ -87,3 +87,13 @@ def test_cli_redacts_secret_and_reports_not_deployed(tmp_path, capsys):
     assert '尚未部署' in output
     assert Settings(_env_file=root / '.env').network_access_token.get_secret_value() not in output
     assert main(['--directory', str(root), '--origin', 'https://classroom.example.com']) == 2
+
+
+def test_bounded_text_preset_uses_independent_preview_worker(tmp_path):
+    root = tmp_path / 'bounded'
+    assert main(['--directory', str(root), '--origin', 'https://classroom.example.com',
+                 '--preview-mode', 'text-bounded']) == 0
+    settings = Settings(_env_file=root / '.env')
+    assert settings.enable_live_preview and settings.enable_preview_text_decode
+    assert settings.enable_preview_formal_priority and settings.preview_formal_wait_seconds == 3
+    assert not settings.enable_shared_asr_lane and not settings.enable_formal_text_decode
