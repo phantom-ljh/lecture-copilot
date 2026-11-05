@@ -1,0 +1,98 @@
+{
+  "two_complete_native_http_hours": true,
+  "unique_audio_seconds": 3600,
+  "same_source_repeated": true,
+  "target_server_verified": false,
+  "browser_microphone_verified": false,
+  "rows": [
+    {
+      "status": "completed",
+      "archived_chunks_verified": 240,
+      "archived_transcripts": 240,
+      "archived_translations": 240,
+      "archived_total_samples": 57600000,
+      "reopen_after_server_restart_verified": true,
+      "one_hour_native_capture_verified": true,
+      "maximum_pending_formal_chunks": 3,
+      "preview_status_counts": {
+        "client_busy": 281,
+        "completed": 770,
+        "server_busy": 149
+      },
+      "publisher_caption_segmented_wer": {
+        "reference_units": 10595,
+        "substitutions": 366,
+        "deletions": 1166,
+        "insertions": 1295,
+        "error_rate": 0.2668239735724398,
+        "scope": "15-second cue-midpoint segments; not whole-recording global WER"
+      },
+      "recovery_events": [],
+      "wall_clock_replay_and_drain_seconds": 3603.970249796,
+      "name": "hour-1",
+      "peak_rss_sum_bytes": 2269204480,
+      "average_cpu_cores": 2.104843166365594,
+      "gaps": {
+        "changed_english_payload": {
+          "p95": 8.946589688000131,
+          "max": 15.083378584999991
+        },
+        "changed_chinese_payload": {
+          "p95": 8.92044113799966,
+          "max": 15.145259355000235
+        }
+      }
+    },
+    {
+      "status": "completed",
+      "archived_chunks_verified": 240,
+      "archived_transcripts": 240,
+      "archived_translations": 240,
+      "archived_total_samples": 57600000,
+      "reopen_after_server_restart_verified": true,
+      "one_hour_native_capture_verified": true,
+      "maximum_pending_formal_chunks": 3,
+      "preview_status_counts": {
+        "client_busy": 287,
+        "completed": 753,
+        "server_busy": 160
+      },
+      "publisher_caption_segmented_wer": {
+        "reference_units": 10595,
+        "substitutions": 367,
+        "deletions": 1173,
+        "insertions": 1278,
+        "error_rate": 0.26597451628126473,
+        "scope": "15-second cue-midpoint segments; not whole-recording global WER"
+      },
+      "recovery_events": [
+        {
+          "kind": "discarded_upload_ack",
+          "sequence": 7,
+          "verified": true,
+          "stored_once": true
+        },
+        {
+          "kind": "server_restart",
+          "before_sequence": 120,
+          "verified": true,
+          "seconds": 0.9843749480005499
+        }
+      ],
+      "wall_clock_replay_and_drain_seconds": 3604.0049864090006,
+      "name": "hour-2",
+      "peak_rss_sum_bytes": 2396504064,
+      "average_cpu_cores": 2.0961850419066135,
+      "gaps": {
+        "changed_english_payload": {
+          "p95": 9.015452848999303,
+          "max": 14.988234747001115
+        },
+        "changed_chinese_payload": {
+          "p95": 9.00346291400001,
+          "max": 15.070320779999747
+        }
+      }
+    }
+  ]
+}
