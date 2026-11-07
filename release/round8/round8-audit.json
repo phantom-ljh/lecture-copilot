@@ -1,0 +1,17 @@
+{
+  "method": "Nearest-rank p95 of all 240 formal bilingual completions per run; HTTP replay on CPU. Source files hour-1.json and hour-2.json under benchmarks/delivery-round7-20261104 at 7e1e388f581601c0bd9bd9ed1fc445ec7babe821",
+  "results": [
+    {
+      "hour": 1,
+      "formal_bilingual_p95_after_chunk_end_seconds": 13.169156158000078,
+      "formal_bilingual_p95_after_chunk_start_seconds": 28.169156158000078,
+      "verified_completed_segments": 240
+    },
+    {
+      "hour": 2,
+      "formal_bilingual_p95_after_chunk_end_seconds": 13.518267845999617,
+      "formal_bilingual_p95_after_chunk_start_seconds": 28.518267845999617,
+      "verified_completed_segments": 240
+    }
+  ]
+}
