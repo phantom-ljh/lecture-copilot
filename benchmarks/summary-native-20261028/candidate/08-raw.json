@@ -1,0 +1,1 @@
+{"id":"chatcmpl-294516c4-57d7-49a7-94de-21a7957867af","object":"chat.completion","created":1793167336,"model":"lecture-local","choices":[{"index":0,"message":{"content":"{\"points\":[{\"text\":\"包裹在周四到达，封箱时有目击者看到。\",\"citations\":[\"0:0\"]}]}","role":"assistant"},"logprobs":null,"finish_reason":"stop"}],"usage":{"prompt_tokens":333,"completion_tokens":28,"total_tokens":361}}

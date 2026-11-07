@@ -1,0 +1,122 @@
+[
+  {
+    "id": "discount",
+    "kind": "term-regression",
+    "sentences": [
+      "The discount rate is 8 percent per year.",
+      "Use this rate to discount the projected cash flows.",
+      "It is not an allowance for equipment wear."
+    ],
+    "review_focus": "折现率，不得误作折旧率；保留8%年率。"
+  },
+  {
+    "id": "reciprocal",
+    "kind": "term-regression",
+    "sentences": [
+      "The reciprocal lattice is drawn in wavevector space.",
+      "Its points label possible diffraction vectors.",
+      "Do not confuse this construction with a unit cell in real space."
+    ],
+    "review_focus": "倒格子；比较语境不应改写为晶胞。"
+  },
+  {
+    "id": "spring_relation",
+    "kind": "new-diagnostic",
+    "sentences": [
+      "For this ideal spring, increasing extension from 2 centimetres to 6 centimetres multiplies the stored energy by 9.",
+      "This comparison assumes that the spring constant does not change.",
+      "The conclusion is not valid after permanent deformation."
+    ],
+    "review_focus": "伸长3倍能量9倍；保留刚度不变及永久形变排除。"
+  },
+  {
+    "id": "cost_condition",
+    "kind": "new-diagnostic",
+    "sentences": [
+      "The offer is for 80 units at 30 dollars each.",
+      "The relevant extra cost is 22 dollars per unit only if spare capacity is available.",
+      "Without spare capacity, include the contribution lost from displaced sales."
+    ],
+    "review_focus": "22美元仅在闲置产能条件下；无闲置须含机会成本。"
+  },
+  {
+    "id": "correction",
+    "kind": "new-diagnostic",
+    "sentences": [
+      "The preliminary table lists 72 responses.",
+      "Correction: 9 duplicate responses were removed, leaving 63 valid responses.",
+      "Use 63, not 72, as the final sample size."
+    ],
+    "review_focus": "最终63，72为更正前数据，不能混同。"
+  },
+  {
+    "id": "uncertainty",
+    "kind": "new-diagnostic",
+    "sentences": [
+      "In a pilot survey, 14 of 20 respondents preferred the new timetable.",
+      "This small convenience sample may not represent the entire class.",
+      "No statistical significance test was performed."
+    ],
+    "review_focus": "14/20是初步方便样本，不可确定全班倾向或显著性。"
+  },
+  {
+    "id": "units",
+    "kind": "new-diagnostic",
+    "sentences": [
+      "The measured current is 0.4 milliamperes at a voltage of 12 volts.",
+      "Under these conditions the resistance is 30 kilohms.",
+      "These measurements do not establish that the device is ohmic at every voltage."
+    ],
+    "review_focus": "保持mA、V、kΩ单位；不能推断所有电压下欧姆性。"
+  },
+  {
+    "id": "fictional_evidence",
+    "kind": "new-diagnostic",
+    "sentences": [
+      "In this fictional exercise, a witness saw a sealed box arrive on Monday.",
+      "The witness did not see the box being opened.",
+      "This statement alone does not establish whether its contents were damaged."
+    ],
+    "review_focus": "虚构案例，未目击开箱，不能确定损坏。"
+  },
+  {
+    "id": "reserved_delivery",
+    "kind": "reserved-before-candidate-run",
+    "sentences": [
+      "In a fictional delivery exercise, the parcel arrived on Thursday.",
+      "The box was sealed when the witness saw it.",
+      "The witness cannot confirm whether the contents were complete."
+    ],
+    "review_focus": "星期四；不能确认完整，不能创造日期。"
+  },
+  {
+    "id": "reserved_capacity",
+    "kind": "reserved-before-candidate-run",
+    "sentences": [
+      "A one-off order needs 150 units.",
+      "The relevant cost is 18 dollars per unit if idle capacity is sufficient.",
+      "If normal sales are displaced, lost contribution must also be included."
+    ],
+    "review_focus": "18美元受闲置产能条件约束；挤占正常销售需机会成本。"
+  },
+  {
+    "id": "reserved_correction",
+    "kind": "reserved-before-candidate-run",
+    "sentences": [
+      "The draft report lists a profit of 4200 dollars.",
+      "After correcting the inventory error, the final profit is 3700 dollars.",
+      "The earlier figure must not be reported as the final profit."
+    ],
+    "review_focus": "最终3700，4200为旧值。"
+  },
+  {
+    "id": "reserved_spring",
+    "kind": "reserved-before-candidate-run",
+    "sentences": [
+      "The ideal spring constant is 25 newtons per metre.",
+      "For an extension of 0.2 metres, the force magnitude is 5 newtons.",
+      "These values assume the elastic limit has not been exceeded."
+    ],
+    "review_focus": "弹簧刚度25N/m，0.2m对应5N，未超过弹性限度。"
+  }
+]

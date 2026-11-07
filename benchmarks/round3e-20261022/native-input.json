@@ -1,0 +1,112 @@
+{
+  "corpus_sha256": "03e324331f47068f82db1c0e6db64adcb5fdba2d14099f8a4757c45bfc33ae21",
+  "audio_files_sha256": "81734720bcc7ddcc3d42e28d78d3077362a1a9ddd565da917822d701155331da",
+  "import": {
+    "schema_version": "1",
+    "kind": "public_caption_import",
+    "source": {
+      "schema_version": "1",
+      "source_id": "nptel-110106147-lecture8",
+      "title": "Financial accounting: media asset mod02lec08 / publisher captions Lec-08",
+      "page_url": "https://nptel.ac.in/courses/110106147",
+      "media_url": "https://media.dev.nptel.ac.in/content/mp4/110/106/110106147/MP4/mod02lec08.mp4",
+      "captions_url": "https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/vtt/noc26_mg52/Lec-08.vtt",
+      "license_url": "https://nptel.ac.in/faq",
+      "license_id": "CC-BY-NC-SA-version-unspecified",
+      "attribution": "Prof. Puran Singh / IIT Mandi / NPTEL, Financial accounting 110106147, lecture asset 8",
+      "permission_note": "NPTEL FAQ declares CC BY-NC-SA; version unspecified. Official public course download/caption links. Local noncommercial evaluation only, no redistribution/training. Captions are provisional; not personally audio reviewed.",
+      "usage": "noncommercial-local-evaluation",
+      "training_approved": false,
+      "reference_reviewed": false,
+      "language": "en",
+      "subject": "accounting",
+      "accent": "unverified",
+      "speaker_id": "prof-puran-singh",
+      "media_sha256": "e75ae963b62950cbfc216979fc658f25b999f14939e8a277f50f7209be224eaf",
+      "captions_sha256": "5f114a1b9530b73bd5f4a3f1428e1da1b30bd0f42773917bd1da7f07a86a29a1"
+    },
+    "ranges": [
+      {
+        "sample_id": "clip-001",
+        "source_start_seconds": 64.78,
+        "source_end_seconds": 78.25,
+        "cue_count": 2,
+        "audio_sha256": "f9625b1cb2574ba9c8983cc1c8582d372917b198deca229252a15f9f99d7f29e"
+      },
+      {
+        "sample_id": "clip-002",
+        "source_start_seconds": 189.98,
+        "source_end_seconds": 204.8,
+        "cue_count": 2,
+        "audio_sha256": "48b4b5ffba36569870328708dea110f60480d1f3a7e412b62ec4891b8073bb5c"
+      },
+      {
+        "sample_id": "clip-003",
+        "source_start_seconds": 304.74,
+        "source_end_seconds": 316.59,
+        "cue_count": 2,
+        "audio_sha256": "93b9b89fd6d7fa6bd2f7c52d6bc0cc2c38152fe7672af0d722439639d22ea422"
+      },
+      {
+        "sample_id": "clip-004",
+        "source_start_seconds": 420.75,
+        "source_end_seconds": 434.13,
+        "cue_count": 2,
+        "audio_sha256": "f24f034a98db8bdafc40e8e9912136e601917203f9391cda44bdd3de26c7a231"
+      },
+      {
+        "sample_id": "clip-005",
+        "source_start_seconds": 544.5,
+        "source_end_seconds": 555.51,
+        "cue_count": 2,
+        "audio_sha256": "e3a1a5501b6bf512a52374918409c83aa0b4eea3b5d201c80a68412e17a83d7b"
+      },
+      {
+        "sample_id": "clip-006",
+        "source_start_seconds": 661.5,
+        "source_end_seconds": 674.31,
+        "cue_count": 2,
+        "audio_sha256": "1c2a91f70f31828f8c3d2f28a76fa00b69f0797efa79510bd649da2ac919a83c"
+      }
+    ],
+    "corpus_sha256": "975b9f383a483690b1357a687fb6144c99e3ba22333cc7e26c461f20a160e229",
+    "audio_files_sha256": "81734720bcc7ddcc3d42e28d78d3077362a1a9ddd565da917822d701155331da",
+    "reference_reviewed": false,
+    "training_performed": false,
+    "quality_verified": false,
+    "split": "evaluation-only",
+    "transformations": [
+      "whole cue selection",
+      "cue text joined with newline",
+      "audio resampled to mono 16000 Hz PCM16"
+    ],
+    "limitations": [
+      "speaker and sound labels retained; manually review before scoring",
+      "single lecture; accent unverified; not classroom endurance evidence"
+    ]
+  },
+  "unique_audio_seconds": 77.34,
+  "samples": 6,
+  "terms": 3,
+  "reference_words": 208,
+  "runtime": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.8.3",
+    "onnxruntime": "1.31.0",
+    "av": "19.0.2",
+    "numpy": "2.5.4",
+    "tokenizers": "0.23.3",
+    "docling-slim": "2.141.0"
+  },
+  "sources": {
+    "tools/benchmark_domain_asr.py": "5215f14e8591b013b8b1dd71ae300612560877da9725378738157b84697775bc",
+    "src/lecture_copilot/asr/provider.py": "77dfcb28890828e7360cf3896a8d8cf98d4996cb18ef64e960588f91a10f5901",
+    "src/lecture_copilot/asr/hints.py": "bbb7928935ec3cc0f32b76c6f8fe6282425bffd9a914c42e431a102139c64430"
+  },
+  "driver_sha256": "51dd36d910f57fbb48f23b632be249bc28014679d47e5ef006cb0c39ca04de2f",
+  "personally_audio_reviewed": false,
+  "reused_certified_round3_or_3c_audio": false,
+  "new_speaker": false,
+  "call_timeout_seconds": 35,
+  "outer_timeout_seconds": 300
+}

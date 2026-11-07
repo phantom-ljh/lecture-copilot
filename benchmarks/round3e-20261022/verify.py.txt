@@ -1,0 +1,33 @@
+import hashlib,json
+from pathlib import Path
+from lecture_copilot.asr.evaluation import EvaluationCorpus,EvaluationRuns,evaluate,prediction_from_result,fingerprint
+from lecture_copilot.asr.models import TranscriptionResult,ASRDecodingHints
+from lecture_copilot.asr.quality import quality_gates
+root=Path(__file__).parent;repo=root.parent/'lecture-copilot';out=repo/'benchmarks/round3e-20261022'
+corpus=EvaluationCorpus.model_validate_json((root/'corpus.json').read_text());runs=EvaluationRuns.model_validate_json((root/'private-runs.json').read_text());report=json.loads((out/'native-report.json').read_text())
+recipes={role:ASRDecodingHints.model_validate_json((root/(role+'-recipe.json')).read_text()) for role in ['generic','scoped']}
+computed=evaluate(corpus,runs)
+for key,value in computed.items():
+ if key!='kind':assert report[key]==value,key
+samples={s.sample_id:s for s in corpus.samples};predictions={(r.run_id,p.sample_id):p for r in runs.runs for p in r.predictions}
+receipts=[json.loads(l) for l in (root/'private-receipts.jsonl').read_text().splitlines()]
+assert len(receipts)==len(report['items'])==18
+completed=0
+for saved,row in zip(receipts,report['items']):
+ assert saved['measurement']==row
+ recipe=recipes.get(row['role']);assert row['hint_sha256']==(fingerprint(recipe) if recipe else None)
+ if recipe:assert report['role_hint_recipes_sha256'][row['role']][row['sample_id']]==fingerprint(recipe)
+ sample=samples[row['sample_id']]
+ assert hashlib.sha256((root/'clips'/(sample.sample_id+'.wav')).read_bytes()).hexdigest()==sample.audio_sha256
+ if saved['result'] is None:
+  assert row['status'] in ['failed','timeout'];assert predictions[(row['role'],sample.sample_id)].status==row['status'];continue
+ result=TranscriptionResult.model_validate(saved['result']);completed+=1
+ assert prediction_from_result(sample,result)==predictions[(row['role'],sample.sample_id)]
+ assert hashlib.sha256(result.raw_text.encode()).hexdigest()==row['transcript_sha256']
+ assert result.source.sha256==sample.audio_sha256 and result.decoding_hints==recipe
+ assert result.model_sha256=='3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671'
+ assert result.engine_version=='1.2.1' and result.corrected_text is None
+ver={'attempts_verified':18,'successful_native_calls_verified':completed,'all_report_scores_recomputed':True,'private_receipts_sha256':hashlib.sha256((root/'private-receipts.jsonl').read_bytes()).hexdigest(),'private_runs_sha256':hashlib.sha256((root/'private-runs.json').read_bytes()).hexdigest(),'reference_and_audio_reviewed_by_human':False,'timing_limitation':'Shared host; code edits and file reads during inference, no concurrent test suite. Diagnostic native timings only, not browser latency or speed acceptance.','outer_process_exit_code':0,'call_timeout_seconds':35,'outer_timeout_seconds':300}
+(out/'receipt-verification.json').write_text(json.dumps(ver,indent=2)+'\n')
+for role in recipes:(out/(role+'-quality-gates.json')).write_text(json.dumps(quality_gates(corpus,runs,'unhinted',role),indent=2)+'\n')
+print(json.dumps({r['run_id']:r['common_totals'] for r in report['runs']}))

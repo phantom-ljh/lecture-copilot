@@ -1,4 +1,5 @@
 """Opt-in live processing with synthetic providers and real capture persistence."""
+import pytest
 from test_classroom_browser import inject, reopen, start
 from test_classroom_summaries_browser import calls, configure
 from test_classroom_transcripts_browser import server as synthetic_server
@@ -9,13 +10,16 @@ server = synthetic_server
 page = browser_page
 
 
-def begin(page, enabled=True, *, translate=False, summarize=True):
+def begin(page, enabled=True, *, translate=False, summarize=True, overlap=False):
     configure(page, translation=translate, summary=summarize)
     playwright.expect(page.locator('#classroom-live-enabled')).to_be_enabled()
     if enabled:
         page.locator('#classroom-live-enabled').check()
+    if summarize:
+        page.locator('#classroom-live-summarize').check()
     if translate:
         page.locator('#classroom-live-translate').check()
+        page.locator('#classroom-live-overlap').set_checked(overlap)
     start(page)
     return page.evaluate('window.testCapture.id')
 
@@ -100,6 +104,48 @@ def translation_calls(page):
 
 def translation_index(page, identifier):
     return page.request.get(page.url.rstrip('/') + f'/api/v1/captures/{identifier}/translations?language=en').json()
+
+
+@pytest.mark.parametrize('overlap', [False, True])
+def test_pending_summary_allows_new_bilingual_audio_and_does_not_duplicate(page, overlap):
+    identifier = begin(page, translate=True, overlap=overlap)
+    page.evaluate('''() => {
+      const original = window.fetch;
+      window.fetch = async (...args) => {
+        const response = await original(...args);
+        if (args[1]?.method === 'POST' && String(args[0]).endsWith('/summaries/3')) {
+          window.summaryWaiting = true;
+          await new Promise(resolve => { window.releaseLiveSummary = resolve; });
+        }
+        return response;
+      };
+    }''')
+    for count in range(1, 5):
+        append(page, count)
+    page.wait_for_function('() => window.summaryWaiting')
+    try:
+        for count in range(5, 9):
+            append(page, count)
+        playwright.expect(page.locator('#classroom-live-status')).to_contain_text(
+            '已有 8 段译文', timeout=15000)
+        assert [c['end_sequence'] for c in calls(page, identifier)] == [3]
+        playwright.expect(page.locator('#classroom-live-output')).to_be_hidden()
+        assert page.evaluate('window.testCapture.phase') == 'recording'
+    finally:
+        page.evaluate('() => window.releaseLiveSummary()')
+    playwright.expect(page.locator('#classroom-live-info')).to_contain_text(
+        '120.00–240.00', timeout=15000)
+    assert [c['end_sequence'] for c in calls(page, identifier)] == [3, 7]
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text(
+        '自动处理结束', timeout=20000)
+    completed_calls = calls(page, identifier)
+    page.reload()
+    reopen(page, identifier)
+    page.locator('#classroom-live-resume').click()
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text(
+        '自动处理结束', timeout=20000)
+    assert calls(page, identifier) == completed_calls
 
 
 def test_live_bilingual_summary_closed_tail_export_and_no_duplicate_after_reload(page):
@@ -246,7 +292,8 @@ def test_translation_without_summary_model_restores_only_saved_options(page):
     before = len(translation_calls(page))
     # Options for a new recording do not override an opened capture's immutable plan.
     configure(page, translation=True); reopen(page, identifier)
-    assert page.locator('#classroom-live-summarize').is_checked()
+    assert not page.locator('#classroom-live-summarize').is_checked()
+    page.locator('#classroom-live-summarize').check()
     page.locator('#classroom-live-resume').click()
     playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
     playwright.expect(page.locator('#classroom-live-raw')).to_be_visible()
@@ -351,7 +398,8 @@ def test_live_history_summary_quotes_restore_without_models_or_new_generation(pa
     playwright.expect(page.locator('#classroom-review-entry option')).to_have_count(1)
     before = len(calls(page, identifier))
     page.locator('#classroom-review-open').click()
-    playwright.expect(page.locator('#classroom-review-content blockquote')).to_have_count(2)
+    playwright.expect(page.locator('#classroom-review-content > article blockquote')).to_have_count(2)
+    playwright.expect(page.locator('#classroom-review-content > details blockquote')).to_have_count(402)
     playwright.expect(page.locator('#classroom-review-content')).to_contain_text('测试中文归纳 <img')
     assert page.evaluate('window.injected') is None
     assert len(calls(page, identifier)) == before
@@ -367,7 +415,8 @@ def test_live_history_summary_quotes_restore_without_models_or_new_generation(pa
     playwright.expect(page.locator('#classroom-review-entry option')).to_have_count(completed_windows)
     page.locator('#classroom-review-entry').select_option('3')
     page.locator('#classroom-review-open').click()
-    playwright.expect(page.locator('#classroom-review-content blockquote')).to_have_count(2)
+    playwright.expect(page.locator('#classroom-review-content > article blockquote')).to_have_count(2)
+    playwright.expect(page.locator('#classroom-review-content > details blockquote')).to_have_count(402)
     page.locator('#classroom-review-mode').select_option('text')
     playwright.expect(page.locator('#classroom-review-open')).to_be_enabled()
     page.locator('#classroom-review-entry').select_option('0')
@@ -593,7 +642,8 @@ def test_live_history_summary_time_filter_retains_full_citations_without_model_r
     playwright.expect(page.locator('#classroom-review-entry option')).to_have_count(1)
     assert page.locator('#classroom-review-entry').input_value() == '3'
     page.locator('#classroom-review-open').click()
-    playwright.expect(page.locator('#classroom-review-content blockquote')).to_have_count(2)
+    playwright.expect(page.locator('#classroom-review-content > article blockquote')).to_have_count(2)
+    playwright.expect(page.locator('#classroom-review-content > details blockquote')).to_have_count(402)
     playwright.expect(page.locator('#classroom-review-content')).to_contain_text('原句 3:100')
     playwright.expect(page.locator('#classroom-review-next')).to_be_disabled()
     page.locator('#classroom-review-start').fill('10')
@@ -754,3 +804,108 @@ def test_live_review_export_cancelled_by_source_change_cannot_publish_late_file(
     playwright.expect(page.locator('#classroom-review-output')).to_be_hidden()
     assert downloads == []
     stop(page)
+
+
+def test_fifteen_second_mode_is_default_locked_and_processes_open_audio(page):
+    identifier = begin(page, translate=True, summarize=False)
+    playwright.expect(page.locator('#classroom-segment-seconds')).to_have_value('15')
+    playwright.expect(page.locator('#classroom-segment-seconds')).to_be_disabled()
+    assert page.evaluate('window.testCapture.segmentSeconds') == 15
+    inject(page, 240000)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 1 段译文', timeout=20000)
+    raw = page.request.get(page.url.rstrip('/') + f'/api/v1/captures/{identifier}/chunks/0/transcript?language=en').json()
+    assert raw['sample_count'] == 240000
+    stop(page)
+    playwright.expect(page.locator('#classroom-segment-seconds')).to_be_enabled()
+    page.locator('#classroom-segment-seconds').select_option('30')
+    start(page)
+    assert page.evaluate('window.testCapture.segmentSeconds') == 30
+    stop(page)
+
+
+def test_ten_second_mode_processes_saved_open_audio(page):
+    begin(page, translate=True, summarize=False)
+    stop(page)
+    page.locator('#classroom-segment-seconds').select_option('10')
+    start(page)
+    playwright.expect(page.locator('#classroom-segment-seconds')).to_be_disabled()
+    assert page.evaluate('window.testCapture.segmentSeconds') == 10
+    inject(page, 160000)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 1 段译文', timeout=20000)
+    stop(page)
+
+
+def test_timing_download_has_counts_without_classroom_content(page):
+    import json
+    from pathlib import Path
+
+    identifier = begin(page, translate=True, summarize=False)
+    inject(page, 240000)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 1 段译文', timeout=20000)
+    page.locator('.classroom-timing > summary').click()
+    playwright.expect(page.locator('#classroom-timing-status')).to_contain_text('第 1 段')
+    with page.expect_download() as pending:
+        page.locator('#classroom-timing-download').click()
+    content = Path(pending.value.path()).read_text()
+    report = json.loads(content)
+    assert report['scope'] == 'browser_session_request_wait_only'
+    assert report['timings']['latest_pair']['sequence'] == 0
+    assert report['timings']['counts']['completed'] >= 2
+    assert identifier not in content
+    assert 'source_text' not in content and 'raw_text' not in content
+    stop(page)
+
+
+def test_overlap_option_locked_during_recording_and_reported(page):
+    import json
+    from pathlib import Path
+
+    configure(page, translation=True, summary=False)
+    option = page.locator('#classroom-live-overlap')
+    playwright.expect(option).to_be_enabled()
+    playwright.expect(option).not_to_be_checked()
+    option.check()
+    page.locator('#classroom-live-enabled').check()
+    page.locator('#classroom-live-translate').check()
+    start(page)
+    playwright.expect(option).to_be_disabled()
+    inject(page, 480000)
+    playwright.expect(page.locator('#classroom-live-raw-info')).to_contain_text('第 1 段', timeout=20000)
+    page.locator('.classroom-timing > summary').click()
+    with page.expect_download() as information:
+        page.locator('#classroom-timing-download').click()
+    report = json.loads(Path(information.value.path()).read_text(encoding='utf-8'))
+    assert report['scheduling_policy'] == 'bounded-asr-translation-overlap'
+    assert report['includes_private_content'] is False
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+
+
+def test_translation_busy_auto_recovers_without_pausing_raw_or_duplicating_saved_work(page):
+    identifier = begin(page, translate=True, summarize=False)
+    pattern = f'**/captures/{identifier}/chunks/0/translation'
+    attempts = []
+
+    def reject_once(route):
+        if route.request.method == 'POST':
+            attempts.append(route.request.url)
+            if len(attempts) == 1:
+                route.fulfill(status=429, headers={'Retry-After': '1'}, json={'detail': 'busy'})
+                return
+        route.continue_()
+
+    page.route(pattern, reject_once)
+    append(page, 1)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 1 段译文', timeout=20000)
+    assert len(attempts) == 2
+    assert page.evaluate('window.testCapture.phase') == 'recording'
+    append(page, 2)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 2 段译文', timeout=20000)
+    assert len(attempts) == 2
+    stop(page)
+    playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+    entries = translation_index(page, identifier)['entries']
+    assert [e['state'] for e in entries[:2]] == ['completed', 'completed']
+    # The real worklet can flush a silent microphone tail after injected speech.
+    # Empty ASR output is terminal and must not trigger invented translation.
+    assert all(e['state'] in ('completed', 'empty') for e in entries)

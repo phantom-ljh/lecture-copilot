@@ -1,0 +1,72 @@
+diff --git a/src/lecture_copilot/asr/warm_worker.py b/src/lecture_copilot/asr/warm_worker.py
+index ad286c1..9e27fff 100644
+--- a/src/lecture_copilot/asr/warm_worker.py
++++ b/src/lecture_copilot/asr/warm_worker.py
+@@ -9,6 +9,7 @@ from pathlib import Path
+ from lecture_copilot.asr.audio import ASRUnavailable, AudioError
+ from lecture_copilot.asr.models import ASRDecodingHints, AudioSource
+ from lecture_copilot.asr.provider import FasterWhisperProvider
++from lecture_copilot.worker_threads import configure_worker_threads
+ 
+ 
+ def process_job(directory: Path, provider):
+@@ -37,6 +38,7 @@ def process_job(directory: Path, provider):
+ 
+ 
+ def serve_worker(connection: Connection, model_path: Path, provider_factory=FasterWhisperProvider):
++    configure_worker_threads()
+     os.environ["HF_HUB_OFFLINE"] = "1"
+     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
+     # Native/provider diagnostics must not leak private audio or local paths to server output.
+diff --git a/src/lecture_copilot/asr/worker.py b/src/lecture_copilot/asr/worker.py
+index df336e3..ee29da5 100644
+--- a/src/lecture_copilot/asr/worker.py
++++ b/src/lecture_copilot/asr/worker.py
+@@ -6,9 +6,11 @@ from pathlib import Path
+ from lecture_copilot.asr.audio import ASRUnavailable, AudioError
+ from lecture_copilot.asr.provider import FasterWhisperProvider
+ from lecture_copilot.asr.warm_worker import process_job
++from lecture_copilot.worker_threads import configure_worker_threads
+ 
+ 
+ def main():
++    configure_worker_threads()
+     os.environ["HF_HUB_OFFLINE"] = "1"
+     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
+     directory = Path(sys.argv[1])
+diff --git a/src/lecture_copilot/translation/warm_worker.py b/src/lecture_copilot/translation/warm_worker.py
+index fe61489..4d58eff 100644
+--- a/src/lecture_copilot/translation/warm_worker.py
++++ b/src/lecture_copilot/translation/warm_worker.py
+@@ -7,6 +7,7 @@ from pathlib import Path
+ 
+ from lecture_copilot.translation.models import MAX_RESULT_BYTES, TranslationUnavailable
+ from lecture_copilot.translation.provider import MarianTranslationProvider
++from lecture_copilot.worker_threads import configure_worker_threads
+ 
+ 
+ def process_job(directory: Path, provider):
+@@ -18,6 +19,7 @@ def process_job(directory: Path, provider):
+ 
+ 
+ def serve_worker(connection: Connection, model_path: Path, provider_factory=MarianTranslationProvider):
++    configure_worker_threads()
+     os.environ["HF_HUB_OFFLINE"] = "1"
+     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
+     with open(os.devnull, "w") as sink:
+diff --git a/src/lecture_copilot/translation/worker.py b/src/lecture_copilot/translation/worker.py
+index 63ee1dd..6bfc076 100644
+--- a/src/lecture_copilot/translation/worker.py
++++ b/src/lecture_copilot/translation/worker.py
+@@ -5,9 +5,11 @@ from pathlib import Path
+ 
+ from lecture_copilot.translation.models import MAX_RESULT_BYTES, TranslationUnavailable
+ from lecture_copilot.translation.provider import MarianTranslationProvider
++from lecture_copilot.worker_threads import configure_worker_threads
+ 
+ 
+ def main():
++    configure_worker_threads()
+     os.environ["HF_HUB_OFFLINE"] = "1"
+     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
+     directory = Path(sys.argv[1])

@@ -1,0 +1,58 @@
+F..................F
+=================================== FAILURES ===================================
+_______ test_generate_quote_seek_mobile_export_and_restore_without_model _______
+
+page = <Page url='http://127.0.0.1:35625/'>
+
+    def test_generate_quote_seek_mobile_export_and_restore_without_model(page):
+        identifier = setup(page); summarize(page)
+        assert [c['end_sequence'] for c in calls(page, identifier)] == [3, 4]
+        page.locator('#classroom-summary-window').select_option('4')
+        page.locator('#classroom-summary-open').click()
+>       playwright.expect(page.locator('#classroom-summary-points blockquote')).to_have_count(2)
+E       AssertionError: Locator expected to have count '2'
+E       Actual value: 101 
+E       Call log:
+E         - Expect "to_have_count" with timeout 5000ms
+E         - waiting for locator("#classroom-summary-points blockquote")
+E           2 × locator resolved to 0 elements
+E             - unexpected value "0"
+E           7 × locator resolved to 101 elements
+E             - unexpected value "101"
+
+tests/test_classroom_summaries_browser.py:51: AssertionError
+__ test_live_history_summary_quotes_restore_without_models_or_new_generation ___
+
+page = <Page url='http://127.0.0.1:54947/'>
+
+    def test_live_history_summary_quotes_restore_without_models_or_new_generation(page):
+        identifier = begin(page, translate=True)
+        for count in range(1, 5): append(page, count)
+        playwright.expect(page.locator('#classroom-live-output')).to_be_visible(timeout=20000)
+        page.locator('#classroom-review-mode').select_option('summary')
+        playwright.expect(page.locator('#classroom-review-entry option')).to_have_count(1)
+        before = len(calls(page, identifier))
+        page.locator('#classroom-review-open').click()
+>       playwright.expect(page.locator('#classroom-review-content blockquote')).to_have_count(2)
+E       AssertionError: Locator expected to have count '2'
+E       Actual value: 404 
+E       Call log:
+E         - Expect "to_have_count" with timeout 5000ms
+E         - waiting for locator("#classroom-review-content blockquote")
+E           2 × locator resolved to 0 elements
+E             - unexpected value "0"
+E           7 × locator resolved to 404 elements
+E             - unexpected value "404"
+
+tests/test_classroom_live_browser.py:401: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/d3c2e3dd2265/lecture-copilot/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_classroom_summaries_browser.py::test_generate_quote_seek_mobile_export_and_restore_without_model
+FAILED tests/test_classroom_live_browser.py::test_live_history_summary_quotes_restore_without_models_or_new_generation
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 2 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+2 failed, 18 passed, 1 warning in 62.03s (0:01:02)

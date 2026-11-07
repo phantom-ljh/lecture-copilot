@@ -6,6 +6,7 @@
     asr_phrase_hints: "识别短语", sources: "来源文件",
   };
   const warningLabels = {
+    course_outline_metadata_not_glossary: "已将课次和周次保留为目录主题，未作为术语定义",
     rule_based_candidates_require_review: "术语与缩写为候选结果，需要确认",
     no_readable_text: "未提取到可用文字，请尝试带文字层的课件",
     no_explicit_topics: "未检测到明确章节标题",
@@ -49,6 +50,13 @@
       course_id: saved.original_pack.course_id, course_name: saved.original_pack.course_name,
       course_version: saved.version, content_fingerprint: saved.original_pack.content_fingerprint,
     } : null }));
+    window.dispatchEvent(new CustomEvent("course-hint-snapshot", { detail: saved ? {
+      course_id: saved.original_pack.course_id, course_version: saved.version,
+      content_fingerprint: saved.original_pack.content_fingerprint,
+      hint_items: [...new Map(saved.history.filter(item => ["glossary", "acronyms"].includes(item.category))
+        .map(item => [`${item.category}:${item.item_index}`, item])).values()]
+        .map(item => ({category: item.category, item_index: item.item_index, label: item.label})),
+    } : null }));
     for (const id of ["course-name", "files", "browse-files", "reset-button"]) $(id).disabled = value;
     $("build-button").disabled = value || !config;
     $("build-button").textContent = value ? "正在处理课件…" : "生成课程上下文 →";
@@ -69,6 +77,7 @@
   function invalidate() {
     pack = null; saved = null; clearRetrieval();
     window.dispatchEvent(new CustomEvent("course-snapshot", { detail: null }));
+    window.dispatchEvent(new CustomEvent("course-hint-snapshot", { detail: null }));
     $("retrieval-query").value = ""; $("retrieval-panel").hidden = true;
     $("save-button").disabled = true;
     $("results").hidden = true;
@@ -405,6 +414,7 @@
       const response = await fetch("/ui/config", { cache: "no-store", signal: setup.signal });
       if (!response.ok) throw new Error("config");
       config = await response.json();
+      $("network-logout").hidden = config.network_mode !== true;
       if (![config.max_files, config.max_file_bytes, config.parse_timeout_seconds].every((value) => Number.isFinite(value) && value > 0)
           || [config.parse_url, config.context_url, config.courses_url].some((url) => new URL(url, location.href).origin !== location.origin)) throw new Error("config");
       $("upload-limit").textContent = `每次最多 ${config.max_files} 个文件 · 每个文件不超过 ${config.max_file_bytes / 1048576} MB`;

@@ -1,0 +1,119 @@
+.................................FF
+=================================== FAILURES ===================================
+___________ test_overlap_option_locked_during_recording_and_reported ___________
+
+page = <Page url='http://127.0.0.1:37625/'>
+
+    def test_overlap_option_locked_during_recording_and_reported(page):
+        import json
+        from pathlib import Path
+    
+        configure(page, translation=True, summary=False)
+        option = page.locator('#classroom-live-overlap')
+        playwright.expect(option).to_be_enabled()
+        playwright.expect(option).not_to_be_checked()
+        option.check()
+        page.locator('#classroom-live-enabled').check()
+        page.locator('#classroom-live-translate').check()
+        start(page)
+        playwright.expect(option).to_be_disabled()
+        inject(page, 480000)
+        playwright.expect(page.locator('#classroom-live-raw-info')).to_contain_text('第 1 段', timeout=20000)
+        with page.expect_download() as information:
+>           page.locator('#classroom-timing-download').click()
+
+tests/test_classroom_live_browser.py:875: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:15631: in click
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/_locator.py:162: in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/_frame.py:566: in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+.venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:69: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f53debfe300>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f53debd4860>
+is_internal = False, title = None
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False, title: str = None
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(
+            task, "__pw_stack__", None
+        ) or inspect.stack(0)
+    
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal, title)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for locator("#classroom-timing-download")
+E               - locator resolved to <button type="button" class="secondary" id="classroom-timing-download">下载不含课堂内容的测速报告</button>
+E             - attempting click action
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not visible
+E               - retrying click action
+E               - waiting 20ms
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not visible
+E               - retrying click action
+E                 - waiting 100ms
+E               58 × waiting for element to be visible, enabled and stable
+E                  - element is not visible
+E                - retrying click action
+E                  - waiting 500ms
+
+.venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:559: TimeoutError
+_ test_translation_busy_auto_recovers_without_pausing_raw_or_duplicating_saved_work _
+
+page = <Page url='http://127.0.0.1:37625/'>
+
+    def test_translation_busy_auto_recovers_without_pausing_raw_or_duplicating_saved_work(page):
+        identifier = begin(page, translate=True, summarize=False)
+        pattern = f'**/captures/{identifier}/chunks/0/translation'
+        attempts = []
+    
+        def reject_once(route):
+            if route.request.method == 'POST':
+                attempts.append(route.request.url)
+                if len(attempts) == 1:
+                    route.fulfill(status=429, headers={'Retry-After': '1'}, json={'detail': 'busy'})
+                    return
+            route.continue_()
+    
+        page.route(pattern, reject_once)
+        append(page, 1)
+        playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 1 段译文', timeout=20000)
+        assert len(attempts) == 2
+        assert page.evaluate('window.testCapture.phase') == 'recording'
+        append(page, 2)
+        playwright.expect(page.locator('#classroom-live-status')).to_contain_text('已有 2 段译文', timeout=20000)
+        assert len(attempts) == 2
+        stop(page)
+        playwright.expect(page.locator('#classroom-live-status')).to_contain_text('自动处理结束', timeout=20000)
+>       assert all(e['state'] == 'completed' for e in translation_index(page, identifier)['entries'])
+E       assert False
+E        +  where False = all(<generator object test_translation_busy_auto_recovers_without_pausing_raw_or_duplicating_saved_work.<locals>.<genexpr> at 0x7f53df5ae670>)
+
+tests/test_classroom_live_browser.py:906: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/d3c2e3dd2265/lecture-copilot/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_classroom_live_browser.py::test_overlap_option_locked_during_recording_and_reported
+FAILED tests/test_classroom_live_browser.py::test_translation_busy_auto_recovers_without_pausing_raw_or_duplicating_saved_work
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 2 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+2 failed, 33 passed, 1 warning in 116.75s (0:01:56)

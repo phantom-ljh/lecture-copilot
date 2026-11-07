@@ -1,0 +1,771 @@
+{
+  "schema_version": "1",
+  "status": "failed",
+  "items": [
+    {
+      "kind": "preview",
+      "end_seconds": 6,
+      "status": "client_busy"
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 3,
+      "window_seconds": 3,
+      "schedule_lag_seconds": 0.014146559999971942,
+      "input_sha256": "85c2132e92a705e51199e6c4c839b09b30b64d17f6c5a67de21c177c74b89b51",
+      "word_agreement_enabled": false,
+      "asr_model_name": "faster-whisper-small",
+      "asr_weights_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "translated_text_sha256": "ca725317bf0d3fd424fad2c6fe9373306244194e0696b1ca0ccaec51d5a96e96",
+      "transcription_reused": false,
+      "decoding_policy": "native_fallback",
+      "beam_size": 3,
+      "cpu_threads": 2,
+      "asr_result_inference_seconds": 5.213395782999214,
+      "native_asr_work_seconds": 5.213395782999214,
+      "native_first_pass_seconds": 5.211622214999807,
+      "native_first_pass_word_alignment": false,
+      "native_text_token_decode": true,
+      "native_alignment_retry_seconds": null,
+      "translation_result_inference_seconds": 0.2396302580000338,
+      "status": "completed",
+      "source_binding_valid": true,
+      "english_first_frame_seconds": 5.25764589299979,
+      "bilingual_completed_seconds": 5.521452773000419,
+      "bilingual_latest_sample_wait_seconds": 5.535599333000391,
+      "bilingual_first_sample_wait_seconds": 8.535599333000391,
+      "transcript_sha256": "5362095cffe3894b78d899f5b8babba1d89f6c41bfebb23173ea801637e7fdfa"
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 12,
+      "status": "client_busy"
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 9,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.006592257000193058,
+      "input_sha256": "755cb878c3576c952d7ae055c3f8693bc44a63865307b979ac31269f22ae273c",
+      "word_agreement_enabled": false,
+      "asr_model_name": "faster-whisper-small",
+      "asr_weights_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "translated_text_sha256": "fd28d76c065bd8bacb097d2b74008e3d083a26b29a28692799e99d5eb7e78fc9",
+      "transcription_reused": false,
+      "decoding_policy": "native_fallback",
+      "beam_size": 3,
+      "cpu_threads": 2,
+      "asr_result_inference_seconds": 4.778816289000133,
+      "native_asr_work_seconds": 4.778816289000133,
+      "native_first_pass_seconds": 4.777506015000654,
+      "native_first_pass_word_alignment": false,
+      "native_text_token_decode": true,
+      "native_alignment_retry_seconds": null,
+      "translation_result_inference_seconds": 0.19122087300002022,
+      "status": "completed",
+      "source_binding_valid": true,
+      "english_first_frame_seconds": 4.822811594999621,
+      "bilingual_completed_seconds": 5.019090140000117,
+      "bilingual_latest_sample_wait_seconds": 5.02568239700031,
+      "bilingual_first_sample_wait_seconds": 14.02568239700031,
+      "transcript_sha256": "553fc6fa6cb0f5c0c10534fceaab104bbd1f2d04a108c255c4db520b774cd844"
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 18,
+      "status": "client_busy"
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 21,
+      "status": "client_busy"
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 15,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.05463058599980286,
+      "input_sha256": "3d3b8568edaf79ca23842de4a39b6394e4ced58af3c75c91df86b369a4e11c8e",
+      "word_agreement_enabled": false,
+      "asr_model_name": "faster-whisper-small",
+      "asr_weights_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "translated_text_sha256": "f169b4be7becf0cb13ef23d1c307bcb66776998e2fdeca112a5c05354b77f92f",
+      "transcription_reused": false,
+      "decoding_policy": "native_fallback",
+      "beam_size": 3,
+      "cpu_threads": 2,
+      "asr_result_inference_seconds": 6.940670615999807,
+      "native_asr_work_seconds": 6.940670615999807,
+      "native_first_pass_seconds": 6.938965158999963,
+      "native_first_pass_word_alignment": false,
+      "native_text_token_decode": true,
+      "native_alignment_retry_seconds": null,
+      "translation_result_inference_seconds": 0.24370368500058248,
+      "status": "completed",
+      "source_binding_valid": true,
+      "english_first_frame_seconds": 7.163544762000129,
+      "bilingual_completed_seconds": 7.32347849100006,
+      "bilingual_latest_sample_wait_seconds": 7.378109076999863,
+      "bilingual_first_sample_wait_seconds": 16.378109076999863,
+      "transcript_sha256": "c819018d5d9aacc9d2bba050b9837e5803c2250c1af1cb9721deb2b15051de37"
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 24,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.0011952229997405084,
+      "input_sha256": "75804811cc1330e70b34bef1f11976b68b03094cefb00de8d67cf7e6da15974d",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 27,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.012073912000232667,
+      "input_sha256": "cf869be8d818c2285ac8e6a62ed4aef568423ebc14c79d8afbf2bb6767bf89ad",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 30,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.09485195799970825,
+      "input_sha256": "5f4ba9dac478e69edbd880e3fbe694d496bd1a699a4340aeaca86f8edc1882d1",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "formal",
+      "sequence": 0,
+      "end_seconds": 15,
+      "queue_and_upload_wait_seconds": 0.0538737980004953,
+      "input_sha256": "dc9a7d4033d40bc999bce1c446cb27cea9e1baf46801ac0070b56c6c32635920",
+      "translation_status": "completed",
+      "translated_text_sha256": "c31909e94556e74a73faa617de183bc9aa62f672f101ae9e75019dd7fc065d93",
+      "translation_inference_seconds": 1.3133744269998715,
+      "status": "completed",
+      "source_binding_valid": true,
+      "asr_inference_seconds": 9.89519978899989,
+      "english_request_seconds": 16.348140904999127,
+      "bilingual_request_seconds": 20.897240159999455,
+      "bilingual_latest_sample_wait_seconds": 20.95111395799995,
+      "bilingual_first_sample_wait_seconds": 35.95111395799995,
+      "transcript_sha256": "fce09c683b8789f9b027420a68dd48b01a8619138ceddd1a5a4e7b26a3dbe5f4"
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 33,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.002548209999986284,
+      "input_sha256": "fd105b4f207cca1654cf74a21cedd205205a7f7d74a53bdf526b8a0f526d93e3",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 36,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.0012730309999824385,
+      "input_sha256": "3452e0a930e91a666683084dae2c5a0fc613771c20d9ddd0414bb50cba38db98",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 39,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.012174426000456151,
+      "input_sha256": "16d0beaeb4aa245fa3641384899d018fa3fb40335812e50fde4eaddaf3d772d0",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 42,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.01467235099971731,
+      "input_sha256": "87223d3fec8201bde6a4f18e2541a7de087f30095e8a8a8d88b6e2deb1bf50b9",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 45,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.040012880000176665,
+      "input_sha256": "5faa14811cefaff92962b6c8abf74a2af4dd02512a4dd273906f8c28d2de34fb",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 48,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.014147161999972013,
+      "input_sha256": "eae903297fbf9c376569161dff5d722b0369a8774c4862145c41f71fca197d55",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "formal",
+      "sequence": 1,
+      "end_seconds": 30,
+      "queue_and_upload_wait_seconds": 5.951468629000374,
+      "input_sha256": "a916051e2ef9181b960eb3575a470658891d351e45839e5de80a9408b55984b7",
+      "translation_status": "completed",
+      "translated_text_sha256": "7afba1219d75b59311ca197b5c82523ba35795f1cc5d6601671776c1fd56252b",
+      "translation_inference_seconds": 0.28716428099960467,
+      "status": "completed",
+      "source_binding_valid": true,
+      "asr_inference_seconds": 16.58396559600078,
+      "english_request_seconds": 16.693930950999857,
+      "bilingual_request_seconds": 17.047698830999252,
+      "bilingual_latest_sample_wait_seconds": 22.999167459999626,
+      "bilingual_first_sample_wait_seconds": 37.999167459999626,
+      "transcript_sha256": "b73a854cd67f01f9008ec303dd2de895c0b9025fa19a3ec5f31b5c7f08f74328"
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 51,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.016622488000393787,
+      "input_sha256": "f35f545cf68c9eed5507766a8b957e0aaae843df90adaf8be4572557aee34a61",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 54,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.008079631999862613,
+      "input_sha256": "f0ec5840c22b580dd4764684e2965af6197b61c4c74b77180c271703b09ea15b",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 57,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.01445117100047355,
+      "input_sha256": "3430352e3b1149b6701521fadafee96de29a1ec0a89d73e6d1b863d5e811f242",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 60,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.09995859399987239,
+      "input_sha256": "3698af539cb649ccfdb79368346763e7a3c34a79b1452bea45f8d5a7585167f5",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 63,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.023923789000036777,
+      "input_sha256": "c85903e7fd1f51006c55e66e4e21cab18dfcac5dd9df909e35de6e8930762c3c",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 66,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.008113673000480048,
+      "input_sha256": "1e138bf03e9ba254aacc7dacb21d0e10093acacf6e9b6203ce95302c6aa1f888",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "formal",
+      "sequence": 2,
+      "end_seconds": 45,
+      "queue_and_upload_wait_seconds": 7.999496981000448,
+      "input_sha256": "f1fb1ab95ef70da8db22d8ef605106119e08f32c49ea49e6042428671ec6ea91",
+      "translation_status": "completed",
+      "translated_text_sha256": "a9e5e701d46421f8eaff7cab3d9006a25b2c91b803c0f1f429afd32b78c108be",
+      "translation_inference_seconds": 0.38317516000006435,
+      "status": "completed",
+      "source_binding_valid": true,
+      "asr_inference_seconds": 18.440604765999524,
+      "english_request_seconds": 18.52853296699959,
+      "bilingual_request_seconds": 18.97656668199943,
+      "bilingual_latest_sample_wait_seconds": 26.976063662999877,
+      "bilingual_first_sample_wait_seconds": 41.97606366299988,
+      "transcript_sha256": "70732de0c5105d4430f404bae057ffd251b4e85cbefe1760f89fc2dc3e901211"
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 69,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.003151410000100441,
+      "input_sha256": "7655906e2ca46d6d46d9479ee73d6c02bf2f53f9c35eb4719742bf92f78fe788",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 72,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.0016460670003652922,
+      "input_sha256": "576b1ba8501a6eaf6dbca725e5aafc786f9939079c0f3c8dff05acf8de83eefb",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 75,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.05167436700048711,
+      "input_sha256": "a31470ababfe06faaa39976d6485c21efb2c9fc3158416161fcc60db074f12a3",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 78,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.01325790099963342,
+      "input_sha256": "8a4be2d7c23d118d1319bd2c61a6ee87e3dc2cb70a7e4c976f69b2d306efce49",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 81,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.010397164000096382,
+      "input_sha256": "b6a01c8c18432839c075cf10a5e6caef09c5814bf1f0b77485cfb471a30b8b1b",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "formal",
+      "sequence": 3,
+      "end_seconds": 60,
+      "queue_and_upload_wait_seconds": 11.9764680520002,
+      "input_sha256": "0d6ab3daf1dc1f5e854685d773d525315831369576f1ecf5d1f640949622dad1",
+      "translation_status": "completed",
+      "translated_text_sha256": "2d952dc06c70b8724c35ed83d2aea82a3141dbdf0afee73f4365d1b2df301603",
+      "translation_inference_seconds": 0.6849209439997139,
+      "status": "completed",
+      "source_binding_valid": true,
+      "asr_inference_seconds": 12.711328248999962,
+      "english_request_seconds": 12.782832265000252,
+      "bilingual_request_seconds": 13.510732558999734,
+      "bilingual_latest_sample_wait_seconds": 25.487200610999935,
+      "bilingual_first_sample_wait_seconds": 40.487200610999935,
+      "transcript_sha256": "2417d5df91ec360283fd88460c2b916cd55fc8c3fc8dcd1945fc38977d1c651b"
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 84,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.005381554999985383,
+      "input_sha256": "93f053b6c4793e9f3e914c495f4e40cfd8062bc5479c4c1df19d4898e37edffb",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 87,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.0021829979996255133,
+      "input_sha256": "c748c66016778da0609d872422229a1bce0d2340e0f78a9d4623dfed3204bdd9",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 90,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.4536869800003842,
+      "input_sha256": "da9c67126a3f75fd2fd6ef143fea7f6e0ba24f3d61025a2881e3b9fda802051e",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 93,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.006349180000142951,
+      "input_sha256": "b62e23e562c067508dfc651be76e96d6be14d9e7003a76b0a86ee23a8e2b19bd",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 96,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.004374645999632776,
+      "input_sha256": "a0f6e7af392935a14118d07fcd88f2935ba79882fabcf02c8541c20ac14d96f9",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 99,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.0027651709997371654,
+      "input_sha256": "a43847f1dd982f9c62d9dc73daa63d5daef010279412d2da945b6061948b329d",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 102,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.03502393100006884,
+      "input_sha256": "1380bb07828b42f604c8eab73f94637c8817fbc1029524a9f547b4e44549ec73",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 105,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.08101216300019587,
+      "input_sha256": "47f018e1715080600182f6d0ef0dfa17ad4b2c983e48d10b11748c812800d0be",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "formal",
+      "sequence": 4,
+      "end_seconds": 75,
+      "queue_and_upload_wait_seconds": 10.48775017800017,
+      "input_sha256": "1b43b8d986c688a7046aed65d3865e3943efca72e0bdd1b266a0b1912874699e",
+      "translation_status": "completed",
+      "translated_text_sha256": "4b56e365c8196331337df7408b22696f099b18242bb11ee6a22a99e49514436f",
+      "translation_inference_seconds": 0.651710095999988,
+      "status": "completed",
+      "source_binding_valid": true,
+      "asr_inference_seconds": 24.663322936999975,
+      "english_request_seconds": 24.71097658399958,
+      "bilingual_request_seconds": 25.39206003900017,
+      "bilingual_latest_sample_wait_seconds": 35.87981021700034,
+      "bilingual_first_sample_wait_seconds": 50.87981021700034,
+      "transcript_sha256": "b57d555ef38b079cabde25c74092ab825de3dc06498807bbdb71a4a4a7bfc09f"
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 108,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.003530447000230197,
+      "input_sha256": "711233f086f1d940f7543ea2268ffb53af8b59cbf579715cbc2fbaa26a45a321",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 111,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.009697786000288033,
+      "input_sha256": "c27d879e9d52be0188cd419956a54507ff8c1cdefb6ecdc11f231058e78c00fe",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 114,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.005118516000038653,
+      "input_sha256": "157ffda7a21d859ca6aef564f5404025787ff25dd0d62517d1ad1d2416e59f3c",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 117,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.008004455000445887,
+      "input_sha256": "b386da0205ee0199037cc6d64f156c153a15347a228cf0b0ae3f0620c58c9474",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "formal",
+      "sequence": 5,
+      "end_seconds": 90,
+      "queue_and_upload_wait_seconds": 20.879931016999763,
+      "input_sha256": "239bdf17473ba451b609901c4d654d1a3e109caacbc0aa5c499a95a8c40c2e0c",
+      "translation_status": "completed",
+      "translated_text_sha256": "d27bb32772e93abf702f07b512958e82836ed44493e28261049f71a9147286c1",
+      "translation_inference_seconds": 0.5494628729993565,
+      "status": "completed",
+      "source_binding_valid": true,
+      "asr_inference_seconds": 8.524389168000198,
+      "english_request_seconds": 8.586719783000262,
+      "bilingual_request_seconds": 9.280398828000216,
+      "bilingual_latest_sample_wait_seconds": 30.16032984499998,
+      "bilingual_first_sample_wait_seconds": 45.16032984499998,
+      "transcript_sha256": "c1650733aa88e9acfb1c19783485c6fa7b0562abb80503f9a14b0d02f8ceb816"
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 120,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.11371097000028385,
+      "input_sha256": "b9383c05bd860531c3eccb845c21976ee375268381162a7e1db0372f875f8b1e",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 123,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.0038070749997132225,
+      "input_sha256": "da99ed10b962ef752ed8e318e55f0092f923a55c5e9796d830a87030ce7b27ff",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 126,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.007702318000156083,
+      "input_sha256": "b67885b37e2e2ae4777444fde4cba50920ceb364151ad98f5fdfe6ad2fc0e907",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 129,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.008335161000104563,
+      "input_sha256": "3e09c22359f7ac186a321cd5aa193a7d120f96c18a37696369297103c9e97b04",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 132,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.0077330300000539864,
+      "input_sha256": "4c2dc4ba47f2db6496431ceccd1ed5bf032be1039b4c14f6410f9f328a765ab5",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "formal",
+      "sequence": 6,
+      "end_seconds": 105,
+      "queue_and_upload_wait_seconds": 15.16043975699995,
+      "input_sha256": "9ec785bbb6e2855092204c77094b8bec4ece280b78d6452243ecee7bec58407e",
+      "translation_status": "completed",
+      "translated_text_sha256": "bd8754503dfabfab6974dcc36f71c97d3d77341ed77169d9fed6c0b98d5e69f3",
+      "translation_inference_seconds": 0.4826563759997953,
+      "status": "completed",
+      "source_binding_valid": true,
+      "asr_inference_seconds": 14.300437255000361,
+      "english_request_seconds": 14.360680151999986,
+      "bilingual_request_seconds": 14.90213987199968,
+      "bilingual_latest_sample_wait_seconds": 30.06257962899963,
+      "bilingual_first_sample_wait_seconds": 45.06257962899963,
+      "transcript_sha256": "8d318e10f138f4adc8a025a250b0e2971fb015e40bc88e60b68e6f3357bffbf4"
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 135,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.04331691100014723,
+      "input_sha256": "43339408d647c2097a07a00c611d39588b91214305ea8a66579694df47641ad4",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 138,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.007323433000237856,
+      "input_sha256": "7f75876fc7b582f4bb8631b8a603060e4dc9c006a1db9fe11ae78caec35d7979",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 141,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.023504570000113745,
+      "input_sha256": "bedaba3d1bb1d4bd2463440354392382e66c51cf6aa9eebb580b72483fde071f",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 144,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.01632128199980798,
+      "input_sha256": "41d797188058be0688d325caf55071cbaa83b56fc5d7aa75b89c2b478a404380",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 147,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.006005518000165466,
+      "input_sha256": "c880fd0a959c3893d89dc4e3800150cd232a77f827203e3f2c99635ab1961cad",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 150,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.06168777000038972,
+      "input_sha256": "bf897367e8324d5a5fb29ceb6208f51cb1160177b92b63acedc10e53daf94ee6",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 153,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.004090643000381533,
+      "input_sha256": "304bf10e211490d08d26f8accc423636131cdd16e3e7c441a7f790d14f5343ff",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 156,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.009409774000232574,
+      "input_sha256": "cddaa407948eb737e2367e20edf7aa4476cd6382026c9d26ec0a1d4299e5946a",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 159,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.013682836000043608,
+      "input_sha256": "e58dcd2aac616ac41f2e05171e0b30c43e293c2d43eb0f2b98d83f05bd6c856f",
+      "status": "server_busy",
+      "http_status": 429
+    },
+    {
+      "kind": "preview",
+      "end_seconds": 162,
+      "window_seconds": 9,
+      "schedule_lag_seconds": 0.0015815659999134368,
+      "input_sha256": "59fe6d4a0052863cf3df2b3006dee4e0e323087dad2e9223d07c2b55b392ba80",
+      "status": "server_busy",
+      "http_status": 429
+    }
+  ],
+  "scope": "native_wall_clock_capture_and_preview_loopback_http",
+  "audio_offset_seconds": 0,
+  "unique_audio_seconds": 300,
+  "hashes": {
+    "audio": "30b812059e9d59ee5dd5a9460f241a6fb70dccaa1d01290c0480d4b457f7f2d2",
+    "asr_weights": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+    "translation_weights": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9"
+  },
+  "caption_source": {
+    "source_id": "mit-804-s13-lecture3",
+    "page_url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/resources/lecture-3/",
+    "attribution": "Allan Adams / MIT OpenCourseWare, 8.04 Quantum Physics I, Spring 2013, Lecture 3",
+    "license_id": "CC-BY-NC-SA-4.0",
+    "captions_sha256": "6b24691d2f63279e212b4116c459521354d907a430bcf348283af3e039f84c27",
+    "declared_media_sha256": "1ecc2ad85e31999e9dcaa82759da3562b0e3d7cbfbbf1c543018ca8f383ae7a7",
+    "media_hash_verified_by_replay": false,
+    "audio_offset_seconds": 0,
+    "audio_duration_seconds": 300.0
+  },
+  "preview_text_decode_enabled": true,
+  "preview_startup_warmup_enabled": true,
+  "preview_beam_size": 3,
+  "preview_cpu_threads": 2,
+  "formal_asr_profile": "unchanged native defaults; isolated preview model worker",
+  "browser_or_microphone_measured": false,
+  "public_network_measured": false,
+  "one_hour_endurance_verified": false,
+  "translation_quality_verified": false,
+  "accuracy_improvement_verified": false,
+  "personally_audio_reviewed": false,
+  "startup_ready_seconds": 17.295891286999904,
+  "error_type": "RuntimeError",
+  "failed_window_end_seconds": null,
+  "cleanup_completed": true,
+  "preview_status_counts": {
+    "client_busy": 4,
+    "completed": 3,
+    "server_busy": 47
+  },
+  "preview_latency_seconds": {
+    "english_first_frame_seconds": {
+      "count": 3,
+      "mean": 5.7480007499998464,
+      "p50": 5.25764589299979,
+      "p95": 7.163544762000129,
+      "max": 7.163544762000129
+    },
+    "bilingual_completed_seconds": {
+      "count": 3,
+      "mean": 5.954673801333532,
+      "p50": 5.521452773000419,
+      "p95": 7.32347849100006,
+      "max": 7.32347849100006
+    },
+    "bilingual_latest_sample_wait_seconds": {
+      "count": 3,
+      "mean": 5.9797969356668546,
+      "p50": 5.535599333000391,
+      "p95": 7.378109076999863,
+      "max": 7.378109076999863
+    },
+    "bilingual_first_sample_wait_seconds": {
+      "count": 3,
+      "mean": 12.979796935666855,
+      "p50": 14.02568239700031,
+      "p95": 16.378109076999863,
+      "max": 16.378109076999863
+    }
+  },
+  "formal_status_counts": {
+    "completed": 7
+  },
+  "formal_latency_seconds": {
+    "queue_and_upload_wait_seconds": {
+      "count": 7,
+      "mean": 10.358489773143058,
+      "p50": 10.48775017800017,
+      "p95": 20.879931016999763,
+      "max": 20.879931016999763
+    },
+    "english_request_seconds": {
+      "count": 7,
+      "mean": 16.001687658142664,
+      "p50": 16.348140904999127,
+      "p95": 24.71097658399958,
+      "max": 24.71097658399958
+    },
+    "bilingual_request_seconds": {
+      "count": 7,
+      "mean": 17.143833852999705,
+      "p50": 17.047698830999252,
+      "p95": 25.39206003900017,
+      "max": 25.39206003900017
+    },
+    "bilingual_latest_sample_wait_seconds": {
+      "count": 7,
+      "mean": 27.50232362614276,
+      "p50": 26.976063662999877,
+      "p95": 35.87981021700034,
+      "max": 35.87981021700034
+    },
+    "bilingual_first_sample_wait_seconds": {
+      "count": 7,
+      "mean": 42.50232362614276,
+      "p50": 41.97606366299988,
+      "p95": 50.87981021700034,
+      "max": 50.87981021700034
+    }
+  }
+}

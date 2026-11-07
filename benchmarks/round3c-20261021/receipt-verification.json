@@ -1,0 +1,11 @@
+{
+  "successful_native_calls_verified": 12,
+  "all_report_scores_recomputed": true,
+  "private_receipts_sha256": "f0539754fc885b40c94e9a1f257bd3ed1a75250dcbba20232456b71168440235",
+  "private_runs_sha256": "fc75bac97e933cf9ff246f2e636fbdbd77e0a2dbae8caf902519215a7bc1e02e",
+  "reference_and_audio_reviewed_by_human": false,
+  "timing_limitation": "Shared host; lightweight deterministic tests overlapped the tail. No speed improvement claim.",
+  "outer_process_exit_code": 0,
+  "call_timeout_seconds": 35,
+  "outer_timeout_seconds": 240
+}

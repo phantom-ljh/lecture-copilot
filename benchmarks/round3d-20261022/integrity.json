@@ -1,0 +1,134 @@
+[
+  {
+    "path": "README.md",
+    "bytes": 24750,
+    "sha256": "510d0740e81c42a3505e11e43137d1ff1094120ee93f1fa6ec1fa1e1cbe48aec",
+    "git_blob_sha": "981f6ad95da51c4829653b30decb9adf959cd59e"
+  },
+  {
+    "path": "benchmarks/round3d-20261022/browser-install-failure.log.txt",
+    "bytes": 8325,
+    "sha256": "cd6b21613e4e6389250d3e158201be9dced118a28d2e864cea6be870eb341263",
+    "git_blob_sha": "9e4949d97aa4df240195942c14b3b9bec9eb1142"
+  },
+  {
+    "path": "benchmarks/round3d-20261022/pytest-entrypoint-failure.log.txt",
+    "bytes": 5915,
+    "sha256": "e6af06038de80f33ae1c6974aefdb20f2b14f539a4e475c5dc60c632d1c81c07",
+    "git_blob_sha": "27cb82213b1de90f38fd33d4acbb37d89df0b115"
+  },
+  {
+    "path": "benchmarks/round3d-20261022/pytest.log.txt",
+    "bytes": 3190,
+    "sha256": "dee5f50b9a7e2ce96f88e0eab78df0322a7ef6602ae9a58edb8a97d3245e24e9",
+    "git_blob_sha": "5e4d1bd8c7327dee6343ba8f7058e912b5ef3f33"
+  },
+  {
+    "path": "benchmarks/round3d-20261022/ruff.log.txt",
+    "bytes": 19,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "git_blob_sha": "1f5f344d054fae10f39140fb7199c99321d9190a"
+  },
+  {
+    "path": "benchmarks/round3d-20261022/targeted.log.txt",
+    "bytes": 616,
+    "sha256": "a42c30fd210fbe4db92a8959281d459af886bebe655795741c4f356d251b7d2f",
+    "git_blob_sha": "424bb0344699c2bf67860ee389325c89c204664a"
+  },
+  {
+    "path": "benchmarks/round3d-20261022/validation.json",
+    "bytes": 562,
+    "sha256": "3ef2bdd5842801a92bbbb6e608e1f10aaf89decb44b719cf5407b69b4e918930",
+    "git_blob_sha": "b7191bf95d624aed9f35ad23b874b036c2798b3b"
+  },
+  {
+    "path": "docs/asr_course_hints.md",
+    "bytes": 9947,
+    "sha256": "3e2d6d220c8917c84d833149aafc3dcb181e05ededd424fa3d65f5fa38ea2859",
+    "git_blob_sha": "1f32bf6f48d6d0ae5b681124949a3e62c5d3a316"
+  },
+  {
+    "path": "docs/finalization_plan_20261019.md",
+    "bytes": 9759,
+    "sha256": "cde2caaf1bb4b981bf1cdf7ea69eed8e3728bab7c62b84d8b6e87f3a32dbc667",
+    "git_blob_sha": "bb164ac6276ce12007b1a6dc328161a99cc9ed98"
+  },
+  {
+    "path": "docs/round3d_scoped_hints_20261022.md",
+    "bytes": 2696,
+    "sha256": "974dfe6d5f2b8b0ded23f1be9592e64847c9fd312d51b19e3fbac1596f576dfd",
+    "git_blob_sha": "0767bd8679d4cc7673c6598c3b18f58dc4a3f22e"
+  },
+  {
+    "path": "src/lecture_copilot/api/capture.py",
+    "bytes": 14751,
+    "sha256": "7a5e70b6fe9ea8fc041e76804f5635d1b4a8789a54a9242bfeba45347fba501a",
+    "git_blob_sha": "7cd740d951bc45eab5befad1e3b0a209af403929"
+  },
+  {
+    "path": "src/lecture_copilot/asr/hints.py",
+    "bytes": 2541,
+    "sha256": "bbb7928935ec3cc0f32b76c6f8fe6282425bffd9a914c42e431a102139c64430",
+    "git_blob_sha": "ac26a0636e7e4063425d24253bdf860f1ef0892d"
+  },
+  {
+    "path": "src/lecture_copilot/asr/models.py",
+    "bytes": 8416,
+    "sha256": "e5daa9e2e689512350b921782cfac755c4a35578a49ec9dc5540db6288f2474b",
+    "git_blob_sha": "20929b3bc1866f63007419d4decb4d45fe75b97e"
+  },
+  {
+    "path": "src/lecture_copilot/capture/live.py",
+    "bytes": 2775,
+    "sha256": "dfe229f8e6be35e17c4c4721940038bd1d09cf3beb087ab83cad947b366d44fa",
+    "git_blob_sha": "9efb9a51a80fc44589325f4e845d1e715f3c79a3"
+  },
+  {
+    "path": "src/lecture_copilot/capture/transcripts.py",
+    "bytes": 2562,
+    "sha256": "4ba873b9b5317636e7e92ea69585ea43b4b969fa4843e1f96ccdc0f1f7b42bb1",
+    "git_blob_sha": "cd485d8bf38560b63deb43746c62e3289bca04c2"
+  },
+  {
+    "path": "src/lecture_copilot/web/classroom-live.js",
+    "bytes": 18551,
+    "sha256": "d6b4af103a5b81586f16ea71c16574d9de29b95cf3b84d9fdfe47ea84a7f536b",
+    "git_blob_sha": "707a3e4870dda2d8a0d30edffce79ee352ae9c47"
+  },
+  {
+    "path": "src/lecture_copilot/web/classroom-transcripts.js",
+    "bytes": 18030,
+    "sha256": "a4974060ecab147ebfb00d17e00b4081fb00a56a343579824168a3f9019cbb9a",
+    "git_blob_sha": "b85b653b7b4e3cfbb7ecee4021c9cbd67d56a6b4"
+  },
+  {
+    "path": "src/lecture_copilot/web/course-hint-picker.js",
+    "bytes": 2570,
+    "sha256": "c80023a444faacd541908f91d5a5206d27c5d3e4153cd4fe5ac7c4eee7ad8e3d",
+    "git_blob_sha": "fb234402df6d73de1f7dde26a6fa3ea1e5dd24f3"
+  },
+  {
+    "path": "src/lecture_copilot/web/index.html",
+    "bytes": 51354,
+    "sha256": "30f1f713f79faf12efe7c70dd9f4abd98551d51afb0ec115e83cfde75f63e10d",
+    "git_blob_sha": "4a965764bf2cfab0c1aba3d4626900820db503ce"
+  },
+  {
+    "path": "src/lecture_copilot/web/workspace.js",
+    "bytes": 26333,
+    "sha256": "b850610fde53210bd3193bad3195ff8397e67a84e832ab23337a3b941d690fef",
+    "git_blob_sha": "7464cdc08d0d1fb023acef441f5053af55bd0513"
+  },
+  {
+    "path": "tests/js/course_hint_picker.cjs",
+    "bytes": 2717,
+    "sha256": "c57f1a1cb3187a71356fe4bdeca5a3f35e962faa052c1d8633fd5521ca4066c7",
+    "git_blob_sha": "9090938e5a08deca8c3542a56a66e82e603e8853"
+  },
+  {
+    "path": "tests/test_scoped_asr_hints.py",
+    "bytes": 5443,
+    "sha256": "e3ee7807bbe196a2127eb23a84bfbdb2e688036d196209ae58cdea64e8873556",
+    "git_blob_sha": "66950e6ebb397c9906de4a3fcee2b35c8948cbf6"
+  }
+]

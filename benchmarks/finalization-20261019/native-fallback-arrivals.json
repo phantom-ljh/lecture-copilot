@@ -1,0 +1,58 @@
+{
+  "schema_version": "1",
+  "scope": "derived_paced_http_arrival_cadence",
+  "new_native_inference_measured": false,
+  "browser_display_measured": false,
+  "release_ready_verified": false,
+  "source_status": "failed",
+  "unique_audio_seconds": 300,
+  "planned_attempts": 100,
+  "recorded_attempts": 100,
+  "missing_attempts": 0,
+  "all_scheduled_attempts_recorded": true,
+  "outcome_counts": {
+    "client_busy": 50,
+    "completed": 28,
+    "server_busy": 20,
+    "failed": 2
+  },
+  "failed_attempts_without_preserved_english": 2,
+  "english": {
+    "verified_arrivals": 28,
+    "arrivals_during_capture": 27,
+    "first_arrival_from_capture_start_seconds": 8.45966704500006,
+    "successful_arrival_gap_seconds": {
+      "count": 27,
+      "mean": 11.053642052555544,
+      "p95": 16.42963330299972,
+      "max": 68.36213349199988
+    },
+    "max_update_free_seconds_during_capture": 68.36213349199988
+  },
+  "bilingual": {
+    "verified_arrivals": 28,
+    "arrivals_during_capture": 27,
+    "first_arrival_from_capture_start_seconds": 8.610840676999942,
+    "successful_arrival_gap_seconds": {
+      "count": 27,
+      "mean": 11.058131177518522,
+      "p95": 16.54211727799975,
+      "max": 68.08215690699944
+    },
+    "max_update_free_seconds_during_capture": 68.08215690699944
+  },
+  "completion_after_english_seconds": {
+    "count": 28,
+    "mean": 0.26412237039286474,
+    "p95": 0.5137065939998138,
+    "max": 0.8404492800000298
+  },
+  "successful_asr_inference_seconds": {
+    "count": 28,
+    "mean": 5.570220978392919,
+    "p95": 7.290370280999923,
+    "max": 7.942114956000296
+  },
+  "source_receipt_sha256": "ce46bedb3d13c1af63041e326417a840c947ef7fc737b572a23499794ab40daf",
+  "analyzer_sha256": "32df50bcc530fa027f2c6abca655952c89ecb2e22e6efac73b39fb0d4eab1caf"
+}

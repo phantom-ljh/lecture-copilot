@@ -1,0 +1,57 @@
+"""Rebuild the offline review page from validated, source-bound native receipts."""
+import html
+import json
+import hashlib
+from pathlib import Path
+from lecture_copilot.translation.review_suite import (
+    load_suite, build_report, validate_context_entries,
+)
+
+root = Path('benchmarks/round4b-20261022')
+suite = load_suite(root / 'review-suite.json')
+rows = [json.loads(line) for line in (root / 'native.jsonl').read_text().splitlines()]
+report = build_report(suite, rows)
+contexts = validate_context_entries(suite, [json.loads(line) for line in
+    (root / 'context-native.jsonl').read_text().splitlines()])
+context_map = {entry['window_id']: entry for entry in contexts}
+unit_map = {unit['id']: unit for unit in report['units']}
+esc = lambda text: html.escape(str(text), quote=True)
+parts = ['''<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>课程翻译诊断审阅 · 2026-10-22</title>
+<style>body{font:16px/1.65 system-ui,sans-serif;color:#172b39;background:#f4f6f8;margin:auto;max-width:1200px;padding:28px}h1{font-size:30px}h2{font-size:22px}section{background:white;padding:24px;border-radius:14px;margin:24px 0}table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{border-bottom:1px solid #ddd;padding:12px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#edf3f6}small{color:#516674} .flag{color:#9f3814;font-weight:bold}.note{padding:16px;background:#fff2d6;border-radius:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}a{color:#16628a}@media(max-width:700px){body{padding:12px}section{padding:12px}table,tbody,tr,td{display:block;width:auto}thead{display:none}td:before{content:attr(data-label);display:block;font-weight:bold}td{border:0}tr{border-bottom:1px solid #ccc}}</style>
+<h1>课程翻译诊断审阅</h1><p>100 个双语单元 · 20 个连续上下文对照 · 20 个待执行摘要窗口</p>
+<div class="note">本页使用真实翻译模型输出。原文与中文参考为本轮编写的合成诊断材料，尚未人工审核；中文参考不是模型结果。所有语义审核均待完成。数字未报警不代表术语、单位或语义正确。连续窗口输出是翻译，不是摘要。</div>''']
+parts.append(f'<p>逐句完成 {report["completed"]}/100；失败 {report["failed"]}；未运行 {report["not_run"]}；数字复核提示 {report["numeric_review_flags"]} 条。人工已审核：0。</p>')
+for window in report['summary_windows']:
+    parts.append(f'<section><h2>{esc(window["id"])} <small>{esc(window["domain"])}</small></h2>')
+    parts.append('<table><thead><tr><th>英文证据</th><th>中文参考（待审）</th><th>逐句模型输出</th></tr></thead><tbody>')
+    for uid in window['unit_ids']:
+        unit = unit_map[uid]
+        result = unit['execution'].get('result')
+        target = result['translated_text'] if result else unit['execution']['status']
+        flag = bool(result and result['numeric_review']['requires_review'])
+        parts.append(f'<tr><td data-label="英文证据"><small>{esc(uid)} · {esc(unit["risk"])}</small><br>{esc(unit["source_text"])}</td><td data-label="参考（待审）">{esc(unit["reference_translation"])}</td><td data-label="模型输出">{esc(target)}'+('<br><span class="flag">数字需复核</span>' if flag else '')+'</td></tr>')
+    parts.append('</tbody></table><h3>相同五句连续输入：原始翻译输出</h3>')
+    context = context_map.get(window['id'], {})
+    parts.append('<pre>'+esc(context.get('result', {}).get('translated_text', '未完成'))+'</pre>')
+    parts.append('<h3>摘要审阅窗口：尚未执行</h3><p>摘要服务与模型未配置。上方五条英文作为本窗口证据；实际摘要输出为空。</p><ul>')
+    for criterion in window['rubric']:
+        parts.append('<li>'+esc(criterion)+'</li>')
+    parts.append('</ul><p><strong>人工审核状态：待审核</strong>。请逐项核对术语、单位、否定、条件、更正与遗漏。</p></section>')
+parts.append('</html>')
+(root / 'review.html').write_text('\n'.join(parts), encoding='utf-8')
+assert report == json.loads((root / 'report.json').read_text())
+comparison = {'suite_sha256': suite.sha256, 'isolated_completed': report['completed'],
+              'isolated_failed': report['failed'], 'context_completed': sum(e['status']=='completed' for e in contexts),
+              'context_failed': sum(e['status']=='failed' for e in contexts),
+              'context_not_run': 20-len(contexts),
+              'isolated_numeric_flags': report['numeric_review_flags'],
+              'context_numeric_flags': sum(e['result']['numeric_review']['requires_review'] for e in contexts if e['status']=='completed'),
+              'summary_completed': 0, 'summary_not_run': 20,
+              'summary_reason': 'summary_endpoint and summary_model_name are not configured',
+              'human_reviewed': 0, 'semantic_accuracy': None,
+              'no_latency_comparison_claim': 'Serial diagnostic calls on a shared host; no browser or ASR timing.',
+              'receipt_files': {name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in ['native.jsonl','context-native.jsonl']}}
+(root / 'comparison.json').write_text(json.dumps(comparison,indent=2)+'\n')
+print(json.dumps(comparison,indent=2))

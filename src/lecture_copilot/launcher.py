@@ -64,7 +64,10 @@ def prepare_storage(paths):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='在本机启动免费的 Lecture Copilot。')
+    parser = argparse.ArgumentParser(description='启动 Lecture Copilot 服务端。')
+    parser.add_argument('--network', action='store_true', help='联网模式：必须配置 HTTPS origin 和访问口令，由反向代理提供 TLS。')
+    parser.add_argument('--host', choices=['127.0.0.1', '0.0.0.0'], default='127.0.0.1',
+                        help='服务器监听地址；0.0.0.0 仅允许用于显式联网模式。')
     parser.add_argument('--profile', type=Path, help='显式读取本地 JSON 配置；不会自动搜索或修改环境文件。')
     parser.add_argument('--data-dir', type=Path, help='课件和课堂数据库目录；显式覆盖两项数据库配置。')
     parser.add_argument('--port', type=port_number, default=8000)
@@ -82,6 +85,9 @@ def main(argv=None):
             effective, profile_directory = apply(effective, args.profile)
         paths = database_paths(effective, args.data_dir if args.data_dir is not None else profile_directory)
         report = build_report(effective)
+        if args.network != (effective.network_origin is not None) or (args.host != '127.0.0.1' and not args.network):
+            print('联网模式必须同时设置 --network、HTTPS origin 和访问口令；公开监听需 --network。')
+            return 2
     except (ValidationError, ValueError, UnicodeError):
         print('配置值无效，请检查本地 profile、LECTURE_COPILOT_ 环境变量和 .env；未输出配置内容。')
         return 2
@@ -112,7 +118,7 @@ def main(argv=None):
         else:
             listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
-            listener.bind(('127.0.0.1', args.port))
+            listener.bind((args.host, args.port))
         except OSError:
             print(f'无法监听本机端口 {args.port}；请关闭占用程序或指定 --port。')
             return 1
@@ -128,9 +134,10 @@ def main(argv=None):
         for name in type(effective).model_fields:
             setattr(config.settings, name, getattr(effective, name))
         import uvicorn
-        server = uvicorn.Server(uvicorn.Config('lecture_copilot.main:app', host='127.0.0.1',
+        server = uvicorn.Server(uvicorn.Config('lecture_copilot.main:app', host=args.host,
             port=args.port, workers=1, proxy_headers=False, access_log=False))
-        print(f'服务启动后打开 http://127.0.0.1:{args.port}/；按 Ctrl+C 停止。', flush=True)
+        address = effective.network_origin or f'http://127.0.0.1:{args.port}'
+        print(f'服务启动后打开 {address}/；按 Ctrl+C 停止。', flush=True)
         return run_server(server, listener)
 
 

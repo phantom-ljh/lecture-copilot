@@ -1,0 +1,7 @@
+{
+  "package": "transformers",
+  "version": "4.46.3",
+  "relative_source": "models/t5/tokenization_t5.py",
+  "sha256": "5fd05f19e10e2d72a43800c74641fc0f6443ee5266a769def75c0445b2131b64",
+  "installed_package_source": true
+}

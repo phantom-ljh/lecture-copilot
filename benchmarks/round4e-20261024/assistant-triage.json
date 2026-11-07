@@ -1,0 +1,56 @@
+{
+  "selection": "non-exhaustive assistant inspection, not independent semantic scoring",
+  "human_reviewed": 0,
+  "rows": [
+    {
+      "window_id": "newton",
+      "batch_sha256": "e19967c1a0e6819169f2da1e0816b02ccd8c1a5e7db5f5b640b125f0f8b9bd21",
+      "source_sha256": "568386b3cbbf27f913e62d6c27df73bca5e32098696a0876f42d916474515dfa",
+      "source_text": "The net force on the block is 6 newtons. The block has a mass of 2 kilograms. Its acceleration is therefore 3 metres per second squared. Zero net force does not require zero velocity. The forces balance only when their vector sum is zero.",
+      "translation": "一个物体的加速度为3米/秒,它的质量为2公斤,它所受的力为6牛顿,因此它的加速度为3米/秒平方。 零的净力并不要求速度为零,只有当它们的向量和为零时,力才会平衡。",
+      "translation_sha256": "7797a1613db878e724a71618ccd305c38109300660649b72492d76ebdde24ed0",
+      "assistant_observation": "Candidate introduces an initial 3 metres/second expression that is not the source acceleration unit; retaining later squared-unit wording does not repair this added claim.",
+      "human_review_status": "pending"
+    },
+    {
+      "window_id": "energy",
+      "batch_sha256": "e19967c1a0e6819169f2da1e0816b02ccd8c1a5e7db5f5b640b125f0f8b9bd21",
+      "source_sha256": "4a7df79a897ec5fac490529d04040aef1d85ce888dee68a336998c1a52d94388",
+      "source_text": "The spring stores 0.25 joules of elastic energy. Doubling the extension quadruples the energy in this ideal spring. This result assumes that Hooke's law remains valid. Friction converts mechanical energy into thermal energy. A decrease in mechanical energy does not violate total energy conservation.",
+      "translation": "弹簧储存0.25焦耳的弹性能量。 弹簧延伸一倍,弹簧的能量就会增加四倍。 这个结果假设胡克定律仍然有效。 摩擦将机械能转化为热能。",
+      "translation_sha256": "335acc5964769e9b3a1e52df01da7df7c586ea1f2c6fef3db0665ec82df62f3b",
+      "assistant_observation": "Candidate does not explicitly translate the final mechanical-energy/total-conservation sentence. Increasing energy by four times is also ambiguous relative to quadrupling.",
+      "human_review_status": "pending"
+    },
+    {
+      "window_id": "crystals",
+      "batch_sha256": "e19967c1a0e6819169f2da1e0816b02ccd8c1a5e7db5f5b640b125f0f8b9bd21",
+      "source_sha256": "1dc1e994dce8ec5e959edc7b6e57041d495e7eafe40473aed93d7f2e1f670fdd",
+      "source_text": "The lattice spacing is 0.3 nanometres. The reciprocal lattice is defined in wavevector space. A crystal lattice is not the same as its atomic basis. The structure factor can make an otherwise allowed reflection vanish. We neglect defects in this idealized calculation.",
+      "translation": "晶格间距为0.3纳米,反向晶格在波向量空间中定义。 晶格与其原子基底不同,结构因子可以使原本允许的反射消失。 我们在理想化计算中忽略了缺陷。",
+      "translation_sha256": "3185f51d2d66109cfa044f3aeb70e46d1db9b31757979c427191a3a1e00371f7",
+      "assistant_observation": "Candidate changes reciprocal lattice to 反向晶格, still not the selected standard 倒易晶格/倒格子 variants.",
+      "human_review_status": "pending"
+    },
+    {
+      "window_id": "contribution",
+      "batch_sha256": "e19967c1a0e6819169f2da1e0816b02ccd8c1a5e7db5f5b640b125f0f8b9bd21",
+      "source_sha256": "aee95b76204ed723a910e42cefb07de48dc9367482c802237bf9616b14a6c6e2",
+      "source_text": "The selling price is 12 dollars per unit. Variable cost is 7 dollars per unit. Contribution is therefore 5 dollars per unit. Contribution is not the same as profit. Fixed costs must still be deducted to calculate profit.",
+      "translation": "销售价格为每单位12美元,可变成本为每单位7美元,因此贡献为每单位5美元。 贡献与利润不同,在计算利润时仍然必须扣除固定成本。",
+      "translation_sha256": "10bcb7e326fdba945c38b21d7d9d55b7a1d96eb6cb38bea0c765866b80b9468d",
+      "assistant_observation": "Candidate now uses 贡献 instead of the isolated sentence 捐款, but does not use the selected full accounting term variants. Partial disambiguation is not adjudicated semantic acceptance.",
+      "human_review_status": "pending"
+    },
+    {
+      "window_id": "breakeven",
+      "batch_sha256": "e19967c1a0e6819169f2da1e0816b02ccd8c1a5e7db5f5b640b125f0f8b9bd21",
+      "source_sha256": "c96ff506dfca1d32f6584a184bc87653949addb9a94fc5c8f844b90cd63ba00c",
+      "source_text": "Monthly fixed costs are 2000 dollars. Contribution is 4 dollars per unit. The break-even volume is 500 units. This calculation assumes a constant selling price and unit variable cost. Selling fewer than 500 units produces a loss under these assumptions.",
+      "translation": "每月固定成本为2000美元,每单位捐款为4美元,收支平衡量为500个单位。 该计算假设销售价格和单位可变成本不变,如果销售量少于500个单位,则在这些假设下产生亏损。",
+      "translation_sha256": "b2537b460a8ef25c30ba5457cc0c2441e5df9d94b23586dfa5703a357c454496",
+      "assistant_observation": "Candidate still uses 每单位捐款 despite the fixed-cost and breakeven context.",
+      "human_review_status": "pending"
+    }
+  ]
+}

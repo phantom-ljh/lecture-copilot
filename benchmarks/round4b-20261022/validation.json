@@ -1,0 +1,47 @@
+{
+  "milestone": "round4b",
+  "remote_baseline": "8f035636e9b871932fd1c19ef94329fbe677ee18",
+  "pytest": {
+    "passed": 1531,
+    "skipped": 23,
+    "warnings": 3,
+    "seconds": 172.18,
+    "exit_code": 0
+  },
+  "targeted_pytest": {
+    "passed": 9,
+    "warnings": 1
+  },
+  "ruff": "passed",
+  "pip_check": "passed",
+  "diff_check": "passed",
+  "html_structural_check": {
+    "data_rows": 100,
+    "windows": 20,
+    "browser_visual_qa": false
+  },
+  "native_translation": {
+    "isolated": 100,
+    "context": 20,
+    "failed": 0,
+    "independent_units": 100,
+    "all_receipt_model_fingerprints_verified": true
+  },
+  "summary": {
+    "prepared_windows": 20,
+    "completed": 0,
+    "reason": "backend and model not configured"
+  },
+  "semantic_acceptance": {
+    "human_reviewed": 0,
+    "accuracy": null,
+    "passed": false
+  },
+  "python": "3.12.14",
+  "packages": {
+    "ctranslate2": "4.8.3",
+    "sentencepiece": "0.2.1",
+    "pydantic": "2.14.1",
+    "pytest": "8.4.2"
+  }
+}

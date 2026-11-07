@@ -1,0 +1,10 @@
+"""Bound auxiliary BLAS pools inside inference workers before native imports."""
+import os
+
+
+def configure_worker_threads():
+    # CTranslate2 has its own explicit CPU budget. Large NumPy BLAS pools for
+    # short mel-filter products compete with both ASR and translation workers.
+    # Only child entry points call this; preserve deliberate operator overrides.
+    for name in ('OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
+        os.environ.setdefault(name, '1')

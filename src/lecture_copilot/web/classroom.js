@@ -22,6 +22,7 @@
   function controls() {
     $("classroom-start").disabled = !url || !supported || !!active() || busy || transcriptionBusy || searchBusy || liveBusy || summaryBusy || notesBusy || translationBusy || window.LectureRecorder?.microphoneBusy();
     $("classroom-title").disabled = !!active();
+    $("classroom-segment-seconds").disabled = !!active();
     $("classroom-stop").disabled = !active() || !["starting", "recording"].includes(capture.phase);
     $("classroom-stop").textContent = capture?.phase === "starting" ? "取消启动" : "停止并保存";
     $("classroom-retry").hidden = !active() || !capture.failed;
@@ -69,7 +70,13 @@
         $("classroom-pending").append(link);
       }
     }
-    $("classroom-status").textContent = `${{starting: "正在建立录制并请求麦克风…", recording: "正在采集并自动保存…", stopping: "正在保存最后的音频缓冲…", pending: "已停止采集，等待确认保存…", done: "录制已结束。"}[value.phase]} 已确认保存 ${duration(saved?.total_samples || 0)}，本页待确认 ${value.queue.length} 段。${value.error}`;
+    const quality = value.audioQuality;
+    const inputAdvice = !quality ? "" : quality.invalid_samples > 0
+      ? " 输入出现无效采样，请检查麦克风。"
+      : quality.clipped_samples / quality.sample_count > 0.01
+        ? " 输入可能失真，请降低麦克风增益。"
+        : quality.rms < 0.005 ? " 输入很轻，请检查是否静音或靠近麦克风。" : "";
+    $("classroom-status").textContent = `${{starting: "正在建立录制并请求麦克风…", recording: "正在采集并自动保存…", stopping: "正在保存最后的音频缓冲…", pending: "已停止采集，等待确认保存…", done: "录制已结束。"}[value.phase]} 已确认保存 ${duration(saved?.total_samples || 0)}，本页待确认 ${value.queue.length} 段。${value.error}${inputAdvice}`;
     if (value.phase === "done") {
       window.LectureRecorder.releaseClassroom(); show(saved); void refresh();
     }
@@ -160,7 +167,7 @@
     clearAudio(); $("classroom-detail").hidden = true; selected = null;
     window.dispatchEvent(new CustomEvent("classroom-snapshot", {detail: null}));
     const title = $("classroom-title").value.trim() || `课堂录制 ${new Date().toLocaleString()}`;
-    capture = new window.LectureClassroomCapture(url, title, changed, setup); void capture.start(); controls();
+    capture = new window.LectureClassroomCapture(url, title, changed, setup, Number($("classroom-segment-seconds").value)); void capture.start(); controls();
   });
   $("classroom-stop").addEventListener("click", () => void capture?.stop(capture.phase === "starting" ? "interrupted" : "completed"));
   $("classroom-discard").addEventListener("click", () => {

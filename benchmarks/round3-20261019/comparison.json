@@ -1,0 +1,399 @@
+{
+  "corpus_sha256": "34688ad81c21d19f61f1ff0f269ab13871a9564c30dda01fb7fd961b7af854fb",
+  "unique_audio_seconds": 264.648375,
+  "unique_samples": 30,
+  "reference_words": 612,
+  "reference_origin": {
+    "physics": "Publisher human-corrected Pure Set; not personally reviewed",
+    "accounting": "Official captions; provisional and not personally reviewed"
+  },
+  "p95_policy": "nearest-rank ceil(0.95*n), n=30, serial whole clips <=15 seconds",
+  "roles": {
+    "baseline": {
+      "total": {
+        "sample_count": 30,
+        "wer": {
+          "reference_units": 612,
+          "substitutions": 40,
+          "deletions": 35,
+          "insertions": 26,
+          "error_rate": 0.1650326797385621
+        },
+        "cer": {
+          "reference_units": 2495,
+          "substitutions": 42,
+          "deletions": 129,
+          "insertions": 91,
+          "error_rate": 0.10501002004008016
+        },
+        "terms": {
+          "expected": 13,
+          "retained": 12,
+          "recall": 0.9230769230769231
+        },
+        "audio_seconds": 264.648375,
+        "inference_seconds": 220.76622351700053,
+        "real_time_factor": 0.8341869604035942
+      },
+      "subjects": {
+        "accounting": {
+          "corpus_sample_count": 6,
+          "sample_count": 6,
+          "wer": {
+            "reference_units": 200,
+            "substitutions": 3,
+            "deletions": 14,
+            "insertions": 0,
+            "error_rate": 0.085
+          },
+          "cer": {
+            "reference_units": 815,
+            "substitutions": 3,
+            "deletions": 37,
+            "insertions": 1,
+            "error_rate": 0.05030674846625767
+          },
+          "terms": {
+            "expected": 2,
+            "retained": 2,
+            "recall": 1.0
+          },
+          "audio_seconds": 69.65,
+          "inference_seconds": 39.80493484100134,
+          "real_time_factor": 0.5714994234171046
+        },
+        "physics": {
+          "corpus_sample_count": 24,
+          "sample_count": 24,
+          "wer": {
+            "reference_units": 412,
+            "substitutions": 37,
+            "deletions": 21,
+            "insertions": 26,
+            "error_rate": 0.20388349514563106
+          },
+          "cer": {
+            "reference_units": 1680,
+            "substitutions": 39,
+            "deletions": 92,
+            "insertions": 90,
+            "error_rate": 0.13154761904761905
+          },
+          "terms": {
+            "expected": 11,
+            "retained": 10,
+            "recall": 0.9090909090909091
+          },
+          "audio_seconds": 194.998375,
+          "inference_seconds": 180.96128867599919,
+          "real_time_factor": 0.9280143420477179
+        }
+      },
+      "coverage": {
+        "completed": 30,
+        "failed": 0,
+        "timeout": 0,
+        "total": 30,
+        "completion_rate": 1.0
+      },
+      "native_mean_seconds": 7.358874117233351,
+      "native_p95_seconds": 14.516030827000122,
+      "native_max_seconds": 14.728308778999235,
+      "wall_total_seconds": 220.86493893800343,
+      "empty_raw_outputs": 0
+    },
+    "candidate": {
+      "total": {
+        "sample_count": 30,
+        "wer": {
+          "reference_units": 612,
+          "substitutions": 46,
+          "deletions": 35,
+          "insertions": 13,
+          "error_rate": 0.15359477124183007
+        },
+        "cer": {
+          "reference_units": 2495,
+          "substitutions": 58,
+          "deletions": 134,
+          "insertions": 31,
+          "error_rate": 0.08937875751503006
+        },
+        "terms": {
+          "expected": 13,
+          "retained": 12,
+          "recall": 0.9230769230769231
+        },
+        "audio_seconds": 264.648375,
+        "inference_seconds": 76.73247375199753,
+        "real_time_factor": 0.2899412239051063
+      },
+      "subjects": {
+        "accounting": {
+          "corpus_sample_count": 6,
+          "sample_count": 6,
+          "wer": {
+            "reference_units": 200,
+            "substitutions": 14,
+            "deletions": 17,
+            "insertions": 0,
+            "error_rate": 0.155
+          },
+          "cer": {
+            "reference_units": 815,
+            "substitutions": 21,
+            "deletions": 41,
+            "insertions": 5,
+            "error_rate": 0.08220858895705521
+          },
+          "terms": {
+            "expected": 2,
+            "retained": 2,
+            "recall": 1.0
+          },
+          "audio_seconds": 69.65,
+          "inference_seconds": 13.184411613999146,
+          "real_time_factor": 0.1892952134098944
+        },
+        "physics": {
+          "corpus_sample_count": 24,
+          "sample_count": 24,
+          "wer": {
+            "reference_units": 412,
+            "substitutions": 32,
+            "deletions": 18,
+            "insertions": 13,
+            "error_rate": 0.1529126213592233
+          },
+          "cer": {
+            "reference_units": 1680,
+            "substitutions": 37,
+            "deletions": 93,
+            "insertions": 26,
+            "error_rate": 0.09285714285714286
+          },
+          "terms": {
+            "expected": 11,
+            "retained": 10,
+            "recall": 0.9090909090909091
+          },
+          "audio_seconds": 194.998375,
+          "inference_seconds": 63.548062137998386,
+          "real_time_factor": 0.32589021389536393
+        }
+      },
+      "coverage": {
+        "completed": 30,
+        "failed": 0,
+        "timeout": 0,
+        "total": 30,
+        "completion_rate": 1.0
+      },
+      "native_mean_seconds": 2.5577491250665845,
+      "native_p95_seconds": 4.636862432999806,
+      "native_max_seconds": 10.56776272299976,
+      "wall_total_seconds": 76.81902856600254,
+      "empty_raw_outputs": 0
+    },
+    "hinted": {
+      "total": {
+        "sample_count": 30,
+        "wer": {
+          "reference_units": 612,
+          "substitutions": 55,
+          "deletions": 89,
+          "insertions": 15,
+          "error_rate": 0.25980392156862747
+        },
+        "cer": {
+          "reference_units": 2495,
+          "substitutions": 60,
+          "deletions": 371,
+          "insertions": 40,
+          "error_rate": 0.18877755511022043
+        },
+        "terms": {
+          "expected": 13,
+          "retained": 12,
+          "recall": 0.9230769230769231
+        },
+        "audio_seconds": 264.648375,
+        "inference_seconds": 69.531072803999,
+        "real_time_factor": 0.26273001980079796
+      },
+      "subjects": {
+        "accounting": {
+          "corpus_sample_count": 6,
+          "sample_count": 6,
+          "wer": {
+            "reference_units": 200,
+            "substitutions": 18,
+            "deletions": 65,
+            "insertions": 0,
+            "error_rate": 0.415
+          },
+          "cer": {
+            "reference_units": 815,
+            "substitutions": 21,
+            "deletions": 252,
+            "insertions": 8,
+            "error_rate": 0.34478527607361964
+          },
+          "terms": {
+            "expected": 2,
+            "retained": 2,
+            "recall": 1.0
+          },
+          "audio_seconds": 69.65,
+          "inference_seconds": 12.94489728499957,
+          "real_time_factor": 0.18585638600142956
+        },
+        "physics": {
+          "corpus_sample_count": 24,
+          "sample_count": 24,
+          "wer": {
+            "reference_units": 412,
+            "substitutions": 37,
+            "deletions": 24,
+            "insertions": 15,
+            "error_rate": 0.18446601941747573
+          },
+          "cer": {
+            "reference_units": 1680,
+            "substitutions": 39,
+            "deletions": 119,
+            "insertions": 32,
+            "error_rate": 0.1130952380952381
+          },
+          "terms": {
+            "expected": 11,
+            "retained": 10,
+            "recall": 0.9090909090909091
+          },
+          "audio_seconds": 194.998375,
+          "inference_seconds": 56.586175518999426,
+          "real_time_factor": 0.29018793371482926
+        }
+      },
+      "coverage": {
+        "completed": 30,
+        "failed": 0,
+        "timeout": 0,
+        "total": 30,
+        "completion_rate": 1.0
+      },
+      "native_mean_seconds": 2.3177024267999666,
+      "native_p95_seconds": 4.039322865000031,
+      "native_max_seconds": 4.098513726999954,
+      "wall_total_seconds": 69.6641452949998,
+      "empty_raw_outputs": 0
+    },
+    "formal": {
+      "total": {
+        "sample_count": 30,
+        "wer": {
+          "reference_units": 612,
+          "substitutions": 42,
+          "deletions": 34,
+          "insertions": 12,
+          "error_rate": 0.1437908496732026
+        },
+        "cer": {
+          "reference_units": 2495,
+          "substitutions": 44,
+          "deletions": 134,
+          "insertions": 31,
+          "error_rate": 0.08376753507014029
+        },
+        "terms": {
+          "expected": 13,
+          "retained": 12,
+          "recall": 0.9230769230769231
+        },
+        "audio_seconds": 264.648375,
+        "inference_seconds": 210.81973075500082,
+        "real_time_factor": 0.7966031559989772
+      },
+      "subjects": {
+        "accounting": {
+          "corpus_sample_count": 6,
+          "sample_count": 6,
+          "wer": {
+            "reference_units": 200,
+            "substitutions": 3,
+            "deletions": 14,
+            "insertions": 0,
+            "error_rate": 0.085
+          },
+          "cer": {
+            "reference_units": 815,
+            "substitutions": 3,
+            "deletions": 37,
+            "insertions": 1,
+            "error_rate": 0.05030674846625767
+          },
+          "terms": {
+            "expected": 2,
+            "retained": 2,
+            "recall": 1.0
+          },
+          "audio_seconds": 69.65,
+          "inference_seconds": 44.612367255998834,
+          "real_time_factor": 0.640522142943271
+        },
+        "physics": {
+          "corpus_sample_count": 24,
+          "sample_count": 24,
+          "wer": {
+            "reference_units": 412,
+            "substitutions": 39,
+            "deletions": 20,
+            "insertions": 12,
+            "error_rate": 0.17233009708737865
+          },
+          "cer": {
+            "reference_units": 1680,
+            "substitutions": 41,
+            "deletions": 97,
+            "insertions": 30,
+            "error_rate": 0.1
+          },
+          "terms": {
+            "expected": 11,
+            "retained": 10,
+            "recall": 0.9090909090909091
+          },
+          "audio_seconds": 194.998375,
+          "inference_seconds": 166.20736349900199,
+          "real_time_factor": 0.8523525567790089
+        }
+      },
+      "coverage": {
+        "completed": 30,
+        "failed": 0,
+        "timeout": 0,
+        "total": 30,
+        "completion_rate": 1.0
+      },
+      "native_mean_seconds": 7.027324358500027,
+      "native_p95_seconds": 12.283887395999955,
+      "native_max_seconds": 12.352352990000327,
+      "wall_total_seconds": 210.9234350190036,
+      "empty_raw_outputs": 0
+    }
+  },
+  "gates": {
+    "candidate-vs-baseline": {
+      "passed": false,
+      "failed_check_count": 15
+    },
+    "title-hints-vs-candidate": {
+      "passed": false,
+      "failed_check_count": 20
+    },
+    "formal-vs-baseline": {
+      "passed": false,
+      "failed_check_count": 9
+    }
+  }
+}

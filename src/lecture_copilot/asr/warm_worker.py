@@ -2,17 +2,26 @@
 
 import json
 import os
+from functools import partial
 from multiprocessing.connection import Connection
 from pathlib import Path
 
 from lecture_copilot.asr.audio import ASRUnavailable, AudioError
+from lecture_copilot.asr.hint_policy import ASRHintsUnsupported
 from lecture_copilot.asr.models import ASRDecodingHints, AudioSource
 from lecture_copilot.asr.provider import FasterWhisperProvider
 
 
 def process_job(directory: Path, provider):
     manifest = json.loads((directory / "manifest.json").read_text())
+    if manifest.get('operation') == 'warmup':
+        if manifest != {'operation': 'warmup'}:
+            raise ValueError('warmup must not contain user audio or context')
+        provider.warmup()
+        return json.dumps({'warmup': 'ready'})
     options = {}
+    if manifest.get("preview_start_sample") is not None:
+        options["preview_start_sample"] = manifest["preview_start_sample"]
     if manifest.get("decoding_hints") is not None:
         options["decoding_hints"] = ASRDecodingHints.model_validate(manifest["decoding_hints"])
     result = provider.transcribe(
@@ -45,6 +54,8 @@ def serve_worker(connection: Connection, model_path: Path, provider_factory=Fast
                 if provider is None:
                     provider = provider_factory(model_path)
                 serialized = process_job(directory, provider)
+            except ASRHintsUnsupported:
+                serialized = json.dumps({"error": "unsupported_hints"})
             except AudioError:
                 serialized = json.dumps({"error": "unsupported_language"})
             except ASRUnavailable:
@@ -63,3 +74,62 @@ def serve_worker(connection: Connection, model_path: Path, provider_factory=Fast
         return
     finally:
         connection.close()
+
+
+def serve_aligned_preview_worker(connection: Connection, model_path: Path):
+    """Only experimental preview opts into native words; stable workers stay unchanged."""
+    serve_worker(connection, model_path,
+                 provider_factory=partial(FasterWhisperProvider, include_words=True))
+
+
+def serve_text_formal_worker(connection: Connection, model_path: Path):
+    """Keep beam5 and native VAD; opt in only for explicit short English input."""
+    serve_worker(connection, model_path,
+                 provider_factory=partial(FasterWhisperProvider, short_text_decode=True))
+
+
+def serve_fast_preview_worker(connection: Connection, model_path: Path):
+    serve_worker(connection, model_path,
+                 provider_factory=partial(FasterWhisperProvider, temperature_zero=True))
+
+
+def serve_fast_aligned_preview_worker(connection: Connection, model_path: Path):
+    serve_worker(connection, model_path,
+                 provider_factory=partial(FasterWhisperProvider, temperature_zero=True, include_words=True))
+
+
+
+def serve_balanced_preview_worker(connection: Connection, model_path: Path, *,
+                                  include_words=False, temperature_zero=False):
+    """Preview-only beam3, preserving independently selected alignment/fallback policy."""
+    serve_worker(connection, model_path, provider_factory=partial(FasterWhisperProvider,
+        beam_size=3, include_words=include_words, temperature_zero=temperature_zero))
+
+
+
+def serve_threaded_preview_worker(connection: Connection, model_path: Path, *,
+                                  beam_size=3, include_words=False, temperature_zero=False):
+    """Explicit four-thread preview profile; stable workers remain at two threads."""
+    serve_worker(connection, model_path, provider_factory=partial(FasterWhisperProvider,
+        cpu_threads=4, beam_size=beam_size, include_words=include_words,
+        temperature_zero=temperature_zero))
+
+
+
+def serve_alignment_first_preview_worker(connection: Connection, model_path: Path, *,
+                                         beam_size=3, cpu_threads=2, include_words=False,
+                                         temperature_zero=False):
+    """Align rolling nine-second previews on the initial decode; no stable-worker change."""
+    serve_worker(connection, model_path, provider_factory=partial(FasterWhisperProvider,
+        preview_alignment_first=True, cpu_threads=cpu_threads, beam_size=beam_size,
+        include_words=include_words, temperature_zero=temperature_zero))
+
+
+def serve_text_preview_worker(connection: Connection, model_path: Path, *,
+                              beam_size=3, cpu_threads=2, include_words=False,
+                              temperature_zero=False, alignment_first=True):
+    """Opt-in short English text decoding; aligned words remain independently selected."""
+    serve_worker(connection, model_path, provider_factory=partial(FasterWhisperProvider,
+        short_text_decode=True, preview_alignment_first=alignment_first,
+        cpu_threads=cpu_threads, beam_size=beam_size, include_words=include_words,
+        temperature_zero=temperature_zero))

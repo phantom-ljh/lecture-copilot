@@ -1,0 +1,6 @@
+{
+  "scope": "Synthetic ASGI send backpressure; production 5-second budget; not TCP/native inference",
+  "configured_send_seconds": 5,
+  "observed_seconds": 5.015386459000069,
+  "admission_reusable": true
+}

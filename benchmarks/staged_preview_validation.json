@@ -1,0 +1,28 @@
+{
+  "schema_version": "1",
+  "date": "2026-10-11",
+  "scope": "two_stage_preview_protocol_and_ephemeral_cache",
+  "regression": {
+    "passed": 1019,
+    "skipped": 23,
+    "warnings": 1,
+    "seconds": 73.41,
+    "warning": "Existing deliberate invalid corrected_text serializer fixture"
+  },
+  "final_targeted": {
+    "passed": 26,
+    "includes_tool_validation_and_cache_budget_change": true
+  },
+  "node_preview_cases": 27,
+  "real_tcp_native_probe_completed": true,
+  "native_evidence": "public-caption-sources/mit-804-lecture2-staged-preview-native.json",
+  "browser_completed": false,
+  "reason": "Chromium unavailable; previous bounded installation failed and was not retried",
+  "accuracy_improvement_verified": false,
+  "one_hour_preview_endurance_verified": false,
+  "subsecond_conversation_verified": false,
+  "upstream_whisper_streaming_revision": "6da90b44b7e50d79695e68166d2a2c7609c75abb",
+  "upstream_code_copied": false,
+  "new_model_or_paid_service_adopted": false,
+  "stable_decode_defaults_changed": false
+}

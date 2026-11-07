@@ -76,3 +76,67 @@ sources/evidence, read-only replay, aliases, output protection, busy locks,
 interrupted exports and hostile HTML labels. These generated PCM/invented-text
 fixtures verify the workflow only. M5C representative licensed Indian-English and
 consented lecture measurements with human-reviewed references remain pending.
+
+## Executable metric gates
+
+Recompute the proposed finalization thresholds from the original corpus and private
+run predictions, rather than trusting an edited report:
+
+```bash
+python -m lecture_copilot.asr.quality corpus.json private-runs.json \
+  --baseline baseline --candidate candidate --output new-quality-gates.json
+```
+
+Exit codes: 0 means the metric checks pass; 1 means at least one check fails and
+the report is still written; 2 means invalid input or an existing/unwritable output.
+Outputs must be new files. Audio hashes must match the corpus. Only the two selected
+runs determine their shared coverage; unrelated failed runs do not remove samples.
+
+The checks require complete paired coverage, global WER ≤10%, grounded term recall
+≥95%, each accent/subject/speaker group WER ≤15%, and group WER regression ≤1
+percentage point. Empty references or missing terms are unavailable evidence and
+cannot silently become perfect scores. Speaker checks are deliberately conservative
+and can flag a very small group; read its denominator before interpreting it.
+
+`metric_gates_passed` never implies `release_approved`: the latter remains false.
+The tool cannot verify a caller's accent labels, reference quality, independent
+source breadth, sufficient sample size, Chinese semantics, browser cadence or
+one-hour endurance. Those retain their separate acceptance gates.
+
+`tools/benchmark_domain_asr.py` supports 2–8 explicitly named roles through `run`,
+with explicit `hinted_roles` (the compatibility default is `{'hinted'}`). The CLI
+retains four roles and defaults to `--hinted-model formal`, pairing formal small
+with/without hints. Use `--hinted-model candidate` explicitly to measure the
+candidate's supported or rejected hint profile; this never bypasses the guard.
+All audio is verified and privately staged before warmup. References enter only
+offline scoring; recipes must come from independently established course material.
+Role order rotates per clip, and warmups are excluded from request measurements.
+
+Use a fresh private output folder. `private-receipts.jsonl` records each completed
+or typed failed call with flush/fsync. Failure rows contain a safe `failure_code`,
+status and elapsed request time, with `result: null`; they contain no invented
+transcript or successful inference time. `private-runs.json` accounts for every
+sample. Both private files may contain speech from successful calls and must not
+be published with the transcript-free `report.json`.
+
+Typed hint rejection, ASR timeout, unavailability and failure preserve incomplete
+coverage while other calls continue. Unknown exceptions, invalid successful
+receipts, journal errors and warmup failure still abort. Use a bounded worker and
+an outer process deadline: this harness does not itself interrupt native calls.
+A final report can be exported even when comparisons are incomplete; inspect
+`complete_comparison` and all role coverage. Shared-success scoring with no common
+samples returns null WER, not a perfect zero. All-failed roles retain declared
+model identity only. No automatic retries or resume are performed.
+
+`input-receipt.json` alone or an unfinished journal cannot establish a completed
+comparison. The journal is not signed. This is serial inference measurement, not
+browser latency. See [formal hint evidence](round3c_formal_hints_20261021.md).
+
+
+`run(..., role_hints={role: {sample_id: recipe}}, hinted_roles={...})` supports
+paired comparisons of distinct hint policies on the same input. When supplied,
+`role_hints` must cover exactly the hinted roles and every corpus sample; invalid
+recipes fail before warmup. `hint_recipes_sha256` preserves the legacy input
+fingerprints and `role_hint_recipes_sha256` identifies each role's effective
+recipes. Provider calls receive deep copies; a provider that changes the expected
+recipe in place cannot create a successful measurement. CLI behavior is unchanged.

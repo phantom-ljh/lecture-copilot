@@ -1,0 +1,25 @@
+import hashlib
+import json
+from pathlib import Path
+import sentencepiece
+import transformers
+
+root = Path.cwd()
+assets = root.parent / 'round4d-assets/madlad'
+suite = json.loads((root / 'benchmarks/round4b-20261022/review-suite.json').read_text())
+tokenizer = transformers.AutoTokenizer.from_pretrained(assets, use_fast=False, local_files_only=True)
+sp = sentencepiece.SentencePieceProcessor(model_proto=(assets / 'spiece.model').read_bytes())
+rows = []
+for unit in suite['units']:
+    source = '<2zh> ' + unit['source_text']
+    expected = tokenizer.convert_ids_to_tokens(tokenizer.encode(source))
+    actual = [*sp.encode(source, out_type=str), '</s>']
+    rows.append({'unit_id': unit['id'], 'source_sha256': unit['source_sha256'],
+                 'matches': expected == actual,
+                 'tokens_sha256': hashlib.sha256(json.dumps(actual).encode()).hexdigest()})
+report = {'transformers': transformers.__version__, 'sentencepiece': sentencepiece.__version__,
+          'tokenizer_class': type(tokenizer).__name__, 'compared': len(rows),
+          'matched': sum(r['matches'] for r in rows), 'rows': rows}
+Path('benchmarks/round4d-20261023/tokenizer-parity.json').write_text(json.dumps(report,indent=2)+'\n')
+print(report['compared'], report['matched'])
+assert all(r['matches'] for r in rows)

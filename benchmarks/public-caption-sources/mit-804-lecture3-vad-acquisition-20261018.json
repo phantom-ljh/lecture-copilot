@@ -1,0 +1,67 @@
+{
+  "files": [
+    {
+      "path": "models/faster-whisper-small/config.json",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/config.json",
+      "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+      "bytes": 2370,
+      "status": "verified",
+      "actual_sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+      "actual_bytes": 2370
+    },
+    {
+      "path": "models/faster-whisper-small/model.bin",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/model.bin",
+      "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "bytes": 483546902,
+      "status": "verified",
+      "actual_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "actual_bytes": 483546902
+    },
+    {
+      "path": "models/faster-whisper-small/tokenizer.json",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/tokenizer.json",
+      "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+      "bytes": 2203239,
+      "status": "verified",
+      "actual_sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+      "actual_bytes": 2203239
+    },
+    {
+      "path": "models/faster-whisper-small/vocabulary.txt",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/vocabulary.txt",
+      "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+      "bytes": 459861,
+      "status": "verified",
+      "actual_sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+      "actual_bytes": 459861
+    },
+    {
+      "path": "models/faster-whisper-small/README.md",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/README.md",
+      "sha256": "329373481008c7c38654aff8ecdcf0163c211557cc7ba8e2ef6f2f84b4f75ec8",
+      "bytes": 1998,
+      "status": "verified",
+      "actual_sha256": "329373481008c7c38654aff8ecdcf0163c211557cc7ba8e2ef6f2f84b4f75ec8",
+      "actual_bytes": 1998
+    },
+    {
+      "path": "video.mp4",
+      "url": "https://archive.org/download/MIT8.04S13/MIT8_04S13_lec03_300k.mp4",
+      "sha256": "1ecc2ad85e31999e9dcaa82759da3562b0e3d7cbfbbf1c543018ca8f383ae7a7",
+      "bytes": 260700730,
+      "status": "verified",
+      "actual_sha256": "1ecc2ad85e31999e9dcaa82759da3562b0e3d7cbfbbf1c543018ca8f383ae7a7",
+      "actual_bytes": 260700730
+    },
+    {
+      "path": "captions.vtt",
+      "url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/159f540761e0540ba6ce5b324a0922da_Ei8CFin00PY.vtt",
+      "sha256": "6b24691d2f63279e212b4116c459521354d907a430bcf348283af3e039f84c27",
+      "bytes": 105604,
+      "status": "verified",
+      "actual_sha256": "6b24691d2f63279e212b4116c459521354d907a430bcf348283af3e039f84c27",
+      "actual_bytes": 105604
+    }
+  ]
+}

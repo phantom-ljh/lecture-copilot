@@ -1,0 +1,22 @@
+{
+  "status": "stopped_after_observed_failure",
+  "reason": "one preview HTTP 504 already disqualifies zero-request-failure run; operator interrupted for diagnosis",
+  "checkpoint_source_seconds": 465,
+  "counts": {
+    "formal": {
+      "completed": 30
+    },
+    "preview": {
+      "client_busy": 62,
+      "completed": 56,
+      "server_busy": 35,
+      "failed": 1
+    }
+  },
+  "maximum_pending_formal_chunks": 2,
+  "second_hour_started": false,
+  "resource_samples_available": false,
+  "resource_note": "sampler killed with the owning shell; original incomplete marker retained; no peak RSS or CPU conclusion",
+  "one_hour_native_capture_verified": false,
+  "two_hour_acceptance": false
+}

@@ -1,0 +1,150 @@
+........................................................................ [  4%]
+............................................F........................... [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+...............................................ssss..................... [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+...............................................................F........ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+...............s.........s.........s..........................s......... [ 93%]
+..................F...............................................s..... [ 97%]
+............s.....................                                       [100%]
+=================================== FAILURES ===================================
+_________ test_checked_in_fixture_is_reproducible_and_binds_exact_pcm __________
+
+    def test_checked_in_fixture_is_reproducible_and_binds_exact_pcm():
+        from pathlib import Path
+    
+        project = Path(__file__).resolve().parents[1]
+        build_fixture = runpy.run_path(str(project / 'tools' / 'benchmark_asr_fixture.py'))['build_fixture']
+        c, runs, clips = build_fixture()
+        root = project / 'benchmarks' / 'asr_evaluation'
+>       assert json.loads((root / 'corpus.json').read_text()) == c.model_dump(mode='json')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_asr_evaluation.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspace/scratch/d3c2e3dd2265/lecture-copilot/benchmarks/asr_evaluation/corpus.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/d3c2e3dd2265/lecture-copilot/benchmarks/asr_evaluation/corpus.json'
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:1013: FileNotFoundError
+____ test_failed_acquisition_reports_blocker_without_starting_native_models ____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_failed_acquisition_report0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f332ec70d70>
+
+    def test_failed_acquisition_reports_blocker_without_starting_native_models(tmp_path, monkeypatch):
+        import json
+        value = module()
+        monkeypatch.setattr(value, 'acquire', lambda *a, **k: (_ for _ in ()).throw(TimeoutError()))
+        monkeypatch.setattr(value.subprocess, 'run', lambda *a, **k: pytest.fail('model started'))
+>       assert value.run(tmp_path) == 2
+               ^^^^^^^^^^^^^^^^^^^
+
+tests/test_public_native_retest.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/run_public_native_benchmark.py:64: in run
+    manifest = json.loads((ROOT/'benchmarks/public-caption-sources/mit-804-lecture2-acquisition.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspace/scratch/d3c2e3dd2265/lecture-copilot/benchmarks/public-caption-sources/mit-804-lecture2-acquisition.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/d3c2e3dd2265/lecture-copilot/benchmarks/public-caption-sources/mit-804-lecture2-acquisition.json'
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:1013: FileNotFoundError
+__________ test_saved_model_smoke_can_be_rescored_with_exact_evidence __________
+
+    def test_saved_model_smoke_can_be_rescored_with_exact_evidence():
+        directory = Path(__file__).resolve().parents[1] / "benchmarks"
+>       report = json.loads((directory / "translation_model_smoke.json").read_text())
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_translation_quality.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspace/scratch/d3c2e3dd2265/lecture-copilot/benchmarks/translation_model_smoke.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/d3c2e3dd2265/lecture-copilot/benchmarks/translation_model_smoke.json'
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:1013: FileNotFoundError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/d3c2e3dd2265/lecture-copilot/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_asr_evaluation.py::test_raw_result_adapter_checks_audio_duration_language_and_no_correction
+  /workspace/scratch/d3c2e3dd2265/lecture-copilot/.venv/lib/python3.12/site-packages/pydantic/main.py:587: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `none` - serialized value may not be as expected [field_name='corrected_text', input_value='invented', input_type=str])
+    return self.__pydantic_serializer__.to_json(
+
+tests/test_provisional_preview.py::test_mutated_preview_evidence_rejected[correction]
+  /workspace/scratch/d3c2e3dd2265/lecture-copilot/.venv/lib/python3.12/site-packages/pydantic/main.py:587: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `none` - serialized value may not be as expected [field_name='corrected_text', input_value='PRIVATE invented correction', input_type=str])
+    return self.__pydantic_serializer__.to_json(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_asr_evaluation.py::test_checked_in_fixture_is_reproducible_and_binds_exact_pcm
+FAILED tests/test_public_native_retest.py::test_failed_acquisition_reports_blocker_without_starting_native_models
+FAILED tests/test_translation_quality.py::test_saved_model_smoke_can_be_rescored_with_exact_evidence
+3 failed, 1677 passed, 22 skipped, 3 warnings in 157.64s (0:02:37)

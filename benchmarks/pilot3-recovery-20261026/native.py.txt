@@ -1,0 +1,36 @@
+import hashlib,json,os,sys,time,traceback
+from pathlib import Path
+from uuid import NAMESPACE_URL,uuid5
+from lecture_copilot.translation.review_suite import load_suite
+from lecture_copilot.summaries import provider
+from lecture_copilot.summaries.models import SummaryInput
+from lecture_copilot.summaries.service import IsolatedSummaryService
+root=Path('benchmarks/pilot3-recovery-20261026');mode=sys.argv[1]
+suite=load_suite(Path('benchmarks/round4b-20261022/review-suite.json'));units={u.id:u for u in suite.units}
+Base=provider.http.client.HTTPConnection
+class Recorded(Base):
+ def getresponse(self):
+  response=super().getresponse();read=response.read
+  def record(*args,**kw):
+   data=read(*args,**kw);(root/(mode+'-raw.json')).write_bytes(data);return data
+  response.read=record;return response
+provider.http.client.HTTPConnection=Recorded
+service=provider.LocalChatSummaryProvider('http://127.0.0.1:8088/v1/chat/completions','lecture-local',90) if mode=='diagnostic' else IsolatedSummaryService('http://127.0.0.1:8088/v1/chat/completions','lecture-local',90)
+sha=lambda s:hashlib.sha256(s.encode()).hexdigest();started=time.monotonic();failures=0
+with (root/(mode+'.jsonl')).open('x') as journal:
+ for window in suite.summary_windows[:1 if mode=='diagnostic' else 20]:
+  if time.monotonic()-started>900 or failures>=3:break
+  texts=[units[uid].source_text for uid in window.unit_ids]
+  source=SummaryInput(capture_id=uuid5(NAMESPACE_URL,suite.sha256+window.id),requested_language='en',end_sequence=0,
+   sources=[dict(sequence=0,transcript_sha256=sha('\n'.join(texts)),audio_sha256=sha('synthetic-no-audio:'+window.id),start_sample=0,sample_count=480000,detected_language='en',timestamp_recovery=False)],
+   segments=[dict(id=f'0:{i}',sequence=0,segment_index=i,start_seconds=i*5,end_seconds=(i+1)*5,text=text) for i,text in enumerate(texts)])
+  entry=dict(suite_sha256=suite.sha256,window_id=window.id,domain=window.domain,unit_ids=window.unit_ids,source=source.model_dump(mode='json'),rubric=window.rubric)
+  before=time.monotonic()
+  try:
+   result=service.summarize(source);entry.update(status='completed',result=result.model_dump(mode='json'));failures=0
+  except Exception as e:
+   entry.update(status='failed',error_type=type(e).__name__,cause=str(e.__cause__));failures+=1
+   traceback.print_exc()
+  entry['wall_seconds']=time.monotonic()-before
+  journal.write(json.dumps(entry,ensure_ascii=False)+'\n');journal.flush();os.fsync(journal.fileno())
+  print(window.id,entry['status'],round(entry['wall_seconds'],3),flush=True)

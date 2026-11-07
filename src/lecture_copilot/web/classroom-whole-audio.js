@@ -19,7 +19,7 @@
   function validate(record) {
     if (!record || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(record.capture_id)
       || !["completed", "interrupted"].includes(record.state) || record.sample_rate !== RATE
-      || !Number.isInteger(record.chunk_count) || record.chunk_count < 1 || record.chunk_count > 240
+      || !Number.isInteger(record.chunk_count) || record.chunk_count < 1 || record.chunk_count > 720
       || !Array.isArray(record.chunks) || record.chunks.length !== record.chunk_count
       || !Number.isInteger(record.total_samples) || record.total_samples < 1 || record.total_samples > MAX_SAMPLES) throw new Error("请先结束录制，确认已保存的音频段。");
     let samples = 0;

@@ -1,0 +1,44 @@
+import concurrent.futures
+import hashlib
+import json
+import time
+import urllib.request
+from pathlib import Path
+
+root = Path.cwd()
+out = root / 'benchmarks/round4e-20261024'
+old = json.loads((root / 'benchmarks/round4d-20261023/acquisition.json').read_text())
+rev = old['revision']
+items = [{'path': f['path'], 'bytes': f['actual_bytes'], 'expected_sha256': f['sha256'],
+          'source_url': f['source_url']} for f in old['results']]
+
+def get(item):
+    start = time.monotonic()
+    target = root.parent / 'round4e-assets' / item['path']
+    target.parent.mkdir(parents=True, exist_ok=True)
+    partial = target.with_suffix(target.suffix + '.partial')
+    h, size = hashlib.sha256(), 0
+    try:
+        with urllib.request.urlopen(item['source_url'], timeout=25) as r, partial.open('wb') as w:
+            while chunk := r.read(1024 * 1024):
+                size += len(chunk)
+                if size > item['bytes'] or time.monotonic() - start > 240:
+                    raise TimeoutError('download bound')
+                h.update(chunk)
+                w.write(chunk)
+        if size != item['bytes'] or (item['expected_sha256'] and h.hexdigest() != item['expected_sha256']):
+            raise ValueError('hash or size mismatch')
+        partial.replace(target)
+        status, error = 'verified', None
+    except Exception as exc:
+        status, error = 'failed', type(exc).__name__
+    result = {**item, 'status': status, 'error_type': error,
+              'actual_bytes': size, 'sha256': h.hexdigest(), 'seconds': time.monotonic()-start}
+    print(json.dumps({'path': item['path'], 'status': status}), flush=True)
+    return result
+
+with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+    results = list(pool.map(get, items))
+(out / 'acquisition.json').write_text(json.dumps({'revision': rev, 'results': results}, indent=2)+'\n')
+if any(f['status'] != 'verified' for f in results):
+    raise SystemExit(1)

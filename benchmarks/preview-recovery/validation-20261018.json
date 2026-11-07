@@ -1,0 +1,219 @@
+{
+  "schema_version": "1",
+  "scope": "node_protocol_and_client_regression",
+  "node_version": "v24.19.0",
+  "harnesses": [
+    {
+      "path": "tests/js/caption_progress.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "combined progress contracts passed"
+    },
+    {
+      "path": "tests/js/classroom_export.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "classroom export contract checks passed"
+    },
+    {
+      "path": "tests/js/classroom_live.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "40 live checks passed"
+    },
+    {
+      "path": "tests/js/classroom_live_review.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "23 live review checks passed"
+    },
+    {
+      "path": "tests/js/classroom_network_recovery.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "passed 21 controlled network checks"
+    },
+    {
+      "path": "tests/js/classroom_options_ui.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "classroom option dependencies passed"
+    },
+    {
+      "path": "tests/js/classroom_preview.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "passed 71"
+    },
+    {
+      "path": "tests/js/classroom_subtitles.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "source-bound subtitle encoding, overlaps, missing/empty, hostile text, rounding/clamping, empty/tiny audio and segment limits passed"
+    },
+    {
+      "path": "tests/js/classroom_summaries.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "6 classroom summary checks passed"
+    },
+    {
+      "path": "tests/js/classroom_timing.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "classroom timing checks passed"
+    },
+    {
+      "path": "tests/js/classroom_transcripts.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "9 classroom transcript checks passed"
+    },
+    {
+      "path": "tests/js/classroom_translations.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "classroom translation contract checks passed"
+    },
+    {
+      "path": "tests/js/classroom_whole_audio.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "whole PCM bytes, serial verified sources, timeline/limits, corruption and cancellation passed"
+    },
+    {
+      "path": "tests/js/classroom_worklet.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "16 classroom worklet checks passed"
+    },
+    {
+      "path": "tests/js/live_caption_recovery.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "\u2139 duration_ms 290.214881"
+    },
+    {
+      "path": "tests/js/live_translation.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "\u2139 duration_ms 90.752815"
+    },
+    {
+      "path": "tests/js/notes_client.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "\u2139 duration_ms 164.658723"
+    },
+    {
+      "path": "tests/js/preview_busy_recovery.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "passed 19"
+    },
+    {
+      "path": "tests/js/preview_capture_flow.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "capture/worklet/client flow passed; one active and one newest pending"
+    },
+    {
+      "path": "tests/js/session_audio_client.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "\u2139 duration_ms 50.413667"
+    },
+    {
+      "path": "tests/js/transcript_timeline.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "\u2139 duration_ms 122.025721"
+    },
+    {
+      "path": "tests/js/workspace_navigation.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "workspace navigation checks passed"
+    },
+    {
+      "path": "tests/js/preview_busy_tcp.cjs",
+      "status": "passed",
+      "returncode": 0,
+      "summary": "4 real loopback HTTP scenarios with synthetic inference"
+    }
+  ],
+  "passed_harnesses": 23,
+  "failed_harnesses": 0,
+  "python_pytest_run": false,
+  "native_inference_run": false,
+  "limitations": "Python dependency environment incomplete; proxy acquisition timed out. No new model or accuracy run.",
+  "fixture_harnesses_not_executed": [
+    {
+      "path": "tests/js/classroom_bilingual_search.cjs",
+      "status": "not_run_with_required_fixtures",
+      "reason": "Requires Python-generated input fixtures or a Python HTTP server; not a standalone harness. Initial generic invocation without inputs failed."
+    },
+    {
+      "path": "tests/js/classroom_notes.cjs",
+      "status": "not_run_with_required_fixtures",
+      "reason": "Requires Python-generated input fixtures or a Python HTTP server; not a standalone harness. Initial generic invocation without inputs failed."
+    },
+    {
+      "path": "tests/js/classroom_overview.cjs",
+      "status": "not_run_with_required_fixtures",
+      "reason": "Requires Python-generated input fixtures or a Python HTTP server; not a standalone harness. Initial generic invocation without inputs failed."
+    },
+    {
+      "path": "tests/js/classroom_search.cjs",
+      "status": "not_run_with_required_fixtures",
+      "reason": "Requires Python-generated input fixtures or a Python HTTP server; not a standalone harness. Initial generic invocation without inputs failed."
+    },
+    {
+      "path": "tests/js/preview_transport.cjs",
+      "status": "not_run_with_required_fixtures",
+      "reason": "Requires Python-generated input fixtures or a Python HTTP server; not a standalone harness. Initial generic invocation without inputs failed."
+    }
+  ],
+  "pytest_status": "blocked: No module named pytest; incomplete dependency environment",
+  "native_model_status": "not_run: prior local video/model assets absent; pinned Hugging Face config acquisition timed out with URLError",
+  "dependency_recovery_status": "Online install failed on missing restored package metadata; clean offline install has no cached compatible FastAPI wheel; PyPI connection timed out.",
+  "baseline_python_test_count_reused": false,
+  "new_controlled_scenarios": 19,
+  "tcp": {
+    "scope": "actual_loopback_http_synthetic_inference",
+    "native_inference_measured": false,
+    "actual_browser_measured": false,
+    "passed_scenarios": 4,
+    "trials": [
+      {
+        "mode": "recover",
+        "status": "passed",
+        "http_requests": 2,
+        "inter_request_seconds": 1.037777209
+      },
+      {
+        "mode": "sustained",
+        "status": "passed",
+        "http_requests": 2,
+        "inter_request_seconds": 1.0115990529999999
+      },
+      {
+        "mode": "cancel",
+        "status": "passed",
+        "http_requests": 1,
+        "inter_request_seconds": null
+      },
+      {
+        "mode": "newest",
+        "status": "passed",
+        "http_requests": 2,
+        "inter_request_seconds": 0.11753305300000011
+      }
+    ]
+  },
+  "modified_python_syntax_valid": true,
+  "modified_js_syntax_valid": true,
+  "whitespace_check_passed": true,
+  "client_sha256": "885773bd7229947b3618feac22d56f2e2cda355cdb1058056ed670fef288b5f7",
+  "report_sha256": "93641a65968d9627c23d4e7582ea421d909c959854a26a3156915130de5285f9"
+}

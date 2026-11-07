@@ -1,0 +1,33 @@
+{
+  "scope": "public fixed-source HEAD availability probes, not complete downloads",
+  "results": [
+    {
+      "path": "models/faster-whisper-small/config.json",
+      "source_url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/config.json",
+      "status": 200,
+      "content_length": "2370",
+      "seconds": 10.511072475999995
+    },
+    {
+      "path": "models/faster-whisper-small/model.bin",
+      "source_url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/model.bin",
+      "status": 200,
+      "content_length": "483546902",
+      "seconds": 13.192421316000008
+    },
+    {
+      "path": "video.mp4",
+      "source_url": "https://archive.org/download/MIT8.04S13/MIT8_04S13_lec03_300k.mp4",
+      "status": 200,
+      "content_length": "260700730",
+      "seconds": 14.566666752999993
+    },
+    {
+      "path": "captions.vtt",
+      "source_url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/159f540761e0540ba6ce5b324a0922da_Ei8CFin00PY.vtt",
+      "status": 200,
+      "content_length": "105604",
+      "seconds": 6.175516364999993
+    }
+  ]
+}

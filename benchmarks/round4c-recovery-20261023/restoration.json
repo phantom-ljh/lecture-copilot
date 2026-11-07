@@ -1,0 +1,14 @@
+{
+  "restored_remote_commit": "daefe52e23b096d1657df051e80a9585ab065944",
+  "restored_tree": "65fba931bcf8523880b14f4eae164c6e428da385",
+  "integrity_entries_verified": 26,
+  "suite_sha256": "dec9c52a2a7b1531da8bb23653d97f2039e419e6d1ea048f2fb55ebb3b63d1d6",
+  "saved_sentence_receipts": 100,
+  "saved_context_receipts": 20,
+  "saved_numeric_flags": 5,
+  "new_native_calls": 0,
+  "human_reviewed": 0,
+  "semantic_accuracy": null,
+  "unrecovered_candidate_evidence": true,
+  "candidate_promotion": false
+}

@@ -39,10 +39,11 @@
       || !Array.isArray(result.chunks) || !result.chunks.length || result.chunks.length > 64
       || result.chunks.some(c => typeof c?.source_text !== "string" || !c.source_text || Array.from(c.source_text).length > 400
         || typeof c.translated_text !== "string" || Array.from(c.translated_text).length > 2000
-        || (!c.translated_text.trim() && c.source_text.trim()))
+        || (!c.translated_text.trim() && c.source_text.trim())
+        || (c.decode_recovery != null && c.decode_recovery !== "punctuation_split_after_decode_limit"))
       || result.chunks.map(c => c.source_text).join("") !== result.source_text
       || result.chunks.filter(c => c.translated_text).map(c => c.translated_text).join("\n") !== result.translated_text
-      || !result.numeric_review || result.numeric_review.policy !== "arabic-decimal-presence-v1"
+      || !result.numeric_review || !["arabic-decimal-presence-v1", "scaled-number-presence-v2"].includes(result.numeric_review.policy)
       || typeof result.numeric_review.requires_review !== "boolean"
       || ["source_numbers", "target_numbers", "unmatched_source_numbers", "unexpected_target_numbers"].some(k =>
         !Array.isArray(result.numeric_review[k]) || result.numeric_review[k].some(x => typeof x !== "string"))) throw new Error("译文来源或内容校验失败。");
@@ -67,7 +68,7 @@
     async fetch(path, options, owner, duration = 15000) {
       const response = await fetch(`${this.config.captures_url}/${this.record.capture_id}${path}`, {...options,
         signal: AbortSignal.any([owner.signal, AbortSignal.timeout(duration)]), cache: "no-store", redirect: "error"});
-      if (!response.ok) throw new Error({503: "本地翻译模型不可用。", 504: "翻译超时，请刷新后继续。", 502: "本段翻译失败，原文未改变。",
+      if (!response.ok) throw new Error({429: "翻译服务繁忙，原文与录音已保留，请稍后重试。", 503: "本地翻译模型不可用。", 504: "翻译超时，请刷新后继续。", 502: "本段翻译失败，原文未改变。",
         413: "翻译存储容量不足。", 409: "原始转录来源发生冲突。", 404: "录制或原文已不存在。", 422: "原文不适用于当前翻译器。"}[response.status] || "翻译读取失败，请重试。");
       return response.json();
     }
@@ -126,5 +127,9 @@
     if (signal.aborted) throw new DOMException("Aborted", "AbortError");
     return payload;
   }
-  return {index, receipt, validate, Queue, labels, eligibility, validateExport};
+  function recoveryWarning(result) {
+    return result.chunks.some(c => c.decode_recovery === "punctuation_split_after_decode_limit")
+      ? "译文已分句恢复，请核对术语和句意。" : "";
+  }
+  return {index, receipt, validate, Queue, labels, eligibility, validateExport, recoveryWarning};
 });

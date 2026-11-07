@@ -1,0 +1,27 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_real_worklet_crosses_segment_boundary_saves_tail_and_replays_after_refresh _
+
+page = <Page url='http://127.0.0.1:59341/'>
+
+    def test_real_worklet_crosses_segment_boundary_saves_tail_and_replays_after_refresh(page):
+        start(page)
+        playwright.expect(page.locator("#record-start")).to_be_disabled()
+        page.wait_for_function("() => window.testCapture.saved.chunk_count >= 1", timeout=45000)
+        identifier = page.evaluate("window.testCapture.id")
+        finish(page)
+        record = page.request.get(page.url.rstrip("/") + f"/api/v1/captures/{identifier}").json()
+        assert record["state"] == "completed" and record["chunk_count"] == 2
+>       assert record["chunks"][0]["sample_count"] == 480000
+E       assert 240000 == 480000
+
+tests/test_classroom_browser.py:56: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/d3c2e3dd2265/lecture-copilot/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_classroom_browser.py::test_real_worklet_crosses_segment_boundary_saves_tail_and_replays_after_refresh
+1 failed, 1 passed, 20 deselected, 1 warning in 19.65s

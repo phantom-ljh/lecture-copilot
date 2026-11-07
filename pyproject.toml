@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "lecture-copilot"
-version = "0.0.1"
+version = "0.1.0rc7"
 description = "Context-first AI lecture copilot for transcription, translation and summarization"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -18,6 +18,9 @@ dependencies = [
 
 [project.scripts]
 lecture-copilot = "lecture_copilot.launcher:main"
+lecture-copilot-check-url = "lecture_copilot.deployment_check:main"
+lecture-copilot-summary-server = "lecture_copilot.summary_server:main"
+lecture-copilot-deploy = "lecture_copilot.deployment:main"
 lecture-copilot-doctor = "lecture_copilot.doctor:main"
 lecture-copilot-models = "lecture_copilot.free_models:main"
 
@@ -41,6 +44,13 @@ smoke = [
 ]
 asr = [
   "faster-whisper>=1.2.1,<2",
+]
+online-asr = [
+  "sherpa-onnx==1.13.8",
+  "numpy>=1.26,<3",
+]
+summary-server = [
+  "llama-cpp-python[server]==0.3.36",
 ]
 translation = [
   "ctranslate2>=4.4,<5",

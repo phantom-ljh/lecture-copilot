@@ -1,0 +1,53 @@
+import hashlib,io,json,re,tarfile,wave
+from pathlib import Path
+from uuid import uuid5,NAMESPACE_URL
+from lecture_copilot.asr.benchmark import normalize
+from lecture_copilot.asr.evaluation import EvaluationCorpus,contains
+from lecture_copilot.asr.models import ASRDecodingHints
+root=Path('/workspace/scratch/8d164939169d/round3-assets')
+archive=root/'nptel-pure-set.tar.gz'
+assert hashlib.sha256(archive.read_bytes()).hexdigest()=='cad8b68cce78adb4af2b432a2112d43c4c4425b0762564db20a03c3263bc051e'
+out=root/'physics';out.mkdir()
+index=json.loads((root/'index.json').read_text())
+# Selection is fixed from metadata before loading held-out reference texts or ASR outputs.
+course=re.compile(r'quantum|plasma physics|statistical mechanics|electromagnetic theory|physics -|solid state|atomic physics|classical mechanics',re.I)
+selected=[]
+for row in sorted(index,key=lambda x:x['id']):
+ d=row['description']
+ if course.search(d) and 'by Prof.' in d and d.count('Prof.')==1 and row['duration']<=15:
+  selected.append(row)
+  if len(selected)==24:break
+assert len(selected)==24
+terms=['angular momentum','linear momentum','wave function','wave vector','electric field','magnetic field','potential energy','kinetic energy','electron','electrons','photon','photons','Hamiltonian','perturbation','quantum','spin','operator','eigenvalue','eigenvalues','commutator','energy','density','plasma','frequency','momentum','potential','wave','mass','magnetic','electric','temperature','entropy']
+samples=[];mapping=[];hints={};evidence=[]
+with tarfile.open(archive) as tar:
+ for row in selected:
+  key=row['id'];prefix='nptel-pure/'
+  md=json.load(tar.extractfile(prefix+'metadata/'+key+'.json'))
+  # Hint derived exclusively from publisher lecture title; no reference text has been read.
+  title=re.sub(r'^Mod-\d+ Lec-\d+\s*','',row['title'])
+  title=re.sub(r'^Lecture\s*-?\s*\d+\s*-?\s*','',title)
+  title=' '.join(title.replace('&','and').split())
+  assert len(title)<=120
+  video=row['video'];description=row['description'];speaker=re.search(r'by (Prof\.[^,]+)',description).group(1).strip()
+  labels=[title]
+  prompt=', '.join(labels)
+  hint=dict(policy='confirmed-labels-v1',course=dict(course_id=str(uuid5(NAMESPACE_URL,'https://www.youtube.com/watch?v='+video)),course_version=1,course_name=row['title'],content_fingerprint=hashlib.sha256(description.encode()).hexdigest()),phrases=[dict(text=title,category='glossary',item_index=0)],prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),omitted_count=0)
+  hints[key]=ASRDecodingHints.model_validate(hint).model_dump(mode='json')
+  raw=tar.extractfile(prefix+'wav/'+key+'.wav').read()
+  with wave.open(io.BytesIO(raw)) as w:
+   assert w.getnchannels()==1 and w.getsampwidth()==2 and w.getframerate()==16000
+   duration=w.getnframes()/16000
+   assert len(w.readframes(w.getnframes()))==w.getnframes()*2
+  (out/(key+'.wav')).write_bytes(raw)
+  reference=tar.extractfile(prefix+'corrected_txt/'+key+'.txt').read().decode().strip()
+  grounded=[term for term in terms if contains(normalize(reference).split(),normalize(term).split())]
+  sha=hashlib.sha256(raw).hexdigest()
+  provenance=dict(dataset='AI4Bharat/NPTEL2020 Pure Set v0.1',item=video+'/'+key,permission_note='Publisher declares Creative Commons; local evaluation only, no media redistribution/training; item license field null. Reference: publisher corrected_txt, not personally audio reviewed.')
+  samples.append(dict(sample_id=key,audio_sha256=sha,duration_seconds=duration,reference=reference,accent='Indian-English-publisher-labelled',subject='physics',speaker_id=speaker,provenance=provenance,terms=grounded))
+  mapping.append(dict(sample_id=key,path=key+'.wav'))
+  evidence.append(dict(sample_id=key,audio_sha256=sha,duration_seconds=duration,video_id=video,title=row['title'],speaker_id=speaker,description=description,reference_sha256=hashlib.sha256(reference.encode()).hexdigest(),metadata_sha256=hashlib.sha256(tar.extractfile(prefix+'metadata/'+key+'.json').read()).hexdigest(),start=md['ts_start'],end=md['ts_end'],item_license=md['metadata'].get('license'),grounded_term_count=len(grounded),hint_title=title))
+corpus=EvaluationCorpus.model_validate(dict(corpus_id='nptel-pure-physics-metadata-first24-v1',evidence_kind='public',samples=samples)).model_dump(mode='json')
+for name,value in [('corpus.json',corpus),('audio-files.json',dict(schema_version='1',files=mapping)),('hints.json',hints),('acquisition.json',dict(archive_sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),archive_bytes=archive.stat().st_size,selected_count=len(selected),selection='First 24 lexicographically ordered clip IDs whose course descriptions match fixed physics keywords and name exactly one Prof.; duration<=15; no reference/output selection.',term_vocabulary=terms,term_vocabulary_origin='Predeclared generic physics vocabulary, not a verified classroom glossary; only reference-grounded terms are scored; never passed as decoding hints.',hint_origin='Publisher lecture titles only; benchmark-generated explicit recipe, not a real user-confirmed uploaded course.',personally_audio_reviewed=False,accounting_covered=False,items=evidence))]:
+ (out/name).write_text(json.dumps(value,indent=2,ensure_ascii=False)+'\n')
+print(json.dumps(dict(count=len(samples),seconds=sum(x['duration_seconds'] for x in samples),speakers=len({x['speaker_id'] for x in samples}),videos=len({x['video_id'] for x in evidence}),terms=sum(len(x['terms']) for x in samples))))

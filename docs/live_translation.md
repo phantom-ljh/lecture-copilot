@@ -12,9 +12,10 @@ only results detected as English are submitted to translation.
 
 Each displayed English preview offers its immutable revision to an independent
 translation scheduler. The paired Chinese panel labels the captured-PCM window range
-and includes expandable exact English source text. New source revisions immediately
-hide older Chinese output. An older completed translation may remain in history,
-but cannot appear under the new window. No course correction is performed.
+and includes expandable exact English source text. New source revisions keep the most recently completed Chinese output visible with its
+original window label and exact English source. A completed older preview is displayed
+even when newer work is pending, preventing continuous slow translation from starving
+the display. It is never relabeled as the newest English window. No course correction is performed.
 Overlapping windows and skipped translations must not be concatenated into a
 complete lecture transcript. They are provisional, fallible window results.
 
@@ -37,7 +38,7 @@ including its final revision, to prevent repeated failing requests. English capt
 recording and final raw ASR continue. Completed raw text can be translated manually.
 Empty, non-English and oversized sources are explicit skips without submission.
 
-At most 40 offered revisions are tracked (39 ASR preview opportunities plus final).
+At most 80 offered revisions are tracked (79 ASR preview opportunities plus final).
 Client waiting uses the configured translation timeout plus ten seconds; native
 server work remains governed by the existing isolated-worker deadline. Source-hash,
 language and chunk checks are shared between manual and automatic translation.
@@ -66,7 +67,7 @@ manual full-transcript translation export.
 - `caption_history`: the unchanged schema-2 raw ASR history, recording language,
   course snapshot, window offsets, coverage gaps and every successful raw revision.
 - `translation_history`: schema-1 `periodic-caption-translation` history, cancellation
-  flag/stop reason and offered entries, capped at 40.
+  flag/stop reason and offered entries, capped at 80.
 
 Each translation entry references `source_revision_sequence` in the accompanying
 raw history and records its `kind`, `status` (`pending`, `running`, `succeeded`,
@@ -86,8 +87,7 @@ There is no database persistence, subtitle stitching or semantic summary in M7B.
 
 ## Verification
 
-Twelve model-free Node checks cover serial work/latest pending replacement, old-output
-invalidation, source snapshot independence, final priority, skip/budget bounds,
+Twelve model-free Node checks cover serial work/latest pending replacement, completed-source display during slow updates, source snapshot independence, final priority, skip/budget bounds,
 cancellation, timeout/failure pause, source hash/language/chunk reconstruction,
 ignored abort responses and same-origin configuration. They run from the standard
 pytest suite; no translation dependency or model download is needed in CI.

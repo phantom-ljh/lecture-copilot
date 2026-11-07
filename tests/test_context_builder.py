@@ -175,3 +175,46 @@ def test_pack_rejects_evidence_with_unknown_document() -> None:
     data["topics"][0]["evidence"][0]["source_document_id"] = str(uuid4())
     with pytest.raises(ValidationError, match="reference a context source"):
         CourseContextPack.model_validate(data)
+
+
+def test_flattened_syllabus_keeps_lesson_topics_without_fake_definitions():
+    text = ("  Week 2: Accounting equation and GAAP\r\n"
+            " Lecture No:1.7 Walkthrough of Balance Sheet I\r\n"
+            "INTENDED AUDIENCE: Any Interested Learners\r\n"
+            "Assets: resources controlled by a business.\r\n"
+            "Cost Volume Profit (CVP)")
+    doc = document((ElementKind.PARAGRAPH, text))
+    pack = RuleBasedContextBuilder().build(Course(name="Financial Accounting"), [doc])
+    assert [entry.term for entry in pack.glossary] == ['Assets']
+    assert [entry.name for entry in pack.topics] == [
+        'Week 2: Accounting equation and GAAP',
+        'Lecture No:1.7 Walkthrough of Balance Sheet I']
+    assert [entry.acronym for entry in pack.acronyms] == ['CVP']
+    assert 'course_outline_metadata_not_glossary' in pack.warnings
+    for entry in [*pack.topics, *pack.glossary, *pack.acronyms]:
+        evidence = entry.evidence[0]
+        assert text[evidence.start_char:evidence.end_char] == evidence.quote
+        assert evidence.locator.page_number == 2
+        assert evidence.additional_locators[0].page_number == 3
+        assert evidence.source_document_id == doc.source.id
+
+
+@pytest.mark.parametrize('label,meaning', [
+    ('Lecture number', 'an identifier attached to a lecture.'),
+    ('Week', 'a period of seven days.'),
+    ('Lecture notes', 'written notes used in class.'),
+    ('Week 2 costs', 'expenses incurred in the second week.'),
+])
+def test_structure_rules_preserve_actual_definitions(label, meaning):
+    doc = document((ElementKind.PARAGRAPH, f'{label}: {meaning}'))
+    pack = RuleBasedContextBuilder().build(Course(name='Definitions'), [doc])
+    assert [(entry.term, entry.definition) for entry in pack.glossary] == [(label, meaning)]
+    assert not pack.topics
+
+
+def test_outline_topic_dedup_preserves_multiple_source_locations():
+    doc = document((ElementKind.PARAGRAPH, 'Lecture No:1.7 Balance Sheet'),
+                   (ElementKind.LIST_ITEM, 'Lecture No:1.7 Balance Sheet'))
+    pack = RuleBasedContextBuilder().build(Course(name='Syllabus'), [doc])
+    assert not pack.glossary and len(pack.topics) == 1
+    assert [item.element_index for item in pack.topics[0].evidence] == [0, 1]

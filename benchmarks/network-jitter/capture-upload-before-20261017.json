@@ -1,0 +1,74 @@
+{
+  "scope": "real_fastapi_capture_upload_faults",
+  "actual_backend": true,
+  "real_tcp": true,
+  "actual_microphone": false,
+  "native_model_executed": false,
+  "internet_network_measured": false,
+  "accuracy_improvement_verified": false,
+  "client_source": "4210748",
+  "audio": "three distinct synthetic canonical 15-second PCM WAV chunks",
+  "items": [
+    {
+      "fault": "after_save",
+      "continued_recording": false,
+      "stored_chunks": 2,
+      "verified_audio_chunks": 2,
+      "unconfirmed_chunks_retained": 1,
+      "put_sequences": [
+        0,
+        1
+      ],
+      "reconciliation_gets": 0,
+      "elapsed_seconds": 0.04915827300000001,
+      "final_phase": "pending",
+      "failed": true
+    },
+    {
+      "fault": "before_save",
+      "continued_recording": false,
+      "stored_chunks": 1,
+      "verified_audio_chunks": 1,
+      "unconfirmed_chunks_retained": 1,
+      "put_sequences": [
+        0,
+        1
+      ],
+      "reconciliation_gets": 0,
+      "elapsed_seconds": 0.030146399999999973,
+      "final_phase": "pending",
+      "failed": true
+    },
+    {
+      "fault": "persistent",
+      "continued_recording": false,
+      "stored_chunks": 1,
+      "verified_audio_chunks": 1,
+      "unconfirmed_chunks_retained": 1,
+      "put_sequences": [
+        0,
+        1
+      ],
+      "reconciliation_gets": 0,
+      "elapsed_seconds": 0.02224767799999995,
+      "final_phase": "pending",
+      "failed": true
+    },
+    {
+      "fault": "changed_prefix",
+      "continued_recording": true,
+      "stored_chunks": 3,
+      "verified_audio_chunks": 3,
+      "unconfirmed_chunks_retained": 0,
+      "put_sequences": [
+        0,
+        1,
+        2
+      ],
+      "reconciliation_gets": 0,
+      "elapsed_seconds": 0.053840914999999996,
+      "final_phase": "done",
+      "failed": false
+    }
+  ]
+}

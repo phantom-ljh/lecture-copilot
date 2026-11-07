@@ -202,3 +202,54 @@ def test_saved_model_smoke_can_be_rescored_with_exact_evidence():
     assert score_samples(samples) == report
     assert report["sample_count"] == 8 and report["fact_count"] == 19
     assert report["target_missing_approved_variant_count"] == 2
+
+
+@pytest.mark.parametrize(
+    "source,target,flag",
+    [
+        ("2 million dollars", "200万美元", False),
+        ("2 billion", "20亿", False),
+        ("1.25 trillion", "1.25万亿", False),
+        ("1.2e5 Hz", "120000 Hz", False),
+        ("1e-3", "0.001", False),
+        ("1e-3", "0.01", True),
+        ("5 percent", "百分之5", False),
+        ("5 per cent", "5%", False),
+        ("5%", "5", True),
+        ("0.05", "5%", False),
+        ("-2 million", "200万", True),
+        ("2 million and 2 million", "200万", True),
+        ("2 km", "2千米", False),
+        ("2 MILLION", "2000000", False),
+        ("123456789012345678901234567890.123 million",
+         "123456789012345678901234567890123000", False),
+    ],
+)
+def test_scaled_numeric_review(source, target, flag):
+    review = review_numbers(source, target)
+    assert review.policy == "scaled-number-presence-v2"
+    assert review.requires_review is flag
+
+
+def test_scaled_review_excludes_unsupported_fragments():
+    from lecture_copilot.translation.quality import scaled_numbers
+
+    assert scaled_numbers("PC3235 H2O 3,50 1e10000 1.5e-10000") == []
+    assert scaled_numbers("1e999") == ["1" + "0" * 999]
+    with pytest.raises(ValueError, match="unknown"):
+        review_numbers("1", "1", policy="future")
+
+
+@pytest.mark.parametrize("policy", ["arabic-decimal-presence-v1", "scaled-number-presence-v2"])
+def test_receipt_reopens_under_its_original_policy(policy):
+    data = result_data("1e-3")
+    data["numeric_review"] = review_numbers(
+        data["source_text"], data["translated_text"], policy=policy
+    ).model_dump()
+    receipt = TranslationResult.model_validate(data)
+    encoded = receipt.model_dump_json()
+    assert TranslationResult.model_validate_json(encoded).model_dump_json() == encoded
+    assert receipt.numeric_review.requires_review is (policy == "scaled-number-presence-v2")
+    data["numeric_review"]["requires_review"] = not receipt.numeric_review.requires_review
+    with pytest.raises(ValidationError, match="numeric review"):
+        TranslationResult.model_validate(data)

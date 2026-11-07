@@ -39,7 +39,7 @@
           const progress = live.rawProgress(record, language, await get(`/transcripts?language=${language}`));
           const translated = record.live_plan.translate_chinese
             ? live.translationProgress(record, language, await get(`/translations?language=${language}`)) : null;
-          entries = progress.completed.filter(e => record.state !== "open" || record.chunks[e.sequence].sample_count === 480000).map(e => {
+          entries = progress.completed.filter(e => record.state !== "open" || [160000, 240000, 480000].includes(record.chunks[e.sequence].sample_count)).map(e => {
             const translation = translated?.entries[e.sequence] ?? null;
             if (translation && (translation.state === "missing_transcript" || translation.source_transcript_sha256 !== e.result_sha256)) throw new Error("回看原文与译文进度不一致。");
             return {...e, key: String(e.sequence), translation};

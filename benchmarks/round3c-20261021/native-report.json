@@ -1,0 +1,916 @@
+{
+  "schema_version": "1",
+  "kind": "paired_domain_asr_trial",
+  "corpus_id": "nptel-110106147-lecture1",
+  "language": "en",
+  "evidence_kind": "public",
+  "corpus_sha256": "00ec677d649c1d7b254989ae563e318a275313f6082a6248a6a7f8d891a05bae",
+  "normalization": "nfkc-casefold-punctuation-symbols-to-space-v1",
+  "unicode_version": "15.0.0",
+  "scoring_scope": "intersection-of-completed-samples",
+  "common_sample_ids": [
+    "clip-001",
+    "clip-002",
+    "clip-003",
+    "clip-004",
+    "clip-005",
+    "clip-006"
+  ],
+  "excluded_sample_ids": [],
+  "complete_comparison": true,
+  "source_manifest": [
+    {
+      "sample_id": "clip-001",
+      "audio_sha256": "2ec243959e8b5dd552b46cd76429231ebacacef5dce54f51871ee3f1d96a4518",
+      "duration_seconds": 11.91,
+      "accent": "unverified",
+      "subject": "accounting",
+      "speaker_id": "prof-puran-singh",
+      "provenance": {
+        "dataset": "nptel-110106147-lecture1",
+        "item": "https://nptel.ac.in/courses/110106147#t=123.210,135.120",
+        "permission_note": "NPTEL FAQ declares CC BY-NC-SA; version unspecified. Official public course download/caption links. Local noncommercial evaluation only, no redistribution/training. Captions are provisional; not personally audio reviewed.; subtitle reference UNREVIEWED"
+      }
+    },
+    {
+      "sample_id": "clip-002",
+      "audio_sha256": "aaf48047fd4104530de20873f3d5542bc25bc81c13d7b8296b81911b57c819ad",
+      "duration_seconds": 12.93,
+      "accent": "unverified",
+      "subject": "accounting",
+      "speaker_id": "prof-puran-singh",
+      "provenance": {
+        "dataset": "nptel-110106147-lecture1",
+        "item": "https://nptel.ac.in/courses/110106147#t=305.400,318.330",
+        "permission_note": "NPTEL FAQ declares CC BY-NC-SA; version unspecified. Official public course download/caption links. Local noncommercial evaluation only, no redistribution/training. Captions are provisional; not personally audio reviewed.; subtitle reference UNREVIEWED"
+      }
+    },
+    {
+      "sample_id": "clip-003",
+      "audio_sha256": "3b8ec5d6ae5151a8eaa55e059bb779e6c8ba6d4617438832f313f1a5ffdbd4cd",
+      "duration_seconds": 13.11,
+      "accent": "unverified",
+      "subject": "accounting",
+      "speaker_id": "prof-puran-singh",
+      "provenance": {
+        "dataset": "nptel-110106147-lecture1",
+        "item": "https://nptel.ac.in/courses/110106147#t=481.440,494.550",
+        "permission_note": "NPTEL FAQ declares CC BY-NC-SA; version unspecified. Official public course download/caption links. Local noncommercial evaluation only, no redistribution/training. Captions are provisional; not personally audio reviewed.; subtitle reference UNREVIEWED"
+      }
+    },
+    {
+      "sample_id": "clip-004",
+      "audio_sha256": "a9803fb953602fb1b24197a7ca41bef172283958c6dfc040ad54fea4c6df8baa",
+      "duration_seconds": 11.48,
+      "accent": "unverified",
+      "subject": "accounting",
+      "speaker_id": "prof-puran-singh",
+      "provenance": {
+        "dataset": "nptel-110106147-lecture1",
+        "item": "https://nptel.ac.in/courses/110106147#t=663.850,675.330",
+        "permission_note": "NPTEL FAQ declares CC BY-NC-SA; version unspecified. Official public course download/caption links. Local noncommercial evaluation only, no redistribution/training. Captions are provisional; not personally audio reviewed.; subtitle reference UNREVIEWED"
+      }
+    },
+    {
+      "sample_id": "clip-005",
+      "audio_sha256": "34f9eccda5cb94976891570c5941b9fc2081fb25d94372a81a8b9b47807127f5",
+      "duration_seconds": 11.97,
+      "accent": "unverified",
+      "subject": "accounting",
+      "speaker_id": "prof-puran-singh",
+      "provenance": {
+        "dataset": "nptel-110106147-lecture1",
+        "item": "https://nptel.ac.in/courses/110106147#t=843.540,855.510",
+        "permission_note": "NPTEL FAQ declares CC BY-NC-SA; version unspecified. Official public course download/caption links. Local noncommercial evaluation only, no redistribution/training. Captions are provisional; not personally audio reviewed.; subtitle reference UNREVIEWED"
+      }
+    },
+    {
+      "sample_id": "clip-006",
+      "audio_sha256": "9216c74cbf1e2faf6d9c685e95cd027d97bc072001fc1522d53740450cd8044e",
+      "duration_seconds": 8.25,
+      "accent": "unverified",
+      "subject": "accounting",
+      "speaker_id": "prof-puran-singh",
+      "provenance": {
+        "dataset": "nptel-110106147-lecture1",
+        "item": "https://nptel.ac.in/courses/110106147#t=1022.340,1030.590",
+        "permission_note": "NPTEL FAQ declares CC BY-NC-SA; version unspecified. Official public course download/caption links. Local noncommercial evaluation only, no redistribution/training. Captions are provisional; not personally audio reviewed.; subtitle reference UNREVIEWED"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "unhinted",
+      "engine": "faster-whisper",
+      "model_name": "faster-whisper-small",
+      "engine_version": "1.2.1",
+      "model_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "configuration_note": "{\"beam_size\": 5, \"cpu_threads\": 2, \"per_sample_hints\": false, \"short_text_decode\": false, \"temperature_zero\": false}",
+      "run_sha256": "c6e41bfa7a1881c7adadc8a4c5f1a4117eb2f2dec7a41c1be6ef6a8b0996f9de",
+      "coverage": {
+        "completed": 6,
+        "failed": 0,
+        "timeout": 0,
+        "total": 6,
+        "completion_rate": 1.0
+      },
+      "outcomes": [
+        {
+          "sample_id": "clip-001",
+          "status": "completed"
+        },
+        {
+          "sample_id": "clip-002",
+          "status": "completed"
+        },
+        {
+          "sample_id": "clip-003",
+          "status": "completed"
+        },
+        {
+          "sample_id": "clip-004",
+          "status": "completed"
+        },
+        {
+          "sample_id": "clip-005",
+          "status": "completed"
+        },
+        {
+          "sample_id": "clip-006",
+          "status": "completed"
+        }
+      ],
+      "common_samples": [
+        {
+          "sample_id": "clip-001",
+          "wer": {
+            "reference_units": 36,
+            "substitutions": 1,
+            "deletions": 1,
+            "insertions": 0,
+            "error_rate": 0.05555555555555555
+          },
+          "cer": {
+            "reference_units": 147,
+            "substitutions": 0,
+            "deletions": 2,
+            "insertions": 1,
+            "error_rate": 0.02040816326530612
+          },
+          "terms": {
+            "expected": 0,
+            "retained": 0
+          },
+          "inference_seconds": 2.922311587999957
+        },
+        {
+          "sample_id": "clip-002",
+          "wer": {
+            "reference_units": 33,
+            "substitutions": 0,
+            "deletions": 2,
+            "insertions": 0,
+            "error_rate": 0.06060606060606061
+          },
+          "cer": {
+            "reference_units": 145,
+            "substitutions": 0,
+            "deletions": 5,
+            "insertions": 0,
+            "error_rate": 0.034482758620689655
+          },
+          "terms": {
+            "expected": 1,
+            "retained": 1
+          },
+          "inference_seconds": 2.481890507000003
+        },
+        {
+          "sample_id": "clip-003",
+          "wer": {
+            "reference_units": 36,
+            "substitutions": 0,
+            "deletions": 1,
+            "insertions": 0,
+            "error_rate": 0.027777777777777776
+          },
+          "cer": {
+            "reference_units": 144,
+            "substitutions": 0,
+            "deletions": 2,
+            "insertions": 0,
+            "error_rate": 0.013888888888888888
+          },
+          "terms": {
+            "expected": 1,
+            "retained": 1
+          },
+          "inference_seconds": 2.4931543470000292
+        },
+        {
+          "sample_id": "clip-004",
+          "wer": {
+            "reference_units": 40,
+            "substitutions": 1,
+            "deletions": 2,
+            "insertions": 0,
+            "error_rate": 0.075
+          },
+          "cer": {
+            "reference_units": 151,
+            "substitutions": 3,
+            "deletions": 5,
+            "insertions": 0,
+            "error_rate": 0.052980132450331126
+          },
+          "terms": {
+            "expected": 1,
+            "retained": 1
+          },
+          "inference_seconds": 2.49201315800002
+        },
+        {
+          "sample_id": "clip-005",
+          "wer": {
+            "reference_units": 36,
+            "substitutions": 1,
+            "deletions": 3,
+            "insertions": 0,
+            "error_rate": 0.1111111111111111
+          },
+          "cer": {
+            "reference_units": 151,
+            "substitutions": 1,
+            "deletions": 6,
+            "insertions": 3,
+            "error_rate": 0.06622516556291391
+          },
+          "terms": {
+            "expected": 0,
+            "retained": 0
+          },
+          "inference_seconds": 8.774154122000027
+        },
+        {
+          "sample_id": "clip-006",
+          "wer": {
+            "reference_units": 19,
+            "substitutions": 1,
+            "deletions": 1,
+            "insertions": 0,
+            "error_rate": 0.10526315789473684
+          },
+          "cer": {
+            "reference_units": 77,
+            "substitutions": 0,
+            "deletions": 3,
+            "insertions": 0,
+            "error_rate": 0.03896103896103896
+          },
+          "terms": {
+            "expected": 0,
+            "retained": 0
+          },
+          "inference_seconds": 2.243510508999975
+        }
+      ],
+      "common_totals": {
+        "sample_count": 6,
+        "wer": {
+          "reference_units": 200,
+          "substitutions": 4,
+          "deletions": 10,
+          "insertions": 0,
+          "error_rate": 0.07
+        },
+        "cer": {
+          "reference_units": 815,
+          "substitutions": 4,
+          "deletions": 23,
+          "insertions": 4,
+          "error_rate": 0.03803680981595092
+        },
+        "terms": {
+          "expected": 3,
+          "retained": 3,
+          "recall": 1.0
+        },
+        "audio_seconds": 69.65,
+        "inference_seconds": 21.40703423100001,
+        "real_time_factor": 0.3073515323905242
+      },
+      "groups": {
+        "accent": {
+          "unverified": {
+            "corpus_sample_count": 6,
+            "sample_count": 6,
+            "wer": {
+              "reference_units": 200,
+              "substitutions": 4,
+              "deletions": 10,
+              "insertions": 0,
+              "error_rate": 0.07
+            },
+            "cer": {
+              "reference_units": 815,
+              "substitutions": 4,
+              "deletions": 23,
+              "insertions": 4,
+              "error_rate": 0.03803680981595092
+            },
+            "terms": {
+              "expected": 3,
+              "retained": 3,
+              "recall": 1.0
+            },
+            "audio_seconds": 69.65,
+            "inference_seconds": 21.40703423100001,
+            "real_time_factor": 0.3073515323905242
+          }
+        },
+        "subject": {
+          "accounting": {
+            "corpus_sample_count": 6,
+            "sample_count": 6,
+            "wer": {
+              "reference_units": 200,
+              "substitutions": 4,
+              "deletions": 10,
+              "insertions": 0,
+              "error_rate": 0.07
+            },
+            "cer": {
+              "reference_units": 815,
+              "substitutions": 4,
+              "deletions": 23,
+              "insertions": 4,
+              "error_rate": 0.03803680981595092
+            },
+            "terms": {
+              "expected": 3,
+              "retained": 3,
+              "recall": 1.0
+            },
+            "audio_seconds": 69.65,
+            "inference_seconds": 21.40703423100001,
+            "real_time_factor": 0.3073515323905242
+          }
+        },
+        "speaker_id": {
+          "prof-puran-singh": {
+            "corpus_sample_count": 6,
+            "sample_count": 6,
+            "wer": {
+              "reference_units": 200,
+              "substitutions": 4,
+              "deletions": 10,
+              "insertions": 0,
+              "error_rate": 0.07
+            },
+            "cer": {
+              "reference_units": 815,
+              "substitutions": 4,
+              "deletions": 23,
+              "insertions": 4,
+              "error_rate": 0.03803680981595092
+            },
+            "terms": {
+              "expected": 3,
+              "retained": 3,
+              "recall": 1.0
+            },
+            "audio_seconds": 69.65,
+            "inference_seconds": 21.40703423100001,
+            "real_time_factor": 0.3073515323905242
+          }
+        }
+      }
+    },
+    {
+      "run_id": "glossary",
+      "engine": "faster-whisper",
+      "model_name": "faster-whisper-small",
+      "engine_version": "1.2.1",
+      "model_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "configuration_note": "{\"beam_size\": 5, \"cpu_threads\": 2, \"per_sample_hints\": true, \"short_text_decode\": false, \"temperature_zero\": false}",
+      "run_sha256": "4c5150e55c6900cd9ae4868e903bd35b06b49a43beef559603d14b407980c9a2",
+      "coverage": {
+        "completed": 6,
+        "failed": 0,
+        "timeout": 0,
+        "total": 6,
+        "completion_rate": 1.0
+      },
+      "outcomes": [
+        {
+          "sample_id": "clip-001",
+          "status": "completed"
+        },
+        {
+          "sample_id": "clip-002",
+          "status": "completed"
+        },
+        {
+          "sample_id": "clip-003",
+          "status": "completed"
+        },
+        {
+          "sample_id": "clip-004",
+          "status": "completed"
+        },
+        {
+          "sample_id": "clip-005",
+          "status": "completed"
+        },
+        {
+          "sample_id": "clip-006",
+          "status": "completed"
+        }
+      ],
+      "common_samples": [
+        {
+          "sample_id": "clip-001",
+          "wer": {
+            "reference_units": 36,
+            "substitutions": 1,
+            "deletions": 1,
+            "insertions": 1,
+            "error_rate": 0.08333333333333333
+          },
+          "cer": {
+            "reference_units": 147,
+            "substitutions": 0,
+            "deletions": 2,
+            "insertions": 10,
+            "error_rate": 0.08163265306122448
+          },
+          "terms": {
+            "expected": 0,
+            "retained": 0
+          },
+          "inference_seconds": 2.9149236729999757
+        },
+        {
+          "sample_id": "clip-002",
+          "wer": {
+            "reference_units": 33,
+            "substitutions": 0,
+            "deletions": 2,
+            "insertions": 0,
+            "error_rate": 0.06060606060606061
+          },
+          "cer": {
+            "reference_units": 145,
+            "substitutions": 0,
+            "deletions": 5,
+            "insertions": 0,
+            "error_rate": 0.034482758620689655
+          },
+          "terms": {
+            "expected": 1,
+            "retained": 1
+          },
+          "inference_seconds": 2.7272281200000066
+        },
+        {
+          "sample_id": "clip-003",
+          "wer": {
+            "reference_units": 36,
+            "substitutions": 2,
+            "deletions": 3,
+            "insertions": 0,
+            "error_rate": 0.1388888888888889
+          },
+          "cer": {
+            "reference_units": 144,
+            "substitutions": 0,
+            "deletions": 14,
+            "insertions": 2,
+            "error_rate": 0.1111111111111111
+          },
+          "terms": {
+            "expected": 1,
+            "retained": 1
+          },
+          "inference_seconds": 2.548482760000013
+        },
+        {
+          "sample_id": "clip-004",
+          "wer": {
+            "reference_units": 40,
+            "substitutions": 1,
+            "deletions": 4,
+            "insertions": 2,
+            "error_rate": 0.175
+          },
+          "cer": {
+            "reference_units": 151,
+            "substitutions": 1,
+            "deletions": 11,
+            "insertions": 13,
+            "error_rate": 0.16556291390728478
+          },
+          "terms": {
+            "expected": 1,
+            "retained": 1
+          },
+          "inference_seconds": 2.9260971560000257
+        },
+        {
+          "sample_id": "clip-005",
+          "wer": {
+            "reference_units": 36,
+            "substitutions": 0,
+            "deletions": 5,
+            "insertions": 1,
+            "error_rate": 0.16666666666666666
+          },
+          "cer": {
+            "reference_units": 151,
+            "substitutions": 0,
+            "deletions": 13,
+            "insertions": 3,
+            "error_rate": 0.10596026490066225
+          },
+          "terms": {
+            "expected": 0,
+            "retained": 0
+          },
+          "inference_seconds": 2.6785217419999867
+        },
+        {
+          "sample_id": "clip-006",
+          "wer": {
+            "reference_units": 19,
+            "substitutions": 0,
+            "deletions": 1,
+            "insertions": 0,
+            "error_rate": 0.05263157894736842
+          },
+          "cer": {
+            "reference_units": 77,
+            "substitutions": 0,
+            "deletions": 2,
+            "insertions": 0,
+            "error_rate": 0.025974025974025976
+          },
+          "terms": {
+            "expected": 0,
+            "retained": 0
+          },
+          "inference_seconds": 2.4747590929999888
+        }
+      ],
+      "common_totals": {
+        "sample_count": 6,
+        "wer": {
+          "reference_units": 200,
+          "substitutions": 4,
+          "deletions": 16,
+          "insertions": 4,
+          "error_rate": 0.12
+        },
+        "cer": {
+          "reference_units": 815,
+          "substitutions": 1,
+          "deletions": 47,
+          "insertions": 28,
+          "error_rate": 0.09325153374233129
+        },
+        "terms": {
+          "expected": 3,
+          "retained": 3,
+          "recall": 1.0
+        },
+        "audio_seconds": 69.65,
+        "inference_seconds": 16.270012543999997,
+        "real_time_factor": 0.23359673430007172
+      },
+      "groups": {
+        "accent": {
+          "unverified": {
+            "corpus_sample_count": 6,
+            "sample_count": 6,
+            "wer": {
+              "reference_units": 200,
+              "substitutions": 4,
+              "deletions": 16,
+              "insertions": 4,
+              "error_rate": 0.12
+            },
+            "cer": {
+              "reference_units": 815,
+              "substitutions": 1,
+              "deletions": 47,
+              "insertions": 28,
+              "error_rate": 0.09325153374233129
+            },
+            "terms": {
+              "expected": 3,
+              "retained": 3,
+              "recall": 1.0
+            },
+            "audio_seconds": 69.65,
+            "inference_seconds": 16.270012543999997,
+            "real_time_factor": 0.23359673430007172
+          }
+        },
+        "subject": {
+          "accounting": {
+            "corpus_sample_count": 6,
+            "sample_count": 6,
+            "wer": {
+              "reference_units": 200,
+              "substitutions": 4,
+              "deletions": 16,
+              "insertions": 4,
+              "error_rate": 0.12
+            },
+            "cer": {
+              "reference_units": 815,
+              "substitutions": 1,
+              "deletions": 47,
+              "insertions": 28,
+              "error_rate": 0.09325153374233129
+            },
+            "terms": {
+              "expected": 3,
+              "retained": 3,
+              "recall": 1.0
+            },
+            "audio_seconds": 69.65,
+            "inference_seconds": 16.270012543999997,
+            "real_time_factor": 0.23359673430007172
+          }
+        },
+        "speaker_id": {
+          "prof-puran-singh": {
+            "corpus_sample_count": 6,
+            "sample_count": 6,
+            "wer": {
+              "reference_units": 200,
+              "substitutions": 4,
+              "deletions": 16,
+              "insertions": 4,
+              "error_rate": 0.12
+            },
+            "cer": {
+              "reference_units": 815,
+              "substitutions": 1,
+              "deletions": 47,
+              "insertions": 28,
+              "error_rate": 0.09325153374233129
+            },
+            "terms": {
+              "expected": 3,
+              "retained": 3,
+              "recall": 1.0
+            },
+            "audio_seconds": 69.65,
+            "inference_seconds": 16.270012543999997,
+            "real_time_factor": 0.23359673430007172
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "sample_id": "clip-001",
+      "role": "unhinted",
+      "status": "completed",
+      "source_sha256": "2ec243959e8b5dd552b46cd76429231ebacacef5dce54f51871ee3f1d96a4518",
+      "wall_seconds": 2.9891581429999974,
+      "native_seconds": 2.922311587999957,
+      "transcript_sha256": "8ff55eab163ae2d5b3fb10993ed24ffc83a87cd061cb055748845724aa05b0d6",
+      "hint_sha256": null,
+      "decode_timing": {
+        "first_pass_seconds": 2.9216958899999668,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 11.91,
+        "alignment_retry_seconds": null
+      }
+    },
+    {
+      "sample_id": "clip-001",
+      "role": "glossary",
+      "status": "completed",
+      "source_sha256": "2ec243959e8b5dd552b46cd76429231ebacacef5dce54f51871ee3f1d96a4518",
+      "wall_seconds": 2.982725479999999,
+      "native_seconds": 2.9149236729999757,
+      "transcript_sha256": "a7c5105d093d3956e37c737fef20e9bb6a0b1a83ba4661ecd6bf1d06964009dd",
+      "hint_sha256": "eb2e7aad9fbbc304e6f2a0a72c117dce52ee51872819501a539048925a7ea5ec",
+      "decode_timing": {
+        "first_pass_seconds": 2.9143044189999614,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 11.91,
+        "alignment_retry_seconds": null
+      }
+    },
+    {
+      "sample_id": "clip-002",
+      "role": "glossary",
+      "status": "completed",
+      "source_sha256": "aaf48047fd4104530de20873f3d5542bc25bc81c13d7b8296b81911b57c819ad",
+      "wall_seconds": 2.7940383389999965,
+      "native_seconds": 2.7272281200000066,
+      "transcript_sha256": "fc89a3963b6e35cc6d48c159ef19c68660c527e05b31aef56325d37b50769651",
+      "hint_sha256": "eb2e7aad9fbbc304e6f2a0a72c117dce52ee51872819501a539048925a7ea5ec",
+      "decode_timing": {
+        "first_pass_seconds": 2.7264465119999954,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 12.93,
+        "alignment_retry_seconds": null
+      }
+    },
+    {
+      "sample_id": "clip-002",
+      "role": "unhinted",
+      "status": "completed",
+      "source_sha256": "aaf48047fd4104530de20873f3d5542bc25bc81c13d7b8296b81911b57c819ad",
+      "wall_seconds": 2.548395597000024,
+      "native_seconds": 2.481890507000003,
+      "transcript_sha256": "4f43697311d1676246a6803328d2fd771fb57566e8d727ef091adee5d9b3df69",
+      "hint_sha256": null,
+      "decode_timing": {
+        "first_pass_seconds": 2.4812042519999977,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 12.93,
+        "alignment_retry_seconds": null
+      }
+    },
+    {
+      "sample_id": "clip-003",
+      "role": "unhinted",
+      "status": "completed",
+      "source_sha256": "3b8ec5d6ae5151a8eaa55e059bb779e6c8ba6d4617438832f313f1a5ffdbd4cd",
+      "wall_seconds": 2.5596549759999903,
+      "native_seconds": 2.4931543470000292,
+      "transcript_sha256": "5308ffc412983451a36bf95c0ec14c51fbd6e66745d6c8bd27c2a567acbb4b86",
+      "hint_sha256": null,
+      "decode_timing": {
+        "first_pass_seconds": 2.4920538869999973,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 13.11,
+        "alignment_retry_seconds": null
+      }
+    },
+    {
+      "sample_id": "clip-003",
+      "role": "glossary",
+      "status": "completed",
+      "source_sha256": "3b8ec5d6ae5151a8eaa55e059bb779e6c8ba6d4617438832f313f1a5ffdbd4cd",
+      "wall_seconds": 2.6157730999999558,
+      "native_seconds": 2.548482760000013,
+      "transcript_sha256": "79dd1340e583166f75b579935a075cde96bb46b74844b0fea958d9c9eda7657d",
+      "hint_sha256": "eb2e7aad9fbbc304e6f2a0a72c117dce52ee51872819501a539048925a7ea5ec",
+      "decode_timing": {
+        "first_pass_seconds": 2.54777992999999,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 13.11,
+        "alignment_retry_seconds": null
+      }
+    },
+    {
+      "sample_id": "clip-004",
+      "role": "glossary",
+      "status": "completed",
+      "source_sha256": "a9803fb953602fb1b24197a7ca41bef172283958c6dfc040ad54fea4c6df8baa",
+      "wall_seconds": 2.9933495739999785,
+      "native_seconds": 2.9260971560000257,
+      "transcript_sha256": "7cf4da272f2dc576a8dfb36dea13330fa71c0efe4f2c6379fd2c698e73f2c76f",
+      "hint_sha256": "eb2e7aad9fbbc304e6f2a0a72c117dce52ee51872819501a539048925a7ea5ec",
+      "decode_timing": {
+        "first_pass_seconds": 2.9252615660000174,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 11.48,
+        "alignment_retry_seconds": null
+      }
+    },
+    {
+      "sample_id": "clip-004",
+      "role": "unhinted",
+      "status": "completed",
+      "source_sha256": "a9803fb953602fb1b24197a7ca41bef172283958c6dfc040ad54fea4c6df8baa",
+      "wall_seconds": 2.6085206070000027,
+      "native_seconds": 2.49201315800002,
+      "transcript_sha256": "c8e7e9a7f9f7c08af398f9596fdbc4a7548f48a882bc134986ff9b3caded6dfa",
+      "hint_sha256": null,
+      "decode_timing": {
+        "first_pass_seconds": 2.491353924000009,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 11.48,
+        "alignment_retry_seconds": null
+      }
+    },
+    {
+      "sample_id": "clip-005",
+      "role": "unhinted",
+      "status": "completed",
+      "source_sha256": "34f9eccda5cb94976891570c5941b9fc2081fb25d94372a81a8b9b47807127f5",
+      "wall_seconds": 8.840211006000004,
+      "native_seconds": 8.774154122000027,
+      "transcript_sha256": "64931201e9c81b6a9de4a6d8afbdd755445d197877c99adb7a73466e84444a57",
+      "hint_sha256": null,
+      "decode_timing": {
+        "first_pass_seconds": 4.13048882999999,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 11.97,
+        "alignment_retry_seconds": 4.64304398500002
+      }
+    },
+    {
+      "sample_id": "clip-005",
+      "role": "glossary",
+      "status": "completed",
+      "source_sha256": "34f9eccda5cb94976891570c5941b9fc2081fb25d94372a81a8b9b47807127f5",
+      "wall_seconds": 2.74541106800001,
+      "native_seconds": 2.6785217419999867,
+      "transcript_sha256": "1797188a514d2d57d3049239716f11e3a74727f1b82c0d3ecb844d4c7bd6f806",
+      "hint_sha256": "eb2e7aad9fbbc304e6f2a0a72c117dce52ee51872819501a539048925a7ea5ec",
+      "decode_timing": {
+        "first_pass_seconds": 2.677691880999987,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 11.97,
+        "alignment_retry_seconds": null
+      }
+    },
+    {
+      "sample_id": "clip-006",
+      "role": "glossary",
+      "status": "completed",
+      "source_sha256": "9216c74cbf1e2faf6d9c685e95cd027d97bc072001fc1522d53740450cd8044e",
+      "wall_seconds": 2.5430271500000003,
+      "native_seconds": 2.4747590929999888,
+      "transcript_sha256": "c9c012e16796596d157f5ff7f30a95037b5183ec1ff7fcf9b2108eae039201b6",
+      "hint_sha256": "eb2e7aad9fbbc304e6f2a0a72c117dce52ee51872819501a539048925a7ea5ec",
+      "decode_timing": {
+        "first_pass_seconds": 2.4741363039999555,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 8.25,
+        "alignment_retry_seconds": null
+      }
+    },
+    {
+      "sample_id": "clip-006",
+      "role": "unhinted",
+      "status": "completed",
+      "source_sha256": "9216c74cbf1e2faf6d9c685e95cd027d97bc072001fc1522d53740450cd8044e",
+      "wall_seconds": 2.359545373000003,
+      "native_seconds": 2.243510508999975,
+      "transcript_sha256": "cb4d3b77c6092d8c4f781c8a08f201b96c831110c481466394fec239a7bd6cf0",
+      "hint_sha256": null,
+      "decode_timing": {
+        "first_pass_seconds": 2.242852957000025,
+        "first_pass_word_alignment": false,
+        "text_token_decode": false,
+        "vad_policy": "native",
+        "vad_retained_seconds": 8.25,
+        "alignment_retry_seconds": null
+      }
+    }
+  ],
+  "warmup_seconds_excluded": {
+    "unhinted": 3.000611264999975,
+    "glossary": 1.6448858870000436
+  },
+  "hint_recipes_sha256": {
+    "clip-001": "eb2e7aad9fbbc304e6f2a0a72c117dce52ee51872819501a539048925a7ea5ec",
+    "clip-002": "eb2e7aad9fbbc304e6f2a0a72c117dce52ee51872819501a539048925a7ea5ec",
+    "clip-003": "eb2e7aad9fbbc304e6f2a0a72c117dce52ee51872819501a539048925a7ea5ec",
+    "clip-004": "eb2e7aad9fbbc304e6f2a0a72c117dce52ee51872819501a539048925a7ea5ec",
+    "clip-005": "eb2e7aad9fbbc304e6f2a0a72c117dce52ee51872819501a539048925a7ea5ec",
+    "clip-006": "eb2e7aad9fbbc304e6f2a0a72c117dce52ee51872819501a539048925a7ea5ec"
+  },
+  "order_policy": "rotate-2-roles-per-sample",
+  "hinted_roles": [
+    "glossary"
+  ],
+  "reference_used_as_decoding_hints": false,
+  "personally_audio_reviewed": false,
+  "browser_latency_measured": false,
+  "release_approved": false,
+  "trial_seconds": 43.37850291299998
+}

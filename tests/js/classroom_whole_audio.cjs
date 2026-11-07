@@ -8,7 +8,7 @@ function fixture(counts = [3, 2, 1]) {
   let samples = 0;
   const files = counts.map((count, sequence) => {
     const data = Buffer.alloc(44 + count * 2); Buffer.from(header(count)).copy(data);
-    for (let i = 0; i < count; i++) data.writeInt16LE(sequence * 100 - i, 44 + i * 2);
+    for (let i = 0; i < count; i++) data.writeInt16LE((sequence % 320) * 100 - i, 44 + i * 2);
     return data;
   });
   const record = {capture_id: id, state: "interrupted", sample_rate: 16000, chunk_count: counts.length,
@@ -45,6 +45,18 @@ const signal = () => new AbortController().signal;
     chunks: Array.from({length: 240}, (_, sequence) => ({sequence, start_sample: sequence * 480000,
       sample_count: 480000, size_bytes: 960044, sha256: "a".repeat(64)}))};
   assert.equal(validate(maximum).total_samples, 115200000);
+  const extended = fixture(Array(360).fill(1));
+  seen.length = 0;
+  global.fetch = async url => new Response(extended.files[Number(url.match(/chunks\/(\d+)\/audio$/)[1])],
+    {headers: {"Content-Type": "audio/wav"}});
+  const hourOutput = await assemble("/api/v1/captures", extended.record, signal());
+  assert.equal(hourOutput.manifest.chunks.length, 360);
+  assert.equal(hourOutput.manifest.chunks.at(-1).sequence, 359);
+  assert.equal(hourOutput.blob.size, 44 + 720);
+  global.fetch = async url => {
+    const sequence = Number(url.match(/chunks\/(\d+)\/audio$/)[1]); seen.push(sequence);
+    return new Response(files[sequence], {headers: {"Content-Type": "audio/wav"}});
+  };
   const changed = structuredClone(record);
   const pinned = await assemble("/api/v1/captures", changed, signal(), done => {
     if (done === 1) changed.chunks[1].sha256 = "c".repeat(64);

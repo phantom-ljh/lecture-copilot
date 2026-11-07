@@ -1,0 +1,1308 @@
+{
+  "schema_version": 1,
+  "provenance": "Assistant-authored synthetic diagnostic sentences and draft Chinese references; not human-reviewed lecture transcripts or model output. Legal examples are fictional evidence exercises, not statements of applicable law.",
+  "units": [
+    {
+      "id": "uniform_motion-1",
+      "domain": "physics",
+      "source_text": "The cart travels 12 metres in 3 seconds.",
+      "reference_translation": "小车在3秒内行驶12米。",
+      "risk": "quantity",
+      "source_sha256": "4562cc2db61a30125edc218e24de6812c2972669c2a0314382267c9be166bb34",
+      "review_status": "pending"
+    },
+    {
+      "id": "uniform_motion-2",
+      "domain": "physics",
+      "source_text": "Its average speed is 4 metres per second.",
+      "reference_translation": "它的平均速率为每秒4米。",
+      "risk": "unit",
+      "source_sha256": "fd86dd3dd294a484af1542620cd780b05cfb7715875e4432187236995bb5c2c8",
+      "review_status": "pending"
+    },
+    {
+      "id": "uniform_motion-3",
+      "domain": "physics",
+      "source_text": "This average does not prove that the speed was constant.",
+      "reference_translation": "这个平均值不能证明速率始终不变。",
+      "risk": "negation",
+      "source_sha256": "61eae3b407b361a173318dc74f7d57da0fd1dd74f9bae0779ffa1d1de49be4c4",
+      "review_status": "pending"
+    },
+    {
+      "id": "uniform_motion-4",
+      "domain": "physics",
+      "source_text": "If the cart reverses direction, distance and displacement differ.",
+      "reference_translation": "如果小车反向运动，路程与位移就不同。",
+      "risk": "condition",
+      "source_sha256": "7625339561b4ab94a8452c6f32742970b566ed2cdad280916078d65e5d62e28b",
+      "review_status": "pending"
+    },
+    {
+      "id": "uniform_motion-5",
+      "domain": "physics",
+      "source_text": "Use displacement, not distance, to calculate average velocity.",
+      "reference_translation": "计算平均速度时使用位移，而不是路程。",
+      "risk": "contrast",
+      "source_sha256": "a0dfcfead27da2b9e192b94f660f0e24e278f66e18a48e00d12ab5b9a52b1557",
+      "review_status": "pending"
+    },
+    {
+      "id": "newton-1",
+      "domain": "physics",
+      "source_text": "The net force on the block is 6 newtons.",
+      "reference_translation": "物块所受合力为6牛顿。",
+      "risk": "quantity",
+      "source_sha256": "97a73011ebc5a289907de3ecd82299d8c2b4bb0e2083c313ae0549fa582fef5d",
+      "review_status": "pending"
+    },
+    {
+      "id": "newton-2",
+      "domain": "physics",
+      "source_text": "The block has a mass of 2 kilograms.",
+      "reference_translation": "物块的质量为2千克。",
+      "risk": "unit",
+      "source_sha256": "949424bfc43a5579112c009187cc4ed82f1eb902b2b8def7399e34bfb7f7780a",
+      "review_status": "pending"
+    },
+    {
+      "id": "newton-3",
+      "domain": "physics",
+      "source_text": "Its acceleration is therefore 3 metres per second squared.",
+      "reference_translation": "因此其加速度为每二次方秒3米。",
+      "risk": "unit",
+      "source_sha256": "a875d8eb1415faed926c9f0477ce179076d0de81457fa03d26e78994dea21496",
+      "review_status": "pending"
+    },
+    {
+      "id": "newton-4",
+      "domain": "physics",
+      "source_text": "Zero net force does not require zero velocity.",
+      "reference_translation": "合力为零并不要求速度为零。",
+      "risk": "negation",
+      "source_sha256": "c53d3771d8d18b339711e839cd9bfb80f84e5d8bfe535e06dc0d0fe2414b7726",
+      "review_status": "pending"
+    },
+    {
+      "id": "newton-5",
+      "domain": "physics",
+      "source_text": "The forces balance only when their vector sum is zero.",
+      "reference_translation": "只有各力的矢量和为零时，各力才平衡。",
+      "risk": "condition",
+      "source_sha256": "414a08dd0a103b9e3eeab17fbc4ec9d5800031c47475ac723cb52aff8072bc4a",
+      "review_status": "pending"
+    },
+    {
+      "id": "energy-1",
+      "domain": "physics",
+      "source_text": "The spring stores 0.25 joules of elastic energy.",
+      "reference_translation": "弹簧储存0.25焦耳的弹性势能。",
+      "risk": "quantity",
+      "source_sha256": "3651e964096ee228ec3f1512fdff8cf0c83e20ec9ad478345c60548f44fab35b",
+      "review_status": "pending"
+    },
+    {
+      "id": "energy-2",
+      "domain": "physics",
+      "source_text": "Doubling the extension quadruples the energy in this ideal spring.",
+      "reference_translation": "这根理想弹簧的伸长量加倍时，储能变为四倍。",
+      "risk": "relation",
+      "source_sha256": "75e6fdc1f4e8dc583440bc537dffd7891b793a1bd7735f2c0c199c9dfe56b1ba",
+      "review_status": "pending"
+    },
+    {
+      "id": "energy-3",
+      "domain": "physics",
+      "source_text": "This result assumes that Hooke's law remains valid.",
+      "reference_translation": "这个结果以胡克定律仍然成立为前提。",
+      "risk": "condition",
+      "source_sha256": "faed107b65921dc5dea33c96d408500293b33d1e5ee00af9b35f6183aee9c235",
+      "review_status": "pending"
+    },
+    {
+      "id": "energy-4",
+      "domain": "physics",
+      "source_text": "Friction converts mechanical energy into thermal energy.",
+      "reference_translation": "摩擦将机械能转化为热能。",
+      "risk": "term",
+      "source_sha256": "cd68c142e2f26f15e7484f5b11b590a31de5d652bad942080bebec6ac2ab6bac",
+      "review_status": "pending"
+    },
+    {
+      "id": "energy-5",
+      "domain": "physics",
+      "source_text": "A decrease in mechanical energy does not violate total energy conservation.",
+      "reference_translation": "机械能减少并不违反总能量守恒。",
+      "risk": "negation",
+      "source_sha256": "4d0cdd393ab0eac1a1f32fa9ccb1702a01b549dd3bde4f24c27ca50ceacad183",
+      "review_status": "pending"
+    },
+    {
+      "id": "electricity-1",
+      "domain": "physics",
+      "source_text": "The resistor carries a current of 2 milliamperes.",
+      "reference_translation": "流经电阻的电流为2毫安。",
+      "risk": "unit",
+      "source_sha256": "dba36da2a37bc9cd8db8c3866e2c83ad2dad4251443643f9ac6d7dfdf93ee183",
+      "review_status": "pending"
+    },
+    {
+      "id": "electricity-2",
+      "domain": "physics",
+      "source_text": "The potential difference across it is 6 volts.",
+      "reference_translation": "它两端的电势差为6伏。",
+      "risk": "quantity",
+      "source_sha256": "d79c8a6932411fa91423c832512bd908fce831e2234646fceb873ab02af1c70f",
+      "review_status": "pending"
+    },
+    {
+      "id": "electricity-3",
+      "domain": "physics",
+      "source_text": "Its resistance is 3 kilohms under these conditions.",
+      "reference_translation": "在这些条件下，其电阻为3千欧。",
+      "risk": "unit",
+      "source_sha256": "b8ca97d42a95f85016aa484e5d43197795356a3d5bce3ccc8585b4ebba59705e",
+      "review_status": "pending"
+    },
+    {
+      "id": "electricity-4",
+      "domain": "physics",
+      "source_text": "Current is not consumed as it passes through a resistor.",
+      "reference_translation": "电流通过电阻时并不会被消耗。",
+      "risk": "negation",
+      "source_sha256": "55a01ddd5f9aa904fca33fbfbd5b6c1e29c58d8e31c5499dd933e87ee91dea57",
+      "review_status": "pending"
+    },
+    {
+      "id": "electricity-5",
+      "domain": "physics",
+      "source_text": "Reversing the voltage reverses the conventional current in this resistor.",
+      "reference_translation": "将电压反向会使这个电阻中的约定电流反向。",
+      "risk": "relation",
+      "source_sha256": "08d1b07cb9854f9c30c7a9d2493af426c389ea34ea842a18e2b11c97aab82f95",
+      "review_status": "pending"
+    },
+    {
+      "id": "waves-1",
+      "domain": "physics",
+      "source_text": "The sound wave has a frequency of 500 hertz.",
+      "reference_translation": "声波的频率为500赫兹。",
+      "risk": "unit",
+      "source_sha256": "955de09e1dab190f0df0c2c7df582d8a0f2416f89823be10b507ccbb27fdb0ea",
+      "review_status": "pending"
+    },
+    {
+      "id": "waves-2",
+      "domain": "physics",
+      "source_text": "Its period is 2 milliseconds.",
+      "reference_translation": "它的周期为2毫秒。",
+      "risk": "unit",
+      "source_sha256": "981b50a2c20439bf397f37cc95dbb10a1f0dcc2dafaa86118b37f0627727d2a6",
+      "review_status": "pending"
+    },
+    {
+      "id": "waves-3",
+      "domain": "physics",
+      "source_text": "Increasing amplitude does not necessarily increase frequency.",
+      "reference_translation": "增大振幅不一定提高频率。",
+      "risk": "negation",
+      "source_sha256": "5674c1f1677ad1242bd83b481e33a9a03853446c7039c17ced6ef60e3ba04be4",
+      "review_status": "pending"
+    },
+    {
+      "id": "waves-4",
+      "domain": "physics",
+      "source_text": "In the same medium, wavelength decreases when frequency increases at fixed wave speed.",
+      "reference_translation": "在同一介质中，波速不变时频率越高，波长越短。",
+      "risk": "condition",
+      "source_sha256": "6fcb03caca0ec63f215fcf451f405efca93b3d4da9782b80858134e5135ba224",
+      "review_status": "pending"
+    },
+    {
+      "id": "waves-5",
+      "domain": "physics",
+      "source_text": "The particles oscillate locally while the disturbance propagates.",
+      "reference_translation": "粒子在局部振动，而扰动向外传播。",
+      "risk": "term",
+      "source_sha256": "31a517c3e02657f445e4e2bde3447c053507af3c7286d36c01cae9b92be465d2",
+      "review_status": "pending"
+    },
+    {
+      "id": "quantum-1",
+      "domain": "physics",
+      "source_text": "The measured energy is 1.2e-3 electronvolts.",
+      "reference_translation": "测得的能量为1.2e-3电子伏特。",
+      "risk": "scientific",
+      "source_sha256": "a45659635550d2c571a3004cbdf2f13a2bf25518eefe7f1b51ae79c2d329ce24",
+      "review_status": "pending"
+    },
+    {
+      "id": "quantum-2",
+      "domain": "physics",
+      "source_text": "The state is a superposition of two energy eigenstates.",
+      "reference_translation": "该状态是两个能量本征态的叠加。",
+      "risk": "term",
+      "source_sha256": "b170e620e635d16e90759c2c7988abc0e5ec486744fcf567a0c1c4c413bcbe1d",
+      "review_status": "pending"
+    },
+    {
+      "id": "quantum-3",
+      "domain": "physics",
+      "source_text": "An eigenvalue is a number, whereas an eigenvector is a state vector.",
+      "reference_translation": "本征值是一个数，而本征向量是一个状态向量。",
+      "risk": "contrast",
+      "source_sha256": "19460e93ccac1b11a3c07cebf93996e280d88efe75bfc43864932be22c5832b0",
+      "review_status": "pending"
+    },
+    {
+      "id": "quantum-4",
+      "domain": "physics",
+      "source_text": "A measurement does not generally return the expectation value.",
+      "reference_translation": "一次测量通常不一定得到期望值。",
+      "risk": "negation",
+      "source_sha256": "a5a8d462e83c1d3a79f6ce1b9e40fb9070b4ce57053898b3f88ea8184364de13",
+      "review_status": "pending"
+    },
+    {
+      "id": "quantum-5",
+      "domain": "physics",
+      "source_text": "The probabilities must sum to 1 for a normalized state.",
+      "reference_translation": "对于归一化状态，各概率之和必须为1。",
+      "risk": "quantity",
+      "source_sha256": "4b677f4168e45d8f3c777cd1e89ffb7b8b24e3895ced9604588def8ab85f7530",
+      "review_status": "pending"
+    },
+    {
+      "id": "crystals-1",
+      "domain": "physics",
+      "source_text": "The lattice spacing is 0.3 nanometres.",
+      "reference_translation": "晶格间距为0.3纳米。",
+      "risk": "unit",
+      "source_sha256": "8064cafe0cf91eae6407c42d844edf83e70b4f240ee562aa7064b205f51e91f7",
+      "review_status": "pending"
+    },
+    {
+      "id": "crystals-2",
+      "domain": "physics",
+      "source_text": "The reciprocal lattice is defined in wavevector space.",
+      "reference_translation": "倒易晶格定义在波矢空间中。",
+      "risk": "term",
+      "source_sha256": "d626ef7b01ab90ea95448f45199b8a96f2d51602ccc26f9e27717ba71016665d",
+      "review_status": "pending"
+    },
+    {
+      "id": "crystals-3",
+      "domain": "physics",
+      "source_text": "A crystal lattice is not the same as its atomic basis.",
+      "reference_translation": "晶体的点阵与原子基元并不是同一概念。",
+      "risk": "negation",
+      "source_sha256": "7cca6b9876ca83abab8b4c81604344532ec7bf42f3ba3f3ee2b93cb76e42b6de",
+      "review_status": "pending"
+    },
+    {
+      "id": "crystals-4",
+      "domain": "physics",
+      "source_text": "The structure factor can make an otherwise allowed reflection vanish.",
+      "reference_translation": "结构因子可能使原本允许的衍射反射消失。",
+      "risk": "condition",
+      "source_sha256": "ad6b88e2eb368643556219fffdc32329c045f89408e0a62fe0dae392c72f04eb",
+      "review_status": "pending"
+    },
+    {
+      "id": "crystals-5",
+      "domain": "physics",
+      "source_text": "We neglect defects in this idealized calculation.",
+      "reference_translation": "在这个理想化计算中，我们忽略缺陷。",
+      "risk": "scope",
+      "source_sha256": "af22aa889e2b85c100baf2ee53cc7529d20301fe70dd3ad65edf83e5a7c48afc",
+      "review_status": "pending"
+    },
+    {
+      "id": "thermal-1",
+      "domain": "physics",
+      "source_text": "The sample warms from 20 degrees Celsius to 25 degrees Celsius.",
+      "reference_translation": "样品从20摄氏度升温到25摄氏度。",
+      "risk": "quantity",
+      "source_sha256": "72d5994c9aa1795dabc277157fd24b3bbb961a9bf4f3d7f6f387b47131d075e4",
+      "review_status": "pending"
+    },
+    {
+      "id": "thermal-2",
+      "domain": "physics",
+      "source_text": "The temperature increase is 5 kelvin.",
+      "reference_translation": "温度升高了5开尔文。",
+      "risk": "unit",
+      "source_sha256": "b36abc89b6d889fba408359e64aa7cb9faf691b5cc826bb9abdfa523d9060ad2",
+      "review_status": "pending"
+    },
+    {
+      "id": "thermal-3",
+      "domain": "physics",
+      "source_text": "Heat capacity is not the same as specific heat capacity.",
+      "reference_translation": "热容与比热容并不相同。",
+      "risk": "negation",
+      "source_sha256": "a95fbb39e55edd0e99cd3fca5f969d12d77509168c5e90ebe991d0517771efdc",
+      "review_status": "pending"
+    },
+    {
+      "id": "thermal-4",
+      "domain": "physics",
+      "source_text": "The calculation assumes that no heat escapes to the surroundings.",
+      "reference_translation": "计算假设没有热量散失到周围环境。",
+      "risk": "condition",
+      "source_sha256": "dedb754707925dc3cf7244892500d6fbb41a281400d0bd4b14f0a58814fbe2d5",
+      "review_status": "pending"
+    },
+    {
+      "id": "thermal-5",
+      "domain": "physics",
+      "source_text": "At a phase transition, added heat need not raise the temperature.",
+      "reference_translation": "发生相变时，输入热量不一定使温度升高。",
+      "risk": "condition",
+      "source_sha256": "b2a1a10e5374f8a639f9866515c49fd2f1bcb3989eeedbf2d23d0c4f0a96e110",
+      "review_status": "pending"
+    },
+    {
+      "id": "contribution-1",
+      "domain": "accounting",
+      "source_text": "The selling price is 12 dollars per unit.",
+      "reference_translation": "每件售价为12美元。",
+      "risk": "quantity",
+      "source_sha256": "3d2246b0cca698e94cf43317933258036aa76be2a0f27f2ecb029a0ad9513231",
+      "review_status": "pending"
+    },
+    {
+      "id": "contribution-2",
+      "domain": "accounting",
+      "source_text": "Variable cost is 7 dollars per unit.",
+      "reference_translation": "每件变动成本为7美元。",
+      "risk": "term",
+      "source_sha256": "23feab905ebd997a49e1ca0a0f9a21981782ef8b21ddd45ece233f633d10800a",
+      "review_status": "pending"
+    },
+    {
+      "id": "contribution-3",
+      "domain": "accounting",
+      "source_text": "Contribution is therefore 5 dollars per unit.",
+      "reference_translation": "因此每件边际贡献为5美元。",
+      "risk": "term",
+      "source_sha256": "ed08882ea59f20edb018d4ba1e9d8285b7f88fb9e1e0aa0878e94c39d314a596",
+      "review_status": "pending"
+    },
+    {
+      "id": "contribution-4",
+      "domain": "accounting",
+      "source_text": "Contribution is not the same as profit.",
+      "reference_translation": "边际贡献并不等同于利润。",
+      "risk": "negation",
+      "source_sha256": "71b9f20b2148aae063ea9dff54d438099ebee311a8bb5a1b05c97a4d595608dc",
+      "review_status": "pending"
+    },
+    {
+      "id": "contribution-5",
+      "domain": "accounting",
+      "source_text": "Fixed costs must still be deducted to calculate profit.",
+      "reference_translation": "计算利润时仍须扣除固定成本。",
+      "risk": "scope",
+      "source_sha256": "8cc4d38dc46a65791edda14d905274f0dfc9ef5e7d636c0c074b2ae2635a866c",
+      "review_status": "pending"
+    },
+    {
+      "id": "breakeven-1",
+      "domain": "accounting",
+      "source_text": "Monthly fixed costs are 2000 dollars.",
+      "reference_translation": "每月固定成本为2000美元。",
+      "risk": "quantity",
+      "source_sha256": "1a146b21595cb92744ef967635c0ee45dc750c8f07e7316ef002a6a2a2956647",
+      "review_status": "pending"
+    },
+    {
+      "id": "breakeven-2",
+      "domain": "accounting",
+      "source_text": "Contribution is 4 dollars per unit.",
+      "reference_translation": "每件边际贡献为4美元。",
+      "risk": "quantity",
+      "source_sha256": "6bd155c6f3fdca0ce2e6e0690342ff367f10d91e964a5ee35a6c8862798614a1",
+      "review_status": "pending"
+    },
+    {
+      "id": "breakeven-3",
+      "domain": "accounting",
+      "source_text": "The break-even volume is 500 units.",
+      "reference_translation": "盈亏平衡销量为500件。",
+      "risk": "term",
+      "source_sha256": "7ac32d017f4507e9d0ab8bc808858ddcd192b8b9ec71ed86251b4140663ce45d",
+      "review_status": "pending"
+    },
+    {
+      "id": "breakeven-4",
+      "domain": "accounting",
+      "source_text": "This calculation assumes a constant selling price and unit variable cost.",
+      "reference_translation": "这个计算假设售价和单位变动成本保持不变。",
+      "risk": "condition",
+      "source_sha256": "ee2e148c1040f23d0cb20bd01cdd32fb3f499e2b8e24d4674f9baf3bf337705d",
+      "review_status": "pending"
+    },
+    {
+      "id": "breakeven-5",
+      "domain": "accounting",
+      "source_text": "Selling fewer than 500 units produces a loss under these assumptions.",
+      "reference_translation": "在这些假设下，销量少于500件会产生亏损。",
+      "risk": "condition",
+      "source_sha256": "4626f4506fd28bd66b15577a8cac157cba05e075189375ca8944c8bd3e091c51",
+      "review_status": "pending"
+    },
+    {
+      "id": "budget-1",
+      "domain": "accounting",
+      "source_text": "Budgeted revenue is 2 million dollars.",
+      "reference_translation": "预算收入为200万美元。",
+      "risk": "scale",
+      "source_sha256": "694a8a66a0ac6a646630a5fa2f0c9740225b9c34bde929ed5f27da9b3e85c3a2",
+      "review_status": "pending"
+    },
+    {
+      "id": "budget-2",
+      "domain": "accounting",
+      "source_text": "Actual revenue is 1.8 million dollars.",
+      "reference_translation": "实际收入为180万美元。",
+      "risk": "scale",
+      "source_sha256": "f81252dfedf541f6287dfefc3fb1626c3c1146636ea4853ce9ff4fd15e94bf2e",
+      "review_status": "pending"
+    },
+    {
+      "id": "budget-3",
+      "domain": "accounting",
+      "source_text": "The revenue shortfall is 200000 dollars.",
+      "reference_translation": "收入缺口为200000美元。",
+      "risk": "quantity",
+      "source_sha256": "5e37cd6ab9154d06b13afe33e66d78bdeb2cd3d5ab439a32be0bb94cb3870101",
+      "review_status": "pending"
+    },
+    {
+      "id": "budget-4",
+      "domain": "accounting",
+      "source_text": "Lower revenue does not by itself identify the cause of the shortfall.",
+      "reference_translation": "收入降低本身并不能说明缺口产生的原因。",
+      "risk": "negation",
+      "source_sha256": "41abd3b35753161386e9aee509f63c715fb9cbffe05c2785219af24182df19ca",
+      "review_status": "pending"
+    },
+    {
+      "id": "budget-5",
+      "domain": "accounting",
+      "source_text": "Check both sales volume and selling price before drawing a conclusion.",
+      "reference_translation": "得出结论前，应同时检查销量和售价。",
+      "risk": "scope",
+      "source_sha256": "8224b5ec42b5f7d0274c350ff26502ad4387ac7e25c24acb2fc9876abe90dcf5",
+      "review_status": "pending"
+    },
+    {
+      "id": "cash-1",
+      "domain": "accounting",
+      "source_text": "A credit sale increases revenue before the cash is collected.",
+      "reference_translation": "赊销会在收到现金之前增加收入。",
+      "risk": "timing",
+      "source_sha256": "47d4911c9fc2c077b0fe4543a2fddf8ec7b334354ee788e881b7ef8d11569d4c",
+      "review_status": "pending"
+    },
+    {
+      "id": "cash-2",
+      "domain": "accounting",
+      "source_text": "The customer will pay 30 days after the invoice date.",
+      "reference_translation": "客户将在发票日期后30天付款。",
+      "risk": "quantity",
+      "source_sha256": "a8049843aad74c8fc8067894e1916929a78fcea44fe66288ed438edf916712c9",
+      "review_status": "pending"
+    },
+    {
+      "id": "cash-3",
+      "domain": "accounting",
+      "source_text": "Profit does not guarantee that enough cash is available.",
+      "reference_translation": "有利润并不能保证现金充足。",
+      "risk": "negation",
+      "source_sha256": "4bffba0c0042955f80e4a75381682e1a2f9088bd58d54cdb557e8748e6237606",
+      "review_status": "pending"
+    },
+    {
+      "id": "cash-4",
+      "domain": "accounting",
+      "source_text": "The cash budget records expected receipts and payments.",
+      "reference_translation": "现金预算记录预计的现金收入与支出。",
+      "risk": "term",
+      "source_sha256": "781739d1988eca9a35dfdf0f0596c428cb7fbcdea63a16bac1e7f65482a389c7",
+      "review_status": "pending"
+    },
+    {
+      "id": "cash-5",
+      "domain": "accounting",
+      "source_text": "Do not count the same receipt twice.",
+      "reference_translation": "不要重复计算同一笔收款。",
+      "risk": "negation",
+      "source_sha256": "8ccb9d7816d1cbd6465e2aec573cd05eaa7ef5931d0b74775dd64c1d34d74f2e",
+      "review_status": "pending"
+    },
+    {
+      "id": "variances-1",
+      "domain": "accounting",
+      "source_text": "The standard material price is 5 dollars per kilogram.",
+      "reference_translation": "材料标准价格为每千克5美元。",
+      "risk": "unit",
+      "source_sha256": "4ef4c548a1c1c468cf1975568e028b65fed4224645f021ff679e96f7cd910b27",
+      "review_status": "pending"
+    },
+    {
+      "id": "variances-2",
+      "domain": "accounting",
+      "source_text": "The actual material price is 6 dollars per kilogram.",
+      "reference_translation": "材料实际价格为每千克6美元。",
+      "risk": "unit",
+      "source_sha256": "07c25057d8aebae7fcedbb6a968baccf418e84813c7bfe13bf2084bb47ae79db",
+      "review_status": "pending"
+    },
+    {
+      "id": "variances-3",
+      "domain": "accounting",
+      "source_text": "The price difference is 1 dollar per kilogram adverse.",
+      "reference_translation": "价格差异为每千克1美元的不利差异。",
+      "risk": "term",
+      "source_sha256": "cb4bea2564113c9fce12215e2d7f2bfef5cbd2311798bdcf9efc9c1424f6e9fc",
+      "review_status": "pending"
+    },
+    {
+      "id": "variances-4",
+      "domain": "accounting",
+      "source_text": "A favourable price variance may accompany an adverse usage variance.",
+      "reference_translation": "有利的价格差异可能伴随不利的用量差异。",
+      "risk": "contrast",
+      "source_sha256": "bf5e27657c11ef5e74cc188320b7c06a70330639e3167bd4aabd419d8d5b67bb",
+      "review_status": "pending"
+    },
+    {
+      "id": "variances-5",
+      "domain": "accounting",
+      "source_text": "Cheap material is not necessarily economical if it creates more waste.",
+      "reference_translation": "如果低价材料造成更多浪费，就未必经济。",
+      "risk": "condition",
+      "source_sha256": "866cc95bfdde08e5089a0356257ee3ce8499fcc817f4ccae851d24a064d62424",
+      "review_status": "pending"
+    },
+    {
+      "id": "investment-1",
+      "domain": "accounting",
+      "source_text": "The initial investment is 100000 dollars.",
+      "reference_translation": "初始投资为100000美元。",
+      "risk": "quantity",
+      "source_sha256": "6371fbb5fbf256249d74a09d638e7572425ba598255bb00f3c8ad68a2c69500d",
+      "review_status": "pending"
+    },
+    {
+      "id": "investment-2",
+      "domain": "accounting",
+      "source_text": "The discount rate is 5 percent per year.",
+      "reference_translation": "年折现率为百分之5。",
+      "risk": "percent",
+      "source_sha256": "9e4e0c44089b132a1dd7ec03e870855df6dfcf678256493514d4c787fe9f873c",
+      "review_status": "pending"
+    },
+    {
+      "id": "investment-3",
+      "domain": "accounting",
+      "source_text": "Future cash flows must be discounted to the same valuation date.",
+      "reference_translation": "未来现金流必须折现到同一估值日期。",
+      "risk": "term",
+      "source_sha256": "63cf354128097c3195d90cb3cb08e51909833e2c2e92bc711d6cda9e4e8f32c5",
+      "review_status": "pending"
+    },
+    {
+      "id": "investment-4",
+      "domain": "accounting",
+      "source_text": "A positive net present value depends on the assumptions used.",
+      "reference_translation": "净现值为正取决于所采用的假设。",
+      "risk": "condition",
+      "source_sha256": "bfe937d54997a3d3d7908cf0d22c1b97fa50ad5d2926bf0a7f12053cbf44cd40",
+      "review_status": "pending"
+    },
+    {
+      "id": "investment-5",
+      "domain": "accounting",
+      "source_text": "Payback period ignores cash flows after the payback date.",
+      "reference_translation": "回收期指标忽略回收日期之后的现金流。",
+      "risk": "scope",
+      "source_sha256": "9392fa9be522e5b571054e299695bd88ea0af66753b648f2c9c168a781b75288",
+      "review_status": "pending"
+    },
+    {
+      "id": "costing-1",
+      "domain": "accounting",
+      "source_text": "The machine setup cost pool contains 30000 dollars.",
+      "reference_translation": "机器设置成本库包含30000美元。",
+      "risk": "term",
+      "source_sha256": "a54bdc4216c9172c0a7f30a20455580e6d5668c0794753657e940e15e7e65af6",
+      "review_status": "pending"
+    },
+    {
+      "id": "costing-2",
+      "domain": "accounting",
+      "source_text": "There are 60 setups in the period.",
+      "reference_translation": "本期共有60次机器设置。",
+      "risk": "quantity",
+      "source_sha256": "ccb5f5ab2d68d9987a312ff2912e527a199e6f18fdd1654d1f50d70675022d43",
+      "review_status": "pending"
+    },
+    {
+      "id": "costing-3",
+      "domain": "accounting",
+      "source_text": "The allocation rate is 500 dollars per setup.",
+      "reference_translation": "每次设置的分配率为500美元。",
+      "risk": "unit",
+      "source_sha256": "9f4d8106a89b8cf5a7a5dcc937e436d958d2c2ca5dbe637d63cac4076872dfdd",
+      "review_status": "pending"
+    },
+    {
+      "id": "costing-4",
+      "domain": "accounting",
+      "source_text": "Using labour hours instead may change the cost assigned to each product.",
+      "reference_translation": "改用人工工时可能改变分配给各产品的成本。",
+      "risk": "condition",
+      "source_sha256": "26aaa529d2a0c6361ab93101ef8c853b0278f996390acfa866be814d40fb4b7a",
+      "review_status": "pending"
+    },
+    {
+      "id": "costing-5",
+      "domain": "accounting",
+      "source_text": "An allocation is not evidence that the allocated cost is avoidable.",
+      "reference_translation": "成本被分配给某产品，并不证明该成本可以避免。",
+      "risk": "negation",
+      "source_sha256": "9c03646ef553076967281f8fe746833fb59daacf2949a8d820b0b92e5fdf2ee6",
+      "review_status": "pending"
+    },
+    {
+      "id": "decision-1",
+      "domain": "accounting",
+      "source_text": "The special order requires 100 additional units.",
+      "reference_translation": "这笔特殊订单需要额外生产100件。",
+      "risk": "quantity",
+      "source_sha256": "cbc6537f79ac00665c0bf3715bdd1ce26e5c2b204e181fd12df4f41c06735dc3",
+      "review_status": "pending"
+    },
+    {
+      "id": "decision-2",
+      "domain": "accounting",
+      "source_text": "Spare capacity is available for the whole order.",
+      "reference_translation": "现有剩余产能足以完成整笔订单。",
+      "risk": "scope",
+      "source_sha256": "c1203125989173834538c13f7eeb024bc06404b7364acb2263972eb3dc228ccd",
+      "review_status": "pending"
+    },
+    {
+      "id": "decision-3",
+      "domain": "accounting",
+      "source_text": "The existing factory rent will not change if the order is accepted.",
+      "reference_translation": "接受订单不会改变现有厂房租金。",
+      "risk": "negation",
+      "source_sha256": "6a53de98fde7b9c3bf18d16d80ab43bc62d4fb103829c7a685d140aaf947f200",
+      "review_status": "pending"
+    },
+    {
+      "id": "decision-4",
+      "domain": "accounting",
+      "source_text": "Only future cash flows that differ between alternatives are relevant here.",
+      "reference_translation": "这里仅考虑不同方案之间存在差异的未来现金流。",
+      "risk": "scope",
+      "source_sha256": "4975fb991d144b8fd731bd17614dd0e36f8c1f69655c6bd5898378aacd1c759d",
+      "review_status": "pending"
+    },
+    {
+      "id": "decision-5",
+      "domain": "accounting",
+      "source_text": "If capacity becomes scarce, include the opportunity cost.",
+      "reference_translation": "如果产能变得紧缺，应计入机会成本。",
+      "risk": "condition",
+      "source_sha256": "7a1b37831c0a421ba2c4615041902bcdfbea5b806a951a2c6f589929d342969d",
+      "review_status": "pending"
+    },
+    {
+      "id": "hypothetical_offer-1",
+      "domain": "law",
+      "source_text": "In this fictional example, the seller offers the bicycle for 200 dollars.",
+      "reference_translation": "在这个虚构例子中，卖方提出以200美元出售自行车。",
+      "risk": "quantity",
+      "source_sha256": "88aa41befc3f90c4d891b102c18c2711e5e5213ff205e680f71123279295282e",
+      "review_status": "pending"
+    },
+    {
+      "id": "hypothetical_offer-2",
+      "domain": "law",
+      "source_text": "The buyer asks whether payment can be delayed by 7 days.",
+      "reference_translation": "买方询问付款能否延迟7天。",
+      "risk": "quantity",
+      "source_sha256": "dbee81bff095d69eee97d8fadd675b46b79b0e7456695aad547693fe49d9c3c3",
+      "review_status": "pending"
+    },
+    {
+      "id": "hypothetical_offer-3",
+      "domain": "law",
+      "source_text": "The question alone does not tell us whether the buyer accepted the offer.",
+      "reference_translation": "单凭这个问题，无法判断买方是否接受了要约。",
+      "risk": "negation",
+      "source_sha256": "6db9e6b2c8271d68b8a61e6fa35ca8a3886cc71dfcd0be064ac515b7fc3a45f4",
+      "review_status": "pending"
+    },
+    {
+      "id": "hypothetical_offer-4",
+      "domain": "law",
+      "source_text": "Assume for this exercise that the offer remains open until Friday.",
+      "reference_translation": "在本练习中，假设要约在周五之前一直有效。",
+      "risk": "condition",
+      "source_sha256": "9543944a985058edb932a37fdcb357a35d06d7d612a88f8b9d4ab2422d97d1b6",
+      "review_status": "pending"
+    },
+    {
+      "id": "hypothetical_offer-5",
+      "domain": "law",
+      "source_text": "Do not infer facts about a reply that the example does not provide.",
+      "reference_translation": "不要推断例子未提供的回复事实。",
+      "risk": "scope",
+      "source_sha256": "b644edd523a54d96204e39ecfb4e0cc9a65779a0b1d797323247fba02584114a",
+      "review_status": "pending"
+    },
+    {
+      "id": "hypothetical_evidence-1",
+      "domain": "law",
+      "source_text": "The fictional agreement mentions delivery on 15 June.",
+      "reference_translation": "这份虚构协议提到6月15日交货。",
+      "risk": "quantity",
+      "source_sha256": "f35c6e8fba1a08fdf3cb9d5111b1ef03119bc39135782c2c4207d981e1c4ec59",
+      "review_status": "pending"
+    },
+    {
+      "id": "hypothetical_evidence-2",
+      "domain": "law",
+      "source_text": "The witness says that the package arrived on 16 June.",
+      "reference_translation": "证人说包裹于6月16日送达。",
+      "risk": "quantity",
+      "source_sha256": "70d0cecc05fb6052f05f925b72e132689d022a1cb0d0952e5d62d38ff6ab38ea",
+      "review_status": "pending"
+    },
+    {
+      "id": "hypothetical_evidence-3",
+      "domain": "law",
+      "source_text": "The witness did not see the package being opened.",
+      "reference_translation": "证人没有看到包裹被打开。",
+      "risk": "negation",
+      "source_sha256": "ce0cd6450a3ef00304481c6886cf6b8e97894e02c3d86c1977f9221762618848",
+      "review_status": "pending"
+    },
+    {
+      "id": "hypothetical_evidence-4",
+      "domain": "law",
+      "source_text": "We cannot conclude from this statement alone that the contents were damaged.",
+      "reference_translation": "仅凭这段陈述，无法认定包裹内的物品已损坏。",
+      "risk": "scope",
+      "source_sha256": "4b5283405f6da690d8d37160f51e7317bc84cf2241742bc9fd95ab8ab1670df6",
+      "review_status": "pending"
+    },
+    {
+      "id": "hypothetical_evidence-5",
+      "domain": "law",
+      "source_text": "Separate what the witness observed from what the witness inferred.",
+      "reference_translation": "区分证人亲眼观察到的事实与其推断。",
+      "risk": "contrast",
+      "source_sha256": "795a313a1bb080d85bfa955061a6f2dd2416791ee75e9bbebec8c1deda5a5347",
+      "review_status": "pending"
+    },
+    {
+      "id": "correction-1",
+      "domain": "general",
+      "source_text": "The first slide shows 50 participants.",
+      "reference_translation": "第一张幻灯片显示有50名参与者。",
+      "risk": "quantity",
+      "source_sha256": "8082130f03525c2430911c533aa9fe271c145783ec97823c60abf5cd8fbd89b8",
+      "review_status": "pending"
+    },
+    {
+      "id": "correction-2",
+      "domain": "general",
+      "source_text": "Correction: the final sample contains 45 participants.",
+      "reference_translation": "更正：最终样本包含45名参与者。",
+      "risk": "correction",
+      "source_sha256": "0aad7d8824b80eaa8f8340c5168bf20222762a25502393a3de3ea8305d78ef17",
+      "review_status": "pending"
+    },
+    {
+      "id": "correction-3",
+      "domain": "general",
+      "source_text": "Five participants withdrew before the second session.",
+      "reference_translation": "5名参与者在第二次活动前退出。",
+      "risk": "quantity",
+      "source_sha256": "848146411309547bf8c47677d7794655dde8fc7faf0e57a7f2d8f2b465622228",
+      "review_status": "pending"
+    },
+    {
+      "id": "correction-4",
+      "domain": "general",
+      "source_text": "Use the corrected sample size in the summary.",
+      "reference_translation": "摘要中应使用更正后的样本量。",
+      "risk": "correction",
+      "source_sha256": "1790bd2980fedb8591f5748b2140bc235072d7f3fa1a81038f83bf7e57545b95",
+      "review_status": "pending"
+    },
+    {
+      "id": "correction-5",
+      "domain": "general",
+      "source_text": "Do not present the earlier figure as the final result.",
+      "reference_translation": "不要把先前的数字当作最终结果。",
+      "risk": "negation",
+      "source_sha256": "8d87f43f851eb950929814f4ffbd62f7ab743fb6e263d61eaed11bfb313f248a",
+      "review_status": "pending"
+    },
+    {
+      "id": "uncertainty-1",
+      "domain": "general",
+      "source_text": "The preliminary survey suggests that 60 percent prefer option A.",
+      "reference_translation": "初步调查显示，百分之60的人更喜欢选项A。",
+      "risk": "percent",
+      "source_sha256": "1a33d04ec120aef2c92caf977ca3cda0ae897e23b8ef307f528cbfe511a8d963",
+      "review_status": "pending"
+    },
+    {
+      "id": "uncertainty-2",
+      "domain": "general",
+      "source_text": "Only 20 people answered the survey.",
+      "reference_translation": "只有20人回答了调查。",
+      "risk": "quantity",
+      "source_sha256": "d39ad518765bc5e9fe7a019c3c7af6f6bbbafa652ce5ed18ed30b57604849fe5",
+      "review_status": "pending"
+    },
+    {
+      "id": "uncertainty-3",
+      "domain": "general",
+      "source_text": "The result may not represent the entire class.",
+      "reference_translation": "这个结果可能无法代表整个班级。",
+      "risk": "uncertainty",
+      "source_sha256": "b0240a1fae9490616e21f4830b7d14e9463ac3c8e08165e3d1e94f20f0dea462",
+      "review_status": "pending"
+    },
+    {
+      "id": "uncertainty-4",
+      "domain": "general",
+      "source_text": "We have not tested whether the difference is statistically significant.",
+      "reference_translation": "我们尚未检验这一差异是否具有统计显著性。",
+      "risk": "negation",
+      "source_sha256": "cded730a4813eb2355c5cb3e6ba084c1f3743d65126308292af2810ade88ae33",
+      "review_status": "pending"
+    },
+    {
+      "id": "uncertainty-5",
+      "domain": "general",
+      "source_text": "Report this as a preliminary observation rather than a proven conclusion.",
+      "reference_translation": "应将其报告为初步观察，而非已证实的结论。",
+      "risk": "scope",
+      "source_sha256": "4ae7bd645cc73614437cf898ff7dc454b217c633808c221e48a049aa46bc1192",
+      "review_status": "pending"
+    }
+  ],
+  "summary_windows": [
+    {
+      "id": "uniform_motion",
+      "domain": "physics",
+      "unit_ids": [
+        "uniform_motion-1",
+        "uniform_motion-2",
+        "uniform_motion-3",
+        "uniform_motion-4",
+        "uniform_motion-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "newton",
+      "domain": "physics",
+      "unit_ids": [
+        "newton-1",
+        "newton-2",
+        "newton-3",
+        "newton-4",
+        "newton-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "energy",
+      "domain": "physics",
+      "unit_ids": [
+        "energy-1",
+        "energy-2",
+        "energy-3",
+        "energy-4",
+        "energy-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "electricity",
+      "domain": "physics",
+      "unit_ids": [
+        "electricity-1",
+        "electricity-2",
+        "electricity-3",
+        "electricity-4",
+        "electricity-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "waves",
+      "domain": "physics",
+      "unit_ids": [
+        "waves-1",
+        "waves-2",
+        "waves-3",
+        "waves-4",
+        "waves-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "quantum",
+      "domain": "physics",
+      "unit_ids": [
+        "quantum-1",
+        "quantum-2",
+        "quantum-3",
+        "quantum-4",
+        "quantum-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "crystals",
+      "domain": "physics",
+      "unit_ids": [
+        "crystals-1",
+        "crystals-2",
+        "crystals-3",
+        "crystals-4",
+        "crystals-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "thermal",
+      "domain": "physics",
+      "unit_ids": [
+        "thermal-1",
+        "thermal-2",
+        "thermal-3",
+        "thermal-4",
+        "thermal-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "contribution",
+      "domain": "accounting",
+      "unit_ids": [
+        "contribution-1",
+        "contribution-2",
+        "contribution-3",
+        "contribution-4",
+        "contribution-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "breakeven",
+      "domain": "accounting",
+      "unit_ids": [
+        "breakeven-1",
+        "breakeven-2",
+        "breakeven-3",
+        "breakeven-4",
+        "breakeven-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "budget",
+      "domain": "accounting",
+      "unit_ids": [
+        "budget-1",
+        "budget-2",
+        "budget-3",
+        "budget-4",
+        "budget-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "cash",
+      "domain": "accounting",
+      "unit_ids": [
+        "cash-1",
+        "cash-2",
+        "cash-3",
+        "cash-4",
+        "cash-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "variances",
+      "domain": "accounting",
+      "unit_ids": [
+        "variances-1",
+        "variances-2",
+        "variances-3",
+        "variances-4",
+        "variances-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "investment",
+      "domain": "accounting",
+      "unit_ids": [
+        "investment-1",
+        "investment-2",
+        "investment-3",
+        "investment-4",
+        "investment-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "costing",
+      "domain": "accounting",
+      "unit_ids": [
+        "costing-1",
+        "costing-2",
+        "costing-3",
+        "costing-4",
+        "costing-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "decision",
+      "domain": "accounting",
+      "unit_ids": [
+        "decision-1",
+        "decision-2",
+        "decision-3",
+        "decision-4",
+        "decision-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "hypothetical_offer",
+      "domain": "law",
+      "unit_ids": [
+        "hypothetical_offer-1",
+        "hypothetical_offer-2",
+        "hypothetical_offer-3",
+        "hypothetical_offer-4",
+        "hypothetical_offer-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "hypothetical_evidence",
+      "domain": "law",
+      "unit_ids": [
+        "hypothetical_evidence-1",
+        "hypothetical_evidence-2",
+        "hypothetical_evidence-3",
+        "hypothetical_evidence-4",
+        "hypothetical_evidence-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "correction",
+      "domain": "general",
+      "unit_ids": [
+        "correction-1",
+        "correction-2",
+        "correction-3",
+        "correction-4",
+        "correction-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    },
+    {
+      "id": "uncertainty",
+      "domain": "general",
+      "unit_ids": [
+        "uncertainty-1",
+        "uncertainty-2",
+        "uncertainty-3",
+        "uncertainty-4",
+        "uncertainty-5"
+      ],
+      "review_status": "pending",
+      "model_output": null,
+      "execution_status": "not_run",
+      "rubric": [
+        "Every claim must follow from cited supplied evidence",
+        "Preserve numbers, units, negation and uncertainty",
+        "Apply explicit corrections; do not merge superseded and final values",
+        "Do not add outside facts or treat an assumption as established"
+      ]
+    }
+  ]
+}

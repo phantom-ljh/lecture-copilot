@@ -1,0 +1,23 @@
+{
+  "python": "3.12.14",
+  "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.8.3",
+    "onnxruntime": "1.31.0",
+    "numpy": "2.3.5",
+    "sentencepiece": "0.2.2",
+    "av": "19.0.1",
+    "fastapi": "0.146.0",
+    "uvicorn": "0.54.0",
+    "httpx": "0.28.1",
+    "pytest": "8.4.2",
+    "ruff": "0.17.1"
+  },
+  "resources": {
+    "/sys/fs/cgroup/cpu.max": "800000 100000",
+    "/sys/fs/cgroup/memory.max": "8589934592"
+  },
+  "model_runtime": "CPU int8, two threads per worker; preview beam3, formal beam5",
+  "native_inference_and_test_suites_run_sequentially": true
+}

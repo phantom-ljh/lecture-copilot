@@ -1,0 +1,34 @@
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 24%]
+........................................................................ [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 38%]
+........................................................................ [ 43%]
+........................................................................ [ 48%]
+..............................ssss...................................... [ 53%]
+........................................................................ [ 58%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 87%]
+................................................................s....... [ 91%]
+..s.........s..........................s................................ [ 96%]
+........s.................s.....................                         [100%]
+=============================== warnings summary ===============================
+tests/test_asr_evaluation.py::test_raw_result_adapter_checks_audio_duration_language_and_no_correction
+  /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/pydantic/main.py:587: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `none` - serialized value may not be as expected [field_name='corrected_text', input_value='invented', input_type=str])
+    return self.__pydantic_serializer__.to_json(
+
+tests/test_provisional_preview.py::test_mutated_preview_evidence_rejected[correction]
+  /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/pydantic/main.py:587: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `none` - serialized value may not be as expected [field_name='corrected_text', input_value='PRIVATE invented correction', input_type=str])
+    return self.__pydantic_serializer__.to_json(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1478 passed, 23 skipped, 2 warnings in 122.38s (0:02:02)

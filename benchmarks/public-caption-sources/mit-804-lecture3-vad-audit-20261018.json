@@ -1,0 +1,42 @@
+{
+  "scope": "native_vad_threshold_pilot",
+  "date": "2026-10-18",
+  "base_remote_commit": "7c2435d4dd5bd1b43ef5f864bc38ae582e8bda1c",
+  "default_changed": false,
+  "preview_experiment_exposed": false,
+  "measured_calls": 36,
+  "excluded_warmup_calls": 6,
+  "unique_audio_seconds": 270,
+  "counts": {
+    "native_vad": {
+      "reference_units": 685,
+      "substitutions": 14,
+      "deletions": 20,
+      "insertions": 19
+    },
+    "retain_quiet_vad": {
+      "reference_units": 685,
+      "substitutions": 14,
+      "deletions": 19,
+      "insertions": 22
+    }
+  },
+  "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
+  "python": "3.12.14",
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.8.3",
+    "onnxruntime": "1.31.0",
+    "numpy": "2.5.4"
+  },
+  "audio_sha256": "30b812059e9d59ee5dd5a9460f241a6fb70dccaa1d01290c0480d4b457f7f2d2",
+  "report_sha256": {
+    "mit-804-lecture3-vad-acquisition-20261018.json": "a8e9ece78754b4dfef0b81bf322f64f7bcd33341ff0074d20e9967267d39f187",
+    "mit-804-lecture3-vad-intro-20261018.json": "1a0c4ab4f511adac7a304812ca9fe40d9a542fb1338cf065a002901fcc3d6a40",
+    "mit-804-lecture3-vad-middle-20261018.json": "aa37f5335a4877bc6bf4e7d685b0f92caca8af6be76f28250d2813e5944a1bfc",
+    "mit-804-lecture3-vad-sparse-20261018.json": "ee41482823304f22ee2db77978e2bdff4f49d74be99b2efd35afad5fab462015"
+  },
+  "human_accuracy_verified": false,
+  "latency_benefit_established": false,
+  "promotion_rejected_reason": "Pooled caption word errors increase53 to55; sparse insertions worsen8 to12."
+}

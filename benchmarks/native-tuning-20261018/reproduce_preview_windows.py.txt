@@ -1,0 +1,24 @@
+from pathlib import Path
+from functools import partial
+import time,json,hashlib,wave
+from lecture_copilot.asr.warm_service import WarmTranscriptionService
+from lecture_copilot.asr.warm_worker import serve_text_preview_worker
+from lecture_copilot.classroom_benchmark import wav_chunk
+
+def main():
+ root=Path('../asr-tuning-20261018');old=Path('../native-retest-20261018');rows=[]
+ for zero in (False,True):
+  service=WarmTranscriptionService(old/'models/faster-whisper-small',15,worker_target=partial(serve_text_preview_worker,beam_size=3,cpu_threads=2,temperature_zero=zero,alignment_first=True))
+  try:
+   at=time.monotonic();service.warmup();warm=time.monotonic()-at
+   for start in (66,93):
+    with wave.open(str(old/'canonical-hour.wav')) as w:w.setpos(start*16000);content=wav_chunk(w.readframes(144000))
+    row={'scope':'isolated_native_failing_window_reproduction_no_formal_competition','temperature_zero':zero,'start_seconds':start,'end_seconds':start+9,'input_sha256':hashlib.sha256(content).hexdigest(),'warmup_seconds':warm,'native_deadline_seconds':15};at=time.monotonic()
+    try:
+     r=service.transcribe('preview.wav',content,'en',preview_start_sample=start*16000)
+     row.update(status='completed',native_seconds=r.inference_seconds,decode_timing=r.decode_timing.model_dump(),transcript_sha256=hashlib.sha256(r.raw_text.encode()).hexdigest())
+    except Exception as e:row.update(status='failed',error_type=type(e).__name__)
+    row['request_seconds']=time.monotonic()-at;rows.append(row);print(json.dumps(row),flush=True)
+  finally:service.close()
+ (root/'preview-window-reproduction.json').write_text(json.dumps({'rows':rows,'caption_accuracy_measured':False},indent=2)+'\n')
+if __name__=='__main__':main()

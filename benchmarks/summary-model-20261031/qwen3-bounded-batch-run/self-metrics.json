@@ -1,0 +1,11 @@
+{
+  "valid": true,
+  "peak_sampled_rss_kib": 6110464,
+  "vm_hwm_kib": 6110464,
+  "getrusage_maxrss_kib": 6110204,
+  "measurement": "in-process /proc/self/status and RUSAGE_SELF",
+  "elapsed_seconds": 60.241631194999854,
+  "cpu_seconds": 109.308835,
+  "pid": 8,
+  "interval_seconds": 0.5
+}

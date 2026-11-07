@@ -1,0 +1,34 @@
+import json,hashlib
+from pathlib import Path
+root=Path('benchmarks/round4b-20261022')
+report=json.loads((root/'report.json').read_text());units={u['id']:u for u in report['units']}
+contexts={x['window_id']:x for x in map(json.loads,(root/'context-native.jsonl').read_text().splitlines())}
+notes=[
+('budget-3','quantity','200000 dollars was translated as 2000 dollars; persists in context.'),
+('electricity-1','unit','Milliamperes became millilitres (毫升); persists in context despite a clean numeric review.'),
+('electricity-3','unit','Kilohms became kilometres (千米); persists in context despite a clean numeric review.'),
+('thermal-2','unit','Kelvin became kilocalories (千卡) in isolation; the context translation restores 开尔文.'),
+('energy-1','term','Spring became 春季 and stores became 仓库 in isolation; first context sentence restores 弹簧 but later spring remains 春天.'),
+('newton-1','term','Net force became 电源 and block became 街区; context partly improves force but changes mass to weight in the next sentence.'),
+('newton-3','unit','Acceleration unit gained 平方厘米 in isolation.'),
+('quantum-3','term','Eigenvector was replaced by a second eigenvalue; context still does not preserve the concepts.'),
+('crystals-1','term','Lattice became 衬衣; context changes it to 平面, not a demonstrated terminology fix.'),
+('contribution-3','term','Contribution became 捐款 rather than the management-accounting concept.'),
+('variances-3','omission','Adverse was omitted in both isolated and contextual translations.'),
+('uniform_motion-1','benign_numeric_flag','3 seconds became 三秒; Arabic-only numeric mismatch is not evidence of semantic error.'),
+('hypothetical_evidence-1','benign_numeric_flag','June became 6月, introducing a digit while preserving the date.'),
+('hypothetical_evidence-2','benign_numeric_flag','June became 6月, introducing a digit while preserving the date.'),
+('correction-3','benign_numeric_flag','Five became 5, producing a numeric surface mismatch.')]
+items=[]
+for uid,kind,note in notes:
+ u=units[uid];result=u['execution']['result'];wid=uid.rsplit('-',1)[0]
+ items.append({'unit_id':uid,'kind':kind,'assistant_observation':note,'source_text':u['source_text'],'source_sha256':u['source_sha256'],'observed_translation':result['translated_text'],'observed_translation_sha256':hashlib.sha256(result['translated_text'].encode()).hexdigest(),'context_window_id':wid,'context_translation':contexts[wid]['result']['translated_text'],'human_review_status':'pending'})
+(root/'assistant-triage.json').write_text(json.dumps({'basis':'Post-run assistant inspection, not blinded or independent human adjudication; selected examples only, not a complete error count or semantic accuracy estimate.','suite_sha256':report['suite_sha256'],'items':items},ensure_ascii=False,indent=2)+'\n')
+model_files=[i for i in json.loads((root/'acquisition.json').read_text())['results']]
+model_sha=next(i['sha256'] for i in model_files if i['path'].endswith('/model.bin'))
+assets=Path('../round4-assets/models/opus-mt-en-zh')
+tokenizer_sha=hashlib.sha256((assets/'source.spm').read_bytes()+(assets/'target.spm').read_bytes()).hexdigest()
+results=[u['execution']['result'] for u in units.values()]+[c['result'] for c in contexts.values()]
+assert all(r['model_sha256']==model_sha and r['tokenizer_sha256']==tokenizer_sha and r['engine_version']=='4.8.3' for r in results)
+assert all(i['status']=='verified' and i['actual_sha256']==i['sha256'] for i in model_files)
+(root/'model-binding.json').write_text(json.dumps({'verified_native_receipts':len(results),'model_sha256':model_sha,'tokenizer_sha256':tokenizer_sha,'engine_version':'4.8.3','source':'docs/translation_contract.md and pinned acquisition manifest','native_settings':{'device':'cpu','compute_type':'int8','beam_size':2,'inter_threads':1,'intra_threads':2},'summary_endpoint_configured':False,'summary_model_name_configured':False},indent=2)+'\n')

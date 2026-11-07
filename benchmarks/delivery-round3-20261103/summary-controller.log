@@ -1,0 +1,35 @@
+uniform_motion completed
+newton completed
+energy completed
+electricity completed
+waves completed
+quantum completed
+crystals completed
+thermal completed
+contribution completed
+breakeven completed
+budget completed
+cash completed
+variances completed
+investment completed
+costing completed
+decision completed
+hypothetical_offer completed
+hypothetical_evidence completed
+correction completed
+uncertainty completed
+{
+  "planned": 20,
+  "attempted": 20,
+  "completed": 20,
+  "failed": 0,
+  "unfinished": 0,
+  "not_run": 0,
+  "incomplete_tail_bytes": 0,
+  "completed_mean_seconds": 20.92253383350002,
+  "completed_p95_seconds": 22.847257583999976,
+  "finished_mean_seconds": 20.92253383350002,
+  "finished_p95_seconds": 22.847257583999976,
+  "semantic_accuracy": null,
+  "independent_human_reviews": 0
+}

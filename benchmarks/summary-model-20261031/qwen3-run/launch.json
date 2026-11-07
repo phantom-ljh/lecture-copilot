@@ -1,0 +1,30 @@
+{
+  "model_sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+  "runtime_version": "0.3.36",
+  "command": [
+    "/workspace/scratch/8d164939169d/summary-runtime/bin/python",
+    "-m",
+    "llama_cpp.server",
+    "--model",
+    "/workspace/scratch/8d164939169d/summary-qwen3-assets/model.gguf",
+    "--model_alias",
+    "lecture-local",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8088",
+    "--n_gpu_layers",
+    "0",
+    "--n_threads",
+    "2",
+    "--n_threads_batch",
+    "2",
+    "--n_ctx",
+    "8192"
+  ],
+  "server_rss_only": true,
+  "sample_interval_seconds": 0.2,
+  "process_rss_limit_kib": 6291456,
+  "container_memory_limit_bytes": "8589934592",
+  "cpu_quota": "800000 100000"
+}

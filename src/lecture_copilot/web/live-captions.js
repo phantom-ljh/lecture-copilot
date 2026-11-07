@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const RATE = 16000, MAX_SAMPLES = RATE * 300, INTERVAL_MS = 8000;
+  const RATE = 16000, MAX_SAMPLES = RATE * 300, INTERVAL_MS = 4000, WINDOW_SECONDS = 12;
   function pcmWave(samples) {
     const count = samples.length;
     const buffer = new ArrayBuffer(44 + count * 2), view = new DataView(buffer);
@@ -16,11 +16,12 @@
   class LiveCaptions {
     constructor(options) {
       this.options = options; this.active = true; this.capturing = true; this.busy = false;
-      this.window = new window.LecturePCMWindow(); this.lastPreviewEnd = 0; this.sequence = 0; this.finalTask = null;
+      this.window = new window.LecturePCMWindow(RATE * WINDOW_SECONDS); this.lastPreviewEnd = 0; this.sequence = 0; this.finalTask = null;
       this.context = null; this.node = null; this.source = null; this.timer = null; this.controller = null;
-      this.history = {schema_version: "2", mode: "periodic-windowed", preview_window_seconds: 30,
+      this.lastSubmittedEnd = 0; this.previewAttempts = 0; this.consecutiveFailures = 0; this.retryAfter = 0;
+      this.history = {schema_version: "2", mode: "periodic-windowed", preview_window_seconds: WINDOW_SECONDS,
         preview_timebase: "captured-pcm", language: options.language,
-        course: options.course, cancelled: false, revisions: []};
+        course: options.course, cancelled: false, failures: [], revisions: []};
     }
     async begin(stream) {
       let context;
@@ -58,7 +59,7 @@
           }
         };
         this.timer = setInterval(() => this.preview(), INTERVAL_MS);
-        this.options.onStatus("周期字幕已开启：约每 8 秒检查一次，文字暂定，可能被后续结果替换。");
+        this.options.onStatus("周期字幕已开启：约每 4 秒检查一次，文字暂定，可能被后续结果替换。");
       } catch {
         if (this.active && this.capturing) this.previewFailed("浏览器无法启动字幕采集；录音继续，停止后仍会转录完整录音。");
       }
@@ -75,7 +76,8 @@
     }
     preview() {
       // Skip busy intervals instead of queuing obsolete audio snapshots.
-      if (!this.active || !this.capturing || this.busy || this.sequence >= 39 || this.window.count < RATE) return;
+      if (!this.active || !this.capturing || this.busy || this.previewAttempts >= 79 || this.window.count < RATE
+          || Date.now() < this.retryAfter || this.window.total / RATE - this.lastSubmittedEnd < 4) return;
       const snapshot = this.window.snapshot();
       const range = {start_seconds: snapshot.start_sample / RATE, end_seconds: snapshot.end_sample / RATE};
       const gap = range.start_seconds > this.lastPreviewEnd
@@ -96,7 +98,12 @@
       this.options.onStatus("正在生成完整录音的最终转录…"); void this.request(task);
     }
     async request(task) {
-      this.busy = true; const controller = new AbortController(); this.controller = controller;
+      this.busy = true; const started = Date.now(); let httpStatus = null;
+      if (task.kind === "preview") {
+        this.previewAttempts++; this.lastSubmittedEnd = task.window.end_seconds;
+        this.options.onStatus("正在识别新音频；上一条字幕保留，完成后自动更新…");
+      }
+      const controller = new AbortController(); this.controller = controller;
       const timer = setTimeout(() => controller.abort(), (this.options.timeout + 60) * 1000);
       try {
         const data = new FormData(); data.append("file", task.blob, task.filename); data.append("language", this.options.language);
@@ -105,32 +112,57 @@
         }
         if (this.options.useCourseHints) data.append("use_course_hints", "true");
         const response = await fetch(this.options.url, {method: "POST", body: data, signal: controller.signal});
+        httpStatus = response.status ?? null;
         if (!response.ok) throw new Error({409: "课程版本已改变", 422: "音频或语言不符合要求",
-          503: "本地转录组件不可用", 504: "转录超时"}[response.status] || "转录服务失败");
+          502: "转录失败或结果未通过校验（HTTP 502）",
+          503: "本地转录组件不可用（HTTP 503）", 504: "转录超时"}[response.status] || "转录服务失败");
         const result = await response.json();
         if (!this.active) return;
         if (controller.signal.aborted) throw new DOMException("Aborted", "AbortError");
         const revision = {sequence: ++this.sequence, kind: task.kind,
           captured_seconds: task.captured_seconds ?? result.duration_seconds,
           window: task.window ?? null, gap_before: task.gap_before ?? null,
-          received_at: new Date().toISOString(), result};
+          received_at: new Date().toISOString(),
+          service_wait_seconds: Math.max(0, Date.now() - started) / 1000, result};
         this.history.revisions.push(revision);
-        if (task.kind === "preview") this.lastPreviewEnd = task.window.end_seconds;
+        if (task.kind === "preview") {
+          this.lastPreviewEnd = task.window.end_seconds; this.consecutiveFailures = 0; this.retryAfter = 0;
+        }
         if (task.kind === "final") {
           this.options.onFinal(result, revision); this.options.onStatus("完整录音转录完成。暂定字幕历史可单独下载，请对照录音核查。");
         } else if (!this.finalTask && this.capturing) {
-          this.options.onPreview(result, revision); this.options.onStatus("暂定字幕已更新；仅显示最近最多 30 秒的文字，早期原始字幕保留在下载历史中。");
+          this.options.onPreview(result, revision); this.options.onStatus("暂定字幕已更新；仅显示最近最多 12 秒的文字，早期原始字幕保留在下载历史中。");
         }
       } catch (error) {
         if (!this.active) return;
         const reason = controller.signal.aborted ? "转录等待超时（服务器可能继续处理）" : error instanceof TypeError ? "无法连接转录服务" : error.message;
-        if (task.kind === "preview") this.previewFailed(`${reason}；预览已暂停，停止后仍会尝试完整转录。`);
-        else { this.options.onFinalFailed?.(); this.options.onStatus(`${reason}。最终转录未完成，请用「生成原始文字」重试；录音仍可下载。`); }
+        // Retry only explicit worker failures/timeouts after a response. A network error or
+        // aborted browser wait may leave server work running; do not submit more automatically.
+        const recoverable = task.kind === "preview" && this.capturing && !this.finalTask
+          && !controller.signal.aborted && (httpStatus === 502 || httpStatus === 504);
+        if (task.kind === "preview") this.consecutiveFailures++;
+        const retry = recoverable && this.consecutiveFailures <= 2 && this.previewAttempts < 79;
+        const retrySeconds = retry ? this.consecutiveFailures * 4 : null;
+        if (this.history.failures.length < 80) this.history.failures.push({kind: task.kind,
+          window: task.window ?? null, http_status: httpStatus, reason,
+          recovery: retry ? "next-fresh-window" : this.finalTask ? "final-pending" : "paused",
+          retry_after_seconds: retrySeconds,
+          service_wait_seconds: Math.max(0, Date.now() - started) / 1000, received_at: new Date().toISOString()});
+        if (retry) {
+          this.retryAfter = Date.now() + retrySeconds * 1000;
+          this.options.onStatus(`${reason}；${retrySeconds} 秒后尝试新音频窗口（连续恢复 ${this.consecutiveFailures}/2），原录音继续保存。`);
+        } else if (task.kind === "preview") {
+          this.previewFailed(`${reason}；预览已暂停，停止后仍会尝试完整转录。`);
+        } else { this.options.onFinalFailed?.(); this.options.onStatus(`${reason}。最终转录未完成，请用「生成原始文字」重试；录音仍可下载。`); }
       } finally {
         clearTimeout(timer); this.busy = false; this.controller = null;
         if (this.active) {
           if (task.kind === "final") { this.active = false; this.options.onBusy(false); }
-          else this.drainFinal();
+          else {
+            this.drainFinal();
+            // Catch up immediately with fresh audio instead of waiting for another timer tick.
+            if (!this.finalTask) this.preview();
+          }
         }
       }
     }

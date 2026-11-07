@@ -1,0 +1,37 @@
+import hashlib,html,json,statistics
+from pathlib import Path
+root=Path(__file__).resolve().parent
+old=root.parent/'summary-native-20261028/baseline'
+def events(folder):
+ return [json.loads(line) for line in (folder/'events.jsonl').read_text().splitlines()]
+old_rows=events(old);new_rows=events(root/'qwen3-run/responses')
+old_start={r['case_id']:r for r in old_rows if r['event']=='started'}
+new_start={r['case_id']:r for r in new_rows if r['event']=='started'}
+common=list(old_start)
+matched=all(old_start[k]['request_sha256']==new_start[k]['request_sha256'] for k in common)
+summary={'short_windows':json.loads((root/'qwen3-run/responses/report.json').read_text()),'common_eight_exact_request_hashes_match':matched,'historical_comparison_is_not_controlled_hardware_trial':True,'short_run_memory_valid':False,'reason':'parent PID-based sampling was invalid in this namespace; invalidation sidecars retained', 'independent_human_reviews':0,'semantic_accuracy':None}
+for label,rows in [('old_common_eight',old_rows),('new_common_eight',new_rows)]:
+ finished=[r for r in rows if r['event']=='finished' and r['case_id'] in common]
+ summary[label]={'attempted':len(finished),'accepted':sum(r['status']=='completed' for r in finished),'all_finished_mean_seconds':statistics.mean(r['wall_seconds'] for r in finished)}
+summary['default_long_seconds']=json.loads((root/'qwen3-long-run/responses/report.json').read_text())['completed_mean_seconds']
+summary['default_memory_probe']={'outcome':'stopped_over_6_GiB','unfinished':1,'measured_before_stop':json.loads((root/'qwen3-resource-run/self-metrics.json').read_text())}
+summary['batch128_resources']=json.loads((root/'qwen3-bounded-batch-run/self-metrics.json').read_text())
+summary['batch128_long_seconds']=json.loads((root/'qwen3-bounded-batch-run/responses/report.json').read_text())['completed_mean_seconds']
+a=next(r for r in events(root/'qwen3-long-run/responses') if r['event']=='finished')['result']['draft']
+b=next(r for r in events(root/'qwen3-bounded-batch-run/responses') if r['event']=='finished')['result']['draft']
+summary['single_long_window_drafts_equal']=a==b
+(root/'assessment.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
+parts=['<!doctype html><html lang="zh"><meta charset="utf-8"><title>Qwen3 CPU 摘要实测</title><style>body{max-width:1100px;margin:32px auto;padding:16px;font:16px/1.7 system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere}article{border-top:1px solid #ccc;padding:18px 0}blockquote{background:#f3f4f6;padding:12px}</style><h1>更强CPU摘要模型：有改善，仍未验收</h1><p>16个短窗通过输出核验；含“8%→8个百分点”等偏差。结构通过不是语义准确率。短窗平均14.32秒，8句长窗约52–54秒；批次128实测进程峰值约5.83GiB。原始父进程PID内存采样已作废，见sidecar。无真实课堂、ASR或独立人工验收。</p>']
+for label,folder in [('历史1.5B基线',old),('4B短窗',root/'qwen3-run/responses'),('4B默认批次长窗',root/'qwen3-long-run/responses'),('4B批次128长窗',root/'qwen3-bounded-batch-run/responses')]:
+ plan=json.loads((folder/'plan.json').read_text());rows=events(folder);ends={r['index']:r for r in rows if r['event']=='finished'}
+ parts.append('<h2>'+label+'</h2>')
+ for i,case in enumerate(plan['cases']):
+  r=ends.get(i,{});parts.append('<article><h3>'+html.escape(case['id'])+'</h3><p>'+html.escape(r.get('status','unfinished'))+' · '+str(round(r.get('wall_seconds',0),3))+' 秒</p>')
+  for j,text in enumerate(case['sentences']):parts.append('<p>'+html.escape(f'0:{j}: {text}')+'</p>')
+  raw=folder/f'{i:02}-raw.json'
+  if raw.exists():parts.append('<blockquote><pre>'+html.escape(json.loads(raw.read_text())['choices'][0]['message']['content'])+'</pre></blockquote>')
+  parts.append('</article>')
+parts.append('</html>');(root/'review.html').write_text('\n'.join(parts))
+files=[p for p in root.rglob('*') if p.is_file() and p.name!='evidence-hashes.json']
+(root/'evidence-hashes.json').write_text(json.dumps({str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)},indent=2)+'\n')
+print(json.dumps({k:v for k,v in summary.items() if k in ['common_eight_exact_request_hashes_match','old_common_eight','new_common_eight','single_long_window_drafts_equal']},indent=2))

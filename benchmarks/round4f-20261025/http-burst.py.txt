@@ -1,0 +1,83 @@
+"""Actual local TCP/HTTP admission check using a controlled synthetic translator."""
+import json
+import socket
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import httpx
+import uvicorn
+from lecture_copilot.api.translation import get_translation_service
+from lecture_copilot.main import app
+from lecture_copilot.translation.models import TranslationResult, text_hash
+
+entered, release = threading.Event(), threading.Event()
+lock = threading.Lock()
+active = maximum = calls = 0
+
+class Fixture:
+    def translate(self, text):
+        global active, maximum, calls
+        with lock:
+            active += 1; calls += 1; maximum = max(maximum, active)
+        try:
+            if text == 'first':
+                entered.set()
+                if not release.wait(8): raise RuntimeError('fixture release timeout')
+            return TranslationResult(source_text=text,source_sha256=text_hash(text),
+                translated_text='测试译文',chunks=[{'source_text':text,'translated_text':'测试译文'}],
+                engine_version='synthetic-admission-fixture',model_sha256='a'*64,
+                tokenizer_sha256='b'*64,inference_seconds=0)
+        finally:
+            with lock: active -= 1
+
+service=Fixture()
+app.dependency_overrides[get_translation_service]=lambda: service
+sock=socket.socket();sock.bind(('127.0.0.1',0));sock.listen(128)
+port=sock.getsockname()[1]
+server=uvicorn.Server(uvicorn.Config(app,log_level='error',access_log=False))
+thread=threading.Thread(target=lambda:server.run(sockets=[sock]),daemon=True);thread.start()
+rows=[]
+try:
+    deadline=time.monotonic()+8
+    while not server.started:
+        if time.monotonic()>deadline: raise TimeoutError('server startup')
+        time.sleep(.01)
+    with httpx.Client(base_url=f'http://127.0.0.1:{port}',timeout=10,trust_env=False) as client:
+        def send(text):
+            before=time.monotonic()
+            response=client.post('/api/v1/translation/translate',json={'text':text})
+            row={'text':text,'status':response.status_code,'seconds':time.monotonic()-before,
+                 'retry_after':response.headers.get('Retry-After'),
+                 'cache_control':response.headers.get('Cache-Control')}
+            if response.status_code==200:
+                assert response.json()['source_text']==text
+            return row
+        with ThreadPoolExecutor(max_workers=20) as pool:
+            first=pool.submit(send,'first')
+            try:
+                assert entered.wait(4)
+                others=[pool.submit(send,f'burst-{i}') for i in range(19)]
+                deadline=time.monotonic()+1.5
+                while sum(f.done() for f in others)<18 and time.monotonic()<deadline:
+                    time.sleep(.005)
+            finally:
+                release.set()
+            rows=[first.result(),*[f.result() for f in others]]
+        recovery=send('recovery')
+    report={'kind':'real_local_http_with_synthetic_translator','requests':rows,
+            'accepted':sum(r['status']==200 for r in rows),
+            'busy':sum(r['status']==429 for r in rows),'recovery':recovery,
+            'max_concurrent_fixture_calls':maximum,'fixture_calls_including_recovery':calls,
+            'native_model_calls':0,'browser_test':False,'endurance_test':False}
+    assert report['accepted']==2 and report['busy']==18
+    assert maximum==1 and recovery['status']==200
+    assert all(r['retry_after']=='1' for r in rows if r['status']==429)
+    assert all(r['cache_control']=='no-store' for r in rows)
+    Path('benchmarks/round4f-20261025/http-burst.json').write_text(json.dumps(report,indent=2)+'\n')
+    print(json.dumps({k:v for k,v in report.items() if k not in ('requests','recovery')}))
+finally:
+    release.set();server.should_exit=True;thread.join(8);sock.close()
+    app.dependency_overrides.pop(get_translation_service,None)
+    assert not thread.is_alive()

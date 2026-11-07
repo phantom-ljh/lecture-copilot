@@ -1,0 +1,50 @@
+import hashlib,json,os,time
+from pathlib import Path
+from importlib.metadata import version
+from uuid import UUID
+from lecture_copilot.asr.caption_corpus import CaptionSource,build
+from lecture_copilot.asr.collect import AudioFiles
+from lecture_copilot.asr.evaluation import EvaluationCorpus,contains,fingerprint
+from lecture_copilot.asr.benchmark import normalize
+from lecture_copilot.asr.models import ASRDecodingHints
+from lecture_copilot.asr.warm_service import WarmTranscriptionService
+from tools.benchmark_domain_asr import run
+ROOT=Path('/workspace/scratch/8d164939169d/round3c-assets')
+REPO=ROOT.parent/'lecture-copilot'
+OUT=REPO/'benchmarks/round3c-20261021'
+LABELS=['Cash','Assets','Liabilities','Equity','Revenue','Expenses','Debit','Credit','Accounts receivable','Accounts payable','Balance sheet','Income statement','Cash flow statement','Financial statements','Accrual','Depreciation']
+class Adapter:
+ engine='faster-whisper';engine_version=version('faster-whisper')
+ model_name='faster-whisper-small'
+ model_sha256='3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671'
+ beam_size=5;temperature_zero=False;short_text_decode=False;cpu_threads=2
+ def __init__(self):self.service=WarmTranscriptionService(ROOT/'models/faster-whisper-small',35)
+ def warmup(self):self.service.warmup()
+ def transcribe(self,path,source,duration,language,*,decoding_hints):
+  return self.service.transcribe(source.filename,path.read_bytes(),language,decoding_hints=decoding_hints)
+def main():
+ prompt=', '.join(LABELS)
+ recipe=ASRDecodingHints.model_validate(dict(course=dict(course_id=str(UUID(int=21)),course_version=1,course_name='Developer accounting vocabulary fixture',content_fingerprint=hashlib.sha256(prompt.encode()).hexdigest()),phrases=[dict(text=t,category='glossary',item_index=i) for i,t in enumerate(LABELS)],prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest()))
+ # Freeze an independent generic vocabulary before importing evaluation references.
+ (ROOT/'recipe.json').write_text(recipe.model_dump_json(indent=2))
+ source=CaptionSource.model_validate_json((REPO/'benchmarks/public-caption-sources/nptel-110106147-lecture1.json').read_text())
+ imported=build(source,ROOT/'accounting.mp4',ROOT/'accounting.vtt',ROOT/'clips',[120.,300.,480.,660.,840.,1020.],seconds=15)
+ corpus=EvaluationCorpus.model_validate_json((ROOT/'clips/corpus.json').read_text())
+ for sample in corpus.samples:
+  sample.terms=[t for t in LABELS if contains(normalize(sample.reference).split(),normalize(t).split())]
+ files=AudioFiles.model_validate_json((ROOT/'clips/audio-files.json').read_text())
+ (ROOT/'corpus.json').write_text(corpus.model_dump_json(indent=2))
+ inputs={'corpus_sha256':fingerprint(corpus),'audio_files_sha256':fingerprint(files),'recipe_sha256':fingerprint(recipe),'labels':LABELS,'hint_origin':'Independent developer vocabulary fixture, not uploaded student material or human-confirmed courseware','reused_round3_accounting_clips':True,'unique_audio_seconds':sum(s.duration_seconds for s in corpus.samples),'samples':len(corpus.samples),'terms':sum(len(s.terms) for s in corpus.samples),'reference_words':sum(len(normalize(s.reference).split()) for s in corpus.samples),'personally_audio_reviewed':False,'import':imported,'runtime':{n:version(n) for n in ['faster-whisper','ctranslate2','onnxruntime','av','numpy','tokenizers']},'sources':{str(p.relative_to(REPO)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [REPO/'tools/benchmark_domain_asr.py',REPO/'src/lecture_copilot/asr/provider.py',REPO/'src/lecture_copilot/asr/hint_policy.py']},'driver_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'call_timeout_seconds':35,'outer_bound_seconds':240}
+ (OUT/'native-input.json').write_text(json.dumps(inputs,indent=2)+'\n')
+ model=Adapter();started=time.monotonic()
+ try:
+  with (ROOT/'private-receipts.jsonl').open('x') as journal:
+   def retain(row,result):
+    journal.write(json.dumps({'measurement':row,'result':result.model_dump(mode='json') if result else None})+'\n');journal.flush();os.fsync(journal.fileno())
+    print(json.dumps({'role':row['role'],'sample_id':row['sample_id'],'status':row['status'],'wall_seconds':row['wall_seconds']}),flush=True)
+   report,runs=run(corpus,files,ROOT/'clips',{'unhinted':model,'glossary':model},{s.sample_id:recipe.model_dump(mode='json') for s in corpus.samples},retain,hinted_roles={'glossary'})
+  (ROOT/'private-runs.json').write_text(runs.model_dump_json(indent=2))
+  report['trial_seconds']=time.monotonic()-started
+  (OUT/'native-report.json').write_text(json.dumps(report,indent=2)+'\n')
+ finally:model.service.close()
+if __name__=='__main__':main()

@@ -46,6 +46,8 @@ class BilingualExport(TranscriptExport):
             if translation:
                 self.write('[简体中文机器译文开始]\n' + translation.result.translated_text
                            + '\n[简体中文机器译文结束]\n')
+                if any(c.decode_recovery for c in translation.result.chunks):
+                    self.write('[译文已分句恢复，请核对术语和句意]\n')
                 if translation.result.numeric_review.requires_review:
                     self.write('[数字表面值未完全对应，请人工核对；此提示不代表语义准确性结论]\n')
         self.sequence += 1

@@ -1,5 +1,9 @@
 # Roadmap
 
+Current delivery work follows [the 7-round finalization plan](finalization_plan_20261019.md).
+That plan defines the remaining real-time, quality, endurance, deployment and user
+acceptance gates; historical implementation milestones below do not certify them.
+
 ## M0 — Bootstrap
 Engineering skeleton, test baseline, project rules.
 

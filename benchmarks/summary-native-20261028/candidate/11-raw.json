@@ -1,0 +1,1 @@
+{"id":"chatcmpl-3afa85b2-ee2e-41a3-ac60-1833b8d72b49","object":"chat.completion","created":1793167352,"model":"lecture-local","choices":[{"index":0,"message":{"content":"{\"points\":[{\"text\":\"理想弹簧的刚度为25牛顿每米。\",\"citations\":[\"0:0\"]}]}","role":"assistant"},"logprobs":null,"finish_reason":"stop"}],"usage":{"prompt_tokens":363,"completion_tokens":27,"total_tokens":390}}

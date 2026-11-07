@@ -10,6 +10,7 @@ from uuid import UUID
 from lecture_copilot.asr.models import TranscriptionResult
 from lecture_copilot.capture.bilingual_search import BilingualSearchStore
 from lecture_copilot.capture.decoding import DecodingStore
+from lecture_copilot.capture.limits import MAX_CHUNKS
 from lecture_copilot.capture.live import can_decode_open
 from lecture_copilot.capture.live_store import LiveStore
 from lecture_copilot.capture.models import (
@@ -106,6 +107,8 @@ class SQLiteCaptureRepository(LiveStore, SummaryStore, DecodingStore, OverviewSt
             data BLOB NOT NULL, PRIMARY KEY(capture_id,sequence,language),
             FOREIGN KEY(capture_id,sequence,language)
                 REFERENCES capture_transcripts(capture_id,sequence,language) ON DELETE CASCADE)""")
+        connection.execute("CREATE INDEX IF NOT EXISTS capture_transcripts_language_sequence "
+                           "ON capture_transcripts(capture_id,language,sequence)")
         return connection
 
     @staticmethod
@@ -117,7 +120,7 @@ class SQLiteCaptureRepository(LiveStore, SummaryStore, DecodingStore, OverviewSt
             raise SessionNotFound
         rows = connection.execute(
             "SELECT sequence,start_sample,sample_count,length(data),sha256 FROM capture_chunks "
-            "WHERE capture_id=? ORDER BY sequence LIMIT 241", (str(capture_id),)
+            "WHERE capture_id=? ORDER BY sequence LIMIT ?", (str(capture_id), MAX_CHUNKS + 1)
         ).fetchall()
         try:
             chunks = []
@@ -187,7 +190,7 @@ class SQLiteCaptureRepository(LiveStore, SummaryStore, DecodingStore, OverviewSt
 
     def append(self, capture_id: UUID, sequence: int, data: bytes):
         count = wav_samples(data)
-        if not 0 <= sequence < 240:
+        if not 0 <= sequence < MAX_CHUNKS:
             raise ValueError("sequence")
         sha = hashlib.sha256(data).hexdigest()
         connection = self._connect()
@@ -287,6 +290,12 @@ class SQLiteCaptureRepository(LiveStore, SummaryStore, DecodingStore, OverviewSt
             "WHERE capture_id=? AND sequence=? AND language=?",
             (MAX_RESULT_BYTES, str(capture_id), sequence, language),
         ).fetchone()
+        return self._transcript_row(saved, sequence, language, row)
+
+    @staticmethod
+    def _transcript_row(saved, sequence, language, row):
+        """Shared validation for individual and bounded batch reads."""
+        capture_id = saved.capture_id
         if row is None:
             return None
         try:
@@ -338,26 +347,30 @@ class SQLiteCaptureRepository(LiveStore, SummaryStore, DecodingStore, OverviewSt
             with connection:
                 connection.execute("BEGIN")
                 saved = self._detail(connection, capture_id)
-                rows = connection.execute(
-                    "SELECT sequence,result_sha256,length(data) FROM capture_transcripts "
-                    "WHERE capture_id=? AND language=? ORDER BY sequence LIMIT 241",
-                    (str(capture_id), language),
-                ).fetchall()
-                try:
-                    statuses = []
-                    for sequence, sha, size in rows:
-                        if not 0 <= sequence < saved.chunk_count or not 0 < size <= MAX_RESULT_BYTES:
-                            raise ValueError("ASR record index")
-                        statuses.append(TranscriptStatus(sequence=sequence, result_sha256=sha,
-                                                         source_sha256=saved.chunks[sequence].sha256))
-                    return TranscriptIndex(capture_id=capture_id, language=language,
-                                           chunk_count=saved.chunk_count, completed=statuses,
-                                           decoding_hints=saved.decoding_hints,
-                                           decoding_locked=self._decoding(connection, capture_id)[1])
-                except (TypeError, ValueError) as exc:
-                    raise SessionCorrupt from exc
+                return self._transcript_index(connection, saved, language)
         finally:
             connection.close()
+
+    def _transcript_index(self, connection, saved, language):
+        capture_id = saved.capture_id
+        rows = connection.execute(
+            "SELECT sequence,result_sha256,length(data) FROM capture_transcripts "
+            "WHERE capture_id=? AND language=? ORDER BY sequence LIMIT ?",
+            (str(capture_id), language, MAX_CHUNKS + 1),
+        ).fetchall()
+        try:
+            statuses = []
+            for sequence, sha, size in rows:
+                if not 0 <= sequence < saved.chunk_count or not 0 < size <= MAX_RESULT_BYTES:
+                    raise ValueError("ASR record index")
+                statuses.append(TranscriptStatus(sequence=sequence, result_sha256=sha,
+                                                 source_sha256=saved.chunks[sequence].sha256))
+            return TranscriptIndex(capture_id=capture_id, language=language,
+                                   chunk_count=saved.chunk_count, completed=statuses,
+                                   decoding_hints=saved.decoding_hints,
+                                   decoding_locked=self._decoding(connection, capture_id)[1])
+        except (TypeError, ValueError) as exc:
+            raise SessionCorrupt from exc
 
     def save_transcript(self, capture_id: UUID, sequence: int, language: Language,
                         result: TranscriptionResult):

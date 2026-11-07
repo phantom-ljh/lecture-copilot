@@ -5,7 +5,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from lecture_copilot.asr.models import ASRDecodingHints, TranscriptionResult
+from lecture_copilot.asr.models import ASRDecodingHints, ASRHintReference, TranscriptionResult
+from lecture_copilot.capture.limits import MAX_CHUNKS
 from lecture_copilot.capture.models import RATE, CaptureChunk
 
 Language = Literal["en", "zh", "auto"]
@@ -22,11 +23,12 @@ class BindCaptureHints(BaseModel):
     model_config = ConfigDict(extra="forbid")
     course_id: UUID
     course_version: int = Field(ge=1, strict=True)
+    hint_items: list[ASRHintReference] | None = Field(default=None, min_length=1, max_length=16)
 
 
 class ChunkTranscript(BaseModel):
     capture_id: UUID
-    sequence: int = Field(ge=0, lt=240)
+    sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     requested_language: Language
     start_sample: int = Field(ge=0)
     sample_count: int = Field(gt=0, le=480000)
@@ -36,7 +38,7 @@ class ChunkTranscript(BaseModel):
 
 
 class TranscriptStatus(BaseModel):
-    sequence: int = Field(ge=0, lt=240)
+    sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     result_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
@@ -44,8 +46,8 @@ class TranscriptStatus(BaseModel):
 class TranscriptIndex(BaseModel):
     capture_id: UUID
     language: Language
-    chunk_count: int = Field(ge=0, le=240)
-    completed: list[TranscriptStatus] = Field(max_length=240)
+    chunk_count: int = Field(ge=0, le=MAX_CHUNKS)
+    completed: list[TranscriptStatus] = Field(max_length=MAX_CHUNKS)
     decoding_hints: ASRDecodingHints | None = None
     decoding_locked: bool = False
 

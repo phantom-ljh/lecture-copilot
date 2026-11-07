@@ -17,16 +17,17 @@
     offer(revision) {
       if (!this.active || !Number.isInteger(revision.sequence) || revision.sequence < 1
           || this.history.entries.some(e => e.source_revision_sequence === revision.sequence)) return;
-      if (this.history.entries.length >= 40) { this.pause("翻译版本达到上限。结束后可手动翻译完整转录。"); return; }
+      if (this.history.entries.length >= 80) { this.pause("翻译版本达到上限。结束后可手动翻译完整转录。"); return; }
       this.discardPending("superseded");
       const entry = {source_revision_sequence: revision.sequence, kind: revision.kind, status: "pending",
         translation: null, reason: null, completed_at: null};
-      this.history.entries.push(entry); this.latest = revision.sequence; this.options.onClear();
+      this.history.entries.push(entry); this.latest = revision.sequence;
       const text = revision.result.raw_text;
       const reason = this.paused ? "paused" : this.previewsEnded && revision.kind !== "final" ? "recording-ended"
         : revision.result.language !== "en" ? "unsupported-language" : !text?.trim() ? "empty-source"
         : text.length > 6000 ? "source-too-long" : null;
       if (reason) {
+        this.options.onClear();
         entry.status = "skipped"; entry.reason = reason;
         this.options.onStatus({paused: "自动翻译已暂停；结束后可手动翻译完整转录。",
           "recording-ended": "等待完整录音的英文转录…", "unsupported-language": "当前字幕非英文，未提交翻译。",
@@ -50,10 +51,13 @@
         if (task.controller.signal.aborted) throw new DOMException("Aborted", "AbortError");
         task.entry.status = "succeeded"; task.entry.translation = translated;
         task.entry.completed_at = new Date().toISOString();
-        if (!this.paused && this.latest === task.revision.sequence) {
+        if (!this.paused && (this.latest === task.revision.sequence
+            || (!this.previewsEnded && this.pending && task.revision.kind === "preview"))) {
           this.options.onResult(translated, task.revision);
           this.options.onStatus(task.revision.kind === "final" ? "完整录音中文翻译完成，请对照原文核查。"
-            : "暂定中文已更新，可能被后续窗口替换。请核查原文。" );
+            : this.latest === task.revision.sequence
+              ? "暂定中文已更新，可能被后续窗口替换。请核查原文。"
+              : "已显示上一窗口中文及对应原文，正在追赶最新字幕…" );
         }
       } catch (error) {
         if (!this.active) return;

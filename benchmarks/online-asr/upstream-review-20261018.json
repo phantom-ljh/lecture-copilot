@@ -1,0 +1,169 @@
+{
+  "schema_version": "1",
+  "review_date": "2026-10-18",
+  "scope": "primary_source_code_license_and_runtime_review",
+  "source_files": [
+    {
+      "repository": "k2-fsa/sherpa-onnx",
+      "ref_read": "master",
+      "path": "python-api-examples/speech-recognition-from-microphone-with-endpoint-detection.py",
+      "git_blob_sha1": "d95eefb3898286b7adcacb089c856d09c27bbeff",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/blob/master/python-api-examples/speech-recognition-from-microphone-with-endpoint-detection.py",
+      "immutable_blob_url": "https://api.github.com/repos/k2-fsa/sherpa-onnx/git/blobs/d95eefb3898286b7adcacb089c856d09c27bbeff"
+    },
+    {
+      "repository": "k2-fsa/sherpa-onnx",
+      "ref_read": "master",
+      "path": "LICENSE",
+      "git_blob_sha1": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/blob/master/LICENSE",
+      "immutable_blob_url": "https://api.github.com/repos/k2-fsa/sherpa-onnx/git/blobs/d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    {
+      "repository": "ufal/whisper_streaming",
+      "ref_read": "main",
+      "path": "whisper_online.py",
+      "git_blob_sha1": "031d8c93da73c1aa5d1f1a97310238de871fdff6",
+      "url": "https://github.com/ufal/whisper_streaming/blob/main/whisper_online.py",
+      "immutable_blob_url": "https://api.github.com/repos/ufal/whisper_streaming/git/blobs/031d8c93da73c1aa5d1f1a97310238de871fdff6"
+    },
+    {
+      "repository": "ufal/whisper_streaming",
+      "ref_read": "main",
+      "path": "LICENSE",
+      "git_blob_sha1": "2adef7778eb4d8450e83915500fc17cdd3538788",
+      "url": "https://github.com/ufal/whisper_streaming/blob/main/LICENSE",
+      "immutable_blob_url": "https://api.github.com/repos/ufal/whisper_streaming/git/blobs/2adef7778eb4d8450e83915500fc17cdd3538788"
+    },
+    {
+      "repository": "modelscope/FunASR",
+      "ref_read": "main",
+      "path": "docs/python_api.md",
+      "git_blob_sha1": "2cadd96338237a889524faf9519025b4e8c6677e",
+      "url": "https://github.com/modelscope/FunASR/blob/main/docs/python_api.md",
+      "immutable_blob_url": "https://api.github.com/repos/modelscope/FunASR/git/blobs/2cadd96338237a889524faf9519025b4e8c6677e"
+    },
+    {
+      "repository": "moonshine-ai/moonshine",
+      "ref_read": "main",
+      "path": "README.md",
+      "git_blob_sha1": "23e9e0e0d0db72ee69a641781beca58b756ffc76",
+      "url": "https://github.com/moonshine-ai/moonshine/blob/main/README.md",
+      "immutable_blob_url": "https://api.github.com/repos/moonshine-ai/moonshine/git/blobs/23e9e0e0d0db72ee69a641781beca58b756ffc76"
+    },
+    {
+      "repository": "k2-fsa/sherpa-onnx",
+      "ref_read": "v1.13.8",
+      "path": "sherpa-onnx/python/sherpa_onnx/online_recognizer.py",
+      "git_blob_sha1": "18b49aaf40dc6e43606c63c9633762e8f573876b",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/blob/v1.13.8/sherpa-onnx/python/sherpa_onnx/online_recognizer.py",
+      "immutable_blob_url": "https://api.github.com/repos/k2-fsa/sherpa-onnx/git/blobs/18b49aaf40dc6e43606c63c9633762e8f573876b"
+    },
+    {
+      "repository": "ufal/SimulStreaming",
+      "ref_read": "main",
+      "path": "LICENCE.txt",
+      "git_blob_sha1": "3aaa3bc5c658e67dca50538f8f7d39eccad97009",
+      "url": "https://github.com/ufal/SimulStreaming/blob/main/LICENCE.txt",
+      "immutable_blob_url": "https://api.github.com/repos/ufal/SimulStreaming/git/blobs/3aaa3bc5c658e67dca50538f8f7d39eccad97009"
+    },
+    {
+      "repository": "snakers4/silero-vad",
+      "ref_read": "master",
+      "path": "LICENSE",
+      "git_blob_sha1": "0bf5e90cac691b999d4a35044f97167d7bbbf0b9",
+      "url": "https://github.com/snakers4/silero-vad/blob/master/LICENSE",
+      "immutable_blob_url": "https://api.github.com/repos/snakers4/silero-vad/git/blobs/0bf5e90cac691b999d4a35044f97167d7bbbf0b9"
+    },
+    {
+      "repository": "modelscope/FunASR",
+      "ref_read": "main",
+      "path": "LICENSE",
+      "git_blob_sha1": "26b5e09e91ef525769c209eabcf58a6e2448ddce",
+      "url": "https://github.com/modelscope/FunASR/blob/main/LICENSE",
+      "immutable_blob_url": "https://api.github.com/repos/modelscope/FunASR/git/blobs/26b5e09e91ef525769c209eabcf58a6e2448ddce"
+    },
+    {
+      "repository": "moonshine-ai/moonshine",
+      "ref_read": "main",
+      "path": "LICENSE",
+      "git_blob_sha1": "53cade1c30a4daf00dc0eebc92319027fd3f81d4",
+      "url": "https://github.com/moonshine-ai/moonshine/blob/main/LICENSE",
+      "immutable_blob_url": "https://api.github.com/repos/moonshine-ai/moonshine/git/blobs/53cade1c30a4daf00dc0eebc92319027fd3f81d4"
+    },
+    {
+      "repository": "QwenAudio/SenseVoice",
+      "ref_read": "main",
+      "path": "LICENSE",
+      "git_blob_sha1": "803405cb8d259ab594e5bd7d1e407abf10df6860",
+      "url": "https://github.com/QwenAudio/SenseVoice/blob/main/LICENSE",
+      "immutable_blob_url": "https://api.github.com/repos/QwenAudio/SenseVoice/git/blobs/803405cb8d259ab594e5bd7d1e407abf10df6860"
+    },
+    {
+      "repository": "QwenLM/Qwen3-ASR",
+      "ref_read": "main",
+      "path": "examples/example_qwen3_asr_vllm_streaming.py",
+      "git_blob_sha1": "b137244504fddcd9e5d9a8faa6bc33d286c70498",
+      "url": "https://github.com/QwenLM/Qwen3-ASR/blob/main/examples/example_qwen3_asr_vllm_streaming.py",
+      "immutable_blob_url": "https://api.github.com/repos/QwenLM/Qwen3-ASR/git/blobs/b137244504fddcd9e5d9a8faa6bc33d286c70498"
+    },
+    {
+      "repository": "QwenLM/Qwen3-ASR",
+      "ref_read": "main",
+      "path": "LICENSE",
+      "git_blob_sha1": "c347eb5ec781d2702623e8e2b5923fa1a766a64d",
+      "url": "https://github.com/QwenLM/Qwen3-ASR/blob/main/LICENSE",
+      "immutable_blob_url": "https://api.github.com/repos/QwenLM/Qwen3-ASR/git/blobs/c347eb5ec781d2702623e8e2b5923fa1a766a64d"
+    },
+    {
+      "repository": "QuentinFuxa/WhisperLiveKit",
+      "ref_read": "main",
+      "path": "LICENSE",
+      "git_blob_sha1": "c3fa9ffb0a447178310a166e736bd9e408a52023",
+      "url": "https://github.com/QuentinFuxa/WhisperLiveKit/blob/main/LICENSE",
+      "immutable_blob_url": "https://api.github.com/repos/QuentinFuxa/WhisperLiveKit/git/blobs/c3fa9ffb0a447178310a166e736bd9e408a52023"
+    },
+    {
+      "repository": "FireRedTeam/FireRedASR2S",
+      "ref_read": "main",
+      "path": "LICENSE",
+      "git_blob_sha1": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "url": "https://github.com/FireRedTeam/FireRedASR2S/blob/main/LICENSE",
+      "immutable_blob_url": "https://api.github.com/repos/FireRedTeam/FireRedASR2S/git/blobs/261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+    },
+    {
+      "repository": "k2-fsa/sherpa-onnx",
+      "ref_read": "v1.13.8",
+      "path": "LICENSE",
+      "git_blob_sha1": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/blob/v1.13.8/LICENSE",
+      "immutable_blob_url": "https://api.github.com/repos/k2-fsa/sherpa-onnx/git/blobs/d645695673349e3947e8e5ae42332d0ac3164cd7"
+    }
+  ],
+  "reviewed_projects": [
+    "SYSTRAN/faster-whisper",
+    "ufal/whisper_streaming",
+    "k2-fsa/sherpa-onnx",
+    "modelscope/FunASR",
+    "snakers4/silero-vad",
+    "ufal/SimulStreaming",
+    "moonshine-ai/moonshine",
+    "QwenAudio/SenseVoice",
+    "QwenLM/Qwen3-ASR",
+    "QuentinFuxa/WhisperLiveKit",
+    "FireRedTeam/FireRedASR2S",
+    "nvidia/parakeet_realtime_eou_120m-v1"
+  ],
+  "selected_runtime": {
+    "package": "sherpa-onnx",
+    "version": "1.13.8",
+    "license": "Apache-2.0",
+    "runtime_install_verified": false,
+    "weights_acquired": false,
+    "model_candidate": "csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26",
+    "candidate_model_card": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/blob/main/README.md",
+    "model_card_declared_license": "Apache-2.0",
+    "model_bytes_verified": false
+  },
+  "policy": "Original adapter and protocol; public APIs only. No upstream implementation or new model weights vendored. Published results are not local acceptance evidence."
+}

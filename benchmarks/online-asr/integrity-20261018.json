@@ -1,0 +1,31 @@
+{
+  "schema_version": "1",
+  "scope": "online_asr_milestone_evidence_integrity",
+  "stdlib_tests": {
+    "tests": 48,
+    "passed": 41,
+    "skipped": 7,
+    "errors": 0,
+    "failures": 0
+  },
+  "node_initial": {
+    "passed": 22,
+    "timeout": 1
+  },
+  "node_isolated_rerun": {
+    "passed_harnesses": 1,
+    "checks": 40,
+    "timeout_cause_established": false
+  },
+  "source_receipt_hashes_verified": true,
+  "python_syntax_valid": true,
+  "full_python_regression_run": false,
+  "actual_native_asr_run": false,
+  "new_model_wer_measured": false,
+  "report_sha256": {
+    "upstream-review-20261018.json": "d9d9d94f1086c25836155e2f6873529f19e5619412c2e46009fade9914917f42",
+    "logical-hour-20261018.json": "bbb4387f272fd8829f0206557db5eb8c2d848c1a9f46ba08c75c44442241b73a",
+    "stdlib-validation-20261018.json": "a15deec94ef2504a897678b82fa61fed941fdb7dbf8e6c9a574247a2f03d004e",
+    "node-regression-20261018.json": "903142e9658220af58a6704e0ed6ad0d117d4783bf25b806899bf3458997ddba"
+  }
+}

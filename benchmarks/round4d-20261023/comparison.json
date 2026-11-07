@@ -1,0 +1,438 @@
+{
+  "suite_sha256": "dec9c52a2a7b1531da8bb23653d97f2039e419e6d1ea048f2fb55ebb3b63d1d6",
+  "unique_units": 100,
+  "roles": {
+    "baseline": {
+      "fingerprint": {
+        "model_sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+        "tokenizer_sha256": "44f925b60e82566eedbed8fc79262f468a04031bb7c4cec3681a5a62d984d85f",
+        "engine_version": "4.8.3"
+      },
+      "completed": 100,
+      "failed": 0,
+      "not_run": 0,
+      "warm_samples": 99,
+      "warm_mean_seconds": 0.07205237093940083,
+      "warm_p95_seconds": 0.11383682099994985,
+      "numeric_review_flags": 5,
+      "probe_count": 20,
+      "probes_present": 1,
+      "probes_unmeasured": 0,
+      "probes": [
+        {
+          "unit_id": "newton-1",
+          "concept": "net force",
+          "target_variants": [
+            "合力",
+            "净力"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "newton-2",
+          "concept": "block",
+          "target_variants": [
+            "物块",
+            "块体",
+            "木块"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "electricity-1",
+          "concept": "milliampere",
+          "target_variants": [
+            "毫安",
+            "mA"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "electricity-3",
+          "concept": "kilohm",
+          "target_variants": [
+            "千欧",
+            "kΩ"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "thermal-2",
+          "concept": "kelvin",
+          "target_variants": [
+            "开尔文",
+            "开氏"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "energy-1",
+          "concept": "spring",
+          "target_variants": [
+            "弹簧"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "energy-3",
+          "concept": "Hooke law",
+          "target_variants": [
+            "胡克定律",
+            "虎克定律"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "quantum-2",
+          "concept": "eigenstates",
+          "target_variants": [
+            "本征态",
+            "本征状态",
+            "特征态"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "quantum-3",
+          "concept": "eigenvalue",
+          "target_variants": [
+            "本征值",
+            "特征值"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "quantum-3",
+          "concept": "eigenvector",
+          "target_variants": [
+            "本征向量",
+            "特征向量",
+            "本征矢",
+            "特征矢"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "crystals-1",
+          "concept": "lattice",
+          "target_variants": [
+            "晶格",
+            "点阵"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "crystals-2",
+          "concept": "reciprocal lattice",
+          "target_variants": [
+            "倒易晶格",
+            "倒格子",
+            "倒易点阵"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "contribution-3",
+          "concept": "contribution margin",
+          "target_variants": [
+            "边际贡献",
+            "贡献毛益",
+            "贡献边际"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "breakeven-2",
+          "concept": "contribution margin",
+          "target_variants": [
+            "边际贡献",
+            "贡献毛益",
+            "贡献边际"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "breakeven-3",
+          "concept": "breakeven",
+          "target_variants": [
+            "盈亏平衡",
+            "收支平衡",
+            "保本",
+            "收支相抵"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "variances-3",
+          "concept": "adverse",
+          "target_variants": [
+            "不利"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "cash-1",
+          "concept": "credit sale",
+          "target_variants": [
+            "赊销",
+            "赊账销售"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "investment-4",
+          "concept": "net present value",
+          "target_variants": [
+            "净现值"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "investment-5",
+          "concept": "payback",
+          "target_variants": [
+            "投资回收期",
+            "回收期"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "costing-5",
+          "concept": "allocation",
+          "target_variants": [
+            "分配",
+            "分摊"
+          ],
+          "present": true
+        }
+      ]
+    },
+    "candidate": {
+      "fingerprint": {
+        "model_sha256": "77b9fd9ab97c1259d07089b5f854393dad81bc5fb5647d3f9a5d101c94f40daa",
+        "tokenizer_sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c",
+        "engine_version": "4.8.3"
+      },
+      "completed": 100,
+      "failed": 0,
+      "not_run": 0,
+      "warm_samples": 99,
+      "warm_mean_seconds": 2.3570998854949483,
+      "warm_p95_seconds": 3.22412503999999,
+      "numeric_review_flags": 3,
+      "probe_count": 20,
+      "probes_present": 13,
+      "probes_unmeasured": 0,
+      "probes": [
+        {
+          "unit_id": "newton-1",
+          "concept": "net force",
+          "target_variants": [
+            "合力",
+            "净力"
+          ],
+          "present": true
+        },
+        {
+          "unit_id": "newton-2",
+          "concept": "block",
+          "target_variants": [
+            "物块",
+            "块体",
+            "木块"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "electricity-1",
+          "concept": "milliampere",
+          "target_variants": [
+            "毫安",
+            "mA"
+          ],
+          "present": true
+        },
+        {
+          "unit_id": "electricity-3",
+          "concept": "kilohm",
+          "target_variants": [
+            "千欧",
+            "kΩ"
+          ],
+          "present": true
+        },
+        {
+          "unit_id": "thermal-2",
+          "concept": "kelvin",
+          "target_variants": [
+            "开尔文",
+            "开氏"
+          ],
+          "present": true
+        },
+        {
+          "unit_id": "energy-1",
+          "concept": "spring",
+          "target_variants": [
+            "弹簧"
+          ],
+          "present": true
+        },
+        {
+          "unit_id": "energy-3",
+          "concept": "Hooke law",
+          "target_variants": [
+            "胡克定律",
+            "虎克定律"
+          ],
+          "present": true
+        },
+        {
+          "unit_id": "quantum-2",
+          "concept": "eigenstates",
+          "target_variants": [
+            "本征态",
+            "本征状态",
+            "特征态"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "quantum-3",
+          "concept": "eigenvalue",
+          "target_variants": [
+            "本征值",
+            "特征值"
+          ],
+          "present": true
+        },
+        {
+          "unit_id": "quantum-3",
+          "concept": "eigenvector",
+          "target_variants": [
+            "本征向量",
+            "特征向量",
+            "本征矢",
+            "特征矢"
+          ],
+          "present": true
+        },
+        {
+          "unit_id": "crystals-1",
+          "concept": "lattice",
+          "target_variants": [
+            "晶格",
+            "点阵"
+          ],
+          "present": true
+        },
+        {
+          "unit_id": "crystals-2",
+          "concept": "reciprocal lattice",
+          "target_variants": [
+            "倒易晶格",
+            "倒格子",
+            "倒易点阵"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "contribution-3",
+          "concept": "contribution margin",
+          "target_variants": [
+            "边际贡献",
+            "贡献毛益",
+            "贡献边际"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "breakeven-2",
+          "concept": "contribution margin",
+          "target_variants": [
+            "边际贡献",
+            "贡献毛益",
+            "贡献边际"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "breakeven-3",
+          "concept": "breakeven",
+          "target_variants": [
+            "盈亏平衡",
+            "收支平衡",
+            "保本",
+            "收支相抵"
+          ],
+          "present": true
+        },
+        {
+          "unit_id": "variances-3",
+          "concept": "adverse",
+          "target_variants": [
+            "不利"
+          ],
+          "present": true
+        },
+        {
+          "unit_id": "cash-1",
+          "concept": "credit sale",
+          "target_variants": [
+            "赊销",
+            "赊账销售"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "investment-4",
+          "concept": "net present value",
+          "target_variants": [
+            "净现值"
+          ],
+          "present": true
+        },
+        {
+          "unit_id": "investment-5",
+          "concept": "payback",
+          "target_variants": [
+            "投资回收期",
+            "回收期"
+          ],
+          "present": false
+        },
+        {
+          "unit_id": "costing-5",
+          "concept": "allocation",
+          "target_variants": [
+            "分配",
+            "分摊"
+          ],
+          "present": true
+        }
+      ]
+    }
+  },
+  "human_reviewed": 0,
+  "semantic_accuracy": null,
+  "policy": "selected-variant-presence-v1; first-unit-excluded-wall-time",
+  "limitations": [
+    "Selected probes are not blind semantic acceptance.",
+    "Service wall time is not browser or ASR latency.",
+    "Repeated runs do not increase unique sample count."
+  ],
+  "runtime": {
+    "python": "3.12.14",
+    "sentencepiece": "0.2.2",
+    "ctranslate2": "4.8.3",
+    "device": "cpu",
+    "compute_type": "int8",
+    "beam_size": 2,
+    "inter_threads": 1,
+    "intra_threads": 2
+  },
+  "cold_calls": {
+    "baseline": 0.6668815109999855,
+    "candidate": 5.738828103999992
+  }
+}

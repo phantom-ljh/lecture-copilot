@@ -1,0 +1,16 @@
+{
+  "official_course_url": "https://nptel.ac.in/courses/110106147",
+  "syllabus_url": "https://archive.nptel.ac.in/content/syllabus_pdf/110106147.pdf",
+  "license_url": "https://nptel.ac.in/faq",
+  "license_notice": "CC BY-NC-SA, version unspecified; website footer rechecked 2026-10-22",
+  "usage": "Local noncommercial evaluation only; no raw PDF, media or caption redistribution, no training",
+  "model_review": "Existing fixed faster-whisper-small revision 536b0662742c02347bc0e980a01041f333bce120, MIT review in prior rounds",
+  "same_speaker_as_certified_round3_accounting": true,
+  "different_media_from_certified_round3_and_round3c": true,
+  "prior_unretained_probe_may_have_used_media": true,
+  "reference_captions_audio_reviewed": false,
+  "accent_verified": false,
+  "source_pdf_sha256": "2e11162b036cf55b7228cac558dfdbb9daf9c2a3bddcead1fe9ef87795edfc8d",
+  "source_pdf_bytes": 1480334,
+  "new_upstream_code_copied": false
+}

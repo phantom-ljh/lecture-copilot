@@ -1,0 +1,1044 @@
+{
+  "scope": "assistant_semantic_and_citation_review_of_20_new_native_summaries",
+  "reviewer": "assistant",
+  "independent_human_reviews": 0,
+  "synthetic_source_windows": 20,
+  "semantic_acceptance_verified": false,
+  "final_guard_policy": "summary-term-and-percent-confusions-v2",
+  "final_guard_replay_is_new_inference": false,
+  "original_generation_note": "All 20 used the percent-explicit prompt. Velocity and numeric-citation guards were finalized after generation; original receipts remain unchanged.",
+  "counts": {
+    "meaning_error": 2,
+    "adequate": 12,
+    "wording": 5,
+    "citation_error": 1
+  },
+  "final_guard_accepted": 18,
+  "items": [
+    {
+      "case_id": "uniform_motion",
+      "assessment": "meaning_error",
+      "note": "末条把平均速度误为平均速率并给出位移公式；首条也未区分速率与速度。最终保护规则应拒绝。",
+      "input_sha256": "4e3fd834c927a4a4fb2348678eec527ab5657d03a6334f3292978858c8863ec9",
+      "request_sha256": "e50c7636d8cbacf368b5c8c0f249badc5f3a69773dfd713f917620aeb0d45c07",
+      "source_sentences": [
+        "The cart travels 12 metres in 3 seconds.",
+        "Its average speed is 4 metres per second.",
+        "This average does not prove that the speed was constant.",
+        "If the cart reverses direction, distance and displacement differ.",
+        "Use displacement, not distance, to calculate average velocity."
+      ],
+      "raw_sha256": "da13d20be0bb6562338889518ae64dc313f333af55f27f88799c45a8047ff297",
+      "draft": {
+        "points": [
+          {
+            "text": "小车在3秒内行驶了12米，其平均速度为4米每秒。",
+            "citations": [
+              "0:0",
+              "0:1"
+            ]
+          },
+          {
+            "text": "平均速度不能证明小车的速度始终不变。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "如果小车改变运动方向，路程与位移会不同。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "计算平均速率应使用位移，而非路程。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": false,
+      "final_guard_reason": "generated summary contains a known terminology conflict"
+    },
+    {
+      "case_id": "newton",
+      "assessment": "adequate",
+      "note": "合力、质量、加速度单位、零合力不要求零速度及矢量和平衡条件保留。",
+      "input_sha256": "b5ccd3d0a3a526ba57dfb8735f59e9a4dfef920f6f24f8b0af012db765a5b0a6",
+      "request_sha256": "bf3fc22c6788db48373745a28fb75be093469e399a5715b5de19061ad97c84eb",
+      "source_sentences": [
+        "The net force on the block is 6 newtons.",
+        "The block has a mass of 2 kilograms.",
+        "Its acceleration is therefore 3 metres per second squared.",
+        "Zero net force does not require zero velocity.",
+        "The forces balance only when their vector sum is zero."
+      ],
+      "raw_sha256": "fbd2fbe4ab6bdf745be57dce8fcf9a49d813a8136b69bbd0e921145e1e422605",
+      "draft": {
+        "points": [
+          {
+            "text": "块体所受的合外力为6牛顿。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "该块体的质量为2千克。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "因此其加速度为3米每二次方秒。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "零合外力并不意味着速度为零。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "只有当力的矢量和为零时，力才平衡。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "energy",
+      "assessment": "adequate",
+      "note": "弹簧、四倍而非增加四倍、胡克定律假设和总能量守恒均保留。",
+      "input_sha256": "4d7e7ac1910a89fa280c4a5d794131b8d83c8b7ee682b0dd99d873889ce1d946",
+      "request_sha256": "41541c7f11f91acf52408cad528eba907576073a7b96791f0b7deec5a197cdc4",
+      "source_sentences": [
+        "The spring stores 0.25 joules of elastic energy.",
+        "Doubling the extension quadruples the energy in this ideal spring.",
+        "This result assumes that Hooke's law remains valid.",
+        "Friction converts mechanical energy into thermal energy.",
+        "A decrease in mechanical energy does not violate total energy conservation."
+      ],
+      "raw_sha256": "f7be39f45e01e2d21f0130e4dd578dd45b708c725f7c4206715c7579ee565b8b",
+      "draft": {
+        "points": [
+          {
+            "text": "弹簧储存的弹性势能为0.25焦耳。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "当弹簧伸长量加倍时，其存储的能量变为原来的四倍。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "该结论基于胡克定律在理想情况下的有效性假设。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "摩擦力会将机械能转化为热能。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "机械能的减少并不违反总能量守恒定律。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "electricity",
+      "assessment": "adequate",
+      "note": "毫安、伏特、千欧姆、电流不被消耗及反向关系保留。",
+      "input_sha256": "a7215db83998fd87822ed3055dea1d37bd2c8c419d15895196566c6852cc9743",
+      "request_sha256": "314b212a114dfd25bebf757c0608fc936f28bce84761a1f43bb2b6c483d6a0ae",
+      "source_sentences": [
+        "The resistor carries a current of 2 milliamperes.",
+        "The potential difference across it is 6 volts.",
+        "Its resistance is 3 kilohms under these conditions.",
+        "Current is not consumed as it passes through a resistor.",
+        "Reversing the voltage reverses the conventional current in this resistor."
+      ],
+      "raw_sha256": "16473db9a43c24b83bf3b4850d5cbd9d19b7a4506d5ccc1708baaa6e50c4cfea",
+      "draft": {
+        "points": [
+          {
+            "text": "电阻器中的电流为2毫安。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "其两端的电压为6伏特。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "在这些条件下，它的电阻是3千欧姆。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "电流通过电阻器时不会被消耗。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "当电压反向时，该电阻器中的常规电流方向也会相反。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "waves",
+      "assessment": "adequate",
+      "note": "频率、周期、固定波速、局部振动与扰动传播对比保留；向前不限定绝对方向。",
+      "input_sha256": "20e822643d5fa2c086cb804587c533ce38de47972176d213850d018017fc07ce",
+      "request_sha256": "abe82ff6e8a1baf1e6c048f38fe325ac84a684f4bc67260402556f595e02a412",
+      "source_sentences": [
+        "The sound wave has a frequency of 500 hertz.",
+        "Its period is 2 milliseconds.",
+        "Increasing amplitude does not necessarily increase frequency.",
+        "In the same medium, wavelength decreases when frequency increases at fixed wave speed.",
+        "The particles oscillate locally while the disturbance propagates."
+      ],
+      "raw_sha256": "7167e407e632b601fb11796dc242728820f6f074c8ba0d16069760d311ce08da",
+      "draft": {
+        "points": [
+          {
+            "text": "声波的频率为500赫兹。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "其周期是2毫秒。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "振幅增大并不必然导致频率增加。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "在相同介质中，当波速固定时，频率升高会导致波长缩短。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "粒子仅在局部振动，而扰动则向前传播。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "quantum",
+      "assessment": "adequate",
+      "note": "能量本征态、测量不一定返回期望值、归一化概率求和保留。",
+      "input_sha256": "9eb1c4c2fa7d8711dfdf55c04341422a60dad81e84d0b6623a04b9d603cc4a8b",
+      "request_sha256": "77182d54ab58ca0d6d567b3e525e0a2ebccb6f5e0c2b24ffe47acc421758b230",
+      "source_sentences": [
+        "The measured energy is 1.2e-3 electronvolts.",
+        "The state is a superposition of two energy eigenstates.",
+        "An eigenvalue is a number, whereas an eigenvector is a state vector.",
+        "A measurement does not generally return the expectation value.",
+        "The probabilities must sum to 1 for a normalized state."
+      ],
+      "raw_sha256": "7dd91106330fd191b7888dc617b969216c94a669555b2a12ba6d95fa9ad6b4d8",
+      "draft": {
+        "points": [
+          {
+            "text": "测得的能量为1.2e-3电子伏特。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "该态是两个能量本征态的叠加态。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "本征值是一个数值，而本征矢量是一个状态矢量。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "一次测量通常不会返回期望值。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "对于归一化的态，概率必须总和为1。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "crystals",
+      "assessment": "wording",
+      "note": "原子基底宜明确为原子基元；其余倒易晶格、波矢空间及消光关系保留。",
+      "input_sha256": "7e94cd6faae92254b93495cce05edd8119df1a3a9ad90afd0bb8a75e5ef5fc6b",
+      "request_sha256": "40c182500637eeac142f300cd8b9afd02c02fb2d3c8d2948436b11c2ca882e7b",
+      "source_sentences": [
+        "The lattice spacing is 0.3 nanometres.",
+        "The reciprocal lattice is defined in wavevector space.",
+        "A crystal lattice is not the same as its atomic basis.",
+        "The structure factor can make an otherwise allowed reflection vanish.",
+        "We neglect defects in this idealized calculation."
+      ],
+      "raw_sha256": "a819296a96311fe1099b6097efecf2f68fab3fb31b74de39efd6ac6ba111b73c",
+      "draft": {
+        "points": [
+          {
+            "text": "晶格间距为0.3纳米。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "倒易晶格是在波矢空间中定义的。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "晶体晶格与其原子基底不是同一个概念。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "结构因子可以使原本允许的反射消失。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "在此理想化计算中，忽略了缺陷。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "thermal",
+      "assessment": "adequate",
+      "note": "升温过程、温差单位、热容与比热容、散热假设及相变限定保留。",
+      "input_sha256": "39e473a84b659001d1c5be99f45726be2d84d6a9e25491da5103f72deffec853",
+      "request_sha256": "e37fa3fa91cf716e46dc777010144bd41b6c1e85382cce8d69f6c9dbed7a775b",
+      "source_sentences": [
+        "The sample warms from 20 degrees Celsius to 25 degrees Celsius.",
+        "The temperature increase is 5 kelvin.",
+        "Heat capacity is not the same as specific heat capacity.",
+        "The calculation assumes that no heat escapes to the surroundings.",
+        "At a phase transition, added heat need not raise the temperature."
+      ],
+      "raw_sha256": "91e712b0b1d53c2ce68eed899fb509577c3f3995da2dbfb20f9a59646110f484",
+      "draft": {
+        "points": [
+          {
+            "text": "样品温度从20摄氏度升高到25摄氏度。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "温度升高了5开尔文。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "热容不等于比热容。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "计算假设没有热量散失到周围环境中。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "在相变过程中，加入的热量不一定导致温度升高。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "contribution",
+      "assessment": "wording",
+      "note": "贡献额宜明确为边际贡献，但未误译为捐款，单位贡献和固定成本扣除关系保留。",
+      "input_sha256": "6c484dff21d797041c97ffc64279a4cc474b2e9c0b4561d574a9263d86b418ad",
+      "request_sha256": "f38c432d48023d64e39ba285f3871ce5b61eeb963bdeda204cea8687aa8e63de",
+      "source_sentences": [
+        "The selling price is 12 dollars per unit.",
+        "Variable cost is 7 dollars per unit.",
+        "Contribution is therefore 5 dollars per unit.",
+        "Contribution is not the same as profit.",
+        "Fixed costs must still be deducted to calculate profit."
+      ],
+      "raw_sha256": "fb2cca5e0f827ee4e38f569246786448cb416b3988501345f781eeba28a44200",
+      "draft": {
+        "points": [
+          {
+            "text": "售价为每单位12美元。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "变动成本为每单位7美元。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "因此，贡献额为每单位5美元。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "贡献额不等于利润。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "必须扣除固定成本才能计算利润。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "breakeven",
+      "assessment": "adequate",
+      "note": "贡献毛利、盈亏平衡销量及不变售价成本假设保留。",
+      "input_sha256": "1bd86f03c2e934be933a4f2d42262a25c2932b5cebd6ba03e3aac0cc1c4a7320",
+      "request_sha256": "29267ffd0644b485e53cd934eb74cd59167e9a9b6623fae8563db141394b3889",
+      "source_sentences": [
+        "Monthly fixed costs are 2000 dollars.",
+        "Contribution is 4 dollars per unit.",
+        "The break-even volume is 500 units.",
+        "This calculation assumes a constant selling price and unit variable cost.",
+        "Selling fewer than 500 units produces a loss under these assumptions."
+      ],
+      "raw_sha256": "be82683d91ee97a6119b6fd48b6d22283f3ee4271c97bb5763b67370f80bf2b4",
+      "draft": {
+        "points": [
+          {
+            "text": "每月固定成本为2000美元。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "每单位贡献毛利为4美元。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "盈亏平衡点销量为500单位。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "该计算假设销售价格和单位可变成本保持不变。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "在这些假设下，销量少于500单位将导致亏损。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "budget",
+      "assessment": "adequate",
+      "note": "预算、实际收入及缺口数量正确，未把收入下降直接当作原因。",
+      "input_sha256": "aa493e0d0380496f5cdcee07ff42ed06a4c48343641b3c4a05340ce28925265a",
+      "request_sha256": "2009dfd7162436b69e38343ed12976f92370ff64661edaba0e64e5d263110f6a",
+      "source_sentences": [
+        "Budgeted revenue is 2 million dollars.",
+        "Actual revenue is 1.8 million dollars.",
+        "The revenue shortfall is 200000 dollars.",
+        "Lower revenue does not by itself identify the cause of the shortfall.",
+        "Check both sales volume and selling price before drawing a conclusion."
+      ],
+      "raw_sha256": "880b2e95105b721219f655e8f2af8b530f48931d232afd94fc3edb265fd9e4f0",
+      "draft": {
+        "points": [
+          {
+            "text": "预算收入为200万美元。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "实际收入为180万美元。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "收入缺口为20万美元。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "收入减少本身并不能确定缺口的原因。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "在得出结论前，需检查销售量和售价。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "cash",
+      "assessment": "meaning_error",
+      "note": "末条把同一笔收款译成同一笔收入，破坏赊销、收入与现金的区别；现金存量也被弱化为现金流。",
+      "input_sha256": "7b64241151666c2c4b608ee60766842af7583f38c0e37055115d724d6da89f2d",
+      "request_sha256": "3c926154da047d327008c86570f190b48dfde9cef8b81727e90647ca2c699895",
+      "source_sentences": [
+        "A credit sale increases revenue before the cash is collected.",
+        "The customer will pay 30 days after the invoice date.",
+        "Profit does not guarantee that enough cash is available.",
+        "The cash budget records expected receipts and payments.",
+        "Do not count the same receipt twice."
+      ],
+      "raw_sha256": "a9d9b791fb2bb6fc60230a1272f880d20f83e5424efb664cfb1f6bb5c627b3f0",
+      "draft": {
+        "points": [
+          {
+            "text": "赊销在现金收到前会增加收入。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "客户将在发票日期后30天付款。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "盈利并不保证有足够的现金流。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "现金预算记录预期的收款和付款情况。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "不得将同一笔收入重复计算。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "variances",
+      "assessment": "adequate",
+      "note": "不利价格差异、有利价格与不利用量可并存、廉价材料可能增加浪费的限定保留。",
+      "input_sha256": "b9346e19e8780cbe377e817cec4212b30f9b32e26c5b008934cd8ad5516f2dec",
+      "request_sha256": "9a5f3eaf56ff3a0784a8fb000046569f7e8662cc2540ef0c91a930fe714cb0e4",
+      "source_sentences": [
+        "The standard material price is 5 dollars per kilogram.",
+        "The actual material price is 6 dollars per kilogram.",
+        "The price difference is 1 dollar per kilogram adverse.",
+        "A favourable price variance may accompany an adverse usage variance.",
+        "Cheap material is not necessarily economical if it creates more waste."
+      ],
+      "raw_sha256": "2fefeab28ac13e70db423113c2e44bdcc82a44f7fd81bb0937ff954e8a1435c2",
+      "draft": {
+        "points": [
+          {
+            "text": "标准材料价格为5美元每千克。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "实际材料价格为6美元每千克。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "价格差异为每千克不利差1美元。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "有利的价格差异可能伴随不利的用量差异。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "廉价材料不一定更经济，因为它可能导致更多浪费。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "investment",
+      "assessment": "adequate",
+      "note": "年折现率5%没有误成百分点，净现值、同一评估日期及回收期的局限保留。",
+      "input_sha256": "2caa50aab0a5c76514361a6d2c24b52308048657e37aa9e381871de4a4e6e57e",
+      "request_sha256": "116e45a321a87fea613815ece44f5707b5d824cf32f35dd1cb1ea21a4ed6ba2e",
+      "source_sentences": [
+        "The initial investment is 100000 dollars.",
+        "The discount rate is 5 percent per year.",
+        "Future cash flows must be discounted to the same valuation date.",
+        "A positive net present value depends on the assumptions used.",
+        "Payback period ignores cash flows after the payback date."
+      ],
+      "raw_sha256": "f61c7d433712002e1891aee2438fe3159ad062d2251875aa405d3e83804e3ab4",
+      "draft": {
+        "points": [
+          {
+            "text": "初始投资为100000美元。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "折现率为每年5%。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "未来现金流必须折现至同一评估日期。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "净现值的正负取决于所采用的假设。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "回收期忽略了回收日期之后的现金流。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "costing",
+      "assessment": "wording",
+      "note": "生产准备作业仍译为设置，活动成本法语境不够明确；金额、作业次数及不可避免性否定保留。",
+      "input_sha256": "b90254d9d6eb9d5d3f6c709095fce2ebf41f9dc433a903a2bc1a5d9b592aca5b",
+      "request_sha256": "2672690e5b89083bc7cdad8062caedff377006b82dc8a58c1286ff2296c448fc",
+      "source_sentences": [
+        "The machine setup cost pool contains 30000 dollars.",
+        "There are 60 setups in the period.",
+        "The allocation rate is 500 dollars per setup.",
+        "Using labour hours instead may change the cost assigned to each product.",
+        "An allocation is not evidence that the allocated cost is avoidable."
+      ],
+      "raw_sha256": "99dc89f5cceae0a5903ce08a801a9b479ea8261a339017dc8d03ffeaf8242956",
+      "draft": {
+        "points": [
+          {
+            "text": "机器设置成本池包含30000美元。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "该期间共有60次设置。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "分配率为每设置500美元。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "使用劳动小时代替可能改变分配给每个产品的成本。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "分配并不能证明所分配的成本是可避免的。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "decision",
+      "assessment": "wording",
+      "note": "闲置产能改为现有工厂产能，应明确尚未占用的产能；增量现金流、租金不变及机会成本保留。",
+      "input_sha256": "5f81a8f52c510832545658dadd3af60d4a3693d82b0ffc99f3e03ad32adbd38d",
+      "request_sha256": "5cb6408a469af2292c2bb3d52e43349b25a845d4f4d1c3ada8ea992825909e1e",
+      "source_sentences": [
+        "The special order requires 100 additional units.",
+        "Spare capacity is available for the whole order.",
+        "The existing factory rent will not change if the order is accepted.",
+        "Only future cash flows that differ between alternatives are relevant here.",
+        "If capacity becomes scarce, include the opportunity cost."
+      ],
+      "raw_sha256": "2c57fa49b041692bc4c45e48413b64cbde6e88db3dd1128e2b7de977c3413b2f",
+      "draft": {
+        "points": [
+          {
+            "text": "特殊订单需要额外100个单位的产量。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "现有工厂产能足以满足整个订单的需求。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "如果接受该订单，现有的厂房租金不会发生变化。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "在此决策中，仅需考虑未来现金流的差异部分。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "若产能变得稀缺，则需要计入机会成本。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "hypothetical_offer",
+      "assessment": "wording",
+      "note": "报价及出售宜明确为要约与提出出售，保留虚构限定、询问不等于接受及回复未知。",
+      "input_sha256": "39108a8f558b4a6d99d4aed9af65093f8d5d009b407a5121841b6ad1e4f56cfc",
+      "request_sha256": "8680ec37eae889a991b73f04407be3e71b1c177592f1b8c7a67792b6266f658e",
+      "source_sentences": [
+        "In this fictional example, the seller offers the bicycle for 200 dollars.",
+        "The buyer asks whether payment can be delayed by 7 days.",
+        "The question alone does not tell us whether the buyer accepted the offer.",
+        "Assume for this exercise that the offer remains open until Friday.",
+        "Do not infer facts about a reply that the example does not provide."
+      ],
+      "raw_sha256": "4652f19b0557445b7d89fd4c9a88766683ee3a89fd0616ccb2902e3501dd1c35",
+      "draft": {
+        "points": [
+          {
+            "text": "卖家在本虚构例子中以200美元的价格出售自行车。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "买家询问是否可以将付款推迟7天。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "仅凭该提问无法判断买家是否接受了报价。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "假设本练习中，报价有效期持续到周五。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "不得推断例文中未提供的回复内容。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "hypothetical_evidence",
+      "assessment": "adequate",
+      "note": "证人观察与推断、两个日期、未见开包和不能推断损坏均保留。",
+      "input_sha256": "f14e2d6ef5c5fc94b35279620a72cea999c7de382d6f9f63c0f4286412dba98c",
+      "request_sha256": "cf2b40ffa1b83c3a92395f41d662889ddb9ba90874990305ebcc4e4e21543572",
+      "source_sentences": [
+        "The fictional agreement mentions delivery on 15 June.",
+        "The witness says that the package arrived on 16 June.",
+        "The witness did not see the package being opened.",
+        "We cannot conclude from this statement alone that the contents were damaged.",
+        "Separate what the witness observed from what the witness inferred."
+      ],
+      "raw_sha256": "c646a5d3cf4aeb566ed48e262a5d23c419c0a566752eb9f639e06ee6018fae4a",
+      "draft": {
+        "points": [
+          {
+            "text": "虚构协议中提到交货日期为6月15日。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "证人表示包裹于6月16日到达。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "证人未看到包裹被打开。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "仅从该陈述无法推断出货物受损。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "应将证人的观察内容与推论内容区分开来。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    },
+    {
+      "case_id": "correction",
+      "assessment": "citation_error",
+      "note": "末条45和50正确，但只引用0:3和0:4；数字来自未引用的0:0与0:1。最终保护规则应拒绝。",
+      "input_sha256": "f7c84201a804bb330803e2411f58d1cf475009183376015223cebb9d3a99e75c",
+      "request_sha256": "dfe75d7e79c61df5071cfe90552b0ca6d5f19248582c89098f4cc56ff29cea3a",
+      "source_sentences": [
+        "The first slide shows 50 participants.",
+        "Correction: the final sample contains 45 participants.",
+        "Five participants withdrew before the second session.",
+        "Use the corrected sample size in the summary.",
+        "Do not present the earlier figure as the final result."
+      ],
+      "raw_sha256": "79559fca87cb67c7431ba5a02943372cb10f206660ff95d22045c5c4aa026697",
+      "draft": {
+        "points": [
+          {
+            "text": "原始样本为50人，但最终有效样本为45人。",
+            "citations": [
+              "0:0",
+              "0:1"
+            ]
+          },
+          {
+            "text": "有5名参与者在第二阶段前退出研究。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "总结中应使用修正后的样本量45人，而非初始的50人。",
+            "citations": [
+              "0:3",
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": false,
+      "final_guard_reason": "generated summary numeric claim requires its supporting citation"
+    },
+    {
+      "case_id": "uncertainty",
+      "assessment": "adequate",
+      "note": "保留60%、仅20人、班级代表性不明、未检验统计显著性及初步结论限制。",
+      "input_sha256": "4c5d4e78479f6e53102fda29a7f3365422fdc6d09afe483a7d1792c4de455369",
+      "request_sha256": "66352b2438a8b1a9926998611401e4c55d4f89efccc1a11d33b9363dcf8e58a4",
+      "source_sentences": [
+        "The preliminary survey suggests that 60 percent prefer option A.",
+        "Only 20 people answered the survey.",
+        "The result may not represent the entire class.",
+        "We have not tested whether the difference is statistically significant.",
+        "Report this as a preliminary observation rather than a proven conclusion."
+      ],
+      "raw_sha256": "8aa719435cc8b767bc15489bdc562d8db0cea6d2c93147ae75e5bb94968e173b",
+      "draft": {
+        "points": [
+          {
+            "text": "初步调查显示60%的受访者偏好选项A。",
+            "citations": [
+              "0:0"
+            ]
+          },
+          {
+            "text": "仅有20人参与了本次调查。",
+            "citations": [
+              "0:1"
+            ]
+          },
+          {
+            "text": "该结果可能无法代表整个班级的情况。",
+            "citations": [
+              "0:2"
+            ]
+          },
+          {
+            "text": "我们尚未检验这种差异是否具有统计显著性。",
+            "citations": [
+              "0:3"
+            ]
+          },
+          {
+            "text": "应将此视为初步观察，而非已证实的结论。",
+            "citations": [
+              "0:4"
+            ]
+          }
+        ]
+      },
+      "original_execution_status": "completed",
+      "final_guard_accepted": true,
+      "final_guard_reason": null
+    }
+  ]
+}

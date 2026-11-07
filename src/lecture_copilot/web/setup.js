@@ -4,7 +4,7 @@
   let owner = null;
   $("setup-refresh").addEventListener("click", async () => {
     owner?.abort(); owner = new AbortController(); const current = owner;
-    $("setup-status").textContent = "正在检查本地依赖与配置…"; $("setup-results").replaceChildren();
+    $("setup-status").textContent = "正在检查服务端依赖与配置…"; $("setup-results").replaceChildren();
     try {
       const response = await fetch('/ui/setup', {cache: 'no-store', redirect: 'error', signal: AbortSignal.any([current.signal, AbortSignal.timeout(10000)])});
       if (!response.ok || response.headers.get('Content-Type')?.split(';')[0] !== 'application/json') throw new Error('配置检查读取失败。');

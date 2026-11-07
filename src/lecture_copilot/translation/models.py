@@ -1,7 +1,7 @@
 import hashlib
 from typing import Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
 
 from lecture_copilot.translation.quality import NumericReview, review_numbers
 
@@ -32,6 +32,15 @@ class TranslationChunk(BaseModel):
     model_config = ConfigDict(extra="forbid")
     source_text: str = Field(min_length=1, max_length=400)
     translated_text: str = Field(max_length=2000)
+    decode_recovery: Literal["punctuation_split_after_decode_limit"] | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_recovery(self, handler):
+        data = handler(self)
+        # Keep old evidence serialization byte-compatible when no recovery occurred.
+        if self.decode_recovery is None:
+            data.pop("decode_recovery", None)
+        return data
 
 
 class TranslationResult(BaseModel):
@@ -63,7 +72,7 @@ class TranslationResult(BaseModel):
         if any(c.source_text.strip() and not c.translated_text.strip() for c in self.chunks):
             raise ValueError("nonempty source has no translation")
         if self.numeric_review is not None and self.numeric_review != review_numbers(
-            self.source_text, self.translated_text
+            self.source_text, self.translated_text, policy=self.numeric_review.policy
         ):
             raise ValueError("numeric review must match the exact source and target")
         return self

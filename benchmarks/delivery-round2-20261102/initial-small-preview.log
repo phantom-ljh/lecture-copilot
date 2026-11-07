@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/d3c2e3dd2265/lecture-copilot/tools/benchmark_live_capture.py", line 28, in <module>
+    from tools.analyze_live_cadence import analyze as analyze_cadence
+ModuleNotFoundError: No module named 'tools'

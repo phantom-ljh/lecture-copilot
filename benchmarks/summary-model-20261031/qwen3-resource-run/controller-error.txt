@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/8d164939169d/lecture-copilot/benchmarks/summary-model-20261031/run.py.txt", line 42, in <module>
+    sample()
+  File "/workspace/scratch/8d164939169d/lecture-copilot/benchmarks/summary-model-20261031/run.py.txt", line 28, in sample
+    if peak_rss>6*1024*1024:raise MemoryError('server RSS diagnostic budget exceeded')
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+MemoryError: server RSS diagnostic budget exceeded

@@ -1,10 +1,12 @@
-"""Two-minute snapshots over four committed audio chunks; no recursive summary input."""
+"""Snapshots over four committed audio chunks (up to two minutes); no recursive summary input."""
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
 from pydantic import Field
 
+from lecture_copilot.capture.limits import MAX_CHUNKS
+from lecture_copilot.capture.live import LIVE_SEGMENT_SAMPLES
 from lecture_copilot.sessions.repository import SessionConflict, SessionNotFound
 from lecture_copilot.summaries.models import (
     MAX_INPUT_CHARS,
@@ -19,7 +21,9 @@ from lecture_copilot.summaries.models import (
     SummaryOutput,
     SummarySource,
     validate_draft,
+    validate_generated_language,
 )
+from lecture_copilot.summaries.quality import validate_generated_terms
 
 
 class GenerateSummary(StrictModel):
@@ -29,7 +33,7 @@ class GenerateSummary(StrictModel):
 
 class SavedSummary(StrictModel):
     capture_id: UUID
-    end_sequence: int = Field(ge=0, lt=240)
+    end_sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     requested_language: Language
     created_at: datetime
     summary_sha256: Hash
@@ -38,7 +42,7 @@ class SavedSummary(StrictModel):
 
 
 class SummaryStatus(StrictModel):
-    end_sequence: int = Field(ge=0, lt=240)
+    end_sequence: int = Field(ge=0, lt=MAX_CHUNKS)
     state: Literal['missing_transcript', 'input_too_large', 'pending', 'completed']
     input_sha256: Hash | None = None
     summary_sha256: Hash | None = None
@@ -47,9 +51,9 @@ class SummaryStatus(StrictModel):
 class SummaryIndex(StrictModel):
     capture_id: UUID
     language: Language
-    chunk_count: int = Field(ge=0, le=240)
+    chunk_count: int = Field(ge=0, le=MAX_CHUNKS)
     window_chunks: Literal[4] = WINDOW_CHUNKS
-    entries: list[SummaryStatus] = Field(max_length=60)
+    entries: list[SummaryStatus] = Field(max_length=(MAX_CHUNKS + WINDOW_CHUNKS - 1) // WINDOW_CHUNKS)
 
 
 def window_ends(count, open_capture=False):
@@ -66,7 +70,7 @@ def build_input(capture, end_sequence, language, transcripts):
         raise SessionNotFound
     if any(raw is None for raw in transcripts):
         raise SessionConflict
-    if capture.state == 'open' and any(raw.sample_count != 480000 for raw in transcripts):
+    if capture.state == 'open' and any(raw.sample_count not in LIVE_SEGMENT_SAMPLES for raw in transcripts):
         raise SessionConflict
     sources, segments, chars = [], [], 0
     for raw in transcripts:
@@ -107,6 +111,8 @@ def generate_summary(repository, service, capture_id, end_sequence, language, in
             output = service.summarize(source.model_copy(deep=True))
             output = SummaryOutput.model_validate_json(output.model_dump_json())
             verify_output(output, source)
+            validate_generated_language(output.draft)
+            validate_generated_terms(output.draft, source)
         except (ValueError, TypeError, AttributeError) as exc:
             raise SummaryFailed from exc
     return repository.save_summary(capture_id, end_sequence, language, source, output)

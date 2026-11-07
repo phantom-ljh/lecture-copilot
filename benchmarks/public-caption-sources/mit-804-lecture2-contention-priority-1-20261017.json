@@ -1,0 +1,95 @@
+{
+  "scope": "native_formal_preview_contention_loopback_tcp",
+  "source_id": "mit-804-s13-lecture2",
+  "priority_enabled": true,
+  "actual_browser_latency_measured": false,
+  "accuracy_improvement_verified": false,
+  "commercial_acceptance_verified": false,
+  "items": [
+    {
+      "preview_status": 429,
+      "preview_request_seconds": 0.003051323999898159,
+      "formal_completed_seconds": 3.3007273000000623,
+      "formal_native_seconds": 3.2901442140000654,
+      "formal_input_sha256": "6cdc92d3dfe0a6e6f3957b05eb33dcd64168536d30001ac385caccff18184a01",
+      "formal_transcript_sha256": "a24085a028bdd72326b9f8f302aac3e7ed93479d7808ecc0294375b5903ff601",
+      "audio_offset_seconds": 915,
+      "trial": 1
+    },
+    {
+      "preview_status": 429,
+      "preview_request_seconds": 0.0036927510000168695,
+      "formal_completed_seconds": 2.956056238999963,
+      "formal_native_seconds": 2.950272078000012,
+      "formal_input_sha256": "f905b16ee13f93d5ecca0a685c9864718d180f0a0fa9d9fe8da76d42f1fa501c",
+      "formal_transcript_sha256": "e5a35d678183b15ac124780cb2b13ed4dd8da546bb66f79795d838a4cc0b43fc",
+      "audio_offset_seconds": 2715,
+      "trial": 1
+    },
+    {
+      "preview_status": 429,
+      "preview_request_seconds": 0.0028136020000602002,
+      "formal_completed_seconds": 3.431206467999914,
+      "formal_native_seconds": 3.4255710620000173,
+      "formal_input_sha256": "f905b16ee13f93d5ecca0a685c9864718d180f0a0fa9d9fe8da76d42f1fa501c",
+      "formal_transcript_sha256": "e5a35d678183b15ac124780cb2b13ed4dd8da546bb66f79795d838a4cc0b43fc",
+      "audio_offset_seconds": 2715,
+      "trial": 2
+    },
+    {
+      "preview_status": 429,
+      "preview_request_seconds": 0.0030589830000735674,
+      "formal_completed_seconds": 3.1265422640000224,
+      "formal_native_seconds": 3.113868764000017,
+      "formal_input_sha256": "6cdc92d3dfe0a6e6f3957b05eb33dcd64168536d30001ac385caccff18184a01",
+      "formal_transcript_sha256": "a24085a028bdd72326b9f8f302aac3e7ed93479d7808ecc0294375b5903ff601",
+      "audio_offset_seconds": 915,
+      "trial": 2
+    },
+    {
+      "preview_status": 429,
+      "preview_request_seconds": 0.0030195040000080553,
+      "formal_completed_seconds": 3.2325934469999993,
+      "formal_native_seconds": 3.2250480440000047,
+      "formal_input_sha256": "6cdc92d3dfe0a6e6f3957b05eb33dcd64168536d30001ac385caccff18184a01",
+      "formal_transcript_sha256": "a24085a028bdd72326b9f8f302aac3e7ed93479d7808ecc0294375b5903ff601",
+      "audio_offset_seconds": 915,
+      "trial": 3
+    },
+    {
+      "preview_status": 429,
+      "preview_request_seconds": 0.004059347000065827,
+      "formal_completed_seconds": 3.2692253829999345,
+      "formal_native_seconds": 3.2627761990000863,
+      "formal_input_sha256": "f905b16ee13f93d5ecca0a685c9864718d180f0a0fa9d9fe8da76d42f1fa501c",
+      "formal_transcript_sha256": "e5a35d678183b15ac124780cb2b13ed4dd8da546bb66f79795d838a4cc0b43fc",
+      "audio_offset_seconds": 2715,
+      "trial": 3
+    }
+  ],
+  "warmups": [
+    {
+      "formal_completed_seconds": 4.238524925999968,
+      "formal_native_seconds": 2.9961334310000893,
+      "formal_input_sha256": "6cdc92d3dfe0a6e6f3957b05eb33dcd64168536d30001ac385caccff18184a01",
+      "formal_transcript_sha256": "a24085a028bdd72326b9f8f302aac3e7ed93479d7808ecc0294375b5903ff601"
+    },
+    {
+      "preview_status": 200,
+      "preview_request_seconds": 4.747716567999987,
+      "preview_native_seconds": 2.758605227999965,
+      "preview_transcript_sha256": "e78b9ceed61325896ad432436d948e3f4db84d4f9dac24d899111ee437de6ef7"
+    }
+  ],
+  "native_asr": "faster-whisper-small, CPU int8, formal beam5/threads2, preview beam3/threads2",
+  "translation": "opus-mt-en-zh, CPU int8, beam2/threads2",
+  "overlap_schedule": "formal request then 250ms delay then one preview; not real-time capture",
+  "model_manifest_reference": "mit-804-lecture2-acquisition.json",
+  "recovery": {
+    "preview_status": 200,
+    "preview_request_seconds": 2.5675960280000254,
+    "preview_native_seconds": 2.3818139889999657,
+    "preview_transcript_sha256": "e78b9ceed61325896ad432436d948e3f4db84d4f9dac24d899111ee437de6ef7"
+  },
+  "archive_created": false
+}

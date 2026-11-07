@@ -1,0 +1,18 @@
+[
+  {
+    "asset": "model_config",
+    "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/config.json",
+    "status": "downloaded",
+    "bytes": 2370,
+    "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+    "seconds": 12.559421145000016
+  },
+  {
+    "asset": "captions",
+    "url": "https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/vtt/noc26_mg52/Lec-01.vtt",
+    "status": "downloaded",
+    "bytes": 27394,
+    "sha256": "f843d5852f92fcfda4c6a14c751a53d2cbfe06d781b7e6f1fa51fd0820b7ad0c",
+    "seconds": 9.584432809999981
+  }
+]

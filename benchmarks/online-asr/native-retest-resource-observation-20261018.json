@@ -1,0 +1,20 @@
+{
+  "scope": "resource_sample_partial_capture_replay_through_early_regression_interval",
+  "elapsed_seconds": 176.49255899699983,
+  "start": {
+    "/sys/fs/cgroup/cpu.max": "800000 100000",
+    "/sys/fs/cgroup/cpu.stat": "usage_usec 1740830212\nuser_usec 1484056042\nsystem_usec 256774170\nnice_usec 0\nnr_periods 24502\nnr_throttled 86\nthrottled_usec 13795929\nnr_bursts 0\nburst_usec 0",
+    "/sys/fs/cgroup/memory.current": "3347390464",
+    "/sys/fs/cgroup/memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+    "/proc/loadavg": "2.04 2.08 1.16 3/250 5"
+  },
+  "end": {
+    "/sys/fs/cgroup/cpu.max": "800000 100000",
+    "/sys/fs/cgroup/cpu.stat": "usage_usec 2074111710\nuser_usec 1781050859\nsystem_usec 293060850\nnice_usec 0\nnr_periods 26265\nnr_throttled 103\nthrottled_usec 14224586\nnr_bursts 0\nburst_usec 0",
+    "/sys/fs/cgroup/memory.current": "1750921216",
+    "/sys/fs/cgroup/memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+    "/proc/loadavg": "1.78 2.06 1.33 2/217 6"
+  },
+  "cpu_affinity_cpus_observed": 9,
+  "root_cause_established": false
+}

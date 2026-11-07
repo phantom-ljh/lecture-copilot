@@ -1,0 +1,53 @@
+{
+  "schema_version": "1",
+  "scope": "serial_service_replay_latency_summary",
+  "status": "completed",
+  "paced": false,
+  "attempted_chunks": 240,
+  "completed_chunks": 240,
+  "translated_chunks": 240,
+  "empty_speech_chunks": 0,
+  "timestamp_recovery_chunks": 30,
+  "asr_service": {
+    "count": 240,
+    "p50_seconds": 3.041323,
+    "p95_seconds": 8.855644,
+    "max_seconds": 26.31622
+  },
+  "translation_service": {
+    "count": 240,
+    "p50_seconds": 0.222026,
+    "p95_seconds": 0.342751,
+    "max_seconds": 1.642261
+  },
+  "completed_processing": {
+    "count": 240,
+    "p50_seconds": 3.28513,
+    "p95_seconds": 9.131521,
+    "max_seconds": 26.669967
+  },
+  "simulated_last_sample_to_translation": {
+    "count": 240,
+    "p50_seconds": 3.286426,
+    "p95_seconds": 9.286071,
+    "max_seconds": 26.669967
+  },
+  "simulated_first_sample_to_translation": {
+    "count": 240,
+    "p50_seconds": 18.286426,
+    "p95_seconds": 24.286071,
+    "max_seconds": 41.669967
+  },
+  "simulated_translation_refresh_gap": {
+    "count": 239,
+    "p50_seconds": 14.946089000000029,
+    "p95_seconds": 20.377378000000135,
+    "max_seconds": 38.27305100000012
+  },
+  "observed_last_sample_to_translation": null,
+  "observed_first_sample_to_translation": null,
+  "browser_network_latency_measured": false,
+  "semantic_translation_accuracy_measured": false,
+  "quantile_policy": "nearest-rank",
+  "note": "First-sample waits include the complete audio chunk accumulation interval; not word-level latency. Serial simulated arrivals cannot prove wall-clock endurance. Refresh gaps exclude empty/failed translation windows and are not DOM measurements."
+}

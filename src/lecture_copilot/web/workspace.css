@@ -90,3 +90,44 @@ select:focus-visible,textarea:focus-visible{outline:3px solid #bd8540;outline-of
 #setup-results { min-width: 0; overflow-wrap: anywhere; }
 #setup-results details { padding: 12px 0; border-bottom: 1px solid var(--line); }
 #setup-results li { margin: 8px 0; }
+
+.workspace-navigation { display: grid; gap: 8px; }
+.workspace-navigation button { border: 0; border-radius: 9px; padding: 12px; text-align: left; color: #deeee7; background: transparent; font-weight: 600; }
+.workspace-navigation button span { display: block; font-size: 11px; font-weight: 400; color: #a9beb4; margin-top: 3px; }
+.workspace-navigation button[aria-pressed="true"] { background: #31554d; color: white; }
+.workspace-navigation button:hover { background: #284c45; }
+.workspace-secondary { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 18px; }
+.workspace-secondary > summary { cursor: pointer; font-size: 16px; font-weight: 650; padding-block: 10px; }
+#view-classroom .classroom-panel > .form-actions:has(#classroom-start) { position: sticky; top: 0; z-index: 2; background: var(--paper); padding-block: 12px; border-bottom: 1px solid var(--line); }
+.classroom-lead { font-size: 15px; color: var(--muted); }
+.classroom-privacy { font-size: 12px; line-height: 1.7; color: var(--muted); max-width: 65ch; }
+.classroom-quick-options { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 12px; }
+.classroom-quick-options .candidate-option { font-size: 14px; padding: 8px 0; }
+.classroom-options, .classroom-help, .classroom-processing-details { margin-block: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+.classroom-options > summary, .classroom-help > summary, .classroom-processing-details > summary { font-size: 13px; color: var(--muted); padding-block: 6px; }
+.classroom-option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-block: 12px; }
+.classroom-option-grid label { min-width: 0; font-size: 12px; }
+.classroom-options .candidate-option { font-size: 13px; padding: 8px 0; }
+.classroom-processing-summary { padding: 12px 14px; border-radius: 8px; background: var(--accent-soft); font-size: 13px; color: var(--accent); }
+.classroom-help p, .classroom-processing-details p { font-size: 12px; line-height: 1.8; margin-block: 10px; }
+#classroom-preview { margin-top: 20px; padding: 16px; border: 1px dashed var(--line); border-radius: 10px; }
+#classroom-preview-info { font-size: 11px; color: var(--muted); }
+#classroom-preview-raw, #classroom-preview-translation { font-size: 17px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 10px; }
+@media(max-width:650px) { .classroom-option-grid { grid-template-columns: minmax(0, 1fr); } .classroom-quick-options { display: grid; gap: 0; } }
+@media (max-width: 900px) {
+  .workspace-navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace-navigation button { min-width: 0; }
+  .sidebar .sidebar-label { margin-top: 16px; }
+}
+@media (max-width: 650px) {
+  .sidebar { flex-direction: column; align-items: stretch; gap: 16px; }
+  .workspace-navigation { width: 100%; }
+  .workspace-navigation button span { font-size: 10px; }
+}
+@media(max-width:650px) {
+  .sidebar { gap: 10px; padding: 12px 18px; }
+  .workspace-navigation { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 3px; }
+  .workspace-navigation button { flex: 0 0 auto; padding: 8px 10px; font-size: 12px; }
+  .workspace-navigation button span { display: none; }
+  .intro { padding-block: 20px 16px; }
+}

@@ -1,0 +1,15 @@
+{
+  "benchmarks/round4g-20261025/browser-unavailable.log.txt": "3749b63c7b0ece0692a4b4a536985cb9ef26e6ab3dd46e63c62de015ba7ff8e1",
+  "benchmarks/round4g-20261025/ruff.log.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+  "benchmarks/round4g-20261025/validation.json": "73a2d76049c981cc4fd24518af30d8458e519ad80c27fd752dc8464c8cea433d",
+  "benchmarks/round4g-20261025/pip-check.log.txt": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+  "benchmarks/round4g-20261025/pytest.log.txt": "965531bc7a1171e13060f20d63d5379c3c076f2884ccdebe6ddaed2161114ada",
+  "benchmarks/round4g-20261025/scheduler.log.txt": "cbf66175ee366703af92481d261098ebce908d721b4bf2fc611b100d50b42cf0",
+  "benchmarks/round4g-20261025/chromium-install.log.txt": "4e9974c16995470f35be800babfe8137cc476d6dc7b401a15b15ae020893029c",
+  "src/lecture_copilot/web/classroom-live-client.js": "bbff3651c66f973c280dcca7d7d98cee5f67478c1443d3d9c47a3db01582dfe9",
+  "tests/js/classroom_live.cjs": "a9a50a4334ea85b47036d4a6098bb673ec9569ccf710176dd88393397801147a",
+  "tests/test_classroom_live_client.py": "8ebadfcd7d772d65035b9134c27a3fba1e3f0f75d52f2cd20f7dfae4361530db",
+  "tests/test_classroom_live_browser.py": "ecf405b30cfb527aa0c60127e988c4ebc4467b7f4791d15dbc19bb3629291556",
+  "docs/round4g_busy_recovery_20261025.md": "fd551b4344efac2ae5bd3730a0dc9d1642d386a563b02677c608753868cffd59",
+  "docs/finalization_plan_20261019.md": "1969875ec4f9002255fd744b1876f379ee7080e54876564f67567a3d3476fa42"
+}

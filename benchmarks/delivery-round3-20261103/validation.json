@@ -1,0 +1,33 @@
+{
+  "round": 3,
+  "delivery_round_target": [
+    5,
+    8
+  ],
+  "base_commit": "736874c2aff745f5b18cb32ab7fe5ea302574a13",
+  "python": "3.12.14",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.39",
+  "core_regression": {
+    "passed": 1739,
+    "skipped": 22,
+    "warnings": 3,
+    "seconds": 145.5
+  },
+  "translation_unique_units_reviewed": 100,
+  "archived_native_translation_outputs_reviewed": 200,
+  "new_translation_inference": false,
+  "new_native_summary_windows": 20,
+  "final_guard_replay_accepted": 18,
+  "independent_human_reviews": 0,
+  "semantic_acceptance_verified": false,
+  "browser_tested_this_round": false,
+  "one_hour_endurance_verified": false,
+  "public_deployment_verified": false,
+  "default_summary_enabled": false,
+  "model_promoted": false,
+  "production_source_files": [
+    "src/lecture_copilot/summaries/provider.py",
+    "src/lecture_copilot/summaries/quality.py"
+  ],
+  "historical_translation_git_blob": "a365311659593e42b362168f5e0c00847c2b2809"
+}

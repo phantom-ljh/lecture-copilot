@@ -1,0 +1,18 @@
+{
+  "full_regression": {
+    "passed": 1561,
+    "skipped": 23,
+    "warnings": 3,
+    "seconds": 162.63
+  },
+  "targeted": {
+    "passed": 39,
+    "warnings": 1,
+    "new_tests": 30
+  },
+  "ruff": "passed",
+  "pip_check": "passed",
+  "diff_check": "passed",
+  "new_native_calls": 0,
+  "candidate_promotion": false
+}

@@ -11,4 +11,4 @@ def test_summary_client_quotes_serial_resume_cancellation_and_bounds():
     result = subprocess.run(['node', 'tests/js/classroom_summaries.cjs'],
                             cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert '6 classroom summary checks passed' in result.stdout
+    assert '7 classroom summary checks passed' in result.stdout

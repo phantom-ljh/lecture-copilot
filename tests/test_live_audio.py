@@ -116,17 +116,17 @@ const flush = async () => {await new Promise(resolve => setImmediate(resolve));}
   feed(40); live.preview(); while (live.busy) await flush();
   assert.equal(previews.length, 3);
   assert.deepEqual(JSON.parse(JSON.stringify(previews.map(p => p.window))), [
-    {start_seconds: 2, end_seconds: 32}, {start_seconds: 10, end_seconds: 40},
-    {start_seconds: 50, end_seconds: 80},
+    {start_seconds: 20, end_seconds: 32}, {start_seconds: 28, end_seconds: 40},
+    {start_seconds: 68, end_seconds: 80},
   ]);
-  assert.deepEqual(JSON.parse(JSON.stringify(previews[0].gap_before)), {start_seconds: 0, end_seconds: 2});
+  assert.deepEqual(JSON.parse(JSON.stringify(previews[0].gap_before)), {start_seconds: 0, end_seconds: 20});
   assert.equal(previews[1].gap_before, null); // Normal overlapping windows have no gap.
-  assert.deepEqual(JSON.parse(JSON.stringify(previews[2].gap_before)), {start_seconds: 40, end_seconds: 50});
+  assert.deepEqual(JSON.parse(JSON.stringify(previews[2].gap_before)), {start_seconds: 40, end_seconds: 68});
   for (let i = 0; i < requests.length; i++) {
-    assert.equal(requests[i].size, 960044); // Always 30 seconds, even at 80 seconds of capture.
+    assert.equal(requests[i].size, 384044); // Always 12 seconds, even at 80 seconds of capture.
     const view = new DataView(await requests[i].arrayBuffer());
     assert.equal(view.getUint32(24, true), 16000);
-    assert.equal(view.getUint32(40, true), 960000);
+    assert.equal(view.getUint32(40, true), 384000);
     assert.equal(view.getInt16(44, true), previews[i].window.start_seconds);
     assert.equal(view.getInt16(view.byteLength - 2, true), previews[i].window.end_seconds - 1);
   }
@@ -173,3 +173,56 @@ const captions = new scope.window.LectureLiveCaptions({url:'/audio/transcribe', 
     subprocess.run(["node", "-e", script, str(WEB / "pcm-window.js"),
                     str(WEB / "live-captions.js"), str(enabled).lower()],
                    check=True, capture_output=True, timeout=10)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="Node required for slow-request verification")
+def test_slow_caption_catches_up_without_timer_duplicate_or_final_starvation():
+    script = r"""
+const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
+const requests = [], previews = [];
+const scope = {window: {}, Int16Array, Number, RangeError, TypeError, DataView, ArrayBuffer,
+  Blob, FormData, AbortController, DOMException, Date, setTimeout, clearTimeout, clearInterval,
+  fetch: (url, options) => new Promise(resolve => requests.push({options, resolve}))};
+for (const file of process.argv.slice(1)) vm.runInNewContext(fs.readFileSync(file, 'utf8'), scope);
+const live = new scope.window.LectureLiveCaptions({url:'/transcribe', timeout:10, language:'en',
+  onStatus(){}, onBusy(){}, onPreview(result, revision){previews.push(revision);}, onFinal(){}});
+const feed = seconds => live.window.append(new Int16Array(seconds * 16000));
+const flush = () => new Promise(resolve => setImmediate(resolve));
+const release = i => requests[i].resolve({ok:true, json:async()=>({raw_text:'raw', duration_seconds:4})});
+(async () => {
+  feed(3); live.preview(); assert.equal(requests.length, 0);
+  feed(1); live.preview(); assert.equal(requests.length, 1);
+  feed(20); live.preview(); assert.equal(requests.length, 1); // No queue while busy.
+  release(0); await flush();
+  assert.equal(requests.length, 2); // Catch up without another timer.
+  assert.equal(requests[1].options.body.get('file').size, 384044);
+  release(1); await flush();
+  assert.equal(requests.length, 2); // Never resubmit unchanged audio.
+  assert.equal(previews[1].window.start_seconds, 12);
+  assert.equal(previews[1].gap_before.end_seconds, 12);
+  feed(4); live.preview(); feed(20);
+  live.finish(new Blob(['complete']), 'complete.webm');
+  release(2); await flush();
+  assert.equal(requests.length, 4);
+  assert.equal(requests[3].options.body.get('file').name, 'complete.webm');
+  release(3); await flush(); assert.equal(live.active, false);
+  const statuses = [];
+  const failed = new scope.window.LectureLiveCaptions({url:'/transcribe', timeout:10, language:'en',
+    onStatus(message){statuses.push(message);}, onBusy(){}, onPreview(){}, onFinal(){}});
+  failed.window.append(new Int16Array(4 * 16000)); failed.preview();
+  assert.match(statuses.at(-1), /正在识别/);
+  requests[4].resolve({ok:false, status:503}); await flush();
+  assert.equal(failed.capturing, false); assert.equal(failed.window, null);
+  assert.equal(failed.history.failures.length, 1);
+  assert.equal(failed.history.failures[0].http_status, 503);
+  assert.equal(failed.history.failures[0].window.end_seconds, 4);
+  assert.ok(failed.history.failures[0].service_wait_seconds >= 0);
+  assert.match(statuses.at(-1), /HTTP 503.*预览已暂停/);
+  assert.ok(previews[0].service_wait_seconds >= 0);
+})().catch(error => {console.error(error); process.exitCode=1;});
+"""
+    result = subprocess.run(
+        ["node", "-e", script, str(WEB / "pcm-window.js"), str(WEB / "live-captions.js")],
+        capture_output=True, text=True, timeout=10, check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

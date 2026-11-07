@@ -1,0 +1,33 @@
+{
+  "date": "2026-10-22",
+  "product_fix": "Stop extracting numbered syllabus/lecture metadata as glossary definitions; preserve source-bound topics",
+  "measured_pdf": {
+    "elements": 227,
+    "false_glossary_candidates_before": 121,
+    "false_glossary_candidates_after": 0,
+    "topics_after": 120
+  },
+  "native_attempts": 18,
+  "native_completed": 17,
+  "native_timeouts": 1,
+  "three_role_common_reference_words": 179,
+  "three_role_common_wer": {
+    "unhinted": 0.08379888268156424,
+    "generic": 0.3016759776536313,
+    "scoped": 0.43575418994413406
+  },
+  "complete_nohint_vs_scope_reference_words": 208,
+  "complete_nohint_vs_scope_wer": {
+    "unhinted": 0.08173076923076923,
+    "scoped": 0.38461538461538464
+  },
+  "generic_hint_policy_promoted": false,
+  "scoped_hint_policy_promoted": false,
+  "asr_accuracy_improvement_established": false,
+  "release_approved": false,
+  "runtime_warning": "One multiprocessing semaphore reported at shutdown after a killed timed-out worker; endurance/leak acceptance not established",
+  "quality_gates": {
+    "generic": false,
+    "scoped": false
+  }
+}

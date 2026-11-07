@@ -1,0 +1,88 @@
+{
+  "schema_version": "1",
+  "kind": "asr_metric_gates",
+  "corpus_sha256": "00ec677d649c1d7b254989ae563e318a275313f6082a6248a6a7f8d891a05bae",
+  "baseline_run_id": "unhinted",
+  "evidence_kind": "public",
+  "candidate_run_id": "glossary",
+  "metric_gates_passed": false,
+  "checks": [
+    {
+      "name": "complete-paired-coverage",
+      "passed": true
+    },
+    {
+      "name": "global-wer",
+      "passed": false,
+      "measured": 0.12,
+      "maximum": 0.1
+    },
+    {
+      "name": "grounded-term-recall",
+      "passed": true,
+      "measured": 1.0,
+      "minimum": 0.95,
+      "expected": 3
+    },
+    {
+      "name": "group-wer",
+      "passed": true,
+      "dimension": "accent",
+      "label": "unverified",
+      "measured": 0.12,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": false,
+      "dimension": "accent",
+      "label": "unverified",
+      "measured_delta": 0.04999999999999999,
+      "maximum_delta": 0.01,
+      "baseline": 0.07,
+      "candidate": 0.12
+    },
+    {
+      "name": "group-wer",
+      "passed": true,
+      "dimension": "subject",
+      "label": "accounting",
+      "measured": 0.12,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": false,
+      "dimension": "subject",
+      "label": "accounting",
+      "measured_delta": 0.04999999999999999,
+      "maximum_delta": 0.01,
+      "baseline": 0.07,
+      "candidate": 0.12
+    },
+    {
+      "name": "group-wer",
+      "passed": true,
+      "dimension": "speaker_id",
+      "label": "prof-puran-singh",
+      "measured": 0.12,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": false,
+      "dimension": "speaker_id",
+      "label": "prof-puran-singh",
+      "measured_delta": 0.04999999999999999,
+      "maximum_delta": 0.01,
+      "baseline": 0.07,
+      "candidate": 0.12
+    }
+  ],
+  "release_approved": false,
+  "limits": [
+    "Published references and labels are caller inputs, not verified here.",
+    "No minimum sample size or statistical confidence is established.",
+    "Human reference/semantic review, source breadth, accounting coverage, browser latency and endurance require separate acceptance evidence."
+  ]
+}

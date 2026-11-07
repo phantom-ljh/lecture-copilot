@@ -20,6 +20,13 @@ class CourseBinding(BaseModel):
     content_fingerprint: str
 
 
+class ASRHintReference(BaseModel):
+    """A reviewed source item, never caller-supplied prompt text."""
+    model_config = ConfigDict(extra="forbid")
+    category: Literal["glossary", "acronyms"]
+    item_index: int = Field(ge=0, strict=True)
+
+
 class ASRHintPhrase(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: str = Field(min_length=1, max_length=120)
@@ -70,6 +77,20 @@ class TranscriptSegment(BaseModel):
         return self
 
 
+class TranscriptWord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    start_seconds: float = Field(ge=0, allow_inf_nan=False)
+    end_seconds: float = Field(ge=0, allow_inf_nan=False)
+    text: str = Field(min_length=1, max_length=512)
+    probability: float = Field(ge=0, le=1, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.end_seconds < self.start_seconds or not self.text.strip():
+            raise ValueError("invalid aligned word")
+        return self
+
+
 class TimestampRecovery(BaseModel):
     reason: Literal["segment_exceeds_duration"] = "segment_exceeds_duration"
     selected_method: Literal["word_alignment"] = "word_alignment"
@@ -88,6 +109,17 @@ class TimestampRecovery(BaseModel):
         return self
 
 
+class ASRDecodeTiming(BaseModel):
+    """Native stage timing and decode-mode receipts; no transcript or hints."""
+    model_config = ConfigDict(extra="forbid")
+    first_pass_seconds: float = Field(ge=0, allow_inf_nan=False)
+    first_pass_word_alignment: bool = Field(default=False, strict=True)
+    text_token_decode: bool = Field(default=False, strict=True)
+    vad_policy: Literal['native', 'retain_quiet'] = 'native'
+    vad_retained_seconds: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    alignment_retry_seconds: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+
+
 class TranscriptionResult(BaseModel):
     source: AudioSource
     engine: str
@@ -101,9 +133,11 @@ class TranscriptionResult(BaseModel):
     inference_seconds: float = Field(ge=0, allow_inf_nan=False)
     segments: list[TranscriptSegment] = Field(max_length=5000)
     raw_text: str = Field(max_length=200000)
+    words: list[TranscriptWord] | None = Field(default=None, max_length=10000)
     corrected_text: None = None
     course: CourseBinding | None = None
     timestamp_recovery: TimestampRecovery | None = None
+    decode_timing: ASRDecodeTiming | None = None
     decoding_hints: ASRDecodingHints | None = None
 
     @model_validator(mode="after")
@@ -111,6 +145,21 @@ class TranscriptionResult(BaseModel):
         if (self.decoding_hints is not None and self.course is not None
                 and self.decoding_hints.course != self.course):
             raise ValueError("decoding hints belong to a different course snapshot")
+        if self.decode_timing is not None:
+            if (self.decode_timing.vad_retained_seconds is not None
+                    and self.decode_timing.vad_retained_seconds > self.duration_seconds):
+                raise ValueError('VAD retained duration exceeds source audio')
+            if self.decode_timing.vad_policy != 'native' and not self.decode_timing.text_token_decode:
+                raise ValueError('experimental VAD receipt requires text decoding')
+            if self.decode_timing.text_token_decode and (
+                    self.language != 'en' or self.duration_seconds > 15):
+                raise ValueError('text-token decode requires a short English window')
+            retried = self.decode_timing.alignment_retry_seconds is not None
+            if retried != (self.timestamp_recovery is not None):
+                raise ValueError("decode timing must describe the selected recovery")
+            if (self.decode_timing.first_pass_seconds +
+                    (self.decode_timing.alignment_retry_seconds or 0) > self.inference_seconds):
+                raise ValueError("decode stages cannot exceed inference time")
         if self.timestamp_recovery is not None:
             if not any(
                 s.end_seconds > self.duration_seconds + 1
@@ -121,6 +170,14 @@ class TranscriptionResult(BaseModel):
                 raise ValueError("timestamp recovery cannot discard all detected speech")
         if self.raw_text != "".join(segment.text for segment in self.segments):
             raise ValueError("raw text must preserve segment text exactly")
+        if self.words is not None:
+            if "".join(word.text for word in self.words) != self.raw_text:
+                raise ValueError("aligned words must preserve raw text exactly")
+            previous_word = 0.0
+            for word in self.words:
+                if word.start_seconds < previous_word or word.end_seconds > self.duration_seconds:
+                    raise ValueError("aligned word range exceeds audio or order")
+                previous_word = word.start_seconds
         previous = 0.0
         for segment in self.segments:
             if not math.isfinite(segment.start_seconds) or segment.start_seconds < previous:

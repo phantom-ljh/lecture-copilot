@@ -1,0 +1,1 @@
+{"kind": "installed_core_runtime_smoke", "platform": "linux", "runs": [{"working_directory": 1, "startup": true, "shutdown": true}, {"working_directory": 2, "startup": true, "shutdown": true}], "console_commands": 3, "original_audio_verified": true, "upgrade_and_backup_restore_tested": false, "native_inference_tested": false, "microphone_tested": false}

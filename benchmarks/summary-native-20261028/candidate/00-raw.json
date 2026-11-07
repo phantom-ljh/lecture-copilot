@@ -1,0 +1,1 @@
+{"id":"chatcmpl-06cd86e9-e33a-4662-bf18-d5bf72f86724","object":"chat.completion","created":1793167292,"model":"lecture-local","choices":[{"index":0,"message":{"content":"{\"points\":[{\"text\":\"折现率是8%每年。\",\"citations\":[\"0:0\"]}]}","role":"assistant"},"logprobs":null,"finish_reason":"stop"}],"usage":{"prompt_tokens":348,"completion_tokens":22,"total_tokens":370}}

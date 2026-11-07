@@ -1,0 +1,88 @@
+{
+  "schema_version": "1",
+  "kind": "asr_metric_gates",
+  "corpus_sha256": "03e324331f47068f82db1c0e6db64adcb5fdba2d14099f8a4757c45bfc33ae21",
+  "baseline_run_id": "unhinted",
+  "evidence_kind": "public",
+  "candidate_run_id": "generic",
+  "metric_gates_passed": false,
+  "checks": [
+    {
+      "name": "complete-paired-coverage",
+      "passed": false
+    },
+    {
+      "name": "global-wer",
+      "passed": false,
+      "measured": 0.3016759776536313,
+      "maximum": 0.1
+    },
+    {
+      "name": "grounded-term-recall",
+      "passed": false,
+      "measured": 0.5,
+      "minimum": 0.95,
+      "expected": 2
+    },
+    {
+      "name": "group-wer",
+      "passed": false,
+      "dimension": "accent",
+      "label": "unverified",
+      "measured": 0.3016759776536313,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": false,
+      "dimension": "accent",
+      "label": "unverified",
+      "measured_delta": 0.21787709497206706,
+      "maximum_delta": 0.01,
+      "baseline": 0.08379888268156424,
+      "candidate": 0.3016759776536313
+    },
+    {
+      "name": "group-wer",
+      "passed": false,
+      "dimension": "subject",
+      "label": "accounting",
+      "measured": 0.3016759776536313,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": false,
+      "dimension": "subject",
+      "label": "accounting",
+      "measured_delta": 0.21787709497206706,
+      "maximum_delta": 0.01,
+      "baseline": 0.08379888268156424,
+      "candidate": 0.3016759776536313
+    },
+    {
+      "name": "group-wer",
+      "passed": false,
+      "dimension": "speaker_id",
+      "label": "prof-puran-singh",
+      "measured": 0.3016759776536313,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": false,
+      "dimension": "speaker_id",
+      "label": "prof-puran-singh",
+      "measured_delta": 0.21787709497206706,
+      "maximum_delta": 0.01,
+      "baseline": 0.08379888268156424,
+      "candidate": 0.3016759776536313
+    }
+  ],
+  "release_approved": false,
+  "limits": [
+    "Published references and labels are caller inputs, not verified here.",
+    "No minimum sample size or statistical confidence is established.",
+    "Human reference/semantic review, source breadth, accounting coverage, browser latency and endurance require separate acceptance evidence."
+  ]
+}

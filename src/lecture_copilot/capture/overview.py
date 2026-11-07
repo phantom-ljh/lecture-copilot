@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from lecture_copilot.capture.limits import MAX_CHUNKS
 from lecture_copilot.capture.models import RATE, CaptureDetail
 from lecture_copilot.capture.search import SearchChunkStatus, SearchHit, in_range
 from lecture_copilot.capture.transcripts import ChunkTranscript, Language
@@ -34,7 +35,7 @@ class OverviewPage(BaseModel):
     capture: CaptureDetail
     request: OverviewRequest
     snapshot_sha256: str = Field(pattern=r'^[0-9a-f]{64}$')
-    coverage: list[SearchChunkStatus] = Field(max_length=240)
+    coverage: list[SearchChunkStatus] = Field(max_length=MAX_CHUNKS)
     eligible_segment_count: int = Field(ge=0, le=1_200_000)
     omitted_segment_count: int = Field(ge=0, le=1_200_000)
     hits: list[SearchHit] = Field(max_length=24)

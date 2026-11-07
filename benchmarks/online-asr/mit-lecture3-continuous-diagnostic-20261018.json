@@ -1,0 +1,25 @@
+{
+  "scope": "native_accelerated_continuous_stream_diagnostic_no_manager_no_ipc_no_endpoint_reset",
+  "source_seconds": 300,
+  "audio_sha256": "715cc8aefc82dec517cbee4723e0dfc4a425a8bb69e8d652e9329c11e236d69d",
+  "model_manifest_sha256": "c36a27908119231fba55b783d02c513f1c7c6b4a156b7cc2fb9d14089ff425de",
+  "wall_clock_paced": false,
+  "production_memory_policy_changed": false,
+  "latency_improvement_verified": false,
+  "accuracy_improvement_verified": false,
+  "status": "completed",
+  "accepted_samples": 4800000,
+  "decoder_padding_samples": 10560,
+  "ignored_native_endpoint_signals": 1399,
+  "hypothesis_sha256": "d7f83892ec86635436f647a510056d3a360b57ad31fbac64d2ececb7e7360659",
+  "publisher_caption_global_wer": {
+    "reference_units": 858,
+    "substitutions": 159,
+    "deletions": 33,
+    "insertions": 66,
+    "error_rate": 0.3006993006993007
+  },
+  "elapsed_seconds": 56.11583596800028,
+  "diagnostic_source_snapshot": "benchmarks/online-asr/continuous-diagnostic-script-20261018.txt",
+  "diagnostic_source_sha256": "3ef4a7b9281d098df1a136ac5bba7ccb86f37b49473b5935b5919d857dd10f19"
+}

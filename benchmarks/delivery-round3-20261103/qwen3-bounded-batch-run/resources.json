@@ -1,0 +1,13 @@
+{
+  "measurement": "in-process /proc/self/status",
+  "status": "completed",
+  "ready": true,
+  "ready_seconds": 8.850771113999997,
+  "elapsed_seconds": 427.93304324200005,
+  "peak_sampled_server_rss_kib": 6000912,
+  "server_vm_hwm_kib": 6000912,
+  "samples": 2135,
+  "server_returncode": -15,
+  "runner_returncode": 0,
+  "note": "Server process RSS only, excludes other application models, system and filesystem cache; not a hosting capacity guarantee"
+}

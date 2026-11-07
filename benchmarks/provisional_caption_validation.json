@@ -1,0 +1,41 @@
+{
+  "schema_version": "1",
+  "date": "2026-10-11",
+  "scope": "provisional_caption_and_batched_progress_validation",
+  "regression": {
+    "passed": 1012,
+    "skipped": 23,
+    "warnings": 1,
+    "seconds": 75.14,
+    "warning": "Existing deliberately invalid corrected_text serializer test"
+  },
+  "final_preview_client_race_check": {
+    "passed": 1,
+    "seconds": 0.14,
+    "node_cases": 15,
+    "includes_late_failure_after_confirmation": true
+  },
+  "worklet_node_cases": 12,
+  "native_preview_isolation": {
+    "passed": 1,
+    "seconds": 13.38,
+    "explicit_opt_in": true
+  },
+  "browser": {
+    "completed": false,
+    "reason": "Chromium installation failed; bounded attempt stopped"
+  },
+  "accuracy_improvement_verified": false,
+  "actual_browser_latency_measured": false,
+  "preview_one_hour_endurance_verified": false,
+  "defaults": {
+    "live_preview": false,
+    "stable_cadence_unchanged": true
+  },
+  "evidence": [
+    "progress_storage_wire_comparison.json",
+    "public-caption-sources/mit-804-lecture2-short-cadence-native.json",
+    "public-caption-sources/mit-804-lecture2-pause-cadence-native.json",
+    "public-caption-sources/mit-804-lecture2-provisional-preview-native.json"
+  ]
+}

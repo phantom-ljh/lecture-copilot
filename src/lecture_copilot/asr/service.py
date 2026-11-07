@@ -12,6 +12,7 @@ from lecture_copilot.asr.audio import (
     decode_audio,
     inspect_audio,
 )
+from lecture_copilot.asr.hint_policy import UNSUPPORTED_HINT_MESSAGE, ASRHintsUnsupported
 from lecture_copilot.asr.models import ASRDecodingHints, TranscriptionResult
 
 
@@ -20,7 +21,12 @@ class IsolatedTranscriptionService:
         self.model_path, self.timeout_seconds = model_path, timeout_seconds
 
     def transcribe(self, filename: str, content: bytes, language: str,
-                   *, decoding_hints: ASRDecodingHints | None = None) -> TranscriptionResult:
+                   *, decoding_hints: ASRDecodingHints | None = None,
+                   preview_start_sample: int | None = None) -> TranscriptionResult:
+        if preview_start_sample is not None and (type(preview_start_sample) is not int
+                or not 0 < preview_start_sample <= 115200000 - 144000
+                or filename != "preview.wav" or language != "en"):
+            raise AudioError("invalid rolling preview context")
         if decoding_hints is not None:
             decoding_hints = ASRDecodingHints.model_validate_json(decoding_hints.model_dump_json())
             if language != "en":
@@ -32,9 +38,13 @@ class IsolatedTranscriptionService:
             directory = Path(temporary)
             (directory / "input").write_bytes(content)
             duration = decode_audio(directory / "input", directory / "normalized.wav", format_name)
+            if preview_start_sample is not None and duration != 9:
+                raise AudioError("rolling preview context requires nine seconds")
             (directory / "manifest.json").write_text(
                 json.dumps(
                     {
+                        **({"preview_start_sample": preview_start_sample}
+                           if preview_start_sample is not None else {}),
                         "source": source.model_dump(),
                         "duration": duration,
                         "language": language,
@@ -78,6 +88,8 @@ class IsolatedTranscriptionService:
             if path.stat().st_size > 2 * 1024 * 1024:
                 raise ValueError("output exceeds limit")
             data = json.loads(path.read_bytes())
+            if data.get("error") == "unsupported_hints":
+                raise ASRHintsUnsupported(UNSUPPORTED_HINT_MESSAGE)
             if data.get("error") == "unsupported_language":
                 raise AudioError("selected language or course hints are unsupported by the configured model")
             if data.get("error") == "unavailable":

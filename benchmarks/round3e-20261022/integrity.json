@@ -1,0 +1,218 @@
+[
+  {
+    "path": "README.md",
+    "bytes": 25043,
+    "sha256": "3d376196905efc77e99f61fa1b11329a056ff56673671f7713df45bedcff1eaf",
+    "git_blob_sha": "8e943cef200d845f925757f23653f091403baac5"
+  },
+  {
+    "path": "benchmarks/public-caption-sources/nptel-110106147-lecture8.json",
+    "bytes": 1269,
+    "sha256": "85dcc2fc9f8c199dc8acf5cb4721fe93b8b45f8804218f78d44619d19b8d893d",
+    "git_blob_sha": "11a59731004f87fa3769be45dc17a624297a77a5"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/acquire.py.txt",
+    "bytes": 2081,
+    "sha256": "b5fc37c1f8a5a049baa230735ddddb41936600f5b67ca493b57131c3291aa7cc",
+    "git_blob_sha": "7c816e95008620ba1546ae203e27005586ac3397"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/acquisition.json",
+    "bytes": 3749,
+    "sha256": "d014961f0c40596280cfb1ef71306813e2a119fdd8bb7eb75c3bfe5dabece962",
+    "git_blob_sha": "cfb6cc588f8f6104f7ac6d25cee692cd9f5aba12"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/acquisition.log.txt",
+    "bytes": 3121,
+    "sha256": "a62ebfd1ec9036f8c747488bee88f19c8b13629375e6e53d10019b3867b22d0a",
+    "git_blob_sha": "7f6377e446456e35d75a2629c16f59e14dad2bb7"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/check-context.py.txt",
+    "bytes": 2160,
+    "sha256": "b045a99095ecec6e6c54223c9fe4a40f5656228a11a081a6b15b25f56c4ffc78",
+    "git_blob_sha": "47339df2aebfc2f077972874e446ec8769812055"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/context-reimport.json",
+    "bytes": 874,
+    "sha256": "043fafec19098cee8bad216ce17c06ab942ce6a65f775a3da82886b0d8af4d1a",
+    "git_blob_sha": "5829c1b22097f42be04a8e20c65023afc485aa94"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/course-preparation.json",
+    "bytes": 1594,
+    "sha256": "46898a7222fe2b179821c2f88cbccb14afc94fe66e22fafdd2da87b2af3bd718",
+    "git_blob_sha": "7e9246af1e2f3635ed1179d31ec6e7b8ed8428a2"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/decision.json",
+    "bytes": 1108,
+    "sha256": "f6bd0711123efef1184a0192c727b497802f5fb434e376577f03a894da246902",
+    "git_blob_sha": "293f11066db2e8094029df61d2e62d274b0b7907"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/frozen-plan.json",
+    "bytes": 1186,
+    "sha256": "aef8d5c4821b176d4b6b987c9bf23ea005080e6d7bcceeccf420604507d03de1",
+    "git_blob_sha": "beeb51ae681c00c0b4680adfb144fb7abd87f6f3"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/full-pytest.log.txt",
+    "bytes": 2918,
+    "sha256": "d72df0ea077062845a9a988f03e7726b9913aed02990da6befbca603d66121a1",
+    "git_blob_sha": "d1d7e51b2a1a3f215110208dfd0b703d08a01eba"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/generic-quality-gates.json",
+    "bytes": 2373,
+    "sha256": "35ef8cd5304d72a08fcb236d96a420e4f1e5ded55c4a0a2c68532b825b49fd54",
+    "git_blob_sha": "43419769e1229a82560338277a68c4ddd6995e04"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/measured-harness.py.txt",
+    "bytes": 12492,
+    "sha256": "5215f14e8591b013b8b1dd71ae300612560877da9725378738157b84697775bc",
+    "git_blob_sha": "0704dda46336e9ea2a808a86eaf7d77678127a6b"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/measured-provider.py.txt",
+    "bytes": 11941,
+    "sha256": "77dfcb28890828e7360cf3896a8d8cf98d4996cb18ef64e960588f91a10f5901",
+    "git_blob_sha": "4628ae3e81ba10d303de00e4699fd78308f29358"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/measured-trial.py.txt",
+    "bytes": 7734,
+    "sha256": "51dd36d910f57fbb48f23b632be249bc28014679d47e5ef006cb0c39ca04de2f",
+    "git_blob_sha": "0c87285d6d4cb78c59c4404197ffff161f9cb300"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/native-input.json",
+    "bytes": 4639,
+    "sha256": "dffcc6ee6b74d358223b66fdb9a10cdf56db278f989005ea7151b4b1d227fbbc",
+    "git_blob_sha": "26eb9dca9d125c294ffcb4e0569d9b65b66a3f5f"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/native-report.json",
+    "bytes": 41664,
+    "sha256": "a90a04e37d49b32040c67a2f4ff87498ec3fcb50e4a2fecc0589d552f4ac863e",
+    "git_blob_sha": "12484cbb7ca745280cffd4bab1ce609c55049fa4"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/native.log.txt",
+    "bytes": 2127,
+    "sha256": "d1138d5fe5d07483c76a48b5970c1700e3027409c4e5c1c720c773b0e85d875a",
+    "git_blob_sha": "b1dc32b74273ab14fb42d268fececc1ba00e2acb"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/pre-fix-context-builder.py.txt",
+    "bytes": 9873,
+    "sha256": "bff39782dc871f61c8841cc7e7a1392ed5c857d4f95f2fe54ae086e9d5067d0d",
+    "git_blob_sha": "9338ce9a857b1751bcfad2dd5c662a458d8996f1"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/prepare-course.py.txt",
+    "bytes": 1567,
+    "sha256": "0b652876618cc3aefd90c691d39a029e5ceb569337eac01f7c551d5814892bc7",
+    "git_blob_sha": "d1e9483483dd36dce18a43a0ba88dac12b1ebd1c"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/receipt-verification.json",
+    "bytes": 628,
+    "sha256": "5620da0ea96805b28c837b3e134105f7be99523241ecde5867ae1103379f447e",
+    "git_blob_sha": "50165919c6e90502f02d966569b29f09e6bd9280"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/ruff.log.txt",
+    "bytes": 19,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "git_blob_sha": "1f5f344d054fae10f39140fb7199c99321d9190a"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/runtime.json",
+    "bytes": 176,
+    "sha256": "a281a4f7e0eab3e4ddb55f8777c32b3e286473a77f850a7eaaa9680819b3549b",
+    "git_blob_sha": "a36996168263964932eb20089e0edbe6c2535f8c"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/scoped-quality-gates.json",
+    "bytes": 2390,
+    "sha256": "4a57145c8cfdb495be135544aef8ea7434b37e897b4a4081aa6eee0c0917a422",
+    "git_blob_sha": "6843f8e75d1069b93f573a470337295e8c94a22b"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/source-review.json",
+    "bytes": 936,
+    "sha256": "e5000c2ad0054f695058b9665f5a053c9f200fdea3c88ea821ba435ea0a0b174",
+    "git_blob_sha": "6042eff79df5d546cec282b21ae0bcbe95c982ff"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/targeted.log.txt",
+    "bytes": 179,
+    "sha256": "46e5a8aff4b8a451f4e6ee9f6ed8660753465ed526f2cfd4f944d8b1a3d1631a",
+    "git_blob_sha": "716ccd5bbeee876094e78be8178bbcc646538b85"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/validation.json",
+    "bytes": 1005,
+    "sha256": "5df9991456bcfc6abfdc770e389642a73499a754e2b546cb41f280f97447729e",
+    "git_blob_sha": "e55913525ed13c00131a5ae90a9f5cee581f66eb"
+  },
+  {
+    "path": "benchmarks/round3e-20261022/verify.py.txt",
+    "bytes": 3118,
+    "sha256": "d05e1c7bbdddf4198646aac8ee8578735886ed3c5c41d8f8cd888e191a353e40",
+    "git_blob_sha": "6530c18bfe50904ffb400d073f7958dae8dd50bf"
+  },
+  {
+    "path": "docs/asr_comparison.md",
+    "bytes": 8674,
+    "sha256": "41eae4dfb7d1d622c66d152dafe3ecb11aa97c62ff8e21b9441cfedc624e4d78",
+    "git_blob_sha": "849d4022029244f0802a12e6ad6d32a357af16af"
+  },
+  {
+    "path": "docs/finalization_plan_20261019.md",
+    "bytes": 10391,
+    "sha256": "9c214ae7d7b66e0a37710ae0f891bda07a42c4f7e9ec3b50a3b4c6824cc77380",
+    "git_blob_sha": "185a8233de111ad15f2c64ddf885a50ef51a2e88"
+  },
+  {
+    "path": "docs/round3e_course_material_quality_20261022.md",
+    "bytes": 6066,
+    "sha256": "79aef4cca1db256cd31fc348f31a8fd03d446b1db031bb38d3ba51819490a957",
+    "git_blob_sha": "fcdefd81108906a2b470f380bd9242031d8c8da6"
+  },
+  {
+    "path": "src/lecture_copilot/context/builder.py",
+    "bytes": 11946,
+    "sha256": "a526e7f055185d17dc4396c11ca8177bae3216128ef5dfffaecebdc56fac8b43",
+    "git_blob_sha": "257476086f683a2a8076ad5eee3cc80755fbf5b3"
+  },
+  {
+    "path": "src/lecture_copilot/web/workspace.js",
+    "bytes": 26445,
+    "sha256": "f66e0c355516a5f1d68cd95cb7b1c11110b67ed1f50cf04dc3902948a8673f72",
+    "git_blob_sha": "91563ba4b4a4560526b4c78242a4cc83b5b6725f"
+  },
+  {
+    "path": "tests/test_context_builder.py",
+    "bytes": 9684,
+    "sha256": "c7edf61acf2916fa001666b17be48e128989bc9818a3669c6b9f3c33f1807d57",
+    "git_blob_sha": "0dbf2a6bb68008546c82b536e57af6cd0c095be6"
+  },
+  {
+    "path": "tests/test_domain_asr_benchmark.py",
+    "bytes": 14512,
+    "sha256": "6a283160f374d54df9814408bf5113d223b82372521230ac65e35717d075bf40",
+    "git_blob_sha": "31fe8b4dd860b0b2aa756c2648d14713ef60c771"
+  },
+  {
+    "path": "tools/benchmark_domain_asr.py",
+    "bytes": 12492,
+    "sha256": "5215f14e8591b013b8b1dd71ae300612560877da9725378738157b84697775bc",
+    "git_blob_sha": "0704dda46336e9ea2a808a86eaf7d77678127a6b"
+  }
+]

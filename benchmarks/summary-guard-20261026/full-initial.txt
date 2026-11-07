@@ -1,0 +1,75 @@
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+...............................F........................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 43%]
+........................................................................ [ 47%]
+.......................................ssss............................. [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 73%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 86%]
+..............................................................s......... [ 90%]
+s.........s..........................s.................................. [ 95%]
+.........................................s.................s............ [ 99%]
+.........                                                                [100%]
+=================================== FAILURES ===================================
+_______ test_summary_client_quotes_serial_resume_cancellation_and_bounds _______
+
+    def test_summary_client_quotes_serial_resume_cancellation_and_bounds():
+        if not shutil.which('node'):
+            pytest.skip('Node is required for the browser-independent summary contract')
+        result = subprocess.run(['node', 'tests/js/classroom_summaries.cjs'],
+                                cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True, check=False)
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: uncited evidence remains ordered, literal and separate from model output
+E         fixed windows include a short tail and indexes reject source and order mismatches
+E         quotes must match independent native receipts exactly and preserve BOM content
+E         queue skips committed windows, processes pending serially and verifies raw references
+E         AssertionError [ERR_ASSERTION]: The input did not match the regular expression /引用核查失败/. Input:
+E         
+E         '摘要生成或输出核查失败，原文保留，可检查原句后重试。'
+E         
+E             at /workspace/scratch/8d164939169d/lecture-copilot/tests/js/classroom_summaries.cjs:85:77
+E             at async test (/workspace/scratch/8d164939169d/lecture-copilot/tests/js/classroom_summaries.cjs:31:33)
+E             at async /workspace/scratch/8d164939169d/lecture-copilot/tests/js/classroom_summaries.cjs:78:3 {
+E           generatedMessage: true,
+E           code: 'ERR_ASSERTION',
+E           actual: '摘要生成或输出核查失败，原文保留，可检查原句后重试。',
+E           expected: /引用核查失败/,
+E           operator: 'match',
+E           diff: 'simple'
+E         }
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['node', 'tests/js/classroom_summaries.cjs'], returncode=1, stdout='uncited evidence remains ord...ERTION',\n  actual: '摘要生成或输出核查失败，原文保留，可检查原句后重试。',\n  expected: /引用核查失败/,\n  operator: 'match',\n  diff: 'simple'\n}\n").returncode
+
+tests/test_classroom_summary_client.py:13: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_asr_evaluation.py::test_raw_result_adapter_checks_audio_duration_language_and_no_correction
+  /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/pydantic/main.py:587: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `none` - serialized value may not be as expected [field_name='corrected_text', input_value='invented', input_type=str])
+    return self.__pydantic_serializer__.to_json(
+
+tests/test_provisional_preview.py::test_mutated_preview_evidence_rejected[correction]
+  /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/pydantic/main.py:587: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `none` - serialized value may not be as expected [field_name='corrected_text', input_value='PRIVATE invented correction', input_type=str])
+    return self.__pydantic_serializer__.to_json(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_classroom_summary_client.py::test_summary_client_quotes_serial_resume_cancellation_and_bounds
+1 failed, 1654 passed, 23 skipped, 3 warnings in 139.89s (0:02:19)

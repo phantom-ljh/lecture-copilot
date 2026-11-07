@@ -1,0 +1,29 @@
+import hashlib,json,re
+from pathlib import Path
+from uuid import uuid5,NAMESPACE_URL
+from lecture_copilot.asr.caption_corpus import CaptionSource,build
+from lecture_copilot.asr.evaluation import EvaluationCorpus,contains
+from lecture_copilot.asr.benchmark import normalize
+from lecture_copilot.asr.models import ASRDecodingHints
+root=Path('/workspace/scratch/8d164939169d/round3-assets')
+repo=Path('/workspace/scratch/8d164939169d/lecture-copilot')
+source=dict(source_id='nptel-110106147-lecture1',title='1.1 Introduction to Financial Accounting',page_url='https://nptel.ac.in/courses/110106147',media_url='https://media.dev.nptel.ac.in/content/mp4/110/106/110106147/MP4/mod01lec01.mp4',captions_url='https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/vtt/noc26_mg52/Lec-01.vtt',license_url='https://nptel.ac.in/faq',license_id='CC-BY-NC-SA-version-unspecified',attribution='Prof. Puran Singh / IIT Mandi / NPTEL, Financial accounting 110106147, Lecture 1',permission_note='NPTEL FAQ declares CC BY-NC-SA; version unspecified. Official public course download/caption links. Local noncommercial evaluation only, no redistribution/training. Captions are provisional; not personally audio reviewed.',usage='noncommercial-local-evaluation',training_approved=False,reference_reviewed=False,subject='accounting',accent='unverified',speaker_id='prof-puran-singh',media_sha256=hashlib.sha256((root/'accounting-110106147-lecture1.mp4').read_bytes()).hexdigest(),captions_sha256=hashlib.sha256((root/'accounting-110106147-lecture1.vtt').read_bytes()).hexdigest())
+source=CaptionSource.model_validate(source)
+(repo/'benchmarks/public-caption-sources/nptel-110106147-lecture1.json').write_text(source.model_dump_json(indent=2)+'\n')
+report=build(source,root/'accounting-110106147-lecture1.mp4',root/'accounting-110106147-lecture1.vtt',root/'accounting',[120.,300.,480.,660.,840.,1020.],seconds=15)
+corpus=json.loads((root/'physics/corpus.json').read_text());files=json.loads((root/'physics/audio-files.json').read_text());hints=json.loads((root/'physics/hints.json').read_text())
+for item in files['files']:item['path']='physics/'+item['path']
+aliases={}
+for sample in corpus['samples']:
+ old=sample['speaker_id'];canonical=re.sub(r'[\s.]','',old).casefold();aliases[old]=canonical;sample['speaker_id']=canonical
+terms=['financial accounting','assets','liabilities','equity','balance sheet','income','expenses','profit','loss','debit','credit','cash','capital','revenue','transaction','transactions','business']
+account=json.loads((root/'accounting/corpus.json').read_text());mapping=json.loads((root/'accounting/audio-files.json').read_text())
+for sample,item in zip(account['samples'],mapping['files']):
+ old=sample['sample_id'];key='accounting-'+old;sample['sample_id']=key;item['sample_id']=key;item['path']='accounting/'+item['path'];sample['terms']=[t for t in terms if contains(normalize(sample['reference']).split(),normalize(t).split())]
+ prompt='Introduction to Financial Accounting'
+ recipe=dict(course=dict(course_id=str(uuid5(NAMESPACE_URL,source.page_url)),course_version=1,course_name=source.title,content_fingerprint=hashlib.sha256(source.title.encode()).hexdigest()),phrases=[dict(text=prompt,category='glossary',item_index=0)],prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest())
+ hints[key]=ASRDecodingHints.model_validate(recipe).model_dump(mode='json')
+corpus['samples'].extend(account['samples']);corpus['corpus_id']='nptel-physics24-accounting6-v1';corpus=EvaluationCorpus.model_validate(corpus).model_dump(mode='json');files['files'].extend(mapping['files'])
+for name,value in [('combined-corpus.json',corpus),('combined-audio-files.json',files),('combined-hints.json',hints),('combined-acquisition.json',dict(speaker_aliases=aliases,physics_raw_speaker_labels=len(aliases),physics_normalized_credited_instructors=len(set(aliases.values())),accounting_import=report,accounting_term_vocabulary=terms,references_personally_reviewed=False,personally_audio_reviewed=False,hint_origin='Only publisher lecture titles; benchmark-generated recipe, not an actual user-confirmed upload. Generic term vocabularies used only for scoring.',source_types=dict(physics='publisher human-corrected Pure Set',accounting='official captions, provisional reference')) )]:
+ (root/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n')
+print(json.dumps(dict(samples=len(corpus['samples']),seconds=sum(s['duration_seconds'] for s in corpus['samples']),subjects=sorted({s['subject'] for s in corpus['samples']}),terms=sum(len(s['terms']) for s in corpus['samples']),accounting_seconds=sum(s['duration_seconds'] for s in account['samples']))))

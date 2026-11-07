@@ -1,0 +1,22 @@
+import hashlib,json
+from pathlib import Path
+from fastapi.testclient import TestClient
+from lecture_copilot.api.courses import get_course_repository
+from lecture_copilot.courses.repository import SQLiteCourseRepository
+from lecture_copilot.main import app
+root=Path(__file__).parent
+plan=json.loads((root.parent/'lecture-copilot/benchmarks/round3e-20261022/frozen-plan.json').read_text())
+repository=SQLiteCourseRepository(root/'course.sqlite3')
+app.dependency_overrides[get_course_repository]=lambda:repository
+with TestClient(app) as client:
+ r=client.post('/api/v1/ingestion/parse',files={'files':('official-syllabus.pdf',(root/'syllabus.pdf').read_bytes(),'application/pdf')})
+ assert r.status_code==200,r.status_code
+ data=r.json();assert len(data['parsed'])==1 and not data['rejected'],data.get('rejected')
+ doc=data['parsed'][0];(root/'parsed.json').write_text(json.dumps(doc))
+ r=client.post('/api/v1/context/build',json={'course':{'name':'NPTEL Financial Accounting syllabus'},'documents':[doc]})
+ assert r.status_code==200,r.status_code
+ pack=r.json();(root/'pack.json').write_text(json.dumps(pack))
+ print(json.dumps({'elements':len(doc['elements']),'glossary':len(pack['glossary']),'acronyms':len(pack['acronyms']),'topics':len(pack['topics'])}),flush=True)
+ for i,x in enumerate(pack['glossary']):
+  if any(t.casefold() in e['quote'].casefold() for t in plan['scoped_labels'] for e in x['evidence']):
+   print(json.dumps({'index':i,'term':x['term'],'definition':x['definition'],'evidence':[(e['locator'],e['quote']) for e in x['evidence']]}),flush=True)

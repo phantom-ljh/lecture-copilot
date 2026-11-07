@@ -1,0 +1,19 @@
+{
+  "command": ".venv-retest/bin/python -m pytest -q tests/test_preview_model_benchmark.py tests/test_live_capture_benchmark.py tests/test_preview_stream_benchmark.py",
+  "tests": 30,
+  "passed": 30,
+  "failed": 0,
+  "skipped": 0,
+  "pytest_seconds": 1.128,
+  "lint": "ruff --select F,E9: passed",
+  "compile": "passed",
+  "diff_check": "passed",
+  "full_suite_rerun": false,
+  "native_and_regression_sequential": true,
+  "source_hashes": {
+    "tools/benchmark_preview_models.py": "659586263e67bd4b029c2ffe032cf807b4fabd84362a0fa2e0c09372a6743475",
+    "tools/benchmark_live_capture.py": "843d6345a0861e6a12bfcd9ead984b1ba2b5b56e20cd48c52d11764a97546a30",
+    "tests/test_preview_model_benchmark.py": "59bbbc32af438f1eb2b00f6ab102d49d28964cd27c1433852b847c52789bad5c",
+    "tests/test_live_capture_benchmark.py": "6cb1b334c6fa91dc7b214b0188ba4e648f9a3d7f1c872ebd2bfa64f1fd78c0fb"
+  }
+}

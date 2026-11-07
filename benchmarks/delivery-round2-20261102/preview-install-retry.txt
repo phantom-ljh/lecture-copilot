@@ -1,0 +1,4 @@
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 5 files:  20%|██        | 1/5 [00:00<00:00,  7.55it/s]Fetching 5 files:  40%|████      | 2/5 [00:07<00:12,  4.24s/it]Fetching 5 files:  60%|██████    | 3/5 [00:07<00:04,  2.43s/it]Fetching 5 files:  80%|████████  | 4/5 [00:07<00:01,  1.54s/it]Fetching 5 files: 100%|██████████| 5/5 [00:09<00:00,  1.66s/it]Fetching 5 files: 100%|██████████| 5/5 [00:09<00:00,  1.92s/it]
+下载与文件校验完成：/tmp/lecture-round2-preview；尚未运行模型。
+请将 LECTURE_COPILOT_PREVIEW_ASR_MODEL_PATH 设置为此目录，然后重新运行 doctor。

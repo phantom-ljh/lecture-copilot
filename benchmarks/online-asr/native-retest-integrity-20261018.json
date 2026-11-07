@@ -1,0 +1,36 @@
+{
+  "scope": "native_retest_evidence_integrity",
+  "code_under_native_test": "e1c49055ee5394012107e9cac330db4bc854cd74",
+  "new_online_default_promotion": "rejected",
+  "accuracy_improvement_verified": false,
+  "product_end_to_end_improvement_verified": false,
+  "new_online_result_complete": true,
+  "existing_pipeline_full_replay_complete": false,
+  "full_suite_rerun_after_harness_fix": false,
+  "checks": [
+    "New online run consumed the complete 4800000-sample prefix with 1500 packets and 30 exact retries.",
+    "All 20 existing formal WAV input hashes match the prior reference run.",
+    "Benchmark source hashes match the source used for native replay.",
+    "Final 48-case Web/protocol validation source hashes match current files.",
+    "Failed existing-pipeline report is retained and has no fabricated complete WER.",
+    "All JSON reports parse successfully."
+  ],
+  "sha256": {
+    "benchmarks/live-retests/mit-lecture3-repeat-paced-300s-20261018.json": "a0f168227fff313804fb10a0c1eccc3e1ed54fefcfcb4a119ab4ff5914973635",
+    "benchmarks/online-asr/continuous-diagnostic-script-20261018.txt": "3ef4a7b9281d098df1a136ac5bba7ccb86f37b49473b5935b5919d857dd10f19",
+    "benchmarks/online-asr/mit-lecture3-continuous-diagnostic-20261018.json": "04f20557a492e8b4c96c0343df9c9e8d2fba3d79a37ea06a634b7d017f3015d0",
+    "benchmarks/online-asr/mit-lecture3-native-paced-300s-20261018.json": "faa9982918f635ae35abc003fbefc75b3b76fa54238abda1061394a66eea3694",
+    "benchmarks/online-asr/native-retest-acquisition-20261018.json": "ca4e1dc660cd95f8264d9ad8c7561f6699b3dc72059c00c43cec5af6f3a56488",
+    "benchmarks/online-asr/native-retest-preflight-20261018.json": "e0ccc7282c36507cc475f321ae2a9cabffe8cc862080719249b4a4c015522777",
+    "benchmarks/online-asr/native-retest-resource-observation-20261018.json": "f5399fb330950f12830b3854a84719ecb5654101ec0674f43f06ce4fc69d2ae0",
+    "benchmarks/online-asr/retest-full-python-20261018.json": "ff5013a6f628bd8caa77b0a361cf2dadeae853d1f2b2c8282db2a5fed83bcccd",
+    "benchmarks/online-asr/retest-upload-recovery-fix-20261018.json": "47843afa3f2b9763c556ef347f5467b67c4b01e4c3ffa7795adad5f61fec6e57",
+    "benchmarks/online-asr/retest-validation-20261018.json": "8621be45696a859f89161910fd8a2fc17809ef3f953951586c48e86052de5574",
+    "benchmarks/online-asr/retest-web-validation-20261018.json": "91ae4b129267258d2b7c90d5d6a050ebb9cc863ae4e807246f25212a669f257f",
+    "benchmarks/online-asr/retest-web-validation-before-note-fix-20261018.json": "ca5861c9712d7016bfdc3b4a3e989c30f0ff0cc65d98aeff53000f4495e9db2b",
+    "docs/native_retest_attempt_20261018.md": "c05809985174a0d8e2eefdf79a97b29d5785743bd4934c20c4d7afaa0c437349",
+    "tests/test_capture_upload_recovery.py": "fa982ae41b7f968439cb154d4735921f1117d277d1d68783acaa18cb17208b20",
+    "tools/benchmark_capture_upload.cjs": "c09c34a1f74fcb82160eafdc73901efe23566896e24f4f360b10d6d9fadde648",
+    "tools/test_online_protocol.py": "ec7bf9d1fa2272d3b77cbfd9d39d462c52050e20326de51293f24466512325f7"
+  }
+}

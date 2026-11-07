@@ -1,0 +1,1 @@
+{"id":"chatcmpl-8236eb8e-d9af-4b98-b17d-44d6199036ef","object":"chat.completion","created":1793167302,"model":"lecture-local","choices":[{"index":0,"message":{"content":"{\"points\":[{\"text\":\"倒格子在波矢空间中绘制\",\"citations\":[\"0:0\"]}]}","role":"assistant"},"logprobs":null,"finish_reason":"stop"}],"usage":{"prompt_tokens":352,"completion_tokens":23,"total_tokens":375}}

@@ -1,0 +1,43 @@
+import hashlib,json,math,statistics
+from pathlib import Path
+from lecture_copilot.asr.evaluation import EvaluationCorpus,EvaluationRuns,evaluate,fingerprint,prediction_from_result
+from lecture_copilot.asr.models import TranscriptionResult
+from lecture_copilot.asr.quality import quality_gates
+root=Path('/workspace/scratch/8d164939169d');assets=root/'round3-assets';trial=assets/'combined-trial';out=root/'lecture-copilot/benchmarks/round3-20261019'
+corpus=EvaluationCorpus.model_validate_json((assets/'combined-corpus.json').read_bytes());runs=EvaluationRuns.model_validate_json((trial/'private-runs.json').read_bytes());original=json.loads((trial/'report.json').read_text());rescored=evaluate(corpus,runs)
+assert original['kind']=='paired_domain_asr_trial'
+assert all(original[k]==v for k,v in rescored.items() if k!='kind')
+harness=out/'measured-benchmark_domain_asr.py.txt';assert hashlib.sha256(harness.read_bytes()).hexdigest()==original['measurement_harness_sha256']
+assert harness.read_bytes()==(root/'lecture-copilot/tools/benchmark_domain_asr.py').read_bytes()
+assert (out/'measured-provider.py.txt').read_bytes()==(root/'lecture-copilot/src/lecture_copilot/asr/provider.py').read_bytes()
+items=original['items'];predictions={r.run_id:{p.sample_id:p for p in r.predictions} for r in runs.runs};samples={s.sample_id:s for s in corpus.samples}
+rows=[json.loads(line) for line in (trial/'private-receipts.jsonl').read_text().splitlines()]
+assert len(rows)==120 and len(items)==120
+seen=set();receipt_hashes=[]
+for row,measurement in zip(rows,items):
+ assert row['measurement']==measurement
+ role=measurement['role'];key=measurement['sample_id'];assert (role,key) not in seen;seen.add((role,key))
+ result=TranscriptionResult.model_validate(row['result']);sample=samples[key]
+ assert prediction_from_result(sample,result)==predictions[role][key]
+ assert result.source.sha256==measurement['source_sha256']
+ assert hashlib.sha256(result.raw_text.encode()).hexdigest()==measurement['transcript_sha256']
+ assert result.corrected_text is None
+ assert (result.decoding_hints is not None)==(role=='hinted')
+ assert (fingerprint(result.decoding_hints) if result.decoding_hints else None)==measurement['hint_sha256']
+ receipt_hashes.append({'role':role,'sample_id':key,'result_sha256':fingerprint(result)})
+summary={}
+for run in original['runs']:
+ role=run['run_id'];times=sorted(x['native_seconds'] for x in items if x['role']==role);wall=[x['wall_seconds'] for x in items if x['role']==role]
+ summary[role]={'total':run['common_totals'],'subjects':run['groups']['subject'],'coverage':run['coverage'],'native_mean_seconds':statistics.mean(times),'native_p95_seconds':times[math.ceil(.95*len(times))-1],'native_max_seconds':max(times),'wall_total_seconds':sum(wall),'empty_raw_outputs':sum(not p.raw_text.strip() for p in predictions[role].values())}
+gates={}
+for base,candidate,label in [('baseline','candidate','candidate-vs-baseline'),('candidate','hinted','title-hints-vs-candidate'),('baseline','formal','formal-vs-baseline')]:
+ gate=quality_gates(corpus,runs,base,candidate);gates[label]={'passed':gate['metric_gates_passed'],'failed_check_count':sum(not c['passed'] for c in gate['checks'])}
+ (out/(label+'-gates.json')).write_text(json.dumps(gate,ensure_ascii=False,indent=2)+'\n')
+(out/'native-report.json').write_bytes((trial/'report.json').read_bytes())
+(out/'comparison.json').write_text(json.dumps(dict(corpus_sha256=fingerprint(corpus),unique_audio_seconds=sum(s.duration_seconds for s in corpus.samples),unique_samples=len(samples),reference_words=612,reference_origin={'physics':'Publisher human-corrected Pure Set; not personally reviewed','accounting':'Official captions; provisional and not personally reviewed'},p95_policy='nearest-rank ceil(0.95*n), n=30, serial whole clips <=15 seconds',roles=summary,gates=gates),ensure_ascii=False,indent=2)+'\n')
+speed_reduction=1-summary['candidate']['total']['inference_seconds']/summary['baseline']['total']['inference_seconds']
+decision=dict(status='quality-gates-failed-no-default-promotion',release_approved=False,round3_acceptance_complete=False,model_defaults_changed=False,matched_candidate_native_seconds_reduction=speed_reduction,candidate_accounting_wer_regression_pp=100*(.155-.085),title_hint_accounting_wer_regression_vs_candidate_pp=100*(.415-.155),all_role_term_recall=12/13,decisions=['Retain formal small and keep the separate base.en preview explicitly experimental.','Do not auto-enable publisher titles as decoding hints; observed deletion regression. Existing user-confirmed glossary policy is a different intervention and is not rejected by this title-only trial.','Do not call lower total WER or faster calls a release pass when accounting/speaker groups regress.'],limitations=['Single serial trial per role, variable host; no browser latency or endurance measurements.','Only 13 grounded term/sample pairs; insufficient domain term coverage.','Publisher reference/instructor/accent labels not personally audio verified. Accounting captions remain provisional.','Full source clips <=15s are not the actual rolling 9s preview or continuous 15s archive pipeline.','Title-generated recipes are not an actual uploaded, human-confirmed course glossary.'],next_actions=['Audit the failing accounting/physics references and error types without changing the original evaluation snapshot.','Create independently sourced, reviewed term recipes from actual uploaded course material; expand numbers, formulae and terminology coverage.','Repeat relevant paired measurements before any domain/model routing or automatic context policy is promoted.'])
+(out/'decision.json').write_text(json.dumps(decision,ensure_ascii=False,indent=2)+'\n')
+proof=dict(corpus_sha256=fingerprint(corpus),input_receipt=json.loads((trial/'input-receipt.json').read_text()),measurement_harness_sha256=original['measurement_harness_sha256'],provider_sha256=hashlib.sha256((out/'measured-provider.py.txt').read_bytes()).hexdigest(),published_report_sha256=hashlib.sha256((out/'native-report.json').read_bytes()).hexdigest(),private_runs_sha256=hashlib.sha256((trial/'private-runs.json').read_bytes()).hexdigest(),private_journal_sha256=hashlib.sha256((trial/'private-receipts.jsonl').read_bytes()).hexdigest(),validated_original_results=120,report_recomputed_exactly=True,source_bound_predictions_match_original_results=True,raw_corrected_separation_verified=True,original_result_hashes=receipt_hashes)
+(out/'receipts-integrity.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n')
+print(json.dumps(dict(gates=gates,baseline_native_seconds=summary['baseline']['total']['inference_seconds'],candidate_native_seconds=summary['candidate']['total']['inference_seconds'],speed_reduction=speed_reduction,empty_outputs={k:v['empty_raw_outputs'] for k,v in summary.items()})))

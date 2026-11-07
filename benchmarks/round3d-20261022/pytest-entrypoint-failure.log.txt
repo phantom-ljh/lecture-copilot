@@ -1,0 +1,88 @@
+
+==================================== ERRORS ====================================
+_____________ ERROR collecting tests/test_domain_asr_benchmark.py ______________
+ImportError while importing test module '/workspace/scratch/8d164939169d/lecture-copilot/tests/test_domain_asr_benchmark.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_domain_asr_benchmark.py:11: in <module>
+    from tools.benchmark_domain_asr import run
+E   ModuleNotFoundError: No module named 'tools'
+____________ ERROR collecting tests/test_encoder_reuse_benchmark.py ____________
+ImportError while importing test module '/workspace/scratch/8d164939169d/lecture-copilot/tests/test_encoder_reuse_benchmark.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_encoder_reuse_benchmark.py:5: in <module>
+    from tools.benchmark_encoder_reuse import AuditService, add_audit
+E   ModuleNotFoundError: No module named 'tools'
+_____________ ERROR collecting tests/test_live_cadence_analysis.py _____________
+ImportError while importing test module '/workspace/scratch/8d164939169d/lecture-copilot/tests/test_live_cadence_analysis.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_live_cadence_analysis.py:8: in <module>
+    from tools.analyze_live_cadence import analyze, stage_summary
+E   ModuleNotFoundError: No module named 'tools'
+_____________ ERROR collecting tests/test_live_partial_english.py ______________
+ImportError while importing test module '/workspace/scratch/8d164939169d/lecture-copilot/tests/test_live_partial_english.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_live_partial_english.py:11: in <module>
+    from tools.benchmark_live_capture import preview
+E   ModuleNotFoundError: No module named 'tools'
+_______________ ERROR collecting tests/test_online_benchmark.py ________________
+ImportError while importing test module '/workspace/scratch/8d164939169d/lecture-copilot/tests/test_online_benchmark.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_online_benchmark.py:15: in <module>
+    from tools import benchmark_online_asr as benchmark
+E   ModuleNotFoundError: No module named 'tools'
+____________ ERROR collecting tests/test_preview_model_benchmark.py ____________
+ImportError while importing test module '/workspace/scratch/8d164939169d/lecture-copilot/tests/test_preview_model_benchmark.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_preview_model_benchmark.py:6: in <module>
+    from tools.benchmark_preview_models import run
+E   ModuleNotFoundError: No module named 'tools'
+_______________ ERROR collecting tests/test_short_vad_policy.py ________________
+ImportError while importing test module '/workspace/scratch/8d164939169d/lecture-copilot/tests/test_short_vad_policy.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_short_vad_policy.py:10: in <module>
+    from tools import benchmark_short_text_decode as benchmark
+E   ModuleNotFoundError: No module named 'tools'
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/test_domain_asr_benchmark.py
+ERROR tests/test_encoder_reuse_benchmark.py
+ERROR tests/test_live_cadence_analysis.py
+ERROR tests/test_live_partial_english.py
+ERROR tests/test_online_benchmark.py
+ERROR tests/test_preview_model_benchmark.py
+ERROR tests/test_short_vad_policy.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 7 errors during collection !!!!!!!!!!!!!!!!!!!!
+13 skipped, 1 warning, 7 errors in 2.61s

@@ -1,0 +1,47 @@
+"""Restore previously reviewed pinned assets; no mutable revisions or retries."""
+import concurrent.futures
+import hashlib
+import json
+import time
+import urllib.request
+from pathlib import Path
+
+repo = Path.cwd()
+root = repo.parent / 'round4-assets'
+manifest = repo / 'benchmarks/round2-20261019/acquisition.json'
+items = [x for x in json.loads(manifest.read_text())['results']
+         if x['path'].startswith('models/opus-mt-en-zh/')]
+
+def get(item):
+    start = time.monotonic()
+    path = root / item['path']
+    path.parent.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256()
+    size = 0
+    try:
+        with urllib.request.urlopen(item['source_url'], timeout=25) as response:
+            with path.with_suffix(path.suffix + '.partial').open('wb') as output:
+                while chunk := response.read(1024 * 1024):
+                    size += len(chunk)
+                    if size > item['bytes'] or time.monotonic() - start > 180:
+                        raise TimeoutError('asset acquisition exceeded bounds')
+                    digest.update(chunk)
+                    output.write(chunk)
+        if size != item['bytes'] or digest.hexdigest() != item['sha256']:
+            raise ValueError('asset mismatch')
+        path.with_suffix(path.suffix + '.partial').replace(path)
+        status, error = 'verified', None
+    except Exception as exc:
+        status, error = 'failed', type(exc).__name__
+    return {**item, 'status': status, 'error_type': error, 'actual_bytes': size,
+            'actual_sha256': digest.hexdigest(), 'seconds': time.monotonic() - start}
+
+with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+    results = list(pool.map(get, items))
+report = {'license_review': 'docs/translation_contract.md',
+          'manifest_sha256': hashlib.sha256(manifest.read_bytes()).hexdigest(),
+          'results': results}
+(repo / 'benchmarks/round4b-20261022/acquisition.json').write_text(json.dumps(report, indent=2)+'\n')
+print(json.dumps({'verified': sum(x['status']=='verified' for x in results), 'total': len(results)}))
+if any(x['status'] != 'verified' for x in results):
+    raise SystemExit(1)

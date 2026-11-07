@@ -1,0 +1,25 @@
+{
+  "input_pdf_sha256": "2e11162b036cf55b7228cac558dfdbb9daf9c2a3bddcead1fe9ef87795edfc8d",
+  "input_parsed_sha256": "ad0a3fa70be0acce3289365ba8864e76621c2139fae475782de1c9c6f59cfcbd",
+  "elements_unchanged": 227,
+  "before": {
+    "glossary": 121,
+    "topics": 0,
+    "fingerprint": "2df344251630364b7239e8edc1669f18930a5f0675fb2497387019c6b7b4ac82",
+    "builder_version": "0.1.0"
+  },
+  "after": {
+    "glossary": 0,
+    "topics": 120,
+    "fingerprint": "6ac83ce03c08ee05af5e7cf4eaf20d02e67812795ddfd159fb16e9939218e919",
+    "builder_version": "0.2.0",
+    "warnings": [
+      "rule_based_candidates_require_review",
+      "course_outline_metadata_not_glossary"
+    ]
+  },
+  "topic_evidence_spans_and_source_locations_verified": true,
+  "saved_course_unchanged": true,
+  "source_pdf_representative_of_all_courseware": false,
+  "accuracy_improvement_measured": false
+}

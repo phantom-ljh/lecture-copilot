@@ -1,0 +1,20 @@
+{"role": "unhinted", "sample_id": "clip-001", "status": "completed", "wall_seconds": 4.663906240000017}
+{"role": "generic", "sample_id": "clip-001", "status": "completed", "wall_seconds": 29.735400013999993}
+{"role": "scoped", "sample_id": "clip-001", "status": "completed", "wall_seconds": 6.254338005000022}
+{"role": "generic", "sample_id": "clip-002", "status": "completed", "wall_seconds": 3.9766533200000254}
+{"role": "scoped", "sample_id": "clip-002", "status": "completed", "wall_seconds": 5.393087933000004}
+{"role": "unhinted", "sample_id": "clip-002", "status": "completed", "wall_seconds": 3.142179446}
+{"role": "scoped", "sample_id": "clip-003", "status": "completed", "wall_seconds": 4.536753625000017}
+{"role": "unhinted", "sample_id": "clip-003", "status": "completed", "wall_seconds": 13.117569216999982}
+{"role": "generic", "sample_id": "clip-003", "status": "timeout", "wall_seconds": 35.40448161299997}
+{"role": "unhinted", "sample_id": "clip-004", "status": "completed", "wall_seconds": 5.489733473000001}
+{"role": "generic", "sample_id": "clip-004", "status": "completed", "wall_seconds": 3.04492578899999}
+{"role": "scoped", "sample_id": "clip-004", "status": "completed", "wall_seconds": 3.829752737999911}
+{"role": "generic", "sample_id": "clip-005", "status": "completed", "wall_seconds": 2.960166192000088}
+{"role": "scoped", "sample_id": "clip-005", "status": "completed", "wall_seconds": 2.011727715999996}
+{"role": "unhinted", "sample_id": "clip-005", "status": "completed", "wall_seconds": 4.32807982199995}
+{"role": "scoped", "sample_id": "clip-006", "status": "completed", "wall_seconds": 3.7509558169999764}
+{"role": "unhinted", "sample_id": "clip-006", "status": "completed", "wall_seconds": 4.169235595999908}
+{"role": "generic", "sample_id": "clip-006", "status": "completed", "wall_seconds": 19.726430112000003}
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

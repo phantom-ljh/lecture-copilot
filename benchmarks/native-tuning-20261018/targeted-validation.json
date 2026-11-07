@@ -1,0 +1,16 @@
+{
+  "warmup-tests.xml": {
+    "tests": 41,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "passed": 40
+  },
+  "shared-lane-tests.xml": {
+    "tests": 39,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 39
+  }
+}

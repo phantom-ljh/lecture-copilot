@@ -1,0 +1,21 @@
+{
+  "scope": "controlled_virtual_clock_repeated_outages",
+  "checks_passed": 21,
+  "native_model_executed": false,
+  "actual_browser_measured": false,
+  "wall_clock_hour_verified": false,
+  "accuracy_improvement_verified": false,
+  "studies": [
+    {
+      "case": "one_hour_audio_timeline_six_outages",
+      "audio_timeline_seconds": 3600,
+      "formal_chunks": 120,
+      "simulated_outages": 6,
+      "recovered_outages": 6,
+      "formal_posts": 120,
+      "duplicate_posts": 0,
+      "final_capture_closed": true,
+      "source_validation_passed": true
+    }
+  ]
+}

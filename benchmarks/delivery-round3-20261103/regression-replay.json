@@ -1,0 +1,39 @@
+{
+  "new_native_inference": false,
+  "historical_receipts_modified": false,
+  "cases": [
+    {
+      "case_id": "historical-discount",
+      "draft_sha256": "5f2558b44b3771687ccf3ec577d6cd05562ac16b6196d58af11ec6ec0d8f5860",
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": false,
+        "reason": "generated summary confuses percent and percentage points"
+      }
+    },
+    {
+      "case_id": "uniform_motion",
+      "draft_sha256": "9338178dcf91f1f4bb72f7d84a7413a2b3a6fc6715aef24a0a1b939fdb3e60aa",
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": false,
+        "reason": "generated summary contains a known terminology conflict"
+      }
+    },
+    {
+      "case_id": "correction",
+      "draft_sha256": "7e127e63e89ae04e8f33d283b9c0bb66bee37eaf04017df9d9abcbd2d203f8ef",
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": false,
+        "reason": "generated summary numeric claim requires its supporting citation"
+      }
+    }
+  ]
+}

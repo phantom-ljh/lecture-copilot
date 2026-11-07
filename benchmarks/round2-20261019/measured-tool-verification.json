@@ -1,0 +1,37 @@
+[
+  {
+    "receipt": "small-priority-120s",
+    "snapshot": "before-blas-tools_benchmark_live_capture.py.txt",
+    "matches": true
+  },
+  {
+    "receipt": "base-priority-120s",
+    "snapshot": "before-blas-tools_benchmark_live_capture.py.txt",
+    "matches": true
+  },
+  {
+    "receipt": "base-concurrent-120s",
+    "snapshot": "before-blas-tools_benchmark_live_capture.py.txt",
+    "matches": true
+  },
+  {
+    "receipt": "base-bounded-blas-120s",
+    "snapshot": "rejected-blas-benchmark_live_capture.py.txt",
+    "matches": true
+  },
+  {
+    "receipt": "base-en-pair-0-trial1",
+    "snapshot": "measured-benchmark_preview_models.py.txt",
+    "matches": true
+  },
+  {
+    "receipt": "base-en-pair-0-trial2",
+    "snapshot": "measured-benchmark_preview_models.py.txt",
+    "matches": true
+  },
+  {
+    "receipt": "base-en-pair-900-heldout",
+    "snapshot": "measured-benchmark_preview_models.py.txt",
+    "matches": true
+  }
+]

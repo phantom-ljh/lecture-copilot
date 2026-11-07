@@ -1,0 +1,170 @@
+{
+  "revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+  "results": [
+    {
+      "path": "madlad/README.md",
+      "bytes": 10014,
+      "expected_sha256": null,
+      "source_url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/README.md",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 10014,
+      "sha256": "2eff7bccfc46f4d54591fcc34a0bed496407cfc104df5e5b883b4d5332ee62b0",
+      "seconds": 10.679816959999982
+    },
+    {
+      "path": "madlad/added_tokens.json",
+      "bytes": 4,
+      "expected_sha256": null,
+      "source_url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/added_tokens.json",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 4,
+      "sha256": "d914176fd50bd7f565700006a31aa97b79d3ad17cee20c8e5ff2061d5cb74817",
+      "seconds": 10.633726335999995
+    },
+    {
+      "path": "madlad/config.json",
+      "bytes": 224,
+      "expected_sha256": null,
+      "source_url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/config.json",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 224,
+      "sha256": "90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece",
+      "seconds": 10.632601842000014
+    },
+    {
+      "path": "madlad/generation_config.json",
+      "bytes": 142,
+      "expected_sha256": null,
+      "source_url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/generation_config.json",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 142,
+      "sha256": "0849b38987568ccfe4ebefc22bbda1cec4bee01c345e93bfab207d4692b0a1d5",
+      "seconds": 9.576116575000015
+    },
+    {
+      "path": "madlad/model.bin",
+      "bytes": 2950208329,
+      "expected_sha256": "77b9fd9ab97c1259d07089b5f854393dad81bc5fb5647d3f9a5d101c94f40daa",
+      "source_url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/model.bin",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 2950208329,
+      "sha256": "77b9fd9ab97c1259d07089b5f854393dad81bc5fb5647d3f9a5d101c94f40daa",
+      "seconds": 87.12925030000002
+    },
+    {
+      "path": "madlad/shared_vocabulary.json",
+      "bytes": 5477099,
+      "expected_sha256": null,
+      "source_url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/shared_vocabulary.json",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 5477099,
+      "sha256": "c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8",
+      "seconds": 9.87155808999998
+    },
+    {
+      "path": "madlad/special_tokens_map.json",
+      "bytes": 414,
+      "expected_sha256": null,
+      "source_url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/special_tokens_map.json",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 414,
+      "sha256": "7f79f1d5063d56c4b980eec0692f3c7429bdef335071d34e566bd00fd4b5e3e0",
+      "seconds": 13.507878500999993
+    },
+    {
+      "path": "madlad/spiece.model",
+      "bytes": 4427844,
+      "expected_sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c",
+      "source_url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/spiece.model",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 4427844,
+      "sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c",
+      "seconds": 11.288807427999984
+    },
+    {
+      "path": "madlad/tokenizer_config.json",
+      "bytes": 830,
+      "expected_sha256": null,
+      "source_url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/tokenizer_config.json",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 830,
+      "sha256": "641fc660745306dfb935f666a68f8bc10a44c39241cfb357be518fda8c09662d",
+      "seconds": 10.124519232000011
+    },
+    {
+      "path": "opus/config.json",
+      "bytes": 215,
+      "expected_sha256": "ce02c0c0d02f285d2ff34c80b0867ccb5c4a3b250a275e6d1d2884f5499a6e46",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/config.json",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 215,
+      "sha256": "ce02c0c0d02f285d2ff34c80b0867ccb5c4a3b250a275e6d1d2884f5499a6e46",
+      "seconds": 16.541106584999994
+    },
+    {
+      "path": "opus/model.bin",
+      "bytes": 155502615,
+      "expected_sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/model.bin",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 155502615,
+      "sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+      "seconds": 19.927998539000015
+    },
+    {
+      "path": "opus/shared_vocabulary.json",
+      "bytes": 1303887,
+      "expected_sha256": "37314a6abb25ed8f8497498aeeb31fcea98de892bf00ff7c2e8c966b26fe0b82",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/shared_vocabulary.json",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 1303887,
+      "sha256": "37314a6abb25ed8f8497498aeeb31fcea98de892bf00ff7c2e8c966b26fe0b82",
+      "seconds": 8.576101151000017
+    },
+    {
+      "path": "opus/source.spm",
+      "bytes": 806435,
+      "expected_sha256": "5775ddc9e3ff2fae91554da56468ad35ff56edaba870fea74447bc7234bfdaa8",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/source.spm",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 806435,
+      "sha256": "5775ddc9e3ff2fae91554da56468ad35ff56edaba870fea74447bc7234bfdaa8",
+      "seconds": 16.827912260000005
+    },
+    {
+      "path": "opus/target.spm",
+      "bytes": 804600,
+      "expected_sha256": "81dc94efa84e4025ef38d25d5d07429fe41e3eb29d44003f1db6fe98487b0052",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/target.spm",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 804600,
+      "sha256": "81dc94efa84e4025ef38d25d5d07429fe41e3eb29d44003f1db6fe98487b0052",
+      "seconds": 13.81972972799997
+    },
+    {
+      "path": "opus/README.md",
+      "bytes": 6720,
+      "expected_sha256": "e26c20de87b00a2a1330f6736a59e0f2d8b4aae3109064da1b8433242f213679",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/README.md",
+      "status": "verified",
+      "error_type": null,
+      "actual_bytes": 6720,
+      "sha256": "e26c20de87b00a2a1330f6736a59e0f2d8b4aae3109064da1b8433242f213679",
+      "seconds": 16.753879013000017
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+Collecting playwright==1.58.0
+  Downloading playwright-1.58.0-py3-none-manylinux1_x86_64.whl.metadata (3.5 kB)
+Collecting pyee<14,>=13 (from playwright==1.58.0)
+  Downloading pyee-13.0.1-py3-none-any.whl.metadata (3.0 kB)
+Collecting greenlet<4.0.0,>=3.1.1 (from playwright==1.58.0)
+  Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Requirement already satisfied: typing-extensions in ./.venv/lib/python3.12/site-packages (from pyee<14,>=13->playwright==1.58.0) (4.16.0)
+Downloading playwright-1.58.0-py3-none-manylinux1_x86_64.whl (46.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 46.2/46.2 MB 39.3 MB/s eta 0:00:00
+Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (621 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 621.4/621.4 kB 38.4 MB/s eta 0:00:00
+Downloading pyee-13.0.1-py3-none-any.whl (15 kB)
+Installing collected packages: pyee, greenlet, playwright
+Successfully installed greenlet-3.5.6 playwright-1.58.0 pyee-13.0.1
+Downloading Chrome for Testing 145.0.7632.6 (playwright chromium v1208)[2m from https://cdn.playwright.dev/chrome-for-testing-public/145.0.7632.6/linux64/chrome-linux64.zip[22m
+(node:37) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 0 MiB
+Error: End of central directory record signature not found. Either not a zip file, or file is truncated.
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:24397
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:33604
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:17264
+    at FSReqCallback.wrapper [as oncomplete] (node:fs:669:5)
+Downloading Chrome for Testing 145.0.7632.6 (playwright chromium v1208)[2m from https://cdn.playwright.dev/chrome-for-testing-public/145.0.7632.6/linux64/chrome-linux64.zip[22m
+(node:48) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 0 MiB
+Error: End of central directory record signature not found. Either not a zip file, or file is truncated.
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:24397
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:33604
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:17264
+    at FSReqCallback.wrapper [as oncomplete] (node:fs:669:5)
+Downloading Chrome for Testing 145.0.7632.6 (playwright chromium v1208)[2m from https://cdn.playwright.dev/chrome-for-testing-public/145.0.7632.6/linux64/chrome-linux64.zip[22m
+(node:59) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 0 MiB
+Error: End of central directory record signature not found. Either not a zip file, or file is truncated.
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:24397
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:33604
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:17264
+    at FSReqCallback.wrapper [as oncomplete] (node:fs:669:5)
+Downloading Chrome for Testing 145.0.7632.6 (playwright chromium v1208)[2m from https://cdn.playwright.dev/chrome-for-testing-public/145.0.7632.6/linux64/chrome-linux64.zip[22m
+(node:70) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 0 MiB
+Error: End of central directory record signature not found. Either not a zip file, or file is truncated.
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:24397
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:33604
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:17264
+    at FSReqCallback.wrapper [as oncomplete] (node:fs:669:5)
+Downloading Chrome for Testing 145.0.7632.6 (playwright chromium v1208)[2m from https://cdn.playwright.dev/chrome-for-testing-public/145.0.7632.6/linux64/chrome-linux64.zip[22m
+(node:81) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 0 MiB
+Error: End of central directory record signature not found. Either not a zip file, or file is truncated.
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:24397
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:33604
+    at /workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/zipBundleImpl.js:1:17264
+    at FSReqCallback.wrapper [as oncomplete] (node:fs:669:5)
+Failed to install browsers
+Error: Failed to download Chrome for Testing 145.0.7632.6 (playwright chromium v1208), caused by
+Error: Download failure, code=1
+    at ChildProcess.<anonymous> (/workspace/scratch/8d164939169d/lecture-copilot/.venv/lib/python3.12/site-packages/playwright/driver/package/lib/server/registry/browserFetcher.js:96:32)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:294:12)

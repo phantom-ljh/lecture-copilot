@@ -1,0 +1,72 @@
+{
+  "license_review": "docs/translation_contract.md",
+  "manifest_sha256": "a1638297dfc9cae788aed3e6dece4a65d15141bfab3346a9c4e2328f791fbbb9",
+  "results": [
+    {
+      "path": "models/opus-mt-en-zh/config.json",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/config.json",
+      "bytes": 215,
+      "sha256": "ce02c0c0d02f285d2ff34c80b0867ccb5c4a3b250a275e6d1d2884f5499a6e46",
+      "status": "verified",
+      "seconds": 15.391085309000005,
+      "error_type": null,
+      "actual_bytes": 215,
+      "actual_sha256": "ce02c0c0d02f285d2ff34c80b0867ccb5c4a3b250a275e6d1d2884f5499a6e46"
+    },
+    {
+      "path": "models/opus-mt-en-zh/model.bin",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/model.bin",
+      "bytes": 155502615,
+      "sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+      "status": "verified",
+      "seconds": 18.77932950600001,
+      "error_type": null,
+      "actual_bytes": 155502615,
+      "actual_sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9"
+    },
+    {
+      "path": "models/opus-mt-en-zh/shared_vocabulary.json",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/shared_vocabulary.json",
+      "bytes": 1303887,
+      "sha256": "37314a6abb25ed8f8497498aeeb31fcea98de892bf00ff7c2e8c966b26fe0b82",
+      "status": "verified",
+      "seconds": 15.513389950999994,
+      "error_type": null,
+      "actual_bytes": 1303887,
+      "actual_sha256": "37314a6abb25ed8f8497498aeeb31fcea98de892bf00ff7c2e8c966b26fe0b82"
+    },
+    {
+      "path": "models/opus-mt-en-zh/source.spm",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/source.spm",
+      "bytes": 806435,
+      "sha256": "5775ddc9e3ff2fae91554da56468ad35ff56edaba870fea74447bc7234bfdaa8",
+      "status": "verified",
+      "seconds": 15.408295193000015,
+      "error_type": null,
+      "actual_bytes": 806435,
+      "actual_sha256": "5775ddc9e3ff2fae91554da56468ad35ff56edaba870fea74447bc7234bfdaa8"
+    },
+    {
+      "path": "models/opus-mt-en-zh/target.spm",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/target.spm",
+      "bytes": 804600,
+      "sha256": "81dc94efa84e4025ef38d25d5d07429fe41e3eb29d44003f1db6fe98487b0052",
+      "status": "verified",
+      "seconds": 15.351579358999999,
+      "error_type": null,
+      "actual_bytes": 804600,
+      "actual_sha256": "81dc94efa84e4025ef38d25d5d07429fe41e3eb29d44003f1db6fe98487b0052"
+    },
+    {
+      "path": "models/opus-mt-en-zh/README.md",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/README.md",
+      "bytes": 6720,
+      "sha256": "e26c20de87b00a2a1330f6736a59e0f2d8b4aae3109064da1b8433242f213679",
+      "status": "verified",
+      "seconds": 7.706834458999992,
+      "error_type": null,
+      "actual_bytes": 6720,
+      "actual_sha256": "e26c20de87b00a2a1330f6736a59e0f2d8b4aae3109064da1b8433242f213679"
+    }
+  ]
+}

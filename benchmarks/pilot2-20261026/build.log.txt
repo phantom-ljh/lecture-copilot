@@ -1,0 +1,14 @@
+Processing /workspace/scratch/8d164939169d/lecture-copilot
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: lecture-copilot
+  Building wheel for lecture-copilot (pyproject.toml): started
+  Building wheel for lecture-copilot (pyproject.toml): finished with status 'done'
+  Created wheel for lecture-copilot: filename=lecture_copilot-0.0.1-py3-none-any.whl size=389999 sha256=10fe8044a1f0a06c64e1ab00bc1a225d526855a64dccdf44eea0217156c7589d
+  Stored in directory: /root/.cache/pip/wheels/97/5e/68/82f53db3f01dbea1d9bb576b5960c1bdffd2163a41cc17980b
+Successfully built lecture-copilot
+/workspace/scratch/8d164939169d/lecture-copilot/dist/lecture-copilot-private-pilot-2.zip

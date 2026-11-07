@@ -1,0 +1,6 @@
+# Developer-only: install in a separate environment; not needed for classroom use.
+# Install torch first from the CPU wheel index (see docs/supervised_caption_training.md).
+torch==2.6.0
+transformers==4.57.1
+huggingface-hub==0.36.2
+tokenizers==0.22.2

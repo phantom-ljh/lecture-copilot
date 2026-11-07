@@ -1,0 +1,109 @@
+{
+  "source_manifest_sha256": "ccb7b4fbdf94367a72e18b7d3c8e77026b68214a270f441eb17e656d1b96caf0",
+  "results": [
+    {
+      "path": "models/faster-whisper-small/config.json",
+      "source_url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/config.json",
+      "bytes": 2370,
+      "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+      "status": "verified",
+      "seconds": 15.318819396999999
+    },
+    {
+      "path": "models/faster-whisper-small/model.bin",
+      "source_url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/model.bin",
+      "bytes": 483546902,
+      "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "status": "verified",
+      "seconds": 26.07852970000002
+    },
+    {
+      "path": "models/faster-whisper-small/tokenizer.json",
+      "source_url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/tokenizer.json",
+      "bytes": 2203239,
+      "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+      "status": "verified",
+      "seconds": 15.559698386000008
+    },
+    {
+      "path": "models/faster-whisper-small/vocabulary.txt",
+      "source_url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/vocabulary.txt",
+      "bytes": 459861,
+      "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+      "status": "verified",
+      "seconds": 15.444137058999985
+    },
+    {
+      "path": "models/faster-whisper-small/README.md",
+      "source_url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/README.md",
+      "bytes": 1998,
+      "sha256": "329373481008c7c38654aff8ecdcf0163c211557cc7ba8e2ef6f2f84b4f75ec8",
+      "status": "verified",
+      "seconds": 16.878556234
+    },
+    {
+      "path": "models/opus-mt-en-zh/config.json",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/config.json",
+      "bytes": 215,
+      "sha256": "ce02c0c0d02f285d2ff34c80b0867ccb5c4a3b250a275e6d1d2884f5499a6e46",
+      "status": "verified",
+      "seconds": 16.726582284000017
+    },
+    {
+      "path": "models/opus-mt-en-zh/model.bin",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/model.bin",
+      "bytes": 155502615,
+      "sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+      "status": "verified",
+      "seconds": 21.028858988999986
+    },
+    {
+      "path": "models/opus-mt-en-zh/shared_vocabulary.json",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/shared_vocabulary.json",
+      "bytes": 1303887,
+      "sha256": "37314a6abb25ed8f8497498aeeb31fcea98de892bf00ff7c2e8c966b26fe0b82",
+      "status": "verified",
+      "seconds": 14.706625180000003
+    },
+    {
+      "path": "models/opus-mt-en-zh/source.spm",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/source.spm",
+      "bytes": 806435,
+      "sha256": "5775ddc9e3ff2fae91554da56468ad35ff56edaba870fea74447bc7234bfdaa8",
+      "status": "verified",
+      "seconds": 17.357039639999982
+    },
+    {
+      "path": "models/opus-mt-en-zh/target.spm",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/target.spm",
+      "bytes": 804600,
+      "sha256": "81dc94efa84e4025ef38d25d5d07429fe41e3eb29d44003f1db6fe98487b0052",
+      "status": "verified",
+      "seconds": 17.12062974599999
+    },
+    {
+      "path": "models/opus-mt-en-zh/README.md",
+      "source_url": "https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2/resolve/dcd22168f08b99dd34c62bc2195e31dc2f04e90b/README.md",
+      "bytes": 6720,
+      "sha256": "e26c20de87b00a2a1330f6736a59e0f2d8b4aae3109064da1b8433242f213679",
+      "status": "verified",
+      "seconds": 10.883624808999997
+    },
+    {
+      "path": "video.mp4",
+      "source_url": "https://archive.org/download/MIT8.04S13/MIT8_04S13_lec03_300k.mp4",
+      "bytes": 260700730,
+      "sha256": "1ecc2ad85e31999e9dcaa82759da3562b0e3d7cbfbbf1c543018ca8f383ae7a7",
+      "status": "verified",
+      "seconds": 20.213147814999985
+    },
+    {
+      "path": "captions.vtt",
+      "source_url": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/159f540761e0540ba6ce5b324a0922da_Ei8CFin00PY.vtt",
+      "bytes": 105604,
+      "sha256": "6b24691d2f63279e212b4116c459521354d907a430bcf348283af3e039f84c27",
+      "status": "verified",
+      "seconds": 4.6868383679999965
+    }
+  ]
+}

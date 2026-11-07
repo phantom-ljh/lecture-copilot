@@ -1,5 +1,40 @@
 # Lecture Copilot
 
+## 私人课堂首版交付
+
+首版按浏览器连接服务端的私人工作区交付，提供可重建 wheel 发布包、配置生成器与 HTTPS 诊断命令；见 [首版安装说明](docs/pilot_release.md) 和 [五轮交付计划](docs/five_round_delivery_20261025.md)。当前尚未提供公网服务，多用户隔离、真实一小时验收和摘要质量门槛仍未完成。
+
+## 联网客户端开发进度
+
+第 3e 次优化修正真实课程大纲的目录误提取：121 个误判术语改为 120 个可追溯主题。另一节会计课完成 18 次模型调用（1 次超时），相关选词仍未改善识别，见 [课程资料与新对照](docs/round3e_course_material_quality_20261022.md)。
+
+第 3d 次优化加入本堂课术语勾选、严格预算校验和不可变绑定，避免界面按课件顺序自动取前 16 词；见 [课堂术语范围](docs/round3d_scoped_hints_20261022.md)。本轮未测量准确率改善，提示仍为实验功能。
+
+第 3c 轮完成正式 small 的 12 次会计片段推理：无提示参考 WER 7%，16 个通用术语提示为 12%，未晋升提示策略；对照工具现在保留拒绝/超时等失败分母，见 [正式模型提示实测](docs/round3c_formal_hints_20261021.md)。
+
+第 3b 轮加入快速预览课程提示保护：对已出现质量退化的固定模型/短音频/零温度组合明确拒绝提示，保留音频和恢复通路；见 [保护范围与验证](docs/round3b_hint_quality_20261019.md)。未晋升新的识别配置。
+
+第 3 轮已完成 24 个印度英语物理片段及 6 个会计片段的四组推理，加入逐段回执和可执行分组质量门槛。base.en 虽快约 65%，会计字幕 WER 却由 8.5% 升到 15.5%，未晋升默认配置；见 [口音与术语对照](docs/round3_asr_quality_20261019.md)。参考核验与产品验收仍未完成。
+
+收尾第 2 轮已完成原生候选回放：同一 120 秒输入的平均双语帧到达间隔由 15.65 秒降至 5.22 秒，正式归档 WER 均为 7.50%。配置、完整对照和限制见 [识别与调度实测](docs/round2_asr_scheduling_20261019.md)；后续按 [7 轮收尾计划](docs/finalization_plan_20261019.md) 验收。
+
+新下载 MIT 第 3 讲完成原生模型对照，新增默认关闭的英语预览模型独立配置；见 [新视频实测与加速配置](docs/new_lecture3_native_20261017.md)。
+
+新增默认关闭的实验性临时双语字幕，每 3 秒尝试刷新，稳定字幕独立归档。
+临时英文现在可先显示、中文随后补上；实现与开源参考见 [流式设计记录](docs/streaming_design_review.md)。
+新增来源校验的增量预览上传，避免重复发送重叠音频；见 [协议与验证](docs/incremental_preview_audio.md)。
+正式识别或翻译繁忙时，临时预览会暂缓并在后续窗口恢复；见 [并发实测与优先策略](docs/preview_formal_priority_20261017.md)。
+短暂断线后先核查已保存字幕再恢复，中文预览中断时保留已核验英文；见 [网络波动恢复验证](docs/network_jitter_recovery_20261017.md)。
+已修复多次独立断网耗尽整场恢复次数的问题；见 [连续使用中的重复断网测试](docs/repeated_network_outages_20261017.md)。
+上传回执丢失时先核查已保存音频，完整性已连接真实存储后端验证；见 [音频上传恢复实测](docs/capture_upload_recovery_20261017.md)。
+进度读取改为批量查询并压缩响应，保留来源校验。
+开启方法、原生模型实测与待验证边界见 [临时字幕说明](docs/provisional_captions.md)。
+见 [当前进度](docs/development_status_2026-10-10.md) 与 [合并查询验证](docs/combined_caption_progress.md)。
+
+用户端无需安装模型：识别和翻译运行在 HTTPS 服务端，浏览器负责音频采集与字幕显示。
+本轮已加入私人工作区登录与联网启动检查；部署和测试边界见 [联网说明](docs/network_browser_client.md)。
+保留原有免费模型、字幕优先调度和两小时采集容量；尚未部署公共服务。
+
 Context-first AI lecture assistant for multilingual, multi-discipline classes and meetings.
 
 ## Product principle
@@ -241,3 +276,85 @@ JSON, including whole bilingual chunks, cited summary windows and all matched
 original sentences across pages. Exports reuse checked local receipts without
 HTTP/model calls; open recording snapshots are explicitly labelled. See
 [study exports](docs/classroom_summaries.md#m7t--local-study-exports-from-reviewed-history).
+
+For licensed public-caption development data, the
+[local corpus importer](docs/public_caption_corpus.md) converts reviewed-source
+media and plain WebVTT into source-bound ASR evaluation samples. Subtitle references
+remain unreviewed, with explicit license/provenance and evaluation-only status;
+importing data does not train a model or verify classroom endurance.
+
+[Publisher-caption supervision](docs/supervised_caption_training.md) accepts official
+captions through an explicit policy, preserves audio-bound review revisions and
+protects held-out time ranges. An optional CPU last-decoder-layer Whisper trainer
+has completed a two-step native smoke run. The same-lecture held-out WER did not
+improve; no trained model is activated in the classroom application.
+
+[Experimental bounded overlap](docs/classroom_parallel_processing.md) lets new
+English recognition proceed while Chinese translation waits, including when the
+next audio arrives after translation has started. Each stage owns at most one job;
+source validation, cancellation and saved-result recovery remain enforced. CPU
+contention and real long-session latency need measurement before default adoption.
+
+The classroom recorder now offers opt-in 10-second segments for one hour (360 chunks),
+while keeping the 15-second default and 30-second long-class option. Capture, recovery,
+indexes and whole-audio assembly support the expanded count with existing byte/duration
+quotas. This reduces segment collection wait; native throughput, accuracy and actual
+one-hour classroom endurance still require verification. See
+[the current pilot guide](docs/classroom_pilot_quickstart.md).
+
+Local audio replay also supports `--overlap-translation` to compare bounded two-stage
+processing against the default serial benchmark. Both paced modes report ASR and
+final completion waits; overlap reports queue wait separately. This is a local
+service test, distinct from the browser's durable-receipt pipeline. See the
+[comparison guide](docs/local_classroom_benchmark.md).
+
+Replay can compare recognition against hash-bound official WebVTT captions,
+without feeding references to ASR or exporting transcript text. Segmented error
+counts and boundary limitations remain separate from throughput. An independent
+MIT 8.04 video provides continuous one-hour audio; source receipts are in
+`benchmarks/public-caption-sources/mit-804-lecture1*.json`. Native recognition
+disables ONNX telemetry before runtime import. See the [replay guide](docs/local_classroom_benchmark.md)
+and [video-to-microphone pilot steps](docs/real_world_pilot.md).
+
+The second MIT video now has a completed 240-chunk native hour replay, bounded
+translation recovery receipts and two repeated ASR policy comparisons. See
+[measured results and their limits](docs/public_video_native_validation.md).
+
+Canonical capture PCM now passes strict length/format checks and copies without launching FFmpeg; other audio retains normal decoding. A bounded local paired alignment experiment records performance and caption quality together and leaves the default policy unchanged. See [comparison evidence and reproduction](docs/short_asr_alignment_comparison.md).
+
+Long server replay runs optionally accept `--checkpoint-dir NEW_DIRECTORY` to retain
+atomic, text-free progress snapshots if the process stops. Snapshots bind the WAV
+hash and distinguish pending, partial and finalized measurements. They do not
+resume inference or establish classroom endurance. See
+[checkpoint usage and evidence limits](docs/replay_checkpoints.md).
+
+The [English candidate code audit and encoder-reuse measurements](docs/encoder_reuse_native_20261017.md)
+document licensed upstream reuse for timestamp-alignment retries, same-weight
+native comparisons, caption error rates and the limits of the observed speedup.
+
+An [opt-in short English text-decoding pilot](docs/short_text_decode_native_20261017.md)
+compares recognition errors and processing time together, including a previously
+timed-out preview and the cost of explicit word alignment.
+
+[Native VAD retention diagnostics](docs/vad_retention_native_20261018.md)
+record the amount of audio retained and preserve a rejected low-threshold pilot,
+including sparse-caption regressions and the unchanged production policy.
+
+[Optional preview startup preloading](docs/preview_startup_warmup_native_20261018.md)
+moves model initialization before readiness and measures first captions separately
+from server startup and subsequent requests, with matching ASR/MT output hashes.
+
+忙碌后保留最新音频并限次恢复的实验选项默认关闭；见
+[字幕忙碌恢复、受控对比及验证边界](docs/preview_busy_recovery_20261018.md)。
+
+新增默认关闭的服务端增量 ASR 实验接口与 CPU 在线模型适配器，支持会话隔离、
+音频包去重、断流检测和端点刷新；尚未切换课堂 UI。
+见 [开源语音识别调研、实现与验证](docs/open_source_asr_20261018.md)。
+
+新增声学计算预热、短英语正式转写选项与共享 ASR 通道，用原生 MIT 回放验证
+错误率、超时和积压；新模式仍需显式启用，未全局替换默认解码。
+见 [本轮问题定位、修复与实测边界](docs/native_asr_tuning_20261018.md)。
+
+新增独立预览模型与解码策略配对工具，以及同正式配置的 300 秒双语链路复测；
+保留较小模型退化、独立片段未加速和完整字幕刷新结果，默认配置不变。
+见 [预览模型与刷新间隔复测](docs/preview_cadence_20261018.md)。

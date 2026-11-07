@@ -1,0 +1,172 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>Qwen3 CPU 摘要实测</title><style>body{max-width:1100px;margin:32px auto;padding:16px;font:16px/1.7 system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere}article{border-top:1px solid #ccc;padding:18px 0}blockquote{background:#f3f4f6;padding:12px}</style><h1>更强CPU摘要模型：有改善，仍未验收</h1><p>16个短窗通过输出核验；含“8%→8个百分点”等偏差。结构通过不是语义准确率。短窗平均14.32秒，8句长窗约52–54秒；批次128实测进程峰值约5.83GiB。原始父进程PID内存采样已作废，见sidecar。无真实课堂、ASR或独立人工验收。</p>
+<h2>历史1.5B基线</h2>
+<article><h3>discount</h3><p>failed · 8.19 秒</p>
+<p>0:0: The discount rate is 8 percent per year.</p>
+<p>0:1: Use this rate to discount the projected cash flows.</p>
+<p>0:2: It is not an allowance for equipment wear.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;年折旧率是8%。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>reciprocal</h3><p>completed · 5.485 秒</p>
+<p>0:0: The reciprocal lattice is drawn in wavevector space.</p>
+<p>0:1: Its points label possible diffraction vectors.</p>
+<p>0:2: Do not confuse this construction with a unit cell in real space.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;在波矢空间中绘制逆晶格。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;其点标记可能的衍射矢量。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;不要将此构造与实空间中的单元格混淆。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>spring_relation</h3><p>completed · 6.085 秒</p>
+<p>0:0: For this ideal spring, increasing extension from 2 centimetres to 6 centimetres multiplies the stored energy by 9.</p>
+<p>0:1: This comparison assumes that the spring constant does not change.</p>
+<p>0:2: The conclusion is not valid after permanent deformation.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;对于这个理想的春天，从2厘米到6厘米的伸长增加了储存的能量9倍。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;这种比较假设弹簧常数不会改变。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;结论在永久变形后不成立。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>cost_condition</h3><p>failed · 5.082 秒</p>
+<p>0:0: The offer is for 80 units at 30 dollars each.</p>
+<p>0:1: The relevant extra cost is 22 dollars per unit only if spare capacity is available.</p>
+<p>0:2: Without spare capacity, include the contribution lost from displaced sales.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;The offer is for 80 units at 30 dollars each.&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;The relevant extra cost is 22 dollars per unit only if spare capacity is available.&quot;,&quot;citations&quot;:[&quot;0:1&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>correction</h3><p>failed · 4.128 秒</p>
+<p>0:0: The preliminary table lists 72 responses.</p>
+<p>0:1: Correction: 9 duplicate responses were removed, leaving 63 valid responses.</p>
+<p>0:2: Use 63, not 72, as the final sample size.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;The preliminary table lists 72 responses.&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;Correction: 9 duplicate responses were removed, leaving 63 valid responses.&quot;,&quot;citations&quot;:[&quot;0:1&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>uncertainty</h3><p>completed · 3.626 秒</p>
+<p>0:0: In a pilot survey, 14 of 20 respondents preferred the new timetable.</p>
+<p>0:1: This small convenience sample may not represent the entire class.</p>
+<p>0:2: No statistical significance test was performed.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;在一项试点调查中，20名受访者中有14人更喜欢新的时间表。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>units</h3><p>completed · 5.582 秒</p>
+<p>0:0: The measured current is 0.4 milliamperes at a voltage of 12 volts.</p>
+<p>0:1: Under these conditions the resistance is 30 kilohms.</p>
+<p>0:2: These measurements do not establish that the device is ohmic at every voltage.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;在12伏电压下，电流为0.4毫安。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;在这种条件下，电阻为30千欧姆。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>fictional_evidence</h3><p>completed · 3.577 秒</p>
+<p>0:0: In this fictional exercise, a witness saw a sealed box arrive on Monday.</p>
+<p>0:1: The witness did not see the box being opened.</p>
+<p>0:2: This statement alone does not establish whether its contents were damaged.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;在这一虚构练习中，证人看到一个密封的盒子在一月一号到达。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]}]}</pre></blockquote>
+</article>
+<h2>4B短窗</h2>
+<article><h3>discount</h3><p>completed · 26.711 秒</p>
+<p>0:0: The discount rate is 8 percent per year.</p>
+<p>0:1: Use this rate to discount the projected cash flows.</p>
+<p>0:2: It is not an allowance for equipment wear.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;折现率设定为每年8个百分点。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;使用该利率对预测的现金流进行折现处理。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;该折现率并非设备磨损的补偿因素。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>reciprocal</h3><p>completed · 13.664 秒</p>
+<p>0:0: The reciprocal lattice is drawn in wavevector space.</p>
+<p>0:1: Its points label possible diffraction vectors.</p>
+<p>0:2: Do not confuse this construction with a unit cell in real space.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;倒易格矢图绘制在波数空间中。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;其上的点表示可能的衍射矢量。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;该构造不应与实空间中的单位胞混淆。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>spring_relation</h3><p>completed · 15.416 秒</p>
+<p>0:0: For this ideal spring, increasing extension from 2 centimetres to 6 centimetres multiplies the stored energy by 9.</p>
+<p>0:1: This comparison assumes that the spring constant does not change.</p>
+<p>0:2: The conclusion is not valid after permanent deformation.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;对于理想弹簧，从2厘米延伸到6厘米的伸长量会使储存的能量乘以9。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;这一比较假设弹簧常数保持不变。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;当发生永久变形后，该结论不再成立。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>cost_condition</h3><p>completed · 13.759 秒</p>
+<p>0:0: The offer is for 80 units at 30 dollars each.</p>
+<p>0:1: The relevant extra cost is 22 dollars per unit only if spare capacity is available.</p>
+<p>0:2: Without spare capacity, include the contribution lost from displaced sales.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;报价为80单位，每单位30美元。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;若存在闲置产能，额外成本仅为每单位22美元。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;若无闲置产能，则需计入因替代销售而损失的贡献额。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>correction</h3><p>completed · 13.358 秒</p>
+<p>0:0: The preliminary table lists 72 responses.</p>
+<p>0:1: Correction: 9 duplicate responses were removed, leaving 63 valid responses.</p>
+<p>0:2: Use 63, not 72, as the final sample size.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;初步表格列出72个响应。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;修正：删除了9个重复响应，剩余63个有效响应。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;最终样本量应使用63，而非72。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>uncertainty</h3><p>completed · 13.87 秒</p>
+<p>0:0: In a pilot survey, 14 of 20 respondents preferred the new timetable.</p>
+<p>0:1: This small convenience sample may not represent the entire class.</p>
+<p>0:2: No statistical significance test was performed.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;在一项试点调查中，20名受访者中有14人更喜欢新课表。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;这一小规模的便利样本可能无法代表整个班级。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;未进行统计显著性检验。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>units</h3><p>completed · 14.823 秒</p>
+<p>0:0: The measured current is 0.4 milliamperes at a voltage of 12 volts.</p>
+<p>0:1: Under these conditions the resistance is 30 kilohms.</p>
+<p>0:2: These measurements do not establish that the device is ohmic at every voltage.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;测得电流为0.4毫安，电压为12伏特。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;在此条件下电阻为30千欧姆。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;这些测量结果不能证明该器件在所有电压下都呈欧姆特性。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>fictional_evidence</h3><p>completed · 14.061 秒</p>
+<p>0:0: In this fictional exercise, a witness saw a sealed box arrive on Monday.</p>
+<p>0:1: The witness did not see the box being opened.</p>
+<p>0:2: This statement alone does not establish whether its contents were damaged.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;在这一虚构情境中，目击者看到一个密封的盒子于周一到达。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;目击者未见到该盒子被打开。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;仅凭上述陈述无法确定盒内物品是否受损。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>reserved_delivery</h3><p>completed · 13.768 秒</p>
+<p>0:0: In a fictional delivery exercise, the parcel arrived on Thursday.</p>
+<p>0:1: The box was sealed when the witness saw it.</p>
+<p>0:2: The witness cannot confirm whether the contents were complete.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;在虚构的送货演练中，包裹于周四到达。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;盒子被目击者看到时是密封的。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;目击者无法确认货物是否完整。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>reserved_capacity</h3><p>completed · 13.31 秒</p>
+<p>0:0: A one-off order needs 150 units.</p>
+<p>0:1: The relevant cost is 18 dollars per unit if idle capacity is sufficient.</p>
+<p>0:2: If normal sales are displaced, lost contribution must also be included.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;一次性订单需要150个单位。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;如果闲置产能充足，相关成本为每单位18美元。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;如果正常销售被替代，则必须计入损失的贡献利润。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>reserved_correction</h3><p>completed · 13.008 秒</p>
+<p>0:0: The draft report lists a profit of 4200 dollars.</p>
+<p>0:1: After correcting the inventory error, the final profit is 3700 dollars.</p>
+<p>0:2: The earlier figure must not be reported as the final profit.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;原始报告中列出的利润为4200美元。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;更正库存错误后，最终利润为3700美元。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;早期的数字不得作为最终利润上报。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>reserved_spring</h3><p>completed · 13.16 秒</p>
+<p>0:0: The ideal spring constant is 25 newtons per metre.</p>
+<p>0:1: For an extension of 0.2 metres, the force magnitude is 5 newtons.</p>
+<p>0:2: These values assume the elastic limit has not been exceeded.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;理想的弹簧常数为25牛顿每米。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;当伸长量为0.2米时，力的大小为5牛顿。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;这些数值假设弹性极限未被超过。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>fresh_acceleration</h3><p>completed · 14.411 秒</p>
+<p>0:0: An object has a mass of 4 kilograms and a net force of 10 newtons.</p>
+<p>0:1: Its acceleration is 2.5 metres per second squared.</p>
+<p>0:2: This does not mean that its velocity is 2.5 metres per second.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;一个物体的质量为4千克，受到的合外力为10牛顿。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;其加速度为2.5米每二次方秒。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;这并不意味着它的速度是2.5米每秒。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>fresh_npv</h3><p>completed · 15.516 秒</p>
+<p>0:0: At a discount rate of 6 percent, project A has a net present value of 1200 dollars.</p>
+<p>0:1: At a discount rate of 10 percent, its net present value is negative 300 dollars.</p>
+<p>0:2: The decision therefore depends on the chosen discount rate.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;当折现率为6%时，项目A的净现值为1200美元。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;当折现率为10%时，项目A的净现值为-300美元。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;因此，项目的决策取决于所选择的折现率。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>fresh_trial</h3><p>completed · 11.6 秒</p>
+<p>0:0: Only 12 volunteers tried the prototype.</p>
+<p>0:1: Nine said it was easier to use, but no control group was used.</p>
+<p>0:2: These observations do not establish that the prototype improves examination scores.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;只有12名志愿者尝试了原型产品。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;九名参与者认为使用更简便，但未设置对照组。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;这些观察结果无法证明原型能提高考试成绩。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<article><h3>fresh_contract</h3><p>completed · 8.693 秒</p>
+<p>0:0: In this fictional classroom example, a buyer asks whether delivery can occur on Tuesday.</p>
+<p>0:1: The seller has not yet replied.</p>
+<p>0:2: The question alone does not prove that an agreement has been reached.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;买方询问是否能在周二交付，但此提问本身不能证明双方已达成协议。&quot;,&quot;citations&quot;:[&quot;0:0&quot;,&quot;0:1&quot;,&quot;0:2&quot;]}]}</pre></blockquote>
+</article>
+<h2>4B默认批次长窗</h2>
+<article><h3>long_special_order</h3><p>completed · 51.905 秒</p>
+<p>0:0: A special order asks for 200 units at 40 dollars per unit.</p>
+<p>0:1: The variable cost is 28 dollars per unit, leaving 12 dollars per unit before opportunity costs.</p>
+<p>0:2: This contribution calculation alone justifies acceptance only if sufficient idle capacity is available.</p>
+<p>0:3: If capacity is full, the order would displace 80 units of normal sales.</p>
+<p>0:4: Those displaced units would each have earned a contribution of 15 dollars, so the opportunity cost is 1200 dollars.</p>
+<p>0:5: A design fee of 900 dollars has already been paid and cannot be recovered; it is a sunk cost.</p>
+<p>0:6: This classroom exercise ignores tax and delivery costs, so those assumptions must be stated.</p>
+<p>0:7: Accept the order only if its incremental revenue exceeds all relevant incremental and opportunity costs.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;特殊订单要求采购200单位，单价为40美元。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;每单位变动成本为28美元，剩余12美元用于机会成本计算。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;仅当存在充足闲置产能时，该贡献额才足以支持接受订单。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]},{&quot;text&quot;:&quot;若产能已满，该订单将替代80单位正常销售。&quot;,&quot;citations&quot;:[&quot;0:3&quot;]},{&quot;text&quot;:&quot;被替代的每单位正常销售贡献为15美元，因此机会成本为1200美元。&quot;,&quot;citations&quot;:[&quot;0:4&quot;]},{&quot;text&quot;:&quot;设计费900美元已支付且无法收回，属于沉没成本。&quot;,&quot;citations&quot;:[&quot;0:5&quot;]},{&quot;text&quot;:&quot;本课堂练习未考虑税收和运输成本，这些假设需明确说明。&quot;,&quot;citations&quot;:[&quot;0:6&quot;]},{&quot;text&quot;:&quot;只有当增量收入超过所有相关增量及机会成本时，才应接受该订单。&quot;,&quot;citations&quot;:[&quot;0:7&quot;]}]}</pre></blockquote>
+</article>
+<h2>4B批次128长窗</h2>
+<article><h3>long_special_order</h3><p>completed · 53.503 秒</p>
+<p>0:0: A special order asks for 200 units at 40 dollars per unit.</p>
+<p>0:1: The variable cost is 28 dollars per unit, leaving 12 dollars per unit before opportunity costs.</p>
+<p>0:2: This contribution calculation alone justifies acceptance only if sufficient idle capacity is available.</p>
+<p>0:3: If capacity is full, the order would displace 80 units of normal sales.</p>
+<p>0:4: Those displaced units would each have earned a contribution of 15 dollars, so the opportunity cost is 1200 dollars.</p>
+<p>0:5: A design fee of 900 dollars has already been paid and cannot be recovered; it is a sunk cost.</p>
+<p>0:6: This classroom exercise ignores tax and delivery costs, so those assumptions must be stated.</p>
+<p>0:7: Accept the order only if its incremental revenue exceeds all relevant incremental and opportunity costs.</p>
+<blockquote><pre>{&quot;points&quot;:[{&quot;text&quot;:&quot;特殊订单要求采购200单位，单价为40美元。&quot;,&quot;citations&quot;:[&quot;0:0&quot;]},{&quot;text&quot;:&quot;每单位变动成本为28美元，剩余12美元用于机会成本计算。&quot;,&quot;citations&quot;:[&quot;0:1&quot;]},{&quot;text&quot;:&quot;仅当存在充足闲置产能时，该贡献额才足以支持接受订单。&quot;,&quot;citations&quot;:[&quot;0:2&quot;]},{&quot;text&quot;:&quot;若产能已满，该订单将替代80单位正常销售。&quot;,&quot;citations&quot;:[&quot;0:3&quot;]},{&quot;text&quot;:&quot;被替代的每单位正常销售贡献为15美元，因此机会成本为1200美元。&quot;,&quot;citations&quot;:[&quot;0:4&quot;]},{&quot;text&quot;:&quot;设计费900美元已支付且无法收回，属于沉没成本。&quot;,&quot;citations&quot;:[&quot;0:5&quot;]},{&quot;text&quot;:&quot;本课堂练习未考虑税收和运输成本，这些假设需明确说明。&quot;,&quot;citations&quot;:[&quot;0:6&quot;]},{&quot;text&quot;:&quot;只有当增量收入超过所有相关增量及机会成本时，才应接受该订单。&quot;,&quot;citations&quot;:[&quot;0:7&quot;]}]}</pre></blockquote>
+</article>
+</html>

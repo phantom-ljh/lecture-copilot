@@ -1,0 +1,15 @@
+{
+  "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
+  "logical_cpus": 9,
+  "cpu_affinity": 9,
+  "shared_environment": true,
+  "python": "3.12.14",
+  "ctranslate2": "4.8.3",
+  "sentencepiece": "0.2.2",
+  "device": "cpu",
+  "compute_type": "int8",
+  "beam_size": 2,
+  "inter_threads": 1,
+  "intra_threads": 2,
+  "native_started_after_tests": true
+}

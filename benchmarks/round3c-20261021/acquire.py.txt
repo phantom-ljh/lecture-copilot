@@ -1,0 +1,23 @@
+import concurrent.futures,hashlib,json,time,urllib.request
+from pathlib import Path
+repo=Path('/workspace/scratch/8d164939169d/lecture-copilot');root=repo.parent/'round3c-assets'
+items=[x for x in json.loads((repo/'benchmarks/round2-20261019/acquisition.json').read_text())['results'] if x['path'].startswith('models/faster-whisper-small/')]
+s=json.loads((repo/'benchmarks/public-caption-sources/nptel-110106147-lecture1.json').read_text())
+items += [{'path':'accounting.mp4','source_url':s['media_url'],'sha256':s['media_sha256'],'bytes':152983606},{'path':'accounting.vtt','source_url':s['captions_url'],'sha256':s['captions_sha256'],'bytes':27394}]
+def get(item):
+ start=time.monotonic();p=root/item['path'];p.parent.mkdir(parents=True,exist_ok=True);h=hashlib.sha256();n=0
+ try:
+  with urllib.request.urlopen(item['source_url'],timeout=25) as r,p.with_suffix(p.suffix+'.partial').open('wb') as f:
+   while b:=r.read(1024*1024):
+    n+=len(b)
+    if n>item['bytes'] or time.monotonic()-start>180:raise TimeoutError('bounded acquisition exceeded')
+    f.write(b);h.update(b)
+  if n!=item['bytes'] or h.hexdigest()!=item['sha256']:raise ValueError('asset fingerprint mismatch')
+  p.with_suffix(p.suffix+'.partial').replace(p);status='verified';error=None
+ except Exception as e:status='failed';error=type(e).__name__
+ record={**item,'status':status,'error_type':error,'actual_bytes':n,'actual_sha256':h.hexdigest(),'seconds':time.monotonic()-start}
+ print(json.dumps(record),flush=True);return record
+with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+ result=list(pool.map(get,items))
+(repo/'benchmarks/round3c-20261021/acquisition.json').write_text(json.dumps({'prior_license_review':'benchmarks/round3-20261019/source-review.json','usage':'noncommercial local evaluation; no redistribution or training','results':result},indent=2)+'\n')
+if any(x['status']!='verified' for x in result):raise SystemExit(1)

@@ -10,12 +10,14 @@ from lecture_copilot.api.notes import get_notes_service
 from lecture_copilot.api.private import PrivateRoute
 from lecture_copilot.api.sessions import storage
 from lecture_copilot.api.transcription import get_transcription_service, limiter
-from lecture_copilot.api.translation import get_translation_service
-from lecture_copilot.api.translation import limiter as translation_limiter
+from lecture_copilot.api.translation import get_translation_service, translation_slot
+from lecture_copilot.api.translation import worker_limiter as translation_worker_limiter
 from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable, AudioError
+from lecture_copilot.asr.hint_policy import UNSUPPORTED_HINT_MESSAGE, ASRHintsUnsupported
 from lecture_copilot.asr.hints import build_decoding_hints
 from lecture_copilot.asr.service import IsolatedTranscriptionService
 from lecture_copilot.capture.bilingual_search import BilingualSearchPage
+from lecture_copilot.capture.limits import MAX_CHUNKS
 from lecture_copilot.capture.live import StartLive
 from lecture_copilot.capture.models import (
     MAX_CHUNK_BYTES,
@@ -32,6 +34,7 @@ from lecture_copilot.capture.notes import (
     extract_chunk,
 )
 from lecture_copilot.capture.overview import OverviewPage, OverviewRequest
+from lecture_copilot.capture.progress import CaptionProgress, caption_progress
 from lecture_copilot.capture.repository import SQLiteCaptureRepository
 from lecture_copilot.capture.search import SearchPage, SearchRequest
 from lecture_copilot.capture.transcription import transcribe_chunk
@@ -62,7 +65,7 @@ def get_capture_repository():
 
 
 Repository = Annotated[SQLiteCaptureRepository, Depends(get_capture_repository)]
-Sequence = Annotated[int, Path(ge=0, lt=240)]
+Sequence = Annotated[int, Path(ge=0, lt=MAX_CHUNKS)]
 
 
 @router.post("", response_model=CaptureDetail)
@@ -112,7 +115,7 @@ def close_capture(capture_id: UUID, request: CloseCapture, repository: Repositor
 
 @router.delete("/{capture_id}", status_code=204)
 def delete_capture(capture_id: UUID, repository: Repository,
-                   expected_chunks: Annotated[int, Query(ge=0, le=240)]):
+                   expected_chunks: Annotated[int, Query(ge=0, le=MAX_CHUNKS)]):
     storage(lambda: repository.delete(capture_id, expected_chunks))
     return Response(status_code=204)
 
@@ -122,12 +125,18 @@ def capture_transcript_index(capture_id: UUID, repository: Repository, language:
     return storage(lambda: repository.transcript_index(capture_id, language))
 
 
+@router.get("/{capture_id}/progress", response_model=CaptionProgress)
+def capture_caption_progress(capture_id: UUID, repository: Repository, language: Language = "en",
+                             include_translation: bool = False):
+    return storage(lambda: caption_progress(repository, capture_id, language, include_translation))
+
+
 @router.post('/{capture_id}/live-plan', response_model=CaptureDetail)
 def start_capture_live(capture_id: UUID, payload: StartLive, repository: Repository, courses: CourseRepository):
     hints = None
     if payload.use_course_hints:
         course = current_course(payload.course_id, payload.course_version, courses)
-        hints = storage(lambda: build_decoding_hints(course))
+        hints = storage(lambda: build_decoding_hints(course, payload.hint_items))
     return storage(lambda: repository.start_live(capture_id, payload.language, hints, translate_chinese=payload.translate_chinese, summarize_chinese=payload.summarize_chinese))
 
 
@@ -135,7 +144,7 @@ def start_capture_live(capture_id: UUID, payload: StartLive, repository: Reposit
 def bind_capture_hints(capture_id: UUID, payload: BindCaptureHints,
                        repository: Repository, courses: CourseRepository):
     course = current_course(payload.course_id, payload.course_version, courses)
-    return storage(lambda: repository.bind_decoding(capture_id, build_decoding_hints(course)))
+    return storage(lambda: repository.bind_decoding(capture_id, build_decoding_hints(course, payload.hint_items)))
 
 
 @router.get("/{capture_id}/transcripts/export")
@@ -175,6 +184,8 @@ async def generate_capture_transcript(
                 lambda: storage(lambda: transcribe_chunk(
                     repository, service, capture_id, sequence, payload.language))
             )
+    except ASRHintsUnsupported as exc:
+        raise HTTPException(422, UNSUPPORTED_HINT_MESSAGE) from exc
     except AudioError as exc:
         raise HTTPException(422, "captured audio cannot be transcribed with this language") from exc
     except ASRUnavailable as exc:
@@ -211,10 +222,10 @@ async def generate_capture_translation(capture_id: UUID, sequence: Sequence, pay
             raise HTTPException(409, 'source transcript changed')
         return existing
     try:
-        async with translation_limiter:
+        async with translation_slot():
             return await anyio.to_thread.run_sync(lambda: storage(lambda: translate_chunk(
                 repository, service, capture_id, sequence, payload.language,
-                payload.source_transcript_sha256)))
+                payload.source_transcript_sha256)), limiter=translation_worker_limiter)
     except TranslationUnavailable as exc:
         raise HTTPException(503, 'local translation model or package unavailable') from exc
     except TranslationTimeout as exc:

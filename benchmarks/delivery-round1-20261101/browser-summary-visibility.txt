@@ -1,0 +1,81 @@
+[{'tag': 'BUTTON', 'id': 'classroom-refresh', 'cls': 'text-button', 'hidden': False, 'open': None}, {'tag': 'DIV', 'id': '', 'cls': 'form-actions', 'hidden': False, 'open': None}, {'tag': 'DETAILS', 'id': '', 'cls': 'workspace-secondary', 'hidden': False, 'open': False}, {'tag': 'SECTION', 'id': '', 'cls': 'panel audio-panel classroom-panel', 'hidden': False, 'open': None}, {'tag': 'DIV', 'id': 'view-classroom', 'cls': '', 'hidden': False, 'open': None}, {'tag': 'MAIN', 'id': 'main', 'cls': '', 'hidden': False, 'open': None}, {'tag': 'BODY', 'id': '', 'cls': '', 'hidden': False, 'open': None}, {'tag': 'HTML', 'id': '', 'cls': '', 'hidden': False, 'open': None}]
+[['classroom', 'true'], ['materials', 'false'], ['recordings', 'false'], ['settings', 'false'], ['all', 'false']]
+F
+=================================== FAILURES ===================================
+____________________________ test_config_visibility ____________________________
+
+page = <Page url='http://127.0.0.1:57797/'>
+
+    def test_config_visibility(page):
+     identifier=prepare(page,count=5)
+     configure(page)
+     print(page.locator('#classroom-refresh').evaluate('''el => {const out=[];while(el){out.push({tag:el.tagName,id:el.id,cls:el.className,hidden:el.hidden,open:el.open});el=el.parentElement;}return out;}'''))
+     print(page.locator('[data-workspace-target]').evaluate_all('els => els.map(e => [e.dataset.workspaceTarget,e.getAttribute("aria-pressed")])'))
+>    reopen(page,identifier)
+
+/tmp/lecture_summary_diagnostic.py:9: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_classroom_transcripts_browser.py:71: in reopen
+    page.locator("#classroom-refresh").click()
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:15631: in click
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/_locator.py:162: in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/_frame.py:566: in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+.venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:69: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7fd8d12f0fb0>
+cb = <function Channel.send.<locals>.<lambda> at 0x7fd8d0316520>
+is_internal = False, title = None
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False, title: str = None
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(
+            task, "__pw_stack__", None
+        ) or inspect.stack(0)
+    
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal, title)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for locator("#classroom-refresh")
+E               - locator resolved to <button type="button" class="text-button" id="classroom-refresh">刷新录制列表</button>
+E             - attempting click action
+E               - waiting for element to be visible, enabled and stable
+E               - element is not stable
+E             - retrying click action
+E               - waiting for element to be visible, enabled and stable
+E               - element is not visible
+E             - retrying click action
+E               - waiting 20ms
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not visible
+E               - retrying click action
+E                 - waiting 100ms
+E               58 × waiting for element to be visible, enabled and stable
+E                  - element is not visible
+E                - retrying click action
+E                  - waiting 500ms
+
+.venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:559: TimeoutError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/d3c2e3dd2265/lecture-copilot/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED ../../../../tmp/lecture_summary_diagnostic.py::test_config_visibility
+1 failed, 1 warning in 33.17s

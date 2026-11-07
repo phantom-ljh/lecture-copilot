@@ -1,0 +1,20 @@
+{
+  "suite_sha256": "dec9c52a2a7b1531da8bb23653d97f2039e419e6d1ea048f2fb55ebb3b63d1d6",
+  "isolated_completed": 100,
+  "isolated_failed": 0,
+  "context_completed": 20,
+  "context_failed": 0,
+  "context_not_run": 0,
+  "isolated_numeric_flags": 5,
+  "context_numeric_flags": 4,
+  "summary_completed": 0,
+  "summary_not_run": 20,
+  "summary_reason": "summary_endpoint and summary_model_name are not configured",
+  "human_reviewed": 0,
+  "semantic_accuracy": null,
+  "no_latency_comparison_claim": "Serial diagnostic calls on a shared host; no browser or ASR timing.",
+  "receipt_files": {
+    "native.jsonl": "5ffee8398a5ef4f72b471b1cba47a50dcd32527962fde0b49f9ac043568369e8",
+    "context-native.jsonl": "32fb436ec5b40da7f889fb81aab9e8852c031defb675af4103692c08ac077e06"
+  }
+}

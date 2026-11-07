@@ -1,0 +1,188 @@
+[
+  {
+    "path": "tools/benchmark_live_capture.py",
+    "bytes": 29122,
+    "sha256": "e36985d5cdf80d0c81670de5c0676fa89c44c1ced33a4dce3b09fc4b5fbefe75",
+    "git_blob_sha": "1c212a3ff43684c4db43ff0bb020a4078a335197"
+  },
+  {
+    "path": "tools/analyze_live_cadence.py",
+    "bytes": 7814,
+    "sha256": "c92eb7d61cf505025823ed7636ad0b6be3dd393f1ba71fb92580bd5454a03f15",
+    "git_blob_sha": "0225b2ae54826bba71a798e132dbe7ef4f1f18ef"
+  },
+  {
+    "path": "tools/measure_native_resources.py",
+    "bytes": 5103,
+    "sha256": "5c55c3deb5ff131e772a1f69ba7f4f68b49ef96ffafeb2385489970bd01092f4",
+    "git_blob_sha": "d3bd16a00ff8667efd91d1beeca496c0659bbcaa"
+  },
+  {
+    "path": "tests/test_live_capture_benchmark.py",
+    "bytes": 5520,
+    "sha256": "3db0486bc7c6ac28d8f9970bfa9d0a063b5a8ca0efc88b16b439650297022ea7",
+    "git_blob_sha": "996863f0b6036388b2bdd6c67f536eebfe51e23d"
+  },
+  {
+    "path": "tests/test_live_cadence_analysis.py",
+    "bytes": 7761,
+    "sha256": "4edc86a81510ae3ae2c1ad3000d78359008287b2da901321fab1057bc7fd689b",
+    "git_blob_sha": "1007cb621a247a3f075316edca852be347bb1900"
+  },
+  {
+    "path": "docs/delivery_round4_20261103.md",
+    "bytes": 4946,
+    "sha256": "e28bb6057ae06ee7a027e5e7fdbc5cea18785180269132bcebb9abdb9e1fe12e",
+    "git_blob_sha": "e4dd1f01bef819b9d2225ecdf36d4aba8859800a"
+  },
+  {
+    "path": "docs/delivery_tracker_20261103.md",
+    "bytes": 3244,
+    "sha256": "6b0400090ad67ad094bd85bf250ce02b7110760b5c9f917f5cf088b6de692e92",
+    "git_blob_sha": "034daca3679bedb661083ecf36c385c88363c655"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/acquisition-initial.json",
+    "bytes": 3405,
+    "sha256": "c811ea1b927aa3612fe7638bad672be249012e7d8ca6f27354f8f21fabdf22e4",
+    "git_blob_sha": "2bd560c4544584991c3aa767028780537fa741bb"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/acquisition.json",
+    "bytes": 3716,
+    "sha256": "2275460b11fe8ce5d8449b69a31e79a186f32c662d7121a9d0ac518282a42f89",
+    "git_blob_sha": "f3afc7d121876e70db54b74a5aad3ad454a59552"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/core-tests.txt",
+    "bytes": 3510,
+    "sha256": "1d1cb18c7f9b6a67b1d46dc801f42a57c0fd604495b43a43d803422ea1ccce4b",
+    "git_blob_sha": "d0c0fdce0a80609048af03d23867d8b685ada544"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/diagnose-timeout.py",
+    "bytes": 1896,
+    "sha256": "a74ae2fe21571c9e8801e38241984a8e52f7f88c839144bbeb611059e69b3761",
+    "git_blob_sha": "b0016b7fb5db8806bef544a1952c33d2cd5823d2"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/endurance-plan.json",
+    "bytes": 2408,
+    "sha256": "a60a5344cd62d6cc8a7738b06a785d481507698de3b0a3f78daa9e82985e4eb0",
+    "git_blob_sha": "e97694de710eea3a36e7b5ab21dc7cb650e1946f"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/endurance-stop.json",
+    "bytes": 694,
+    "sha256": "49320fd351b4124e9abc2296e96cb40034af3e87d7ab064aba4b1bf9f00225b1",
+    "git_blob_sha": "1300720bbf6988e917ffe1ffd3c085b126431485"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/environment.txt",
+    "bytes": 1713,
+    "sha256": "91178ea2ab3695829b0553997f6b671231763fb61b03e1e0ae372aec8d04308c",
+    "git_blob_sha": "fee20a9b1e3e14da484ce896133806435c03b394"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/exact-window-diagnostic.json",
+    "bytes": 4620,
+    "sha256": "2cfce3b841032239d528c1f12b9fdeece82dbad8c52f83ae2c4aa0d90657e33c",
+    "git_blob_sha": "e53bab3eadafcfcaaf6d5ed34c914b24885925a0"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/harness-initial-tests.txt",
+    "bytes": 99,
+    "sha256": "c0302b35bfa6a7f5b48dcf46c680f952c736555d9e4256536a2ee691956c907d",
+    "git_blob_sha": "806875c974ec48623e3b868aa7ba2925bb780f9c"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/harness-tests.txt",
+    "bytes": 99,
+    "sha256": "45519fcf7a97418e0b7b560fa144384659f9514587b968900036246a5ac6911b",
+    "git_blob_sha": "8886ad2262b6ee12b89d24b2c34559023778662b"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/hour-1-resources.json",
+    "bytes": 24,
+    "sha256": "b8e31add64ccd577e3bed06dc6eb4c3217c3e64dc27ab78f25799e1f548df0c4",
+    "git_blob_sha": "8caf6094b276b8c0f548e0b4455fba902741804b"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/hour-1-stdout.log",
+    "bytes": 105560,
+    "sha256": "0277a47a2b48b2ccbbaeae8314d452ddd420082a13610f62ec36401b6d4e3b75",
+    "git_blob_sha": "1186c736be91350d6a4db14d7674c03941933068"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/hour-1.checkpoint.json",
+    "bytes": 106772,
+    "sha256": "fa0aadd43fdfa1626133cf206e1494ea4acad82129eefe93d001668d8e3e1fcc",
+    "git_blob_sha": "9cf76f54c405baa03cf8457069a6ab1502aa307e"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/progress.py",
+    "bytes": 960,
+    "sha256": "9d0b429efc0963807a52a1132457c81ef624ee4e95404b3b1c717961aff92571",
+    "git_blob_sha": "77f629cbad0ec01558c84565939cd06edb1c98a3"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/recovery-native-smoke.checkpoint.json",
+    "bytes": 7104,
+    "sha256": "ebd749cb53560ddc49b7613df6fedc5c01e74007e0b5c61f7b19666fc38ef4cb",
+    "git_blob_sha": "a96a5050b90e476765484d5e797be08da5b3d425"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/recovery-native-smoke.json",
+    "bytes": 10926,
+    "sha256": "64e8fe314880b5e54c7d36911375b2d97585ea7581c58d0bd383b4419c448d7d",
+    "git_blob_sha": "e55c12ea3e636a5e33f85d26d504620b68840dac"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/recovery-native-smoke.log",
+    "bytes": 2081,
+    "sha256": "77ebfef2835a035179260eaec02b43da70cc8ad56a4e66ba8290d98571ed8d99",
+    "git_blob_sha": "be9dd1bf59e5808e4cb4abf64adf298d358e938e"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/ruff.txt",
+    "bytes": 19,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "git_blob_sha": "1f5f344d054fae10f39140fb7199c99321d9190a"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/run-endurance.py",
+    "bytes": 2153,
+    "sha256": "ff763b6f7ab53a1d7bbea0685c84a90c95e7453751c9983a7be246c2e9b07d94",
+    "git_blob_sha": "289ccae92b0a9a406742a46e2864dcbe89312962"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/runtime-install.txt",
+    "bytes": 14903,
+    "sha256": "b4e190134b7a775212a0ba10af6fa6fca6b9a259b69e8bddd1dd25dd21f0f5dd",
+    "git_blob_sha": "b671356d2c6cbbc822acced4935e491eabeaea37"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/timeout-reproduction.checkpoint.json",
+    "bytes": 9271,
+    "sha256": "9c056b4699966faa17c11474d8e88214c718dcba3c7922d5236d9b5196de63f9",
+    "git_blob_sha": "348bc91c0ee651a697ab1842e09f21f90834b4af"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/timeout-reproduction.json",
+    "bytes": 13108,
+    "sha256": "9ef0fc661c9782c8c76a263dd3969cb1ea043faadfdf2a641cf2649e9841655e",
+    "git_blob_sha": "8f20c0c91c789fc1653b3258f2d19464a36fe433"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/timeout-reproduction.log",
+    "bytes": 5423,
+    "sha256": "cc0bbdeb0b9956baebb29756bdd4c628f3a04d9820d339dca60a9eae5fdfc47f",
+    "git_blob_sha": "5bbe03b0a2fe2bad9081649a7431105dc90238f5"
+  },
+  {
+    "path": "benchmarks/delivery-round4-20261103/validation.json",
+    "bytes": 604,
+    "sha256": "ec79b0046bdafc03f503a711c01c183e7d5e8e54ecc21ff96f58d0d1f7dc4287",
+    "git_blob_sha": "866f1472f9807855872d78134604ffc4940aed75"
+  }
+]

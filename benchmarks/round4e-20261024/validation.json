@@ -1,0 +1,26 @@
+{
+  "full_regression": {
+    "passed": 1592,
+    "skipped": 23,
+    "warnings": 3,
+    "seconds": 122.06
+  },
+  "targeted": {
+    "passed": 51,
+    "warnings": 1,
+    "new_tests": 21
+  },
+  "ruff": "passed",
+  "pip_check": "passed",
+  "diff_check": "passed",
+  "new_native_calls": 44,
+  "completed": 44,
+  "failed": 0,
+  "context_windows": 20,
+  "source_sentences": 100,
+  "summary_calls": 0,
+  "human_reviewed": 0,
+  "default_backend_changed": false,
+  "live_endurance_run": false,
+  "real_browser_qa": false
+}

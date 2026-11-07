@@ -177,6 +177,9 @@ def test_native_prompt_and_alignment_retry_use_same_recipe_without_rewriting(tmp
     provider = FasterWhisperProvider(tmp_path)
     output = provider.transcribe(audio, source, .25, "en", decoding_hints=hints)
     assert len(calls) == 2 and all(c["hotwords"] == hints.prompt for c in calls)
+    assert output.decode_timing.first_pass_seconds >= 0
+    assert output.decode_timing.alignment_retry_seconds is not None
+    assert output.decode_timing.first_pass_seconds + output.decode_timing.alignment_retry_seconds <= output.inference_seconds
     assert output.raw_text == output.timestamp_recovery.original_raw_text == " raw original"
     assert output.decoding_hints == hints and output.corrected_text is None
     calls.clear()

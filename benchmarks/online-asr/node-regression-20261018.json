@@ -1,0 +1,162 @@
+{
+  "schema_version": "1",
+  "scope": "standalone_node_regression_after_online_backend_addition",
+  "harnesses": [
+    {
+      "path": "tests/js/caption_progress.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "combined progress contracts passed"
+    },
+    {
+      "path": "tests/js/classroom_export.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "classroom export contract checks passed"
+    },
+    {
+      "path": "tests/js/classroom_live.cjs",
+      "returncode": 1,
+      "status": "failed",
+      "summary": "",
+      "diagnostic": "Error: live test 31 timed out\n    at Timeout.<anonymous> (/workspace/scratch/ab319fe6a438/lecture-copilot/tests/js/classroom_live.cjs:56:35)\n    at listOnTimeout (node:internal/timers:635:17)\n    at process.processTimers (node:internal/timers:571:7)\n"
+    },
+    {
+      "path": "tests/js/classroom_live_review.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "23 live review checks passed"
+    },
+    {
+      "path": "tests/js/classroom_network_recovery.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "passed 21 controlled network checks"
+    },
+    {
+      "path": "tests/js/classroom_options_ui.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "classroom option dependencies passed"
+    },
+    {
+      "path": "tests/js/classroom_preview.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "passed 71"
+    },
+    {
+      "path": "tests/js/classroom_subtitles.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "source-bound subtitle encoding, overlaps, missing/empty, hostile text, rounding/clamping, empty/tiny audio and segment limits passed"
+    },
+    {
+      "path": "tests/js/classroom_summaries.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "6 classroom summary checks passed"
+    },
+    {
+      "path": "tests/js/classroom_timing.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "classroom timing checks passed"
+    },
+    {
+      "path": "tests/js/classroom_transcripts.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "9 classroom transcript checks passed"
+    },
+    {
+      "path": "tests/js/classroom_translations.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "classroom translation contract checks passed"
+    },
+    {
+      "path": "tests/js/classroom_whole_audio.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "whole PCM bytes, serial verified sources, timeline/limits, corruption and cancellation passed"
+    },
+    {
+      "path": "tests/js/classroom_worklet.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "16 classroom worklet checks passed"
+    },
+    {
+      "path": "tests/js/live_caption_recovery.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "\u2139 duration_ms 773.045046"
+    },
+    {
+      "path": "tests/js/live_translation.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "\u2139 duration_ms 105.717602"
+    },
+    {
+      "path": "tests/js/notes_client.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "\u2139 duration_ms 270.010898"
+    },
+    {
+      "path": "tests/js/preview_busy_recovery.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "passed 19"
+    },
+    {
+      "path": "tests/js/preview_capture_flow.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "capture/worklet/client flow passed; one active and one newest pending"
+    },
+    {
+      "path": "tests/js/session_audio_client.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "\u2139 duration_ms 34.475727"
+    },
+    {
+      "path": "tests/js/transcript_timeline.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "\u2139 duration_ms 140.092806"
+    },
+    {
+      "path": "tests/js/workspace_navigation.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "workspace navigation checks passed"
+    },
+    {
+      "path": "tests/js/preview_busy_tcp.cjs",
+      "returncode": 0,
+      "status": "passed",
+      "summary": "{\"scope\":\"actual_loopback_http_synthetic_inference\",\"native_inference_measured\":false,\"actual_browser_measured\":false,\"passed_scenarios\":4,\"trials\":[{\"mode\":\"recover\",\"status\":\"passed\",\"http_requests\":2,\"inter_request_seconds\":1.018488354},{\"mode\":\"sustained\",\"status\":\"passed\",\"http_requests\":2,\"inter_request_seconds\":1.0050437269999999},{\"mode\":\"cancel\",\"status\":\"passed\",\"http_requests\":1,\"inter_request_seconds\":null},{\"mode\":\"newest\",\"status\":\"passed\",\"http_requests\":2,\"inter_request_seconds\":0.1088723659999996}]}"
+    }
+  ],
+  "passed": 22,
+  "failed": 1,
+  "notes": [
+    "Five existing harnesses requiring Python-generated fixtures/server are not included.",
+    "No actual browser, native recognizer or speech accuracy measurement."
+  ],
+  "isolated_reruns": [
+    {
+      "path": "tests/js/classroom_live.cjs",
+      "returncode": 0,
+      "summary": "40 live checks passed",
+      "note": "Initial parallel run timed out at case31; isolated rerun passed. Cause not established; existing frontend code unchanged."
+    }
+  ],
+  "initial_passed": 22,
+  "initial_failed": 1,
+  "final_passed_after_rerun": 23
+}

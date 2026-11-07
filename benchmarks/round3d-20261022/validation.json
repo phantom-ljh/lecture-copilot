@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-22",
+  "full_suite": {
+    "command": ".venv/bin/python -m pytest -q",
+    "passed": 1492,
+    "skipped": 23,
+    "warnings": 3,
+    "seconds": 206.3
+  },
+  "targeted": {
+    "passed": 57,
+    "warnings": 1,
+    "seconds": 18.53
+  },
+  "ruff": "passed",
+  "pip_check": "passed",
+  "git_diff_check": "passed",
+  "node_picker": "passed (synthetic DOM)",
+  "browser": "not run: Chromium download archives invalid/truncated",
+  "native_inference": "not run",
+  "accuracy_improvement": "not established",
+  "release_quality_gate": "still open"
+}

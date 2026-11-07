@@ -155,12 +155,14 @@
       if (window.LectureClassroomTranslationClient.eligibility(r.result) === "empty") list.append(text("p", "识别未返回可读文字，请核对录音。"));
       if (value.translation) {
         list.append(text("h4", "已保存中文译文"), text("pre", value.translation.result.translated_text), text("p",
-          value.translation.result.numeric_review.requires_review ? "原文与译文的数字存在差异，请核查。" : "数字表面核查未发现差异；不代表译文含义准确。"));
+          window.LectureClassroomTranslationClient.recoveryWarning(value.translation.result)
+          + (value.translation.result.numeric_review.requires_review ? "原文与译文的数字存在差异，请核查。" : "数字表面核查未发现差异；不代表译文含义准确。")));
       } else list.append(text("p", value.translationState ? window.LectureClassroomTranslationClient.labels[value.translationState] : "本堂课未开启自动翻译。"));
     } else {
       const r = value.summary, first = r.source.sources[0], last = r.source.sources.at(-1);
       $("classroom-review-info").textContent = `摘要 · ${seconds(first.start_sample)}–${seconds(last.start_sample + last.sample_count)} 秒 · ${r.output.model_name}`;
       if (!r.output.draft.points.length) list.append(text("p", "此窗口无可总结的已保存识别文字，请核对录音。"));
+      window.LectureClassroomSummaryClient.appendEvidenceReview(list, r);
       for (const point of r.output.draft.points) {
         const article = document.createElement("article"); article.append(text("p", point.text));
         for (const id of point.citations) {

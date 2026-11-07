@@ -1,0 +1,56 @@
+{
+  "schema_version": "1",
+  "scope": "native_authenticated_provisional_preview_and_stable_isolation",
+  "source_id": "mit-804-s13-lecture2",
+  "items": [
+    {
+      "end_seconds": 3,
+      "window_seconds": 3,
+      "request_seconds": 5.547846641999968,
+      "first_sample_wait_seconds": 8.547846641999968,
+      "input_sha256": "7d9e329850a80e35ff83e676a36404b590cdbb02847538666e7c9c0b50e04d90",
+      "transcript_sha256": "5362095cffe3894b78d899f5b8babba1d89f6c41bfebb23173ea801637e7fdfa",
+      "source_binding_valid": true
+    },
+    {
+      "end_seconds": 6,
+      "window_seconds": 6,
+      "request_seconds": 2.387148444000104,
+      "first_sample_wait_seconds": 8.387148444000104,
+      "input_sha256": "d174372e8a0660e6940d6e14b0ec92b3489e3a25a9c4c88f9a9a10428d72409f",
+      "transcript_sha256": "5c97b8b0eda204c48683d183368edbdc34021e84d59e7ca3147cb508df3a9fb6",
+      "source_binding_valid": true
+    },
+    {
+      "end_seconds": 9,
+      "window_seconds": 9,
+      "request_seconds": 2.4706650719999743,
+      "first_sample_wait_seconds": 11.470665071999974,
+      "input_sha256": "7ab24b077845ff1580285bef5bb1c41ec1e1b6951617e402b3062b7838abb88d",
+      "transcript_sha256": "553fc6fa6cb0f5c0c10534fceaab104bbd1f2d04a108c255c4db520b774cd844",
+      "source_binding_valid": true
+    },
+    {
+      "end_seconds": 12,
+      "window_seconds": 9,
+      "request_seconds": 3.0593220900000233,
+      "first_sample_wait_seconds": 12.059322090000023,
+      "input_sha256": "1be26d0e2a2e7e0d87c18acdf7ada0a832f74ba5187e5cd09e6dc6d3b2f12325",
+      "transcript_sha256": "4a7a4a49af5a6ebc504ad754ca20a402c4117bb1d955d90817a4e5ad230fb3f5",
+      "source_binding_valid": true
+    }
+  ],
+  "first_preview_cold": true,
+  "stable_request_seconds_while_preview_active": 5.270611225000266,
+  "separate_asr_processes_verified": true,
+  "archive_chunks": 1,
+  "archive_transcripts": 1,
+  "archive_translations": 1,
+  "preview_archive_writes": 0,
+  "stable_source_binding_valid": true,
+  "transport": "TestClient HTTPS URL; in-process transport, no sockets/TLS/browser",
+  "actual_browser_latency_measured": false,
+  "accuracy_verified": false,
+  "one_hour_endurance_verified": false,
+  "cleanup_completed": true
+}

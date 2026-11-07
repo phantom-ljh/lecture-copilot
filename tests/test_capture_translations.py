@@ -60,6 +60,19 @@ def test_persistence_exact_source_cache_numeric_review_and_language_isolation(re
     assert [e.state for e in restarted.translation_index(capture.capture_id, 'en').entries] == ['completed', 'missing_transcript']
 
 
+def test_recovered_translation_marker_survives_storage_restart_and_bilingual_export(repository):
+    capture, raw = prepared(repository, count=1)
+    result = FakeTranslator().translate(raw.result.raw_text)
+    result.chunks[0].decode_recovery = 'punctuation_split_after_decode_limit'
+    saved = repository.save_translation(capture.capture_id, 0, 'en', raw.result_sha256, result)
+    restarted = SQLiteCaptureRepository(repository.path)
+    assert restarted.translation(capture.capture_id, 0, 'en') == saved
+    assert restarted.transcript(capture.capture_id, 0, 'en') == raw
+    exported = json.loads(restarted.export_translations(capture.capture_id, 'en', 'json'))
+    assert exported['entries'][0]['translation']['result']['chunks'][0]['decode_recovery'] == result.chunks[0].decode_recovery
+    assert '分句恢复' in restarted.export_translations(capture.capture_id, 'en', 'txt').decode()
+
+
 @pytest.mark.parametrize('language,text,state', [
     ('en', '', 'empty'), ('en', '\u0085\n', 'empty'), ('zh', '中文', 'unsupported_language'),
     ('en', 'a' * 6001, 'unsupported_text'), ('en', 'raw\x00text', 'unsupported_text')])
@@ -192,6 +205,18 @@ async def test_duplicate_requests_share_translation_slot_with_short_workflow(rep
             payload = {'language': 'en', 'source_transcript_sha256': raw.result_sha256}
             a,b,c = await asyncio.gather(client.post(path,json=payload),client.post(path,json=payload),
                 client.post('/api/v1/translation/translate',json={'text':'Short input.'}))
+            assert all(r.status_code in (200, 429) for r in (a, b, c))
+            # A third uncached request may exceed bounded admission. Retrying after
+            # completion must still deduplicate the saved translation.
+            if a.status_code == 429:
+                assert a.headers['Retry-After'] == '1'
+                a = await client.post(path, json=payload)
+            if b.status_code == 429:
+                assert b.headers['Retry-After'] == '1'
+                b = await client.post(path, json=payload)
+            if c.status_code == 429:
+                assert c.headers['Retry-After'] == '1'
+                c = await client.post('/api/v1/translation/translate', json={'text':'Short input.'})
             assert a.status_code == b.status_code == c.status_code == 200
             assert a.json() == b.json() and len(service.calls) == 2 and service.maximum == 1
     finally: app.dependency_overrides.clear()

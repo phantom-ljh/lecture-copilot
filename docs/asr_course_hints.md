@@ -1,5 +1,9 @@
 # M6A: explicit local course-term decoding hints
 
+## Fast-preview support boundary
+
+The pinned `asr-preview-en-base` weights reject explicit course hints when zero-temperature decoding is enabled and audio is at most 15 seconds, in both text and timestamp modes. The worker returns a typed, redacted error; no hidden unhinted retry or successful receipt is produced. Unhinted requests can reuse the same warm process. See [evidence and recovery](round3b_hint_quality_20261019.md). Other profiles remain experimental. Whole-class bindings are immutable: change the server model or start a new unhinted capture rather than rewriting the saved recipe.
+
 The product starts from reviewed course materials. This experiment connects those
 materials to recognition without treating course text as speech or verified answers.
 It does not establish improved Indian-English accuracy. Obtain licensed/consented
@@ -122,3 +126,27 @@ The comparison report retains baseline/hinted plans, shared-success WER/CER/term
 retention, excluded/failure coverage and runtime evidence. No model winner is inferred.
 Use course-specific corpora; one recipe is applied to every sample in its collection.
 Never derive prompts from held-out reference transcripts: that would contaminate evaluation.
+
+
+## 本堂课明确选词（2026-10-22）
+
+课堂“更多选项”现在列出当前课程的已确认术语/缩写，默认不勾选。
+开启课堂术语提示或绑定已保存课堂前，必须选择本节课相关词。
+课程版本变化、切换或清空课程会清空选择；同一版本的界面刷新事件保留选择。
+既有课堂绑定不可改动，恢复继续使用持久化配方。短录音工具仍保留原有独立开关。
+
+`POST /api/v1/captures/{id}/live-plan` 和 `POST .../decoding-hints` 新增可选字段：
+
+```json
+{"hint_items": [{"category": "glossary", "item_index": 3}]}
+```
+
+引用随 `course_id`、`course_version` 一起提交，服务端从已确认的当前版本读取文字，
+不接受调用者输入提示文字。范围为 1–16 个不同引用；同义规范化标签重复、未确认/越界引用、
+不可用字符、单词条超过 120 字符或合计超过 400 字符均返回 422，整个请求不绑定。
+按原始课程条目顺序生成配方，未选词不算 `omitted_count`；明确选词不静默截断。
+未传该字段的旧客户端仍沿用已确认前 16 词策略，需原有显式 opt-in；`[]` 不代表回退。
+实时计划在关闭提示时携带 `hint_items` 也返回 422。
+
+配方仍保留课程版本、指纹、类别、条目索引和提示 SHA，原始课件来源可据此追溯。
+此功能仅控制提示范围，并未证明 WER 改善；此前通用词表回退结果仍适用。

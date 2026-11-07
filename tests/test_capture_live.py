@@ -64,17 +64,18 @@ def test_opt_in_full_committed_chunks_immutable_hints_and_tail_after_close(repos
     assert len(service.calls) == 2
 
 
-def test_live_full_windows_survive_append_restart_and_close_without_rewrite(repository):
+@pytest.mark.parametrize("samples", [160000, 240000, 480000])
+def test_live_full_windows_survive_append_restart_and_close_without_rewrite(repository, samples):
     capture = opened(repository); repository.start_live(capture.capture_id, 'en')
     for sequence in range(4):
-        append(repository, capture, sequence)
+        append(repository, capture, sequence, samples)
         transcribe_chunk(repository, FakeASR(), capture.capture_id, sequence, 'en')
     source = repository.summary_input(capture.capture_id, 3, 'en')
     service = SyntheticSummary()
     first = generate_summary(repository, service, capture.capture_id, 3, 'en', source.sha256)
     assert repository.load(capture.capture_id).state == 'open'
     with pytest.raises(SessionNotFound): repository.summary_input(capture.capture_id, 0, 'en')
-    append(repository, capture, 4)
+    append(repository, capture, 4, samples)
     transcribe_chunk(repository, FakeASR(), capture.capture_id, 4, 'en')
     restarted = SQLiteCaptureRepository(repository.path)
     assert [e.end_sequence for e in restarted.summary_index(capture.capture_id, 'en').entries] == [3]

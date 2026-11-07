@@ -1,0 +1,133 @@
+{
+  "input_sha256": "a441b8ed196cc6700e69082d6bd3e228bda1e2c8e08cbbc5affa1fc606359f2e",
+  "source_seconds": [
+    261,
+    270
+  ],
+  "scope": "isolated ASR, same native fallback/beam3/two threads; no HTTP or concurrent formal work",
+  "timeout_seconds": 15,
+  "attempts": [
+    {
+      "status": "completed",
+      "result": {
+        "source": {
+          "filename": "preview.wav",
+          "size_bytes": 288044,
+          "sha256": "a441b8ed196cc6700e69082d6bd3e228bda1e2c8e08cbbc5affa1fc606359f2e"
+        },
+        "engine": "faster-whisper",
+        "model_name": "faster-whisper-small",
+        "language": "en",
+        "engine_version": "1.2.1",
+        "model_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+        "sample_rate": 16000,
+        "channels": 1,
+        "duration_seconds": 9.0,
+        "inference_seconds": 3.0107016429999476,
+        "segments": [
+          {
+            "start_seconds": 0.0,
+            "end_seconds": 2.28,
+            "text": " students at the time of postdocs, if I recall."
+          },
+          {
+            "start_seconds": 2.28,
+            "end_seconds": 3.8,
+            "text": " And you shoot these alpha particles in."
+          },
+          {
+            "start_seconds": 3.8,
+            "end_seconds": 6.12,
+            "text": " And if you think of these guys as some sort of jelly-ish lump,"
+          },
+          {
+            "start_seconds": 6.12,
+            "end_seconds": 8.32,
+            "text": " then maybe they'll deflect a little bit."
+          },
+          {
+            "start_seconds": 8.32,
+            "end_seconds": 9.04,
+            "text": " But if you shoot, you know,"
+          }
+        ],
+        "raw_text": " students at the time of postdocs, if I recall. And you shoot these alpha particles in. And if you think of these guys as some sort of jelly-ish lump, then maybe they'll deflect a little bit. But if you shoot, you know,",
+        "words": null,
+        "corrected_text": null,
+        "course": null,
+        "timestamp_recovery": null,
+        "decode_timing": {
+          "first_pass_seconds": 3.009947170000032,
+          "first_pass_word_alignment": false,
+          "text_token_decode": false,
+          "vad_policy": "native",
+          "vad_retained_seconds": 9.0,
+          "alignment_retry_seconds": null
+        },
+        "decoding_hints": null
+      },
+      "wall_seconds": 4.318352565000168
+    },
+    {
+      "status": "completed",
+      "result": {
+        "source": {
+          "filename": "preview.wav",
+          "size_bytes": 288044,
+          "sha256": "a441b8ed196cc6700e69082d6bd3e228bda1e2c8e08cbbc5affa1fc606359f2e"
+        },
+        "engine": "faster-whisper",
+        "model_name": "faster-whisper-small",
+        "language": "en",
+        "engine_version": "1.2.1",
+        "model_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+        "sample_rate": 16000,
+        "channels": 1,
+        "duration_seconds": 9.0,
+        "inference_seconds": 3.21199380500002,
+        "segments": [
+          {
+            "start_seconds": 0.0,
+            "end_seconds": 2.28,
+            "text": " students at the time of postdocs, if I recall."
+          },
+          {
+            "start_seconds": 2.28,
+            "end_seconds": 3.8,
+            "text": " And you shoot these alpha particles in."
+          },
+          {
+            "start_seconds": 3.8,
+            "end_seconds": 6.12,
+            "text": " And if you think of these guys as some sort of jelly-ish lump,"
+          },
+          {
+            "start_seconds": 6.12,
+            "end_seconds": 8.32,
+            "text": " then maybe they'll deflect a little bit."
+          },
+          {
+            "start_seconds": 8.32,
+            "end_seconds": 9.04,
+            "text": " But if you shoot, you know,"
+          }
+        ],
+        "raw_text": " students at the time of postdocs, if I recall. And you shoot these alpha particles in. And if you think of these guys as some sort of jelly-ish lump, then maybe they'll deflect a little bit. But if you shoot, you know,",
+        "words": null,
+        "corrected_text": null,
+        "course": null,
+        "timestamp_recovery": null,
+        "decode_timing": {
+          "first_pass_seconds": 3.2110423369999808,
+          "first_pass_word_alignment": false,
+          "text_token_decode": false,
+          "vad_policy": "native",
+          "vad_retained_seconds": 9.0,
+          "alignment_retry_seconds": null
+        },
+        "decoding_hints": null
+      },
+      "wall_seconds": 3.21445302799998
+    }
+  ]
+}

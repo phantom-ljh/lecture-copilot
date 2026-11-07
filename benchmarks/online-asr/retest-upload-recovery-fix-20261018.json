@@ -1,0 +1,23 @@
+{
+  "scope": "targeted_upload_recovery_after_interpreter_selection_fix",
+  "tests": 1,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "passed": 1,
+  "elapsed_seconds": 3.855,
+  "junit_sha256": "925a2a798dae0b947b245901a74aba35799356634d17d8bf145b52fa7caf59f2",
+  "source_sha256": {
+    "tools/benchmark_capture_upload.cjs": "c09c34a1f74fcb82160eafdc73901efe23566896e24f4f360b10d6d9fadde648",
+    "tests/test_capture_upload_recovery.py": "fa982ae41b7f968439cb154d4735921f1117d277d1d68783acaa18cb17208b20",
+    "tools/test_online_protocol.py": "ec7bf9d1fa2272d3b77cbfd9d39d462c52050e20326de51293f24466512325f7"
+  },
+  "cause_evidence": [
+    "The Node harness hardcoded .venv/bin/python instead of the interpreter running pytest.",
+    "Old .venv lacks uvicorn.__main__ and cannot import the FastAPI app because Starlette is incomplete.",
+    "The harness now honors LECTURE_COPILOT_BENCHMARK_PYTHON; pytest passes sys.executable explicitly."
+  ],
+  "actual_fastapi_sqlite_tcp_fault_proxy": true,
+  "native_model_executed": false,
+  "full_suite_rerun_after_fix": false
+}

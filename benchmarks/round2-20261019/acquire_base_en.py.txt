@@ -1,0 +1,18 @@
+import urllib.request,json,pathlib,hashlib,time,concurrent.futures,os
+repo=pathlib.Path('/workspace/scratch/8d164939169d/lecture-copilot');review=json.loads((repo/'benchmarks/round2-20261019/base-en-model-review.json').read_text());revision=review['revision']
+assert review['license_id'].lower()=='mit'
+url='https://huggingface.co/api/models/Systran/faster-whisper-base.en/revision/'+revision+'?blobs=true'
+with urllib.request.urlopen(url,timeout=20) as response:meta=json.load(response)
+model=next(x for x in meta['siblings'] if x['rfilename']=='model.bin');expected=model['lfs']['sha256'];size=model['size']
+root=pathlib.Path('/workspace/scratch/8d164939169d/round2-assets/models/faster-whisper-base.en');root.mkdir(parents=True,exist_ok=True)
+def acquire(name):
+ at=time.monotonic();source='https://huggingface.co/Systran/faster-whisper-base.en/resolve/'+revision+'/'+name;path=root/name;part=root/(name+'.partial');h=hashlib.sha256();count=0
+ with urllib.request.urlopen(source,timeout=30) as response,part.open('xb') as out:
+  while block:=response.read(1024*1024):
+   count+=len(block)
+   if time.monotonic()-at>150 or count>200000000:raise TimeoutError('asset budget')
+   out.write(block);h.update(block)
+ if name=='model.bin' and (h.hexdigest()!=expected or count!=size):raise ValueError('publisher LFS hash mismatch')
+ os.replace(part,path);r={'name':name,'source_url':source,'bytes':count,'sha256':h.hexdigest(),'seconds':time.monotonic()-at};print(json.dumps(r),flush=True);return r
+with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:files=list(pool.map(acquire,['model.bin','config.json','tokenizer.json','vocabulary.txt','README.md']))
+(repo/'benchmarks/round2-20261019/base-en-acquisition.json').write_text(json.dumps({'repo':review['repo'],'revision':revision,'license_id':review['license_id'],'publisher_model_sha256':expected,'files':files},indent=2)+'\n')

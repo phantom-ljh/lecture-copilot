@@ -48,6 +48,7 @@
     const first = value.source.sources[0], last = value.source.sources.at(-1);
     $("classroom-summary-info").textContent = `课堂 ${(first.start_sample / 16000).toFixed(2)}–${((last.start_sample + last.sample_count) / 16000).toFixed(2)} 秒 · ${value.output.engine} / ${value.output.model_name}`;
     const list = $("classroom-summary-points"); list.replaceChildren();
+    client.appendEvidenceReview(list, value);
     if (!value.output.draft.points.length) list.textContent = "此窗口的已保存识别结果无可总结文字；不能证明录音中没有声音。";
     for (const point of value.output.draft.points) {
       const item = document.createElement("article"), text = document.createElement("p"); text.textContent = point.text; item.append(text);

@@ -1,0 +1,39 @@
+import hashlib
+import html
+import json
+from pathlib import Path
+
+root = Path.cwd()
+out = root / 'benchmarks/round4d-20261023'
+suite = json.loads((root / 'benchmarks/round4b-20261022/review-suite.json').read_text())
+entries = [json.loads(line) for line in (out / 'paired-native.jsonl').read_text().splitlines()]
+lookup = {(e['role'],e['unit_id']): e for e in entries}
+rows = []
+for unit in suite['units']:
+    cells = [html.escape(unit['id']), html.escape(unit['source_text']), html.escape(unit['reference_translation'])]
+    for role in ('baseline','candidate'):
+        e = lookup.get((role,unit['id']), {'status':'not_run'})
+        text = e['result']['translated_text'] if e['status']=='completed' else e['status']
+        cells.append(html.escape(text))
+    rows.append('<tr>' + ''.join('<td>'+cell+'</td>' for cell in cells) + '</tr>')
+page = '''<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Translation candidate review</title>
+<style>body{font:16px/1.6 system-ui;margin:24px;color:#152638;background:#f8fafc}table{border-collapse:collapse;width:100%;background:white}td,th{border:1px solid #cad3dc;padding:12px;vertical-align:top}th{background:#e9f0f6}td{min-width:160px}h1{font-size:24px}.scroll{overflow:auto}</style>
+<h1>第 4d 轮翻译对照 · 待人工审阅</h1><p>100 个合成诊断单元，同一原文的两模型输出。参考译文由助手编写，尚未经人工核准。术语命中和数字检查均不是语义准确率；本页未进行真实浏览器验收。</p>
+<div class="scroll"><table><thead><tr><th>ID</th><th>原文</th><th>草拟参考</th><th>OPUS 基线</th><th>MADLAD 候选</th></tr></thead><tbody>'''+''.join(rows)+'</tbody></table></div></html>'
+(out / 'review.html').write_text(page)
+assert page.count('<tr>') == 101
+assert '<script' not in page and 'src="http' not in page
+selected = ['electricity-1','electricity-3','thermal-2','energy-1','energy-3','crystals-1','crystals-2','contribution-3','investment-4','newton-3','budget-3']
+triage = []
+for unit in suite['units']:
+    if unit['id'] in selected:
+        targets = {}
+        for role in ('baseline','candidate'):
+            e=lookup.get((role,unit['id']))
+            if e and e['status']=='completed':
+                text=e['result']['translated_text']
+                targets[role]={'text':text,'sha256':hashlib.sha256(text.encode()).hexdigest()}
+        triage.append({'unit_id':unit['id'],'source_text':unit['source_text'],
+                       'source_sha256':unit['source_sha256'], 'outputs':targets,'human_review':'pending'})
+(out / 'selected-review.json').write_text(json.dumps(triage,ensure_ascii=False,indent=2)+'\n')
+print(json.dumps({'data_rows':len(rows),'selected_pending_rows':len(triage)}))

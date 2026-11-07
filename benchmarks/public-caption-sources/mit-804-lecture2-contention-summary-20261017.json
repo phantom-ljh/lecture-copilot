@@ -1,0 +1,91 @@
+{
+  "scope": "native_formal_preview_contention_summary",
+  "source_id": "mit-804-s13-lecture2",
+  "run_order": [
+    "baseline-1",
+    "priority-1",
+    "priority-2",
+    "baseline-2"
+  ],
+  "unique_audio_seconds": 30,
+  "unique_formal_inputs": 2,
+  "unique_preview_inputs": 2,
+  "profiles": {
+    "baseline": {
+      "requests": 12,
+      "formal_mean_seconds": 3.34545404683332,
+      "formal_max_seconds": 3.699827174999996,
+      "formal_native_mean_seconds": 3.3378873037500036,
+      "preview_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "run_formal_means": [
+        3.326551981999993,
+        3.364356111666647
+      ],
+      "recovery_statuses": [
+        200,
+        200
+      ],
+      "archive_created": [
+        false,
+        false
+      ]
+    },
+    "priority": {
+      "requests": 12,
+      "formal_mean_seconds": 3.1484616159999916,
+      "formal_max_seconds": 3.431206467999914,
+      "formal_native_mean_seconds": 3.1411977132500035,
+      "preview_statuses": [
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429
+      ],
+      "run_formal_means": [
+        3.2193918501666494,
+        3.077531381833334
+      ],
+      "recovery_statuses": [
+        200,
+        200
+      ],
+      "archive_created": [
+        false,
+        false
+      ]
+    }
+  },
+  "matching_formal_text_and_input_hash_pairs": 12,
+  "formal_pairs": 12,
+  "actual_browser_latency_measured": false,
+  "accuracy_improvement_verified": false,
+  "commercial_acceptance_verified": false,
+  "one_hour_endurance_verified": false,
+  "limitations": [
+    "Shared host; descriptive timings without confidence intervals.",
+    "One formal ASR job plus one preview; not production user concurrency.",
+    "Admission only; already-running previews are not interrupted.",
+    "No human Chinese semantic review or independent speaker/accent coverage."
+  ]
+}

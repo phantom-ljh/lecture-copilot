@@ -1,0 +1,20 @@
+{
+  "core_tests": {
+    "passed": 1741,
+    "skipped": 22,
+    "warnings": 3,
+    "seconds": 158.21
+  },
+  "ruff": "passed",
+  "pip_check": "passed",
+  "git_diff_check": "passed",
+  "two_complete_hour_runs": false,
+  "preview_timeout_fixed": false,
+  "target_device_acceptance": false,
+  "production_model_defaults_changed": false,
+  "notes": [
+    "Native reports retain the harness hash at execution; subsequent change only records failed request elapsed time.",
+    "No browser or physical microphone test in this round.",
+    "Resource sampler incomplete marker is not a resource measurement."
+  ]
+}

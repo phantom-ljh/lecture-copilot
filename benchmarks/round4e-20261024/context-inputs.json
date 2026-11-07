@@ -1,0 +1,246 @@
+{
+  "parent_suite_sha256": "dec9c52a2a7b1531da8bb23653d97f2039e419e6d1ea048f2fb55ebb3b63d1d6",
+  "batch_sha256": "e19967c1a0e6819169f2da1e0816b02ccd8c1a5e7db5f5b640b125f0f8b9bd21",
+  "windows": [
+    {
+      "id": "uniform_motion",
+      "source_text": "The cart travels 12 metres in 3 seconds. Its average speed is 4 metres per second. This average does not prove that the speed was constant. If the cart reverses direction, distance and displacement differ. Use displacement, not distance, to calculate average velocity.",
+      "source_sha256": "84947943f83e513b39c76fa27e14968a71cf970517f5a8f1e5ee1aa9b981a503",
+      "sentence_ids": [
+        "uniform_motion-1",
+        "uniform_motion-2",
+        "uniform_motion-3",
+        "uniform_motion-4",
+        "uniform_motion-5"
+      ]
+    },
+    {
+      "id": "newton",
+      "source_text": "The net force on the block is 6 newtons. The block has a mass of 2 kilograms. Its acceleration is therefore 3 metres per second squared. Zero net force does not require zero velocity. The forces balance only when their vector sum is zero.",
+      "source_sha256": "568386b3cbbf27f913e62d6c27df73bca5e32098696a0876f42d916474515dfa",
+      "sentence_ids": [
+        "newton-1",
+        "newton-2",
+        "newton-3",
+        "newton-4",
+        "newton-5"
+      ]
+    },
+    {
+      "id": "energy",
+      "source_text": "The spring stores 0.25 joules of elastic energy. Doubling the extension quadruples the energy in this ideal spring. This result assumes that Hooke's law remains valid. Friction converts mechanical energy into thermal energy. A decrease in mechanical energy does not violate total energy conservation.",
+      "source_sha256": "4a7df79a897ec5fac490529d04040aef1d85ce888dee68a336998c1a52d94388",
+      "sentence_ids": [
+        "energy-1",
+        "energy-2",
+        "energy-3",
+        "energy-4",
+        "energy-5"
+      ]
+    },
+    {
+      "id": "electricity",
+      "source_text": "The resistor carries a current of 2 milliamperes. The potential difference across it is 6 volts. Its resistance is 3 kilohms under these conditions. Current is not consumed as it passes through a resistor. Reversing the voltage reverses the conventional current in this resistor.",
+      "source_sha256": "0ed5530665b30e9081c20a9642662c3c5871a24f7a85ba33a66dcd6d83947680",
+      "sentence_ids": [
+        "electricity-1",
+        "electricity-2",
+        "electricity-3",
+        "electricity-4",
+        "electricity-5"
+      ]
+    },
+    {
+      "id": "waves",
+      "source_text": "The sound wave has a frequency of 500 hertz. Its period is 2 milliseconds. Increasing amplitude does not necessarily increase frequency. In the same medium, wavelength decreases when frequency increases at fixed wave speed. The particles oscillate locally while the disturbance propagates.",
+      "source_sha256": "9d71f4ff87e40dcfa0ea4c8ad65f4ccf450cfc9d53b852e9a5541e5e8e46f998",
+      "sentence_ids": [
+        "waves-1",
+        "waves-2",
+        "waves-3",
+        "waves-4",
+        "waves-5"
+      ]
+    },
+    {
+      "id": "quantum",
+      "source_text": "The measured energy is 1.2e-3 electronvolts. The state is a superposition of two energy eigenstates. An eigenvalue is a number, whereas an eigenvector is a state vector. A measurement does not generally return the expectation value. The probabilities must sum to 1 for a normalized state.",
+      "source_sha256": "f30933258c91713e6fb0d3a6a98947c878c3b50d20b9bb3690e2dfeebe38dc22",
+      "sentence_ids": [
+        "quantum-1",
+        "quantum-2",
+        "quantum-3",
+        "quantum-4",
+        "quantum-5"
+      ]
+    },
+    {
+      "id": "crystals",
+      "source_text": "The lattice spacing is 0.3 nanometres. The reciprocal lattice is defined in wavevector space. A crystal lattice is not the same as its atomic basis. The structure factor can make an otherwise allowed reflection vanish. We neglect defects in this idealized calculation.",
+      "source_sha256": "1dc1e994dce8ec5e959edc7b6e57041d495e7eafe40473aed93d7f2e1f670fdd",
+      "sentence_ids": [
+        "crystals-1",
+        "crystals-2",
+        "crystals-3",
+        "crystals-4",
+        "crystals-5"
+      ]
+    },
+    {
+      "id": "thermal",
+      "source_text": "The sample warms from 20 degrees Celsius to 25 degrees Celsius. The temperature increase is 5 kelvin. Heat capacity is not the same as specific heat capacity. The calculation assumes that no heat escapes to the surroundings. At a phase transition, added heat need not raise the temperature.",
+      "source_sha256": "e9bc801a32ea645df204f6b1cf711761c889ee622421fd0f72f5cbff838faa1d",
+      "sentence_ids": [
+        "thermal-1",
+        "thermal-2",
+        "thermal-3",
+        "thermal-4",
+        "thermal-5"
+      ]
+    },
+    {
+      "id": "contribution",
+      "source_text": "The selling price is 12 dollars per unit. Variable cost is 7 dollars per unit. Contribution is therefore 5 dollars per unit. Contribution is not the same as profit. Fixed costs must still be deducted to calculate profit.",
+      "source_sha256": "aee95b76204ed723a910e42cefb07de48dc9367482c802237bf9616b14a6c6e2",
+      "sentence_ids": [
+        "contribution-1",
+        "contribution-2",
+        "contribution-3",
+        "contribution-4",
+        "contribution-5"
+      ]
+    },
+    {
+      "id": "breakeven",
+      "source_text": "Monthly fixed costs are 2000 dollars. Contribution is 4 dollars per unit. The break-even volume is 500 units. This calculation assumes a constant selling price and unit variable cost. Selling fewer than 500 units produces a loss under these assumptions.",
+      "source_sha256": "c96ff506dfca1d32f6584a184bc87653949addb9a94fc5c8f844b90cd63ba00c",
+      "sentence_ids": [
+        "breakeven-1",
+        "breakeven-2",
+        "breakeven-3",
+        "breakeven-4",
+        "breakeven-5"
+      ]
+    },
+    {
+      "id": "budget",
+      "source_text": "Budgeted revenue is 2 million dollars. Actual revenue is 1.8 million dollars. The revenue shortfall is 200000 dollars. Lower revenue does not by itself identify the cause of the shortfall. Check both sales volume and selling price before drawing a conclusion.",
+      "source_sha256": "1aa1d501e0382d6a42ae8da53a94844ebbc153bacf216083a5576d2004e06775",
+      "sentence_ids": [
+        "budget-1",
+        "budget-2",
+        "budget-3",
+        "budget-4",
+        "budget-5"
+      ]
+    },
+    {
+      "id": "cash",
+      "source_text": "A credit sale increases revenue before the cash is collected. The customer will pay 30 days after the invoice date. Profit does not guarantee that enough cash is available. The cash budget records expected receipts and payments. Do not count the same receipt twice.",
+      "source_sha256": "59fbc14ba66bbda7142ab7720744109aa3adb3fc0720b4a6622a056279d9742d",
+      "sentence_ids": [
+        "cash-1",
+        "cash-2",
+        "cash-3",
+        "cash-4",
+        "cash-5"
+      ]
+    },
+    {
+      "id": "variances",
+      "source_text": "The standard material price is 5 dollars per kilogram. The actual material price is 6 dollars per kilogram. The price difference is 1 dollar per kilogram adverse. A favourable price variance may accompany an adverse usage variance. Cheap material is not necessarily economical if it creates more waste.",
+      "source_sha256": "f747eeeac5154f1f656fa097d918981135f14317f14c8a9a119972b9e0b11250",
+      "sentence_ids": [
+        "variances-1",
+        "variances-2",
+        "variances-3",
+        "variances-4",
+        "variances-5"
+      ]
+    },
+    {
+      "id": "investment",
+      "source_text": "The initial investment is 100000 dollars. The discount rate is 5 percent per year. Future cash flows must be discounted to the same valuation date. A positive net present value depends on the assumptions used. Payback period ignores cash flows after the payback date.",
+      "source_sha256": "1579c3b34a2f06c9ab9cc672fe171b2f71a3a4c23416c9260030df2e857f3476",
+      "sentence_ids": [
+        "investment-1",
+        "investment-2",
+        "investment-3",
+        "investment-4",
+        "investment-5"
+      ]
+    },
+    {
+      "id": "costing",
+      "source_text": "The machine setup cost pool contains 30000 dollars. There are 60 setups in the period. The allocation rate is 500 dollars per setup. Using labour hours instead may change the cost assigned to each product. An allocation is not evidence that the allocated cost is avoidable.",
+      "source_sha256": "500bf7854dae288604eb21fb13500abdff1529d0d30c249b71d714412b5100ff",
+      "sentence_ids": [
+        "costing-1",
+        "costing-2",
+        "costing-3",
+        "costing-4",
+        "costing-5"
+      ]
+    },
+    {
+      "id": "decision",
+      "source_text": "The special order requires 100 additional units. Spare capacity is available for the whole order. The existing factory rent will not change if the order is accepted. Only future cash flows that differ between alternatives are relevant here. If capacity becomes scarce, include the opportunity cost.",
+      "source_sha256": "062212790cb90a9ef3f2fb958d20271015dd9f14605124d8d02a0c69fcfe91f0",
+      "sentence_ids": [
+        "decision-1",
+        "decision-2",
+        "decision-3",
+        "decision-4",
+        "decision-5"
+      ]
+    },
+    {
+      "id": "hypothetical_offer",
+      "source_text": "In this fictional example, the seller offers the bicycle for 200 dollars. The buyer asks whether payment can be delayed by 7 days. The question alone does not tell us whether the buyer accepted the offer. Assume for this exercise that the offer remains open until Friday. Do not infer facts about a reply that the example does not provide.",
+      "source_sha256": "dfc8aed1211c43760580d4a041b32d3ba9c1579e67b8dc76238e3de6c8b47ed4",
+      "sentence_ids": [
+        "hypothetical_offer-1",
+        "hypothetical_offer-2",
+        "hypothetical_offer-3",
+        "hypothetical_offer-4",
+        "hypothetical_offer-5"
+      ]
+    },
+    {
+      "id": "hypothetical_evidence",
+      "source_text": "The fictional agreement mentions delivery on 15 June. The witness says that the package arrived on 16 June. The witness did not see the package being opened. We cannot conclude from this statement alone that the contents were damaged. Separate what the witness observed from what the witness inferred.",
+      "source_sha256": "ade91486db50411ceaa87f29d334db36b3cd0487d19113de46dba14752828e36",
+      "sentence_ids": [
+        "hypothetical_evidence-1",
+        "hypothetical_evidence-2",
+        "hypothetical_evidence-3",
+        "hypothetical_evidence-4",
+        "hypothetical_evidence-5"
+      ]
+    },
+    {
+      "id": "correction",
+      "source_text": "The first slide shows 50 participants. Correction: the final sample contains 45 participants. Five participants withdrew before the second session. Use the corrected sample size in the summary. Do not present the earlier figure as the final result.",
+      "source_sha256": "74b8974fe9a0c066a6e48eb672a0d707202f8c7e3c407f11015e5a2126c572a4",
+      "sentence_ids": [
+        "correction-1",
+        "correction-2",
+        "correction-3",
+        "correction-4",
+        "correction-5"
+      ]
+    },
+    {
+      "id": "uncertainty",
+      "source_text": "The preliminary survey suggests that 60 percent prefer option A. Only 20 people answered the survey. The result may not represent the entire class. We have not tested whether the difference is statistically significant. Report this as a preliminary observation rather than a proven conclusion.",
+      "source_sha256": "5a9060886dc268cf6fe5ba25f5c281e5a0097130ce8e1aa26c7717983eb2adaf",
+      "sentence_ids": [
+        "uncertainty-1",
+        "uncertainty-2",
+        "uncertainty-3",
+        "uncertainty-4",
+        "uncertainty-5"
+      ]
+    }
+  ]
+}

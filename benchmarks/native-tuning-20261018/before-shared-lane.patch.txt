@@ -1,0 +1,311 @@
+diff --git a/src/lecture_copilot/asr/provider.py b/src/lecture_copilot/asr/provider.py
+index 0734020..9309a4b 100644
+--- a/src/lecture_copilot/asr/provider.py
++++ b/src/lecture_copilot/asr/provider.py
+@@ -94,6 +94,20 @@ class FasterWhisperProvider:
+             local_files_only=True,
+         )
+ 
++    def warmup(self):
++        """Initialize acoustic/decoder kernels with synthetic input; retain no text."""
++        import numpy as np
++
++        # Silence with VAD enabled would skip the encoder entirely. One bounded
++        # token warms the real acoustic path without decoding a fictitious lecture.
++        segments, _ = self.model.transcribe(
++            np.zeros(48000, dtype=np.float32), language='en', beam_size=1,
++            vad_filter=False, condition_on_previous_text=False,
++            without_timestamps=True, temperature=(0.0,), max_new_tokens=1,
++        )
++        for _ in segments:
++            pass
++
+     def transcribe(
+         self, audio: Path, source: AudioSource, duration: float, language: str,
+         *, decoding_hints: ASRDecodingHints | None = None,
+diff --git a/src/lecture_copilot/asr/warm_service.py b/src/lecture_copilot/asr/warm_service.py
+index eb43b11..f88262c 100644
+--- a/src/lecture_copilot/asr/warm_service.py
++++ b/src/lecture_copilot/asr/warm_service.py
+@@ -4,6 +4,7 @@ import json
+ import multiprocessing
+ import threading
+ from pathlib import Path
++from tempfile import TemporaryDirectory
+ from uuid import uuid4
+ 
+ from lecture_copilot.asr.audio import ASRFailed, ASRTimeout, ASRUnavailable
+@@ -21,6 +22,31 @@ class WarmTranscriptionService(IsolatedTranscriptionService):
+         self._lock = threading.Lock()
+         self._closed = False
+ 
++    def warmup(self):
++        """Load and initialize the same killable worker used by subsequent requests."""
++        with self._lock:
++            if self._closed or self.model_path is None:
++                raise ASRUnavailable('configured open ASR service required for warmup')
++            try:
++                with TemporaryDirectory(prefix='lecture-warmup-') as temporary:
++                    directory = Path(temporary)
++                    (directory / 'manifest.json').write_text(json.dumps({'operation': 'warmup'}))
++                    self._run_worker(directory)
++                    path = directory / 'result.json'
++                    if path.stat().st_size > 1024:
++                        raise ValueError('invalid warmup receipt')
++                    value = json.loads(path.read_bytes())
++                    if value == {'error': 'unavailable'}:
++                        raise ASRUnavailable('ASR warmup unavailable')
++                    if value != {'warmup': 'ready'}:
++                        raise ASRFailed('ASR warmup failed')
++            except (ASRFailed, ASRTimeout, ASRUnavailable):
++                self._discard_worker()
++                raise
++            except (OSError, ValueError, TypeError) as error:
++                self._discard_worker()
++                raise ASRFailed('invalid ASR warmup receipt') from error
++
+     def transcribe(self, filename: str, content: bytes, language: str, *,
+                    decoding_hints=None, preview_start_sample=None):
+         with self._lock:
+diff --git a/src/lecture_copilot/asr/warm_worker.py b/src/lecture_copilot/asr/warm_worker.py
+index e50714b..ad286c1 100644
+--- a/src/lecture_copilot/asr/warm_worker.py
++++ b/src/lecture_copilot/asr/warm_worker.py
+@@ -13,6 +13,11 @@ from lecture_copilot.asr.provider import FasterWhisperProvider
+ 
+ def process_job(directory: Path, provider):
+     manifest = json.loads((directory / "manifest.json").read_text())
++    if manifest.get('operation') == 'warmup':
++        if manifest != {'operation': 'warmup'}:
++            raise ValueError('warmup must not contain user audio or context')
++        provider.warmup()
++        return json.dumps({'warmup': 'ready'})
+     options = {}
+     if manifest.get("preview_start_sample") is not None:
+         options["preview_start_sample"] = manifest["preview_start_sample"]
+@@ -74,6 +79,12 @@ def serve_aligned_preview_worker(connection: Connection, model_path: Path):
+                  provider_factory=partial(FasterWhisperProvider, include_words=True))
+ 
+ 
++def serve_text_formal_worker(connection: Connection, model_path: Path):
++    """Keep beam5 and native VAD; opt in only for explicit short English input."""
++    serve_worker(connection, model_path,
++                 provider_factory=partial(FasterWhisperProvider, short_text_decode=True))
++
++
+ def serve_fast_preview_worker(connection: Connection, model_path: Path):
+     serve_worker(connection, model_path,
+                  provider_factory=partial(FasterWhisperProvider, temperature_zero=True))
+diff --git a/src/lecture_copilot/capture/preview.py b/src/lecture_copilot/capture/preview.py
+index aab9161..0516027 100644
+--- a/src/lecture_copilot/capture/preview.py
++++ b/src/lecture_copilot/capture/preview.py
+@@ -223,9 +223,11 @@ class PreviewRuntime:
+     def process(self, content, start_sample, translate):
+         return self.translate(self.transcribe(content, start_sample), translate)
+ 
+-    def warmup(self):
++    def warmup(self, *, native=False):
+         """Preload preview workers using public synthetic input, outside session state."""
+         with self.admission():
++            if native:
++                self.asr.warmup()
+             content = canonical_wav(b'\0\0' * 48000)
+             raw = self.asr.transcribe('startup-silence.wav', content, 'en')
+             if raw.raw_text.strip():
+diff --git a/src/lecture_copilot/config.py b/src/lecture_copilot/config.py
+index 0e5ec57..29a471f 100644
+--- a/src/lecture_copilot/config.py
++++ b/src/lecture_copilot/config.py
+@@ -22,6 +22,8 @@ class Settings(BaseSettings):
+     enable_preview_temperature_zero: bool = False
+     enable_preview_text_decode: bool = False
+     enable_preview_startup_warmup: bool = False
++    enable_pipeline_startup_warmup: bool = False
++    enable_formal_text_decode: bool = False
+     preview_beam_size: int = Field(default=3, ge=3, le=5)
+     preview_cpu_threads: int = Field(default=2, ge=2, le=4)
+     enable_preview_alignment_first: bool = True
+@@ -64,6 +66,12 @@ class Settings(BaseSettings):
+ 
+         if (self.online_asr_manifest_path is None) != (self.online_asr_manifest_sha256 is None):
+             raise ValueError('online ASR requires both local model manifest and its pinned SHA-256')
++        if self.enable_formal_text_decode and not self.asr_reuse_worker:
++            raise ValueError('formal text decoding requires the reusable ASR worker')
++        if self.enable_pipeline_startup_warmup and (
++                self.asr_model_path is None or self.translation_model_path is None
++                or not self.asr_reuse_worker or not self.translation_reuse_worker):
++            raise ValueError('pipeline warmup requires reusable server ASR and translation models')
+         if self.enable_preview_startup_warmup and (
+                 not self.enable_live_preview or self.translation_model_path is None
+                 or (self.preview_asr_model_path or self.asr_model_path) is None):
+diff --git a/src/lecture_copilot/main.py b/src/lecture_copilot/main.py
+index 8e15f29..6393ce6 100644
+--- a/src/lecture_copilot/main.py
++++ b/src/lecture_copilot/main.py
+@@ -1,4 +1,5 @@
+ from contextlib import asynccontextmanager
++from functools import partial
+ 
+ import anyio
+ from fastapi import FastAPI
+@@ -21,6 +22,7 @@ from lecture_copilot.api.ui import router as ui_router
+ from lecture_copilot.asr.service import IsolatedTranscriptionService
+ from lecture_copilot.asr.online_service import OnlineProcess
+ from lecture_copilot.asr.warm_service import WarmTranscriptionService
++from lecture_copilot.asr.warm_worker import serve_text_formal_worker
+ from lecture_copilot.capture.preview import PreviewRuntime
+ from lecture_copilot.capture.progress_compression import CaptionProgressCompression
+ from lecture_copilot.config import settings
+@@ -32,7 +34,8 @@ from lecture_copilot.translation.warm_service import WarmTranslationService
+ @asynccontextmanager
+ async def lifespan(application: FastAPI):
+     service_type = WarmTranscriptionService if settings.asr_reuse_worker else IsolatedTranscriptionService
+-    service = service_type(settings.asr_model_path, settings.asr_timeout_seconds)
++    options = {'worker_target': serve_text_formal_worker} if settings.enable_formal_text_decode else {}
++    service = service_type(settings.asr_model_path, settings.asr_timeout_seconds, **options)
+     translation_type = (WarmTranslationService if settings.translation_reuse_worker
+                         else IsolatedTranslationService)
+     translation = translation_type(settings.translation_model_path, settings.translation_timeout_seconds)
+@@ -44,7 +47,12 @@ async def lifespan(application: FastAPI):
+               if settings.online_asr_manifest_path is not None else None)
+     application.state.online_asr_service = online
+     try:
+-        if preview is not None and settings.enable_preview_startup_warmup:
++        if settings.enable_pipeline_startup_warmup:
++            await anyio.to_thread.run_sync(service.warmup)
++            await anyio.to_thread.run_sync(translation.translate, 'Hello.')
++            if preview is not None:
++                await anyio.to_thread.run_sync(partial(preview.warmup, native=True))
++        elif preview is not None and settings.enable_preview_startup_warmup:
+             await anyio.to_thread.run_sync(preview.warmup)
+         yield
+     finally:
+diff --git a/tools/benchmark_live_capture.py b/tools/benchmark_live_capture.py
+index e8ddbff..6b1fedf 100644
+--- a/tools/benchmark_live_capture.py
++++ b/tools/benchmark_live_capture.py
+@@ -93,7 +93,7 @@ def preview(client, pcm, end, clock, model_hash, text_decode):
+         return {**item, **failure_fields(error, end)}, None
+ 
+ 
+-def formal(client, capture, sequence, content, clock, model_hash):
++def formal(client, capture, sequence, content, clock, model_hash, text_decode=False):
+     start, end = sequence * 15, (sequence + 1) * 15
+     at = time.monotonic()
+     base = f'/api/v1/captures/{capture}/chunks/{sequence}'
+@@ -104,6 +104,8 @@ def formal(client, capture, sequence, content, clock, model_hash):
+                                                                json={'language': 'en'})))
+         english_at = time.monotonic()
+         raw = tr.result
++        if text_decode and (raw.decode_timing is None or not raw.decode_timing.text_token_decode):
++            raise ValueError('formal text decoding policy mismatch')
+         if (str(tr.capture_id) != capture or tr.sequence != sequence
+                 or tr.start_sample != start * 16000 or tr.sample_count != 15 * 16000
+                 or raw.source.sha256 != digest(content) or raw.source.size_bytes != len(content)
+@@ -126,6 +128,10 @@ def formal(client, capture, sequence, content, clock, model_hash):
+         done = time.monotonic()
+         return {**item, 'status': 'completed', 'source_binding_valid': True,
+                 'asr_inference_seconds': raw.inference_seconds,
++                'native_text_token_decode': (raw.decode_timing.text_token_decode
++                                             if raw.decode_timing is not None else None),
++                'native_alignment_retry_seconds': (raw.decode_timing.alignment_retry_seconds
++                                                    if raw.decode_timing is not None else None),
+                 'english_request_seconds': english_at - at,
+                 'bilingual_request_seconds': done - at,
+                 'bilingual_latest_sample_wait_seconds': done - clock - end,
+@@ -136,7 +142,7 @@ def formal(client, capture, sequence, content, clock, model_hash):
+ 
+ 
+ def replay(client, preview_client, formal_client, pcm, duration, model_hash, report,
+-           text_decode, reference):
++           text_decode, reference, formal_text_decode=False):
+     capture = str(uuid4())
+     base = '/api/v1/captures/' + capture
+     checked(client.post('/api/v1/captures', json={'capture_id': capture, 'title': 'Native paced replay'}))
+@@ -145,6 +151,7 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
+     hypotheses, pending, preview_future = {}, [], None
+     clock = time.monotonic()
+     max_pending = 0
++    report.update(last_replay_tick_seconds=0, maximum_pending_formal_chunks=0)
+ 
+     def collect():
+         nonlocal pending
+@@ -165,6 +172,7 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
+             while time.monotonic() < clock + end:
+                 time.sleep(min(.05, max(0, clock + end - time.monotonic())))
+             collect()
++            report['last_replay_tick_seconds'] = end
+             if preview_future is not None and preview_future.done():
+                 item, _ = preview_future.result()
+                 report['items'].append(item)
+@@ -172,6 +180,7 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
+                 preview_future = None
+             if end % 15 == 0:
+                 if len(pending) >= 3:
++                    report['failure_reason'] = 'formal_backlog_budget_exceeded'
+                     raise RuntimeError('bounded formal backlog exceeded')
+                 sequence = end // 15 - 1
+                 content = wav_chunk(pcm[(end - 15) * 32000:end * 32000])
+@@ -182,8 +191,9 @@ def replay(client, preview_client, formal_client, pcm, duration, model_hash, rep
+                         or chunk.start_sample != sequence * 240000 or chunk.sample_count != 240000):
+                     raise ValueError('upload source mismatch')
+                 pending.append(formal_pool.submit(formal, formal_client, capture, sequence,
+-                                                   content, clock, model_hash))
++                                                   content, clock, model_hash, formal_text_decode))
+                 max_pending = max(max_pending, len(pending))
++                report['maximum_pending_formal_chunks'] = max_pending
+             if preview_future is None:
+                 preview_future = preview_pool.submit(preview, preview_client, pcm, end, clock,
+                                                        model_hash, text_decode)
+@@ -233,6 +243,8 @@ def main():
+     parser.add_argument('--offset', type=int, default=0)
+     parser.add_argument('--text-decode', action='store_true')
+     parser.add_argument('--startup-warmup', action='store_true')
++    parser.add_argument('--pipeline-warmup', action='store_true')
++    parser.add_argument('--formal-text-decode', action='store_true')
+     args = parser.parse_args()
+     if args.output.exists():
+         raise ValueError('new report path required')
+@@ -251,8 +263,13 @@ def main():
+               'hashes': hashes, 'caption_source': reference.source,
+               'preview_text_decode_enabled': args.text_decode,
+               'preview_startup_warmup_enabled': args.startup_warmup,
++              'pipeline_startup_warmup_enabled': args.pipeline_warmup,
++              'formal_text_decode_enabled': args.formal_text_decode,
+               'preview_beam_size': 3, 'preview_cpu_threads': 2,
+-              'formal_asr_profile': 'unchanged native defaults; isolated preview model worker',
++              'formal_asr_profile': ('beam5 short-English text decode, native VAD, CPU2'
++                                    if args.formal_text_decode else
++                                    'unchanged native defaults; isolated preview model worker'),
++              'measurement_harness_sha256': digest(Path(__file__).read_bytes()),
+               'browser_or_microphone_measured': False, 'public_network_measured': False,
+               'one_hour_endurance_verified': False, 'translation_quality_verified': False,
+               'accuracy_improvement_verified': False, 'personally_audio_reviewed': False}
+@@ -266,6 +283,8 @@ def main():
+                     'ENABLE_PREVIEW_ALIGNMENT_FIRST': 'true',
+                     'ENABLE_PREVIEW_TEXT_DECODE': str(args.text_decode).lower(),
+                     'ENABLE_PREVIEW_STARTUP_WARMUP': str(args.startup_warmup).lower(),
++                    'ENABLE_PIPELINE_STARTUP_WARMUP': str(args.pipeline_warmup).lower(),
++                    'ENABLE_FORMAL_TEXT_DECODE': str(args.formal_text_decode).lower(),
+                     'ASR_MODEL_PATH': str(args.asr_model.resolve()),
+                     'TRANSLATION_MODEL_PATH': str(args.translation_model.resolve()),
+                     'SESSION_DATABASE_PATH': str(data / 'sessions.sqlite3'),
+@@ -280,7 +299,7 @@ def main():
+                 client_args = {'base_url': f'http://127.0.0.1:{port}', 'timeout': 60, 'trust_env': False}
+                 with httpx.Client(**client_args) as client, httpx.Client(**client_args) as pc, httpx.Client(**client_args) as fc:
+                     while True:
+-                        if server.poll() is not None or time.monotonic() - at > 45:
++                        if server.poll() is not None or time.monotonic() - at > (120 if args.pipeline_warmup else 45):
+                             raise RuntimeError('startup budget exceeded')
+                         try:
+                             if client.get('/api/v1/health').status_code == 200:
+@@ -290,7 +309,7 @@ def main():
+                         time.sleep(.05)
+                     report['startup_ready_seconds'] = time.monotonic() - at
+                     replay(client, pc, fc, pcm, args.seconds, hashes['asr_weights'], report,
+-                           args.text_decode, reference)
++                           args.text_decode, reference, args.formal_text_decode)
+                     report['status'] = 'completed'
+             except Exception as error:
+                 report.update(failure_fields(error, None))

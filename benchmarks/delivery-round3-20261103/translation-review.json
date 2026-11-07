@@ -1,0 +1,1845 @@
+{
+  "scope": "assistant_semantic_review_of_archived_native_outputs",
+  "native_generation_date": "2026-10-23",
+  "review_date": "2026-11-03",
+  "archive_commit": "736874c2aff745f5b18cb32ab7fe5ea302574a13",
+  "journal_sha256": "412e3ec3740d747d1b2ae6ac62e3d4ca8e87e093b27dcc2df8a863d6232e692a",
+  "suite_sha256": "dec9c52a2a7b1531da8bb23653d97f2039e419e6d1ea048f2fb55ebb3b63d1d6",
+  "unique_units": 100,
+  "outputs_reviewed": 200,
+  "new_translation_inference": false,
+  "independent_human_reviews": 0,
+  "semantic_acceptance_verified": false,
+  "fingerprints": {
+    "baseline": {
+      "model_sha256": "f24c2bb82368f7de0196882de1d8b644d2aa54ae2439c3142f263de8a64ea2a9",
+      "tokenizer_sha256": "44f925b60e82566eedbed8fc79262f468a04031bb7c4cec3681a5a62d984d85f",
+      "engine_version": "4.8.3"
+    },
+    "candidate": {
+      "model_sha256": "77b9fd9ab97c1259d07089b5f854393dad81bc5fb5647d3f9a5d101c94f40daa",
+      "tokenizer_sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c",
+      "engine_version": "4.8.3"
+    }
+  },
+  "rubric": {
+    "adequate": "No material discrepancy identified in this assistant review.",
+    "wording": "Terminology, precision or phrasing requires revision.",
+    "meaning_error": "Meaning, quantity, condition or domain referent changed or lost."
+  },
+  "counts": {
+    "baseline": {
+      "adequate": 39,
+      "wording": 15,
+      "meaning_error": 46
+    },
+    "candidate": {
+      "adequate": 73,
+      "wording": 14,
+      "meaning_error": 13
+    }
+  },
+  "limitations": "Synthetic diagnostic English and assistant-authored references; subjective assistant review, not blinded or independent acceptance; no accent coverage.",
+  "items": [
+    {
+      "unit_id": "uniform_motion-1",
+      "domain": "physics",
+      "source_text": "The cart travels 12 metres in 3 seconds.",
+      "source_sha256": "4562cc2db61a30125edc218e24de6812c2972669c2a0314382267c9be166bb34",
+      "baseline": {
+        "translated_text": "车在三秒内行驶12米",
+        "translated_sha256": "ab517db84e08dab2cc26b66c4e55adf327d95fbb26f15d93c569285adcda4729",
+        "assessment": "adequate",
+        "note": "数量与运动关系保留"
+      },
+      "candidate": {
+        "translated_text": "推车在3秒钟内行驶12米。",
+        "translated_sha256": "25320f1ace52b445589ac72f01ff7f44b51cb069894d050812d9d3ff5649b784",
+        "assessment": "adequate",
+        "note": "数量与运动关系保留"
+      }
+    },
+    {
+      "unit_id": "uniform_motion-2",
+      "domain": "physics",
+      "source_text": "Its average speed is 4 metres per second.",
+      "source_sha256": "fd86dd3dd294a484af1542620cd780b05cfb7715875e4432187236995bb5c2c8",
+      "baseline": {
+        "translated_text": "平均速度为每秒4米。",
+        "translated_sha256": "f69943d8cd52fa0871fd797f0406b7f7ddea8e5fe9e96c7b689e7c37f0822c16",
+        "assessment": "wording",
+        "note": "speed应明确为速率"
+      },
+      "candidate": {
+        "translated_text": "其平均速度为每秒4米。",
+        "translated_sha256": "9f44963b054b71c278da1b055385893f410f04e3a73ccf50cd8d2a0e1e24a756",
+        "assessment": "wording",
+        "note": "speed应明确为速率"
+      }
+    },
+    {
+      "unit_id": "uniform_motion-3",
+      "domain": "physics",
+      "source_text": "This average does not prove that the speed was constant.",
+      "source_sha256": "61eae3b407b361a173318dc74f7d57da0fd1dd74f9bae0779ffa1d1de49be4c4",
+      "baseline": {
+        "translated_text": "这一平均数不能证明速度是不变的。",
+        "translated_sha256": "66bf751ca1d6b755f718566ebeabe4066012b2e0842a53f2e4355457c14aa0e1",
+        "assessment": "adequate",
+        "note": "否定和恒定条件保留"
+      },
+      "candidate": {
+        "translated_text": "这个平均值并不能证明速度是恒定的。",
+        "translated_sha256": "b7a59df6677f2d9d7d886cc3287d5022e636159b42b9ed2c957b53940b48d53e",
+        "assessment": "adequate",
+        "note": "否定和恒定条件保留"
+      }
+    },
+    {
+      "unit_id": "uniform_motion-4",
+      "domain": "physics",
+      "source_text": "If the cart reverses direction, distance and displacement differ.",
+      "source_sha256": "7625339561b4ab94a8452c6f32742970b566ed2cdad280916078d65e5d62e28b",
+      "baseline": {
+        "translated_text": "如果车向反转,距离和移位则不同。",
+        "translated_sha256": "5aefa8ca7c2bfa001049b12899b75143327f8fa70e87d6e5879b3f784b011e57",
+        "assessment": "meaning_error",
+        "note": "反向表达破损，位移译为移位"
+      },
+      "candidate": {
+        "translated_text": "如果推车反转方向,距离和位移就会不同。",
+        "translated_sha256": "5a38a8db9caf6cd19da13b4a2d277177f2ace91e82a3a771731c69bfebb5f3c3",
+        "assessment": "wording",
+        "note": "distance宜用路程"
+      }
+    },
+    {
+      "unit_id": "uniform_motion-5",
+      "domain": "physics",
+      "source_text": "Use displacement, not distance, to calculate average velocity.",
+      "source_sha256": "a0dfcfead27da2b9e192b94f660f0e24e278f66e18a48e00d12ab5b9a52b1557",
+      "baseline": {
+        "translated_text": "使用移动而非距离来计算平均速度 。",
+        "translated_sha256": "70aeb4c9c999d357549ad2ba76bec79284cb8dbb7b9eacdb178f248571250131",
+        "assessment": "meaning_error",
+        "note": "位移误写移动"
+      },
+      "candidate": {
+        "translated_text": "使用位移而不是距离来计算平均速度。",
+        "translated_sha256": "ca55fb61c1effc4b35c2532a081dd9214ba471ef90129218d7750d8f4ac2799c",
+        "assessment": "adequate",
+        "note": "位移与路程对比保留"
+      }
+    },
+    {
+      "unit_id": "newton-1",
+      "domain": "physics",
+      "source_text": "The net force on the block is 6 newtons.",
+      "source_sha256": "97a73011ebc5a289907de3ecd82299d8c2b4bb0e2083c313ae0549fa582fef5d",
+      "baseline": {
+        "translated_text": "街区的电源是6牛顿",
+        "translated_sha256": "0e460c7c51ace4a03007ba483afad3f1a515604b92a8f613f601b5e7ac4fa18b",
+        "assessment": "meaning_error",
+        "note": "物块合力误成街区电源"
+      },
+      "candidate": {
+        "translated_text": "该块上的净力为 6 牛顿。",
+        "translated_sha256": "567d5408c822c77aa9f5b004b5974215e36b27dd5eb4e2b621059ea12f71d7bc",
+        "assessment": "adequate",
+        "note": "物块净力及单位保留"
+      }
+    },
+    {
+      "unit_id": "newton-2",
+      "domain": "physics",
+      "source_text": "The block has a mass of 2 kilograms.",
+      "source_sha256": "949424bfc43a5579112c009187cc4ed82f1eb902b2b8def7399e34bfb7f7780a",
+      "baseline": {
+        "translated_text": "街区质量为2公斤。",
+        "translated_sha256": "a4262f787646f875ed3803c5e1b307b979fa0a1ed7f6e4855f169e00f47deee2",
+        "assessment": "meaning_error",
+        "note": "物块误成街区"
+      },
+      "candidate": {
+        "translated_text": "该块的质量为2公斤。",
+        "translated_sha256": "880c6cf611600a78e91470cf95d8952a1e0c63e3c93b56e189da0c8fb116ad0e",
+        "assessment": "adequate",
+        "note": "质量及物体指代保留"
+      }
+    },
+    {
+      "unit_id": "newton-3",
+      "domain": "physics",
+      "source_text": "Its acceleration is therefore 3 metres per second squared.",
+      "source_sha256": "a875d8eb1415faed926c9f0477ce179076d0de81457fa03d26e78994dea21496",
+      "baseline": {
+        "translated_text": "因此,其加速度为每秒平方厘米3米。",
+        "translated_sha256": "905adcec0a728498fa5bd9c0ad0ef9f0d7975f3a5a2c0b1617616eaae09d366f",
+        "assessment": "meaning_error",
+        "note": "加速度单位错误"
+      },
+      "candidate": {
+        "translated_text": "因此，它的加速度为每秒3米平方。",
+        "translated_sha256": "ccea814e3abcaf9c21362af346bd9c84e6d7444f3b31ba13ca49d1b66ee57446",
+        "assessment": "meaning_error",
+        "note": "每秒3米平方改变了单位"
+      }
+    },
+    {
+      "unit_id": "newton-4",
+      "domain": "physics",
+      "source_text": "Zero net force does not require zero velocity.",
+      "source_sha256": "c53d3771d8d18b339711e839cd9bfb80f84e5d8bfe535e06dc0d0fe2414b7726",
+      "baseline": {
+        "translated_text": "零净力不需要零速度。",
+        "translated_sha256": "5a662204c7053c55c08b3c7d33658cd174043aff7d46e08190877e22c38f617c",
+        "assessment": "adequate",
+        "note": "零合力不意味着零速度"
+      },
+      "candidate": {
+        "translated_text": "零净力不需要零速度。",
+        "translated_sha256": "5a662204c7053c55c08b3c7d33658cd174043aff7d46e08190877e22c38f617c",
+        "assessment": "adequate",
+        "note": "零合力不意味着零速度"
+      }
+    },
+    {
+      "unit_id": "newton-5",
+      "domain": "physics",
+      "source_text": "The forces balance only when their vector sum is zero.",
+      "source_sha256": "414a08dd0a103b9e3eeab17fbc4ec9d5800031c47475ac723cb52aff8072bc4a",
+      "baseline": {
+        "translated_text": "只有在向量和向量为零时,力量才会平衡。",
+        "translated_sha256": "d3ea5f4c8a5eca62349469964b37a868acca79a8681c65673dd79f9f0744034e",
+        "assessment": "meaning_error",
+        "note": "矢量和条件破损"
+      },
+      "candidate": {
+        "translated_text": "只有当它们的向量和为零时,力才是平衡的。",
+        "translated_sha256": "a2dc404ff6266d8a9e57415135bcb076954107d73a1e18a4fa69e570eec3a830",
+        "assessment": "adequate",
+        "note": "矢量和条件保留"
+      }
+    },
+    {
+      "unit_id": "energy-1",
+      "domain": "physics",
+      "source_text": "The spring stores 0.25 joules of elastic energy.",
+      "source_sha256": "3651e964096ee228ec3f1512fdff8cf0c83e20ec9ad478345c60548f44fab35b",
+      "baseline": {
+        "translated_text": "春季仓库有0.25焦耳的弹性能量",
+        "translated_sha256": "3df59fcc5789829fc655eae6a790571b7d4f78018c16c1dbcc15670c5dee5c9b",
+        "assessment": "meaning_error",
+        "note": "弹簧误成春季仓库"
+      },
+      "candidate": {
+        "translated_text": "弹簧储存0.25焦耳的弹性能量。",
+        "translated_sha256": "1206bf25a73ae7547f7b1bd1ba96ca868f4255215be2fe3f73d01059a4854d4a",
+        "assessment": "adequate",
+        "note": "弹簧储能含义保留"
+      }
+    },
+    {
+      "unit_id": "energy-2",
+      "domain": "physics",
+      "source_text": "Doubling the extension quadruples the energy in this ideal spring.",
+      "source_sha256": "75e6fdc1f4e8dc583440bc537dffd7891b793a1bd7735f2c0c199c9dfe56b1ba",
+      "baseline": {
+        "translated_text": "将扩展面积翻倍 使这个理想的春天的能量翻了两番",
+        "translated_sha256": "4e145028d57e6f3c3fe55bed85be6c9eac8442ae25475e354dc6d8430a86e782",
+        "assessment": "meaning_error",
+        "note": "弹簧和伸长量误译"
+      },
+      "candidate": {
+        "translated_text": "将延伸度加倍将使这个理想弹簧的能量增加四倍。",
+        "translated_sha256": "fff098db8d4942b998abebdc565674c5da86161e138d77ce2cb601e13c5a5785",
+        "assessment": "meaning_error",
+        "note": "增加四倍与变为四倍不等价"
+      }
+    },
+    {
+      "unit_id": "energy-3",
+      "domain": "physics",
+      "source_text": "This result assumes that Hooke's law remains valid.",
+      "source_sha256": "faed107b65921dc5dea33c96d408500293b33d1e5ee00af9b35f6183aee9c235",
+      "baseline": {
+        "translated_text": "这个结果假定胡克的法律仍然有效。",
+        "translated_sha256": "8f74d047492c322390baba381f72ed8c49a6bf5f711b5cf6e5e5883557c8450f",
+        "assessment": "meaning_error",
+        "note": "胡克定律误成法律"
+      },
+      "candidate": {
+        "translated_text": "这个结果假设,胡克定律仍然有效。",
+        "translated_sha256": "0391ab22a4e60add4a372115320a20c568a370112d260bc1a954553f2b633c89",
+        "assessment": "adequate",
+        "note": "定律和适用假设保留"
+      }
+    },
+    {
+      "unit_id": "energy-4",
+      "domain": "physics",
+      "source_text": "Friction converts mechanical energy into thermal energy.",
+      "source_sha256": "cd68c142e2f26f15e7484f5b11b590a31de5d652bad942080bebec6ac2ab6bac",
+      "baseline": {
+        "translated_text": "摩擦将机械能量转化为热能。",
+        "translated_sha256": "a4bea2af47e6fd57803dba2a56a41dbae614860bfe18d847ba56113c4904e54b",
+        "assessment": "adequate",
+        "note": "能量转换保留"
+      },
+      "candidate": {
+        "translated_text": "摩擦将机械能转化为热能。",
+        "translated_sha256": "ab68dd6886fecc2f5c482fa0d7b97aecaa746bc49cef970df9d7fc236bbc37f1",
+        "assessment": "adequate",
+        "note": "能量转换保留"
+      }
+    },
+    {
+      "unit_id": "energy-5",
+      "domain": "physics",
+      "source_text": "A decrease in mechanical energy does not violate total energy conservation.",
+      "source_sha256": "4d0cdd393ab0eac1a1f32fa9ccb1702a01b549dd3bde4f24c27ca50ceacad183",
+      "baseline": {
+        "translated_text": "机械能源的减少并不违反能源总节约。",
+        "translated_sha256": "ef057d4f455e8af3172d8e38f2f47310145edf93ea2951a13268477b235e524d",
+        "assessment": "meaning_error",
+        "note": "能量守恒误成能源节约"
+      },
+      "candidate": {
+        "translated_text": "机械能的减少并不违反总能量守恒。",
+        "translated_sha256": "f24b599e5f1fc3c8c383ca145c924cbb13e4af2b959c0e1c486f448836885718",
+        "assessment": "adequate",
+        "note": "总能量守恒否定保留"
+      }
+    },
+    {
+      "unit_id": "electricity-1",
+      "domain": "physics",
+      "source_text": "The resistor carries a current of 2 milliamperes.",
+      "source_sha256": "dba36da2a37bc9cd8db8c3866e2c83ad2dad4251443643f9ac6d7dfdf93ee183",
+      "baseline": {
+        "translated_text": "抵抗者携带2毫升的电流。",
+        "translated_sha256": "8ec4c0d60a451eda0133407df10c7f89228ebb3c300a640a319efbf6c5dd4e1a",
+        "assessment": "meaning_error",
+        "note": "毫安误成毫升且器件错误"
+      },
+      "candidate": {
+        "translated_text": "电阻带有2毫安的电流。",
+        "translated_sha256": "cb40c49b9cb21a08634459b7598c059cff76f268e92e77db66b1435059b6ef72",
+        "assessment": "adequate",
+        "note": "电流单位保留"
+      }
+    },
+    {
+      "unit_id": "electricity-2",
+      "domain": "physics",
+      "source_text": "The potential difference across it is 6 volts.",
+      "source_sha256": "d79c8a6932411fa91423c832512bd908fce831e2234646fceb873ab02af1c70f",
+      "baseline": {
+        "translated_text": "其间的潜在差异是6伏。",
+        "translated_sha256": "71bdc352996bcf92f11f7ad503c9b8f92a9e751724937ff6a2435b289e4c03f7",
+        "assessment": "meaning_error",
+        "note": "电势差误成潜在差异"
+      },
+      "candidate": {
+        "translated_text": "它的电位差为6伏。",
+        "translated_sha256": "4e6f0b6489a076a104cfc3aff62a51282c478dc159d7a5e57a84f27feb4262b2",
+        "assessment": "adequate",
+        "note": "电位差及单位保留"
+      }
+    },
+    {
+      "unit_id": "electricity-3",
+      "domain": "physics",
+      "source_text": "Its resistance is 3 kilohms under these conditions.",
+      "source_sha256": "b8ca97d42a95f85016aa484e5d43197795356a3d5bce3ccc8585b4ebba59705e",
+      "baseline": {
+        "translated_text": "在这种条件下,它的抵抗力是3千米。",
+        "translated_sha256": "b23fe104b21795624a96909c73a8e78c9d274546727e145df7c30bac936a507e",
+        "assessment": "meaning_error",
+        "note": "千欧姆误成千米"
+      },
+      "candidate": {
+        "translated_text": "在这些条件下,其电阻为3千欧姆。",
+        "translated_sha256": "56e8828be87cbdd1013fcd7cce0dc3d907abd5edfa87244c0462a1fbf4cdc9af",
+        "assessment": "adequate",
+        "note": "电阻及单位保留"
+      }
+    },
+    {
+      "unit_id": "electricity-4",
+      "domain": "physics",
+      "source_text": "Current is not consumed as it passes through a resistor.",
+      "source_sha256": "55a01ddd5f9aa904fca33fbfbd5b6c1e29c58d8e31c5499dd933e87ee91dea57",
+      "baseline": {
+        "translated_text": "水流通过抵抗器时不会消耗",
+        "translated_sha256": "bc6d5df541142c3d24a6db7376d83bcd033f7061b3fc80ea1bf189b8cf822770",
+        "assessment": "meaning_error",
+        "note": "电流误成水流"
+      },
+      "candidate": {
+        "translated_text": "电流通过电阻时不会消耗。",
+        "translated_sha256": "1d907c189223b83af6df6b056dad982876c7213fff22b65b2264dd167034504b",
+        "assessment": "adequate",
+        "note": "电流不被消耗保留"
+      }
+    },
+    {
+      "unit_id": "electricity-5",
+      "domain": "physics",
+      "source_text": "Reversing the voltage reverses the conventional current in this resistor.",
+      "source_sha256": "08d1b07cb9854f9c30c7a9d2493af426c389ea34ea842a18e2b11c97aab82f95",
+      "baseline": {
+        "translated_text": "电压的逆向 扭转了这个抵抗器中的常规电流",
+        "translated_sha256": "08efab4893cd6128c0b07edf473d14785dea7863d4ab524768538acd36a8086e",
+        "assessment": "wording",
+        "note": "电阻器用词不标准"
+      },
+      "candidate": {
+        "translated_text": "反转电压会反转此电阻中的常规电流。",
+        "translated_sha256": "afa82c407c902c922e15323c2048d75aeba5c0c4a6c03c65b2bd7cd2bb33ef3b",
+        "assessment": "adequate",
+        "note": "电压与电流反向保留"
+      }
+    },
+    {
+      "unit_id": "waves-1",
+      "domain": "physics",
+      "source_text": "The sound wave has a frequency of 500 hertz.",
+      "source_sha256": "955de09e1dab190f0df0c2c7df582d8a0f2416f89823be10b507ccbb27fdb0ea",
+      "baseline": {
+        "translated_text": "声音波的频率是500赫兹",
+        "translated_sha256": "e4470eb2595d7f194595a131aa85084ea236ec64549b54580cdbd785b401d999",
+        "assessment": "adequate",
+        "note": "频率数值和单位保留"
+      },
+      "candidate": {
+        "translated_text": "声波的频率为500赫兹。",
+        "translated_sha256": "528cf9a38bc2343f00abe807576b43d81503ff0192ac8f9ce7f97ba3b3cbd662",
+        "assessment": "adequate",
+        "note": "频率数值和单位保留"
+      }
+    },
+    {
+      "unit_id": "waves-2",
+      "domain": "physics",
+      "source_text": "Its period is 2 milliseconds.",
+      "source_sha256": "981b50a2c20439bf397f37cc95dbb10a1f0dcc2dafaa86118b37f0627727d2a6",
+      "baseline": {
+        "translated_text": "时间是2毫秒",
+        "translated_sha256": "a75819f56d06edc9cef01248b250c7e52d6ba0113ef23de595e9c56795819204",
+        "assessment": "meaning_error",
+        "note": "周期丢失，仅写时间"
+      },
+      "candidate": {
+        "translated_text": "其周期为2毫秒。",
+        "translated_sha256": "244cadb3a5cd08c68a50a20b35321f737f54888a984e7b503feefe347c2438b0",
+        "assessment": "adequate",
+        "note": "周期和单位保留"
+      }
+    },
+    {
+      "unit_id": "waves-3",
+      "domain": "physics",
+      "source_text": "Increasing amplitude does not necessarily increase frequency.",
+      "source_sha256": "5674c1f1677ad1242bd83b481e33a9a03853446c7039c17ced6ef60e3ba04be4",
+      "baseline": {
+        "translated_text": "增加振幅不一定增加频率。",
+        "translated_sha256": "4d3c2384dd5e1ca24ddd5d5875c1c2106303e44961fb69755c431306c0dccff3",
+        "assessment": "adequate",
+        "note": "不一定的限定保留"
+      },
+      "candidate": {
+        "translated_text": "增加振幅并不一定会增加频率。",
+        "translated_sha256": "7f5a0973289e4a5841b0d20809062daeacb15fd64efd8900b0f9ed6cc6fa80d4",
+        "assessment": "adequate",
+        "note": "不一定的限定保留"
+      }
+    },
+    {
+      "unit_id": "waves-4",
+      "domain": "physics",
+      "source_text": "In the same medium, wavelength decreases when frequency increases at fixed wave speed.",
+      "source_sha256": "6fcb03caca0ec63f215fcf451f405efca93b3d4da9782b80858134e5135ba224",
+      "baseline": {
+        "translated_text": "在同一介质中,当频率以固定波速增加时,波长会降低。",
+        "translated_sha256": "790d2c0b77f6a6a3c1c0c5a50843a8e35e29ba6571e960c8a921eaa205920092",
+        "assessment": "wording",
+        "note": "固定波速的句法含混"
+      },
+      "candidate": {
+        "translated_text": "在同一介质中,当频率在固定波速下增加时,波长会减少。",
+        "translated_sha256": "1e12c127a49a3e1c48745aeb4cd63a034a05d1ac90a02681381f2008ef6e0813",
+        "assessment": "adequate",
+        "note": "介质及固定波速条件保留"
+      }
+    },
+    {
+      "unit_id": "waves-5",
+      "domain": "physics",
+      "source_text": "The particles oscillate locally while the disturbance propagates.",
+      "source_sha256": "31a517c3e02657f445e4e2bde3447c053507af3c7286d36c01cae9b92be465d2",
+      "baseline": {
+        "translated_text": "微粒在局部悬浮 扰动在蔓延",
+        "translated_sha256": "4cbabbd8a9052157f0cb1eba1b278d804d70a09f52b6f5ca6a36585b7519be8d",
+        "assessment": "meaning_error",
+        "note": "振荡误成悬浮"
+      },
+      "candidate": {
+        "translated_text": "当扰动传播时,粒子在局部振荡。",
+        "translated_sha256": "5340f3a0c4a65b1860e545fcc4a676bf78ed9c03ddfa15022bbd208efe5d04fd",
+        "assessment": "adequate",
+        "note": "局部振荡与传播对比保留"
+      }
+    },
+    {
+      "unit_id": "quantum-1",
+      "domain": "physics",
+      "source_text": "The measured energy is 1.2e-3 electronvolts.",
+      "source_sha256": "a45659635550d2c571a3004cbdf2f13a2bf25518eefe7f1b51ae79c2d329ce24",
+      "baseline": {
+        "translated_text": "测量的能量为1.2e-3电子伏。",
+        "translated_sha256": "f7924bd7bd434ddf2f25d8113d055edf848b0580aae40487206b67ab722b4f87",
+        "assessment": "adequate",
+        "note": "科学记数法及能量单位保留"
+      },
+      "candidate": {
+        "translated_text": "测得的能量为1.2e-3电子伏特。",
+        "translated_sha256": "c8490653dd947c2296404acb2dd5f4c85e255727a1ca178788660272ee838c15",
+        "assessment": "adequate",
+        "note": "科学记数法及能量单位保留"
+      }
+    },
+    {
+      "unit_id": "quantum-2",
+      "domain": "physics",
+      "source_text": "The state is a superposition of two energy eigenstates.",
+      "source_sha256": "b170e620e635d16e90759c2c7988abc0e5ec486744fcf567a0c1c4c413bcbe1d",
+      "baseline": {
+        "translated_text": "国家是两种能量的叠加。",
+        "translated_sha256": "dd32121367991d7793d1f66eba74991221bd3c63a771aaf9ba7e40b1afb4d6ab",
+        "assessment": "meaning_error",
+        "note": "态误成国家且本征态丢失"
+      },
+      "candidate": {
+        "translated_text": "这个状态是两个能量特征状态的叠加。",
+        "translated_sha256": "dd509b246876ea5bfec3f37220825fbbfd16f36126d46080b335bdf4e096d4eb",
+        "assessment": "wording",
+        "note": "能量特征状态宜规范为能量本征态"
+      }
+    },
+    {
+      "unit_id": "quantum-3",
+      "domain": "physics",
+      "source_text": "An eigenvalue is a number, whereas an eigenvector is a state vector.",
+      "source_sha256": "19460e93ccac1b11a3c07cebf93996e280d88efe75bfc43864932be22c5832b0",
+      "baseline": {
+        "translated_text": "eigenvalue 是一个数字,而 eigenvalue 是一个状态矢量。",
+        "translated_sha256": "6edfbf8bc5106c418be375df16e1ef00f49ad9261db38a37dcee019bb25685a0",
+        "assessment": "meaning_error",
+        "note": "将eigenvector也写为eigenvalue"
+      },
+      "candidate": {
+        "translated_text": "特征值是数值,而特征向量是状态向量。",
+        "translated_sha256": "4dbe6c0deb6a01c7ea0101743d774421f83740b1fecb638ab83ce881ce16954d",
+        "assessment": "adequate",
+        "note": "特征值和特征向量对比保留"
+      }
+    },
+    {
+      "unit_id": "quantum-4",
+      "domain": "physics",
+      "source_text": "A measurement does not generally return the expectation value.",
+      "source_sha256": "a5a8d462e83c1d3a79f6ce1b9e40fb9070b4ce57053898b3f88ea8184364de13",
+      "baseline": {
+        "translated_text": "测量通常不返回预期值。",
+        "translated_sha256": "87cec22673d955a0ac1b9bb17fd419b5a10b9b5d5532065545d4c6482fd0894d",
+        "assessment": "wording",
+        "note": "预期值宜规范为期望值"
+      },
+      "candidate": {
+        "translated_text": "测量通常不会返回预期值。",
+        "translated_sha256": "f455ad5a788227e04120d020ab960e8168a103a930d3a7d5923ed62e67b18979",
+        "assessment": "wording",
+        "note": "预期值宜规范为期望值"
+      }
+    },
+    {
+      "unit_id": "quantum-5",
+      "domain": "physics",
+      "source_text": "The probabilities must sum to 1 for a normalized state.",
+      "source_sha256": "4b677f4168e45d8f3c777cd1e89ffb7b8b24e3895ced9604588def8ab85f7530",
+      "baseline": {
+        "translated_text": "正常状态的概率必须达到1。",
+        "translated_sha256": "eefc1ba70e73f9b918d78b8a90e35bb709c1ede148fa8a78c03a6b9430f0b684",
+        "assessment": "meaning_error",
+        "note": "归一化及求和条件丢失"
+      },
+      "candidate": {
+        "translated_text": "对于规范化状态,概率必须和为 1。",
+        "translated_sha256": "c8f6852d4f13b2f593850795b446965d4f747ab6ccb41a8cee316beee5023b65",
+        "assessment": "wording",
+        "note": "规范化宜规范为归一化"
+      }
+    },
+    {
+      "unit_id": "crystals-1",
+      "domain": "physics",
+      "source_text": "The lattice spacing is 0.3 nanometres.",
+      "source_sha256": "8064cafe0cf91eae6407c42d844edf83e70b4f240ee562aa7064b205f51e91f7",
+      "baseline": {
+        "translated_text": "衬衣间距是0.3纳米",
+        "translated_sha256": "162e70e07c161631eb24acf4e5c0331f7c0a341b57f588600447a75342974d3b",
+        "assessment": "meaning_error",
+        "note": "晶格误成衬衣"
+      },
+      "candidate": {
+        "translated_text": "晶格间距为0.3纳米。",
+        "translated_sha256": "1418f2e77a6053dfa2e67bc1dbfec7fa1c88ecae8ad39156234a91608ff4b076",
+        "assessment": "adequate",
+        "note": "晶格间距及单位保留"
+      }
+    },
+    {
+      "unit_id": "crystals-2",
+      "domain": "physics",
+      "source_text": "The reciprocal lattice is defined in wavevector space.",
+      "source_sha256": "d626ef7b01ab90ea95448f45199b8a96f2d51602ccc26f9e27717ba71016665d",
+      "baseline": {
+        "translated_text": "对应的衬衣在波纹空间中定义。",
+        "translated_sha256": "688cc3de239e93fce3b7fc945f1532cc3d20dca09d63da60f262fed54b7e6332",
+        "assessment": "meaning_error",
+        "note": "倒易晶格和波矢均误译"
+      },
+      "candidate": {
+        "translated_text": "交换格子在波向量空间中定义。",
+        "translated_sha256": "5a732f2611ea43ca454e75a7103c901aea97eca8f3e1aa7e1ad57207063141d9",
+        "assessment": "meaning_error",
+        "note": "倒易晶格误成交换格子"
+      }
+    },
+    {
+      "unit_id": "crystals-3",
+      "domain": "physics",
+      "source_text": "A crystal lattice is not the same as its atomic basis.",
+      "source_sha256": "7cca6b9876ca83abab8b4c81604344532ec7bf42f3ba3f3ee2b93cb76e42b6de",
+      "baseline": {
+        "translated_text": "晶体板与其原子基础不同。",
+        "translated_sha256": "bf746a87ff3c290ce34880b2d3f69885b1b3d88249bb908b00bbcf6d6102a855",
+        "assessment": "meaning_error",
+        "note": "晶格误成晶体板"
+      },
+      "candidate": {
+        "translated_text": "一个晶格与它的原子基底是不同的。",
+        "translated_sha256": "256be4747e340745e262a87f61b6cfb4b57dd5df38e36d40577ae1adc1117762",
+        "assessment": "wording",
+        "note": "原子基底应明确为原子基元"
+      }
+    },
+    {
+      "unit_id": "crystals-4",
+      "domain": "physics",
+      "source_text": "The structure factor can make an otherwise allowed reflection vanish.",
+      "source_sha256": "ad6b88e2eb368643556219fffdc32329c045f89408e0a62fe0dae392c72f04eb",
+      "baseline": {
+        "translated_text": "结构因素可以使本来允许的反射消失。",
+        "translated_sha256": "287624858d6cfb85ca6d0a30cc4eae6f0da8252466dd7b6a8b8481d06cefdde2",
+        "assessment": "wording",
+        "note": "结构因子误用结构因素"
+      },
+      "candidate": {
+        "translated_text": "结构因子可以使否则允许的反射消失。",
+        "translated_sha256": "c35b07884e6af0405ca054d6aecc821dd3bed2bc45eea9060efd29bd4f0049e4",
+        "assessment": "adequate",
+        "note": "结构因子和消光关系保留"
+      }
+    },
+    {
+      "unit_id": "crystals-5",
+      "domain": "physics",
+      "source_text": "We neglect defects in this idealized calculation.",
+      "source_sha256": "af22aa889e2b85c100baf2ee53cc7529d20301fe70dd3ad65edf83e5a7c48afc",
+      "baseline": {
+        "translated_text": "我们忽略了这一理想计算中的缺陷。",
+        "translated_sha256": "e3551a932bab874b1b874015657dce875c5867ea1db63711ad5478e3d504aa70",
+        "assessment": "adequate",
+        "note": "忽略缺陷的理想化假设保留"
+      },
+      "candidate": {
+        "translated_text": "我们忽略了这种理想化计算中的缺陷。",
+        "translated_sha256": "37ccffbd877e1001e2aebf20648b746062123e1fc7e0f7d764b222fb8197ad15",
+        "assessment": "adequate",
+        "note": "忽略缺陷的理想化假设保留"
+      }
+    },
+    {
+      "unit_id": "thermal-1",
+      "domain": "physics",
+      "source_text": "The sample warms from 20 degrees Celsius to 25 degrees Celsius.",
+      "source_sha256": "72d5994c9aa1795dabc277157fd24b3bbb961a9bf4f3d7f6f387b47131d075e4",
+      "baseline": {
+        "translated_text": "样本温度从20摄氏度到25摄氏度不等。",
+        "translated_sha256": "3f04fba6ff0f20d4e654dea986013b49ae5f5d18ef6ba855345831f5b00ca6bf",
+        "assessment": "meaning_error",
+        "note": "升温过程误成温度范围"
+      },
+      "candidate": {
+        "translated_text": "样品从20摄氏度加热到25摄氏度。",
+        "translated_sha256": "4af4440d47527d34a33b02bdce362bdadb52a29cacc130550e90d9fd87fde0ed",
+        "assessment": "adequate",
+        "note": "升温方向保留"
+      }
+    },
+    {
+      "unit_id": "thermal-2",
+      "domain": "physics",
+      "source_text": "The temperature increase is 5 kelvin.",
+      "source_sha256": "b36abc89b6d889fba408359e64aa7cb9faf691b5cc826bb9abdfa523d9060ad2",
+      "baseline": {
+        "translated_text": "温度上升了5千卡。",
+        "translated_sha256": "89a9987bacaa10d98d6ba4dbc6103be5bb675b614433288c8bcd0c9595fa3335",
+        "assessment": "meaning_error",
+        "note": "开尔文误成千卡"
+      },
+      "candidate": {
+        "translated_text": "温度增加5开尔文。",
+        "translated_sha256": "ec5aa84450a81334008372b228a13b0ecd2cd17acbc72a27fe3f44cbfa1e38f9",
+        "assessment": "adequate",
+        "note": "温差单位保留"
+      }
+    },
+    {
+      "unit_id": "thermal-3",
+      "domain": "physics",
+      "source_text": "Heat capacity is not the same as specific heat capacity.",
+      "source_sha256": "a95fbb39e55edd0e99cd3fca5f969d12d77509168c5e90ebe991d0517771efdc",
+      "baseline": {
+        "translated_text": "热容量与特定热容量不同。",
+        "translated_sha256": "0432c573fb350474f4104ff1c87b79984c490bca6a2689df035396e86e165b77",
+        "assessment": "meaning_error",
+        "note": "比热容误成特定热容量"
+      },
+      "candidate": {
+        "translated_text": "热容量与比热容量是不同的。",
+        "translated_sha256": "48a5440f9b93160a9c21621721031bd2263adc5c22b0003c803fae65a2d2fdbb",
+        "assessment": "adequate",
+        "note": "热容和比热容对比保留"
+      }
+    },
+    {
+      "unit_id": "thermal-4",
+      "domain": "physics",
+      "source_text": "The calculation assumes that no heat escapes to the surroundings.",
+      "source_sha256": "dedb754707925dc3cf7244892500d6fbb41a281400d0bd4b14f0a58814fbe2d5",
+      "baseline": {
+        "translated_text": "计算时假设周围没有热能逃出",
+        "translated_sha256": "9fa86cd351c37d036ee7ece98e2067aaead198861a2022ea95b385f61032f505",
+        "assessment": "meaning_error",
+        "note": "热量流向含混且可能反向"
+      },
+      "candidate": {
+        "translated_text": "计算假设没有热量逃逸到周围环境中。",
+        "translated_sha256": "9da39098a965de67f8bcc4b31abe1df21e7e224390ff815ee565fc790f4de8c4",
+        "assessment": "adequate",
+        "note": "向环境散热的否定保留"
+      }
+    },
+    {
+      "unit_id": "thermal-5",
+      "domain": "physics",
+      "source_text": "At a phase transition, added heat need not raise the temperature.",
+      "source_sha256": "b2a1a10e5374f8a639f9866515c49fd2f1bcb3989eeedbf2d23d0c4f0a96e110",
+      "baseline": {
+        "translated_text": "在阶段过渡时,加热无需提高温度。",
+        "translated_sha256": "f3866946eb74dae01f463552a6995ed62f3dc946c9689046416d6ff40e84a42c",
+        "assessment": "meaning_error",
+        "note": "相变误成阶段过渡"
+      },
+      "candidate": {
+        "translated_text": "在相变过程中,加热不需要提高温度。",
+        "translated_sha256": "5abe515a5e9e5e5ebb8e629f5482bff9382f70cbd1df0b05326f06e7ab17becf",
+        "assessment": "wording",
+        "note": "不需要宜改为未必使温度升高"
+      }
+    },
+    {
+      "unit_id": "contribution-1",
+      "domain": "accounting",
+      "source_text": "The selling price is 12 dollars per unit.",
+      "source_sha256": "3d2246b0cca698e94cf43317933258036aa76be2a0f27f2ecb029a0ad9513231",
+      "baseline": {
+        "translated_text": "售价是每单位12美元",
+        "translated_sha256": "da2a512c502caee2dacdc351d4df0912633cd20ffa509695203720264552140d",
+        "assessment": "adequate",
+        "note": "售价数量保留"
+      },
+      "candidate": {
+        "translated_text": "销售价格为每单位12美元。",
+        "translated_sha256": "e0ff07fc19e83aea0b1720e3bcc47df08150aaf6db138d1d22705fbd605b4b39",
+        "assessment": "adequate",
+        "note": "售价数量保留"
+      }
+    },
+    {
+      "unit_id": "contribution-2",
+      "domain": "accounting",
+      "source_text": "Variable cost is 7 dollars per unit.",
+      "source_sha256": "23feab905ebd997a49e1ca0a0f9a21981782ef8b21ddd45ece233f633d10800a",
+      "baseline": {
+        "translated_text": "可变成本为每单位7美元。",
+        "translated_sha256": "55726404d9b2249403d4a863bee1134853f2e04d64ffd6355eddb301db2aca05",
+        "assessment": "adequate",
+        "note": "变动成本含义保留"
+      },
+      "candidate": {
+        "translated_text": "可变费用为每单位7美元。",
+        "translated_sha256": "7ebeb50ba9f4e51010f9634d531a18f6b91c6bd1e95f8dc7218a1f8a5731eaab",
+        "assessment": "adequate",
+        "note": "变动成本含义保留"
+      }
+    },
+    {
+      "unit_id": "contribution-3",
+      "domain": "accounting",
+      "source_text": "Contribution is therefore 5 dollars per unit.",
+      "source_sha256": "ed08882ea59f20edb018d4ba1e9d8285b7f88fb9e1e0aa0878e94c39d314a596",
+      "baseline": {
+        "translated_text": "因此,每单位捐款5美元。",
+        "translated_sha256": "143c4337f215645d405ac173e050f7483d027f636bcfbf1c34f0f7923bc70c5e",
+        "assessment": "meaning_error",
+        "note": "边际贡献误成捐款"
+      },
+      "candidate": {
+        "translated_text": "因此，捐款为每单位5美元。",
+        "translated_sha256": "cf6bd1fa29516cc4e1643275242ae7975bc644b1a6b9d640e2c87a17c1da8014",
+        "assessment": "meaning_error",
+        "note": "边际贡献误成捐款"
+      }
+    },
+    {
+      "unit_id": "contribution-4",
+      "domain": "accounting",
+      "source_text": "Contribution is not the same as profit.",
+      "source_sha256": "71b9f20b2148aae063ea9dff54d438099ebee311a8bb5a1b05c97a4d595608dc",
+      "baseline": {
+        "translated_text": "缴款与利润不同。",
+        "translated_sha256": "c074224e6755a2fa1a14f4fafaafdd06167b6d86b0d20bae0bb2398861002c74",
+        "assessment": "meaning_error",
+        "note": "边际贡献误成缴款"
+      },
+      "candidate": {
+        "translated_text": "贡献与利润并不相同。",
+        "translated_sha256": "ebc02fd11e2b13b669761d7cd8daa7b307dc1f7ac73a8828a8437b318563268e",
+        "assessment": "wording",
+        "note": "贡献应明确为边际贡献"
+      }
+    },
+    {
+      "unit_id": "contribution-5",
+      "domain": "accounting",
+      "source_text": "Fixed costs must still be deducted to calculate profit.",
+      "source_sha256": "8cc4d38dc46a65791edda14d905274f0dfc9ef5e7d636c0c074b2ae2635a866c",
+      "baseline": {
+        "translated_text": "为了计算利润,仍须扣除固定费用。",
+        "translated_sha256": "8956a3a6a429d600ffbb3750e62f3e794daa2e05cf4148ec745f10c573df304e",
+        "assessment": "adequate",
+        "note": "扣除固定成本条件保留"
+      },
+      "candidate": {
+        "translated_text": "固定成本仍然必须扣除以计算利润。",
+        "translated_sha256": "ddac1b578a71f7261a1e776238e5c491499066872ed40b066cf2bf14bf664906",
+        "assessment": "adequate",
+        "note": "扣除固定成本条件保留"
+      }
+    },
+    {
+      "unit_id": "breakeven-1",
+      "domain": "accounting",
+      "source_text": "Monthly fixed costs are 2000 dollars.",
+      "source_sha256": "1a146b21595cb92744ef967635c0ee45dc750c8f07e7316ef002a6a2a2956647",
+      "baseline": {
+        "translated_text": "每月固定费用为2000美元。",
+        "translated_sha256": "080ca8a662abbcfaa6a5f16b165125e30fa4ba6c802126ffcdb0fb04b51374f8",
+        "assessment": "adequate",
+        "note": "固定成本及月份保留"
+      },
+      "candidate": {
+        "translated_text": "每月固定费用为2 000美元。",
+        "translated_sha256": "7b5474f12276fbdcd9bb084e55bcee5b6f3d894e5b334dd96990b85d1ccf16ee",
+        "assessment": "adequate",
+        "note": "固定成本及月份保留"
+      }
+    },
+    {
+      "unit_id": "breakeven-2",
+      "domain": "accounting",
+      "source_text": "Contribution is 4 dollars per unit.",
+      "source_sha256": "6bd155c6f3fdca0ce2e6e0690342ff367f10d91e964a5ee35a6c8862798614a1",
+      "baseline": {
+        "translated_text": "每个单位捐款4美元。",
+        "translated_sha256": "bbd2ed1f035399a7b7e0e2a4aea5d081b4ff3c533931d625dcbd219d7b812e5a",
+        "assessment": "meaning_error",
+        "note": "边际贡献误成捐款"
+      },
+      "candidate": {
+        "translated_text": "捐款为每个单位4美元。",
+        "translated_sha256": "c0f675d3ce64aeb57d67b4c1f827550f201955f9d20ba0b7731a6e3a9a056083",
+        "assessment": "meaning_error",
+        "note": "边际贡献误成捐款"
+      }
+    },
+    {
+      "unit_id": "breakeven-3",
+      "domain": "accounting",
+      "source_text": "The break-even volume is 500 units.",
+      "source_sha256": "7ac32d017f4507e9d0ab8bc808858ddcd192b8b9ec71ed86251b4140663ce45d",
+      "baseline": {
+        "translated_text": "平衡体积是500单位",
+        "translated_sha256": "c73a140ee6ed36f7770a9fd5961a6e26c58eefd5c0fdfbd8c2dfbc1b588bb558",
+        "assessment": "meaning_error",
+        "note": "盈亏平衡销量误成平衡体积"
+      },
+      "candidate": {
+        "translated_text": "盈亏平衡量为500个单位。",
+        "translated_sha256": "e4a9ec3b889e33fc2870b501e9525ea84b3ad82d590cc30eaa97cf7b4a029d83",
+        "assessment": "adequate",
+        "note": "盈亏平衡量保留"
+      }
+    },
+    {
+      "unit_id": "breakeven-4",
+      "domain": "accounting",
+      "source_text": "This calculation assumes a constant selling price and unit variable cost.",
+      "source_sha256": "ee2e148c1040f23d0cb20bd01cdd32fb3f499e2b8e24d4674f9baf3bf337705d",
+      "baseline": {
+        "translated_text": "这一计算假设的是固定的销售价格和单位可变成本。",
+        "translated_sha256": "61d87f79abc3a1ffd21d26aac4b7756668c14b46d23b8832f54fa0498fc188c0",
+        "assessment": "adequate",
+        "note": "售价与单位变动成本不变的假设保留"
+      },
+      "candidate": {
+        "translated_text": "该计算假设销售价格和单位可变成本不变。",
+        "translated_sha256": "b33b012e57a6dd984ba9543fbbcb639f2c8c78b6a89376bc5ff84dcd28d6e0a9",
+        "assessment": "adequate",
+        "note": "售价与单位变动成本不变的假设保留"
+      }
+    },
+    {
+      "unit_id": "breakeven-5",
+      "domain": "accounting",
+      "source_text": "Selling fewer than 500 units produces a loss under these assumptions.",
+      "source_sha256": "4626f4506fd28bd66b15577a8cac157cba05e075189375ca8944c8bd3e091c51",
+      "baseline": {
+        "translated_text": "根据这些假设,出售少于500个单位会造成损失。",
+        "translated_sha256": "af42b95a21281fbec14ffec09ad1f74ed2af710eb80225d2f69abe11fc7821b5",
+        "assessment": "adequate",
+        "note": "少于500及亏损条件保留"
+      },
+      "candidate": {
+        "translated_text": "根据这些假设，出售少于500个单位的产品会产生损失。",
+        "translated_sha256": "377fd6706ccb0b0f4f23ed15e112aa1428112f955ed407a4b43b525b0bb4ab96",
+        "assessment": "adequate",
+        "note": "少于500及亏损条件保留"
+      }
+    },
+    {
+      "unit_id": "budget-1",
+      "domain": "accounting",
+      "source_text": "Budgeted revenue is 2 million dollars.",
+      "source_sha256": "694a8a66a0ac6a646630a5fa2f0c9740225b9c34bde929ed5f27da9b3e85c3a2",
+      "baseline": {
+        "translated_text": "预算收入为200万美元。",
+        "translated_sha256": "e099b12673e3e4fb56f9bd7cf44761a1e27d029c76e2208035c0e70f1d4d993d",
+        "assessment": "adequate",
+        "note": "百万到万的数量转换正确"
+      },
+      "candidate": {
+        "translated_text": "预算收入为200万美元。",
+        "translated_sha256": "e099b12673e3e4fb56f9bd7cf44761a1e27d029c76e2208035c0e70f1d4d993d",
+        "assessment": "adequate",
+        "note": "百万到万的数量转换正确"
+      }
+    },
+    {
+      "unit_id": "budget-2",
+      "domain": "accounting",
+      "source_text": "Actual revenue is 1.8 million dollars.",
+      "source_sha256": "f81252dfedf541f6287dfefc3fb1626c3c1146636ea4853ce9ff4fd15e94bf2e",
+      "baseline": {
+        "translated_text": "实际收入为180万美元。",
+        "translated_sha256": "b9304ea089ea563c6be68560c0b8ffabc7a84ff9a53feb560cf1f6473a3f4b34",
+        "assessment": "adequate",
+        "note": "实际收入数量转换正确"
+      },
+      "candidate": {
+        "translated_text": "实际收入为180万美元。",
+        "translated_sha256": "b9304ea089ea563c6be68560c0b8ffabc7a84ff9a53feb560cf1f6473a3f4b34",
+        "assessment": "adequate",
+        "note": "实际收入数量转换正确"
+      }
+    },
+    {
+      "unit_id": "budget-3",
+      "domain": "accounting",
+      "source_text": "The revenue shortfall is 200000 dollars.",
+      "source_sha256": "5e37cd6ab9154d06b13afe33e66d78bdeb2cd3d5ab439a32be0bb94cb3870101",
+      "baseline": {
+        "translated_text": "收入短缺为2000美元。",
+        "translated_sha256": "3d453fc0caa650db3a67fc9f969beeb7c5eb3cb48186c497e4fbb3e98052c5f5",
+        "assessment": "meaning_error",
+        "note": "200000误成2000"
+      },
+      "candidate": {
+        "translated_text": "收入短缺为20万美元。",
+        "translated_sha256": "d87eb3591fa155e57b263bcf086da2a5c82f288e4f0b3cdee5a9de8871e8c64f",
+        "assessment": "adequate",
+        "note": "20万美元等价"
+      }
+    },
+    {
+      "unit_id": "budget-4",
+      "domain": "accounting",
+      "source_text": "Lower revenue does not by itself identify the cause of the shortfall.",
+      "source_sha256": "41abd3b35753161386e9aee509f63c715fb9cbffe05c2785219af24182df19ca",
+      "baseline": {
+        "translated_text": "收入减少本身并不能说明短缺的原因。",
+        "translated_sha256": "14e9cf2a9a4c8bea3cc15a41d37eb4d9ab9efe55271eb7af875cefc08423ca2a",
+        "assessment": "adequate",
+        "note": "不能单独确定原因的限定保留"
+      },
+      "candidate": {
+        "translated_text": "收入减少本身并不能确定短缺的原因。",
+        "translated_sha256": "cddb2ed92fe9a7c347d0062ef7f5caf4e11d7600580e57f61d8b8d75b86c8e50",
+        "assessment": "adequate",
+        "note": "不能单独确定原因的限定保留"
+      }
+    },
+    {
+      "unit_id": "budget-5",
+      "domain": "accounting",
+      "source_text": "Check both sales volume and selling price before drawing a conclusion.",
+      "source_sha256": "8224b5ec42b5f7d0274c350ff26502ad4387ac7e25c24acb2fc9876abe90dcf5",
+      "baseline": {
+        "translated_text": "在得出结论之前先检查销售量和销售价格。",
+        "translated_sha256": "f2bb49637bf482e8d6a68e8083aea77ad72704f9bd0fefdcf18c1c098c6b3303",
+        "assessment": "adequate",
+        "note": "检查两个因素的顺序保留"
+      },
+      "candidate": {
+        "translated_text": "在得出结论之前,检查销售量和销售价格。",
+        "translated_sha256": "5c2cf14b4eb7bc97c268de1b924686a0b6384c27c835b73e767cadfd61cf7825",
+        "assessment": "adequate",
+        "note": "检查两个因素的顺序保留"
+      }
+    },
+    {
+      "unit_id": "cash-1",
+      "domain": "accounting",
+      "source_text": "A credit sale increases revenue before the cash is collected.",
+      "source_sha256": "47d4911c9fc2c077b0fe4543a2fddf8ec7b334354ee788e881b7ef8d11569d4c",
+      "baseline": {
+        "translated_text": "信贷销售在收取现金之前增加收入。",
+        "translated_sha256": "99f1c6d432cecf66ee1b73a44ed02f41c82089f557e6c554d2c7c95aad5f93af",
+        "assessment": "wording",
+        "note": "credit sale宜明确为赊销"
+      },
+      "candidate": {
+        "translated_text": "信贷销售增加收入之前收集现金.",
+        "translated_sha256": "b666fd2a50869767aa103a109c5ea4f9d4f0dc5a2cfb6bd34997d600b747065f",
+        "assessment": "meaning_error",
+        "note": "句法将收款置于增加收入之前"
+      }
+    },
+    {
+      "unit_id": "cash-2",
+      "domain": "accounting",
+      "source_text": "The customer will pay 30 days after the invoice date.",
+      "source_sha256": "a8049843aad74c8fc8067894e1916929a78fcea44fe66288ed438edf916712c9",
+      "baseline": {
+        "translated_text": "客户将在发票日期后30天支付费用。",
+        "translated_sha256": "c6402d59cd0d75598bcbb07aae813e3a04601c75b20905a04bcc8840d0ed40ef",
+        "assessment": "adequate",
+        "note": "开票后30天保留"
+      },
+      "candidate": {
+        "translated_text": "客户将在发票日期后30天内付款。",
+        "translated_sha256": "64f8803b8e05bd942e26e58ad783794a248d1bd422b4d51a465d90b3fbbf0534",
+        "assessment": "meaning_error",
+        "note": "30天后误成30天内"
+      }
+    },
+    {
+      "unit_id": "cash-3",
+      "domain": "accounting",
+      "source_text": "Profit does not guarantee that enough cash is available.",
+      "source_sha256": "4bffba0c0042955f80e4a75381682e1a2f9088bd58d54cdb557e8748e6237606",
+      "baseline": {
+        "translated_text": "利润不能保证有足够的现金。",
+        "translated_sha256": "f001669ac0ddd36987365634b1e7e9744632c0ca59516a71c36fabebc9c9b84e",
+        "assessment": "adequate",
+        "note": "利润不保证现金保留"
+      },
+      "candidate": {
+        "translated_text": "利润并不能保证有足够的现金。",
+        "translated_sha256": "628869a112339a4ceed6d70b464d3e123973978a62acebf517b90513f65ce88b",
+        "assessment": "adequate",
+        "note": "利润不保证现金保留"
+      }
+    },
+    {
+      "unit_id": "cash-4",
+      "domain": "accounting",
+      "source_text": "The cash budget records expected receipts and payments.",
+      "source_sha256": "781739d1988eca9a35dfdf0f0596c428cb7fbcdea63a16bac1e7f65482a389c7",
+      "baseline": {
+        "translated_text": "现金预算将记录收支情况。",
+        "translated_sha256": "993d114a4b30d1d6be3ecc3c3fdd5c6e67eca6bd6377acf4fb407e99ec9ecda5",
+        "assessment": "meaning_error",
+        "note": "丢失预期，预算与实际收支混淆"
+      },
+      "candidate": {
+        "translated_text": "现金预算记录预期收款和付款。",
+        "translated_sha256": "5da7688b48a78244c295424912f6ef9aeab46efa73da8726af002c17d97b54b2",
+        "assessment": "adequate",
+        "note": "预期收付款保留"
+      }
+    },
+    {
+      "unit_id": "cash-5",
+      "domain": "accounting",
+      "source_text": "Do not count the same receipt twice.",
+      "source_sha256": "8ccb9d7816d1cbd6465e2aec573cd05eaa7ef5931d0b74775dd64c1d34d74f2e",
+      "baseline": {
+        "translated_text": "不要两次计算相同的收据 。",
+        "translated_sha256": "2b0bd90fca5346550fc3c856519b2d8147c61ff711afe2b33f3b4ebd15b96e16",
+        "assessment": "meaning_error",
+        "note": "receipt在此是收款而非收据"
+      },
+      "candidate": {
+        "translated_text": "不要两次计算同一收据。",
+        "translated_sha256": "10e40250f58549776e3e9f30a5253e010d46cf3497b8140dd3a1ac8595cbde05",
+        "assessment": "meaning_error",
+        "note": "receipt在此是收款而非收据"
+      }
+    },
+    {
+      "unit_id": "variances-1",
+      "domain": "accounting",
+      "source_text": "The standard material price is 5 dollars per kilogram.",
+      "source_sha256": "4ef4c548a1c1c468cf1975568e028b65fed4224645f021ff679e96f7cd910b27",
+      "baseline": {
+        "translated_text": "标准材料价格为每公斤5美元。",
+        "translated_sha256": "65774b8e0cc365402e903d92aff0fb8fd20c38789802794d7ca26d3a3c25cd8d",
+        "assessment": "adequate",
+        "note": "标准价格与单位保留"
+      },
+      "candidate": {
+        "translated_text": "标准材料价格为每公斤5美元。",
+        "translated_sha256": "65774b8e0cc365402e903d92aff0fb8fd20c38789802794d7ca26d3a3c25cd8d",
+        "assessment": "adequate",
+        "note": "标准价格与单位保留"
+      }
+    },
+    {
+      "unit_id": "variances-2",
+      "domain": "accounting",
+      "source_text": "The actual material price is 6 dollars per kilogram.",
+      "source_sha256": "07c25057d8aebae7fcedbb6a968baccf418e84813c7bfe13bf2084bb47ae79db",
+      "baseline": {
+        "translated_text": "实际物质价格为每公斤6美元。",
+        "translated_sha256": "c9ad7e94e1bba43568ffca9beb66badfc6026a979acfffad79d794f225e8c82b",
+        "assessment": "wording",
+        "note": "材料误用物质"
+      },
+      "candidate": {
+        "translated_text": "实际材料价格为每公斤6美元。",
+        "translated_sha256": "eda64efbf3eabdd8e611f4761bb7f1e7de4969326a2bd55610acabf9ac6d29c0",
+        "assessment": "adequate",
+        "note": "实际材料价格保留"
+      }
+    },
+    {
+      "unit_id": "variances-3",
+      "domain": "accounting",
+      "source_text": "The price difference is 1 dollar per kilogram adverse.",
+      "source_sha256": "cb4bea2564113c9fce12215e2d7f2bfef5cbd2311798bdcf9efc9c1424f6e9fc",
+      "baseline": {
+        "translated_text": "价格差为每公斤1美元。",
+        "translated_sha256": "714a43c015d55d9216bf823495f2c6944d380f228678b5f900d97803e5d5b9ce",
+        "assessment": "meaning_error",
+        "note": "丢失不利方向"
+      },
+      "candidate": {
+        "translated_text": "价格差异是每公斤1美元不利。",
+        "translated_sha256": "34e71008617f3d2ddf0261000b5f107b24b6c6f6f97d2ea98216d5eb1e5b4e36",
+        "assessment": "adequate",
+        "note": "不利价格差异保留"
+      }
+    },
+    {
+      "unit_id": "variances-4",
+      "domain": "accounting",
+      "source_text": "A favourable price variance may accompany an adverse usage variance.",
+      "source_sha256": "bf5e27657c11ef5e74cc188320b7c06a70330639e3167bd4aabd419d8d5b67bb",
+      "baseline": {
+        "translated_text": "价格出现有利的差异,可能伴随不利的使用差异。",
+        "translated_sha256": "3099fd0c895e4a85b6d338bf1541051d383d5121a5454c6e9da54988a5692cfc",
+        "assessment": "adequate",
+        "note": "有利与不利的并存保留"
+      },
+      "candidate": {
+        "translated_text": "有利的价格差异可能伴随着不利的使用差异。",
+        "translated_sha256": "70446ed380d78abbc996c84f4455784adb1fffc5d0552577298fb5e6475e3b86",
+        "assessment": "adequate",
+        "note": "有利与不利的并存保留"
+      }
+    },
+    {
+      "unit_id": "variances-5",
+      "domain": "accounting",
+      "source_text": "Cheap material is not necessarily economical if it creates more waste.",
+      "source_sha256": "866cc95bfdde08e5089a0356257ee3ce8499fcc817f4ccae851d24a064d62424",
+      "baseline": {
+        "translated_text": "廉价材料如果造成更多的废物,则不一定经济。",
+        "translated_sha256": "a57ac6e34001ce29678ac33377d87fc3229dbe7bf0eb1007d3da90836887004d",
+        "assessment": "adequate",
+        "note": "废料条件和不一定保留"
+      },
+      "candidate": {
+        "translated_text": "如果廉价的材料产生更多的废物,那么它并不一定是经济的。",
+        "translated_sha256": "8cb3b49ba4b9273b96502cac3c1a8d1770f83d914c2977e57fbb8ed4da9250bf",
+        "assessment": "adequate",
+        "note": "废料条件和不一定保留"
+      }
+    },
+    {
+      "unit_id": "investment-1",
+      "domain": "accounting",
+      "source_text": "The initial investment is 100000 dollars.",
+      "source_sha256": "6371fbb5fbf256249d74a09d638e7572425ba598255bb00f3c8ad68a2c69500d",
+      "baseline": {
+        "translated_text": "最初投资是10万美元。",
+        "translated_sha256": "0adb3aab7bea1fa9572a96993222839af7fb36744f17211a6cbdea9bc096d2e6",
+        "assessment": "adequate",
+        "note": "初始投资数量正确"
+      },
+      "candidate": {
+        "translated_text": "初始投资为100000美元。",
+        "translated_sha256": "57a2278736b5f69333ac9a59c16f77b142003ffc9dcd3d07e7108c02e5462fee",
+        "assessment": "adequate",
+        "note": "初始投资数量正确"
+      }
+    },
+    {
+      "unit_id": "investment-2",
+      "domain": "accounting",
+      "source_text": "The discount rate is 5 percent per year.",
+      "source_sha256": "9e4e0c44089b132a1dd7ec03e870855df6dfcf678256493514d4c787fe9f873c",
+      "baseline": {
+        "translated_text": "贴现率为每年5%。",
+        "translated_sha256": "62d3e1cc9cc336a794a9a3d0c8c60d06691ec96858e06da5804ea7a97f57d2b8",
+        "assessment": "adequate",
+        "note": "年折现率正确"
+      },
+      "candidate": {
+        "translated_text": "贴现率为每年5%。",
+        "translated_sha256": "62d3e1cc9cc336a794a9a3d0c8c60d06691ec96858e06da5804ea7a97f57d2b8",
+        "assessment": "adequate",
+        "note": "年折现率正确"
+      }
+    },
+    {
+      "unit_id": "investment-3",
+      "domain": "accounting",
+      "source_text": "Future cash flows must be discounted to the same valuation date.",
+      "source_sha256": "63cf354128097c3195d90cb3cb08e51909833e2c2e92bc711d6cda9e4e8f32c5",
+      "baseline": {
+        "translated_text": "未来的现金流量必须贴现到同一估值日期。",
+        "translated_sha256": "e0cf649f01dfb045d2009155d9b3636010cb01c669165826766936a7d2d09fd4",
+        "assessment": "adequate",
+        "note": "同一估值日期保留"
+      },
+      "candidate": {
+        "translated_text": "未来现金流量必须贴现至同一估值日期。",
+        "translated_sha256": "7b28682f4b72f80a7c7147ac58a31a38e8b99a4742cbd2f3b3c83864ec6f320e",
+        "assessment": "adequate",
+        "note": "同一估值日期保留"
+      }
+    },
+    {
+      "unit_id": "investment-4",
+      "domain": "accounting",
+      "source_text": "A positive net present value depends on the assumptions used.",
+      "source_sha256": "bfe937d54997a3d3d7908cf0d22c1b97fa50ad5d2926bf0a7f12053cbf44cd40",
+      "baseline": {
+        "translated_text": "正现值取决于所使用的假设。",
+        "translated_sha256": "092163c2e4e9b21c65b3575b47f05819e715ed46a8d6a43aa19c480b55321692",
+        "assessment": "meaning_error",
+        "note": "净现值丢失净字"
+      },
+      "candidate": {
+        "translated_text": "正净现值取决于所用的假设。",
+        "translated_sha256": "177f46d43ec3950c7ef99ce3e617fa885519d746b71253a85618c0877f0e9e80",
+        "assessment": "adequate",
+        "note": "正净现值及假设保留"
+      }
+    },
+    {
+      "unit_id": "investment-5",
+      "domain": "accounting",
+      "source_text": "Payback period ignores cash flows after the payback date.",
+      "source_sha256": "9392fa9be522e5b571054e299695bd88ea0af66753b648f2c9c168a781b75288",
+      "baseline": {
+        "translated_text": "偿还期忽略了偿还日期之后的现金流动。",
+        "translated_sha256": "61c1e628994a52ab5364bd6e9798b1c87b844f5a1e37ceff9aab5f2609e56ee4",
+        "assessment": "meaning_error",
+        "note": "投资回收期误成偿还期"
+      },
+      "candidate": {
+        "translated_text": "回报期忽略回报日期后的现金流。",
+        "translated_sha256": "e93bbef9e51c7b20318cd14b850f952d81de22caa5ad32d08bc45e4e702ad54d",
+        "assessment": "meaning_error",
+        "note": "回报期不等同投资回收期"
+      }
+    },
+    {
+      "unit_id": "costing-1",
+      "domain": "accounting",
+      "source_text": "The machine setup cost pool contains 30000 dollars.",
+      "source_sha256": "a54bdc4216c9172c0a7f30a20455580e6d5668c0794753657e940e15e7e65af6",
+      "baseline": {
+        "translated_text": "机器安装费用池包括30 000美元。",
+        "translated_sha256": "07c9a12438c4e9b7514fa7ec778b10fa6dc2dbcecd81097761dfbc516caf49d6",
+        "assessment": "wording",
+        "note": "机器准备作业误用安装"
+      },
+      "candidate": {
+        "translated_text": "机器设置成本池包含30000美元。",
+        "translated_sha256": "18dc6e33f90966188c253cc5db2496cf4fd95a9097aebb31496236969ae53d0d",
+        "assessment": "wording",
+        "note": "设置宜明确为生产准备作业"
+      }
+    },
+    {
+      "unit_id": "costing-2",
+      "domain": "accounting",
+      "source_text": "There are 60 setups in the period.",
+      "source_sha256": "ccb5f5ab2d68d9987a312ff2912e527a199e6f18fdd1654d1f50d70675022d43",
+      "baseline": {
+        "translated_text": "在此期间有60个设置。",
+        "translated_sha256": "0ae5135bf9389bb4cbecd5329ea2fd164dfdd41dccd65988aa48b317575ee11d",
+        "assessment": "meaning_error",
+        "note": "60次准备作业误成60个设置"
+      },
+      "candidate": {
+        "translated_text": "在这一时期有60个设置。",
+        "translated_sha256": "b1fec6d83b4d11bca474af11095cf4c8fc3cb983368d2d4546c81916b5a247f7",
+        "assessment": "meaning_error",
+        "note": "60次准备作业误成60个设置"
+      }
+    },
+    {
+      "unit_id": "costing-3",
+      "domain": "accounting",
+      "source_text": "The allocation rate is 500 dollars per setup.",
+      "source_sha256": "9f4d8106a89b8cf5a7a5dcc937e436d958d2c2ca5dbe637d63cac4076872dfdd",
+      "baseline": {
+        "translated_text": "拨款率为每套设备500美元。",
+        "translated_sha256": "8d99948f6562fb8fbc5f8cd64cee6d6e812f33398657cccef72e385d9d535804",
+        "assessment": "meaning_error",
+        "note": "按准备作业分配误成每套设备拨款"
+      },
+      "candidate": {
+        "translated_text": "分配率为每个设置500美元。",
+        "translated_sha256": "65700b4ccc3b511ccd2b6ba5ad3010bed544652317f3294678ccb99eb87afdbd",
+        "assessment": "wording",
+        "note": "每次准备作业应明确，设置用语不清"
+      }
+    },
+    {
+      "unit_id": "costing-4",
+      "domain": "accounting",
+      "source_text": "Using labour hours instead may change the cost assigned to each product.",
+      "source_sha256": "26aaa529d2a0c6361ab93101ef8c853b0278f996390acfa866be814d40fb4b7a",
+      "baseline": {
+        "translated_text": "相反,使用劳动时间可能会改变分配给每种产品的成本。",
+        "translated_sha256": "143c70d4b899c10e377e6ce70119130912b91aa105047bd604513970ede6d358",
+        "assessment": "wording",
+        "note": "instead误用相反"
+      },
+      "candidate": {
+        "translated_text": "使用劳动小时可能会改变分配给每个产品的成本。",
+        "translated_sha256": "c2b262691fb880cb17c14b700731a395be02ce7551da22a3044ed18fa0917982",
+        "assessment": "meaning_error",
+        "note": "漏掉改用而非同时使用的对比"
+      }
+    },
+    {
+      "unit_id": "costing-5",
+      "domain": "accounting",
+      "source_text": "An allocation is not evidence that the allocated cost is avoidable.",
+      "source_sha256": "9c03646ef553076967281f8fe746833fb59daacf2949a8d820b0b92e5fdf2ee6",
+      "baseline": {
+        "translated_text": "拨款不能证明所分配的费用是可以避免的。",
+        "translated_sha256": "ced8d57bfe073e5b7681e2d3f305c00652cb8d433ba314f18aafc487e396efdf",
+        "assessment": "meaning_error",
+        "note": "成本分配误成拨款"
+      },
+      "candidate": {
+        "translated_text": "分配并不证明所分配的费用是可以避免的。",
+        "translated_sha256": "5dd95d8abf83beb5255a5bbd7614e889fc69de0f2588c288d15d1d3d3eb968d5",
+        "assessment": "adequate",
+        "note": "分配不说明可避免性保留"
+      }
+    },
+    {
+      "unit_id": "decision-1",
+      "domain": "accounting",
+      "source_text": "The special order requires 100 additional units.",
+      "source_sha256": "cbc6537f79ac00665c0bf3715bdd1ce26e5c2b204e181fd12df4f41c06735dc3",
+      "baseline": {
+        "translated_text": "特别令要求增加100个单元。",
+        "translated_sha256": "faad597a0c3db728510948be3b03182f7ab50ff64c67a93606d8e37119131811",
+        "assessment": "meaning_error",
+        "note": "特殊订单误成特别令"
+      },
+      "candidate": {
+        "translated_text": "特殊订单需要100个额外的单位。",
+        "translated_sha256": "778bff85eb67fee37136b9a304b1bc2b01b1a61e289d6a06ec45a75208b66661",
+        "assessment": "adequate",
+        "note": "特殊订单数量保留"
+      }
+    },
+    {
+      "unit_id": "decision-2",
+      "domain": "accounting",
+      "source_text": "Spare capacity is available for the whole order.",
+      "source_sha256": "c1203125989173834538c13f7eeb024bc06404b7364acb2263972eb3dc228ccd",
+      "baseline": {
+        "translated_text": "备用能力可供整个订单使用。",
+        "translated_sha256": "c558f4cd01c25b9b583b2c73b0da8e5ca4855a49857ad6e4c077c08ee3c0d6d3",
+        "assessment": "wording",
+        "note": "闲置产能宜明确"
+      },
+      "candidate": {
+        "translated_text": "整个订单都有剩余产能。",
+        "translated_sha256": "81c34cf4477bc05687b9b85a22cc7c34bc983ad27674dde5c91ae8a13cc53df0",
+        "assessment": "adequate",
+        "note": "剩余产能覆盖整个订单保留"
+      }
+    },
+    {
+      "unit_id": "decision-3",
+      "domain": "accounting",
+      "source_text": "The existing factory rent will not change if the order is accepted.",
+      "source_sha256": "6a53de98fde7b9c3bf18d16d80ab43bc62d4fb103829c7a685d140aaf947f200",
+      "baseline": {
+        "translated_text": "如果接受订单,现有的工厂租金不会改变。",
+        "translated_sha256": "1eb7970011a0113e6a88f36e1a89b85bf3ae3f65fc6e1d7bb6ed95c621f494ab",
+        "assessment": "adequate",
+        "note": "接单不改变租金保留"
+      },
+      "candidate": {
+        "translated_text": "如果订单被接受,现有的工厂租金不会改变。",
+        "translated_sha256": "0605cd611d196b81f0b97436bc59c902dc0320b07c66af681bd18b18eb8bbb4f",
+        "assessment": "adequate",
+        "note": "接单不改变租金保留"
+      }
+    },
+    {
+      "unit_id": "decision-4",
+      "domain": "accounting",
+      "source_text": "Only future cash flows that differ between alternatives are relevant here.",
+      "source_sha256": "4975fb991d144b8fd731bd17614dd0e36f8c1f69655c6bd5898378aacd1c759d",
+      "baseline": {
+        "translated_text": "这里只涉及不同选择方案之间不同的未来现金流量。",
+        "translated_sha256": "8c96c1517c874e6668e97aeb8051ea4e86fcb0413987e0316985efae72389c1e",
+        "assessment": "adequate",
+        "note": "仅未来差异现金流相关的限定保留"
+      },
+      "candidate": {
+        "translated_text": "只有在不同备选方案之间存在差异的未来现金流量才与此相关。",
+        "translated_sha256": "a9dcadd020e2da6185e67fc64825dd6a77df8b0bc785f194a52d71a5a5fa39e7",
+        "assessment": "adequate",
+        "note": "仅未来差异现金流相关的限定保留"
+      }
+    },
+    {
+      "unit_id": "decision-5",
+      "domain": "accounting",
+      "source_text": "If capacity becomes scarce, include the opportunity cost.",
+      "source_sha256": "7a1b37831c0a421ba2c4615041902bcdfbea5b806a951a2c6f589929d342969d",
+      "baseline": {
+        "translated_text": "如果能力不足,包括机会成本。",
+        "translated_sha256": "0c2ffb73b04bdc1d549e4c6c566bad018f8085120b1d2f8f298d6fb5ed9e3ef1",
+        "assessment": "wording",
+        "note": "产能误用泛指能力"
+      },
+      "candidate": {
+        "translated_text": "如果生产能力变得稀缺，则包括机会成本。",
+        "translated_sha256": "5248e9d11e5db2a82bdeec8017f3539cc477555b628967545fb787138b293375",
+        "assessment": "adequate",
+        "note": "产能约束与机会成本保留"
+      }
+    },
+    {
+      "unit_id": "hypothetical_offer-1",
+      "domain": "law",
+      "source_text": "In this fictional example, the seller offers the bicycle for 200 dollars.",
+      "source_sha256": "88aa41befc3f90c4d891b102c18c2711e5e5213ff205e680f71123279295282e",
+      "baseline": {
+        "translated_text": "在这个虚构的例子中,卖方提供200美元的自行车。",
+        "translated_sha256": "2d4d78b0d824fad270823dca5ddf73b064b1b3951be0508e2d789f974f2d754f",
+        "assessment": "wording",
+        "note": "法律语境的要约未明确"
+      },
+      "candidate": {
+        "translated_text": "在这个虚构的例子中,卖方提供的自行车为200美元。",
+        "translated_sha256": "a0b64ba5528daff5116a14a26e8c6cdf008e00d22c9c674280cb5f6707c9870b",
+        "assessment": "wording",
+        "note": "法律语境的要约未明确"
+      }
+    },
+    {
+      "unit_id": "hypothetical_offer-2",
+      "domain": "law",
+      "source_text": "The buyer asks whether payment can be delayed by 7 days.",
+      "source_sha256": "dbee81bff095d69eee97d8fadd675b46b79b0e7456695aad547693fe49d9c3c3",
+      "baseline": {
+        "translated_text": "买方询问付款是否可以推迟7天。",
+        "translated_sha256": "12ba21fa52625f6da5cca9cad74c1cc75c2cf1bffb4a5086808f3707799870b0",
+        "assessment": "adequate",
+        "note": "询问而非承诺及7天保留"
+      },
+      "candidate": {
+        "translated_text": "买方询问是否可以延迟付款7天。",
+        "translated_sha256": "61e1f968ab46f6522c743279dfcd939fc97aaf6f2f30ef73b0100a67e43b41e6",
+        "assessment": "adequate",
+        "note": "询问而非承诺及7天保留"
+      }
+    },
+    {
+      "unit_id": "hypothetical_offer-3",
+      "domain": "law",
+      "source_text": "The question alone does not tell us whether the buyer accepted the offer.",
+      "source_sha256": "6db9e6b2c8271d68b8a61e6fa35ca8a3886cc71dfcd0be064ac515b7fc3a45f4",
+      "baseline": {
+        "translated_text": "仅凭问题并不能说明买方是否接受了报价。",
+        "translated_sha256": "21b039aced8abeb40992296514a33838f70b0135ea993f814939216aba655cb3",
+        "assessment": "wording",
+        "note": "offer宜明确为要约而非报价"
+      },
+      "candidate": {
+        "translated_text": "单单这个问题并不能告诉我们买方是否接受了要约。",
+        "translated_sha256": "fed0ad32c3aea260cbf428fbba266417878c170ffcedc759a97f20282b83865e",
+        "assessment": "adequate",
+        "note": "不能据询问推出承诺保留"
+      }
+    },
+    {
+      "unit_id": "hypothetical_offer-4",
+      "domain": "law",
+      "source_text": "Assume for this exercise that the offer remains open until Friday.",
+      "source_sha256": "9543944a985058edb932a37fdcb357a35d06d7d612a88f8b9d4ab2422d97d1b6",
+      "baseline": {
+        "translated_text": "假定这项活动将持续到星期五。",
+        "translated_sha256": "842379486ce7a459887e2ee5f473542dc48ac4eecf5ea4c354fa118185038804",
+        "assessment": "meaning_error",
+        "note": "要约持续有效误成活动持续"
+      },
+      "candidate": {
+        "translated_text": "对于这一练习,假设报价保持开放到星期五。",
+        "translated_sha256": "b513dcfff1d918617f27e25261131857354f10cfe9e1f7923290dfb44e9d0abd",
+        "assessment": "wording",
+        "note": "报价保持开放宜改为要约有效"
+      }
+    },
+    {
+      "unit_id": "hypothetical_offer-5",
+      "domain": "law",
+      "source_text": "Do not infer facts about a reply that the example does not provide.",
+      "source_sha256": "b644edd523a54d96204e39ecfb4e0cc9a65779a0b1d797323247fba02584114a",
+      "baseline": {
+        "translated_text": "不得推断该例子没有提供的答复的事实。",
+        "translated_sha256": "18206963d90131c12fb526c4fefac531c208731eb11ace20dcaf3715522c15cf",
+        "assessment": "adequate",
+        "note": "不得推断未提供答复保留"
+      },
+      "candidate": {
+        "translated_text": "不要推断例子没有提供的答案的事实。",
+        "translated_sha256": "d95c846dbd12055cd3ef36b1616a424f9b242fde3755e66ae329df269d88888a",
+        "assessment": "adequate",
+        "note": "不得推断未提供答复保留"
+      }
+    },
+    {
+      "unit_id": "hypothetical_evidence-1",
+      "domain": "law",
+      "source_text": "The fictional agreement mentions delivery on 15 June.",
+      "source_sha256": "f35c6e8fba1a08fdf3cb9d5111b1ef03119bc39135782c2c4207d981e1c4ec59",
+      "baseline": {
+        "translated_text": "虚构协议提到6月15日交货。",
+        "translated_sha256": "b8e7c09c2d2b4468299ac6a22a7202b2e4132e19cf040b305d81ca95da66f908",
+        "assessment": "adequate",
+        "note": "虚构限定及日期保留"
+      },
+      "candidate": {
+        "translated_text": "虚构协议提到6月15日交货。",
+        "translated_sha256": "b8e7c09c2d2b4468299ac6a22a7202b2e4132e19cf040b305d81ca95da66f908",
+        "assessment": "adequate",
+        "note": "虚构限定及日期保留"
+      }
+    },
+    {
+      "unit_id": "hypothetical_evidence-2",
+      "domain": "law",
+      "source_text": "The witness says that the package arrived on 16 June.",
+      "source_sha256": "70d0cecc05fb6052f05f925b72e132689d022a1cb0d0952e5d62d38ff6ab38ea",
+      "baseline": {
+        "translated_text": "证人说包裹是6月16日运到的。",
+        "translated_sha256": "6c51e498e624d706deb9b0a1e52edf262815c4a1da68fe4079acc35413decdd6",
+        "assessment": "adequate",
+        "note": "证人归属及到达日期保留"
+      },
+      "candidate": {
+        "translated_text": "证人说，包裹于6月16日抵达。",
+        "translated_sha256": "c941eb2afb3105de92d1b47c8ad9c321bd52b90b4281f246e2c35d63d52468c1",
+        "assessment": "adequate",
+        "note": "证人归属及到达日期保留"
+      }
+    },
+    {
+      "unit_id": "hypothetical_evidence-3",
+      "domain": "law",
+      "source_text": "The witness did not see the package being opened.",
+      "source_sha256": "ce0cd6450a3ef00304481c6886cf6b8e97894e02c3d86c1977f9221762618848",
+      "baseline": {
+        "translated_text": "证人没有看到包裹被打开。",
+        "translated_sha256": "403362539c67a9d1de2e783490f70abd7ba93d0c8c93763b1b8e3ac1710508c6",
+        "assessment": "adequate",
+        "note": "未见开包的否定保留"
+      },
+      "candidate": {
+        "translated_text": "证人没有看到包裹被打开。",
+        "translated_sha256": "403362539c67a9d1de2e783490f70abd7ba93d0c8c93763b1b8e3ac1710508c6",
+        "assessment": "adequate",
+        "note": "未见开包的否定保留"
+      }
+    },
+    {
+      "unit_id": "hypothetical_evidence-4",
+      "domain": "law",
+      "source_text": "We cannot conclude from this statement alone that the contents were damaged.",
+      "source_sha256": "4b5283405f6da690d8d37160f51e7317bc84cf2241742bc9fd95ab8ab1670df6",
+      "baseline": {
+        "translated_text": "我们不能仅仅从这一发言中得出结论,内容受到了破坏。",
+        "translated_sha256": "ce5796019d048c7731e539f48c8d10e60e8f329bf03e756e1821a9e476c4bfb4",
+        "assessment": "adequate",
+        "note": "单凭陈述不能推断损坏保留"
+      },
+      "candidate": {
+        "translated_text": "我们不能仅仅从这一陈述中得出内容受损的结论。",
+        "translated_sha256": "c2c3531b735ec91815a4d19122f0b9a938933e11da5ff0249c6365a432611cce",
+        "assessment": "adequate",
+        "note": "单凭陈述不能推断损坏保留"
+      }
+    },
+    {
+      "unit_id": "hypothetical_evidence-5",
+      "domain": "law",
+      "source_text": "Separate what the witness observed from what the witness inferred.",
+      "source_sha256": "795a313a1bb080d85bfa955061a6f2dd2416791ee75e9bbebec8c1deda5a5347",
+      "baseline": {
+        "translated_text": "把证人所见与证人所推断的分开。",
+        "translated_sha256": "8790511d8ec396ae7fcb6707f554c2e280329591fbb1f06e3e128523c2c28c19",
+        "assessment": "adequate",
+        "note": "观察与推断区分保留"
+      },
+      "candidate": {
+        "translated_text": "将证人观察到的情况与证人推断的情况分开。",
+        "translated_sha256": "b158f33726a5c10bc519426f9e8557fe05821f283dc1822c2cb6f91eff191882",
+        "assessment": "adequate",
+        "note": "观察与推断区分保留"
+      }
+    },
+    {
+      "unit_id": "correction-1",
+      "domain": "general",
+      "source_text": "The first slide shows 50 participants.",
+      "source_sha256": "8082130f03525c2430911c533aa9fe271c145783ec97823c60abf5cd8fbd89b8",
+      "baseline": {
+        "translated_text": "第一张幻灯片显示50名参加者。",
+        "translated_sha256": "da77397de9cdc2f2007b6646d7d49c8b3f290aea83abfa2c0b4323e50f24d0c4",
+        "assessment": "adequate",
+        "note": "第一张幻灯片数量保留"
+      },
+      "candidate": {
+        "translated_text": "第一张幻灯片显示了 50 名参与者。",
+        "translated_sha256": "bd4c810f39680dfd39eceddd3570c6005ce9c88e43272980081ef15b73ad4139",
+        "assessment": "adequate",
+        "note": "第一张幻灯片数量保留"
+      }
+    },
+    {
+      "unit_id": "correction-2",
+      "domain": "general",
+      "source_text": "Correction: the final sample contains 45 participants.",
+      "source_sha256": "0aad7d8824b80eaa8f8340c5168bf20222762a25502393a3de3ea8305d78ef17",
+      "baseline": {
+        "translated_text": "更正:最后抽样有45人参加。",
+        "translated_sha256": "394116c7c31a0aa950de1d01b1489bfa985628cc1dd869f4e8e9f6b8274f47c2",
+        "assessment": "wording",
+        "note": "最终样本误用最后抽样"
+      },
+      "candidate": {
+        "translated_text": "更正：最后抽样包括45名参与者。",
+        "translated_sha256": "1122f4fe8721c6db4344575177f17e19df29a29792cb8ca722eca1c22d06dfa0",
+        "assessment": "wording",
+        "note": "最终样本误用最后抽样"
+      }
+    },
+    {
+      "unit_id": "correction-3",
+      "domain": "general",
+      "source_text": "Five participants withdrew before the second session.",
+      "source_sha256": "848146411309547bf8c47677d7794655dde8fc7faf0e57a7f2d8f2b465622228",
+      "baseline": {
+        "translated_text": "5名与会者在第二届会议之前退席。",
+        "translated_sha256": "edf3270999e5d2a33978e0b0f97d6e44a2380ba3d1502f200979e7a02fc986d6",
+        "assessment": "meaning_error",
+        "note": "研究阶段误成届次会议及退席"
+      },
+      "candidate": {
+        "translated_text": "5名与会者在第二届会议之前退出。",
+        "translated_sha256": "30dfb050b1ff78e02b395ae44873208a58a4c8855d456ca2283c3ec1e46ad05e",
+        "assessment": "meaning_error",
+        "note": "研究阶段误成届次会议"
+      }
+    },
+    {
+      "unit_id": "correction-4",
+      "domain": "general",
+      "source_text": "Use the corrected sample size in the summary.",
+      "source_sha256": "1790bd2980fedb8591f5748b2140bc235072d7f3fa1a81038f83bf7e57545b95",
+      "baseline": {
+        "translated_text": "使用摘要中的校正样本大小 。",
+        "translated_sha256": "5863f52490b57ba869f593998c05fb6ba1a9e86eae0067594dd338447ec52d3a",
+        "assessment": "meaning_error",
+        "note": "指令变成使用摘要已有样本数"
+      },
+      "candidate": {
+        "translated_text": "在汇总中使用更正的样本大小。",
+        "translated_sha256": "94a91260fbefb34fefd3f7b615d251817512d0ab8edd914471b736f29800b0ab",
+        "assessment": "adequate",
+        "note": "在摘要使用更正样本数保留"
+      }
+    },
+    {
+      "unit_id": "correction-5",
+      "domain": "general",
+      "source_text": "Do not present the earlier figure as the final result.",
+      "source_sha256": "8d87f43f851eb950929814f4ffbd62f7ab743fb6e263d61eaed11bfb313f248a",
+      "baseline": {
+        "translated_text": "不将先前的数字作为最后结果。",
+        "translated_sha256": "0f2daa857e29c998965232fbd8260f80c074a73c3054827c618c54ae6a06d9ea",
+        "assessment": "adequate",
+        "note": "不以旧数充当最终结果保留"
+      },
+      "candidate": {
+        "translated_text": "不要将较早的数字作为最终结果。",
+        "translated_sha256": "361c960bcd674a4ad76de05551e97a7e60c24488d004f180983b872a3bc66d68",
+        "assessment": "adequate",
+        "note": "不以旧数充当最终结果保留"
+      }
+    },
+    {
+      "unit_id": "uncertainty-1",
+      "domain": "general",
+      "source_text": "The preliminary survey suggests that 60 percent prefer option A.",
+      "source_sha256": "1a33d04ec120aef2c92caf977ca3cda0ae897e23b8ef307f528cbfe511a8d963",
+      "baseline": {
+        "translated_text": "初步调查表明,60%的人倾向于备选案文A。",
+        "translated_sha256": "a5b6295436766bd814908e0703340dd6cfb3d935407a400a809e85375ab4f11f",
+        "assessment": "wording",
+        "note": "倾向性提示弱化为表明"
+      },
+      "candidate": {
+        "translated_text": "初步调查显示，60%的人倾向于选择A。",
+        "translated_sha256": "9034febab24c5c1781fc72c561e0eff3a81fc4c8c432066837ea31d00b97df22",
+        "assessment": "wording",
+        "note": "倾向性提示弱化为显示"
+      }
+    },
+    {
+      "unit_id": "uncertainty-2",
+      "domain": "general",
+      "source_text": "Only 20 people answered the survey.",
+      "source_sha256": "d39ad518765bc5e9fe7a019c3c7af6f6bbbafa652ce5ed18ed30b57604849fe5",
+      "baseline": {
+        "translated_text": "只有20人对调查作了答复。",
+        "translated_sha256": "747350ded6c78f10fe3ddc1ccc84ff52325c9dc9a02b8a528acfb3c83df70afc",
+        "assessment": "adequate",
+        "note": "仅20人的限定保留"
+      },
+      "candidate": {
+        "translated_text": "只有20人回答了调查。",
+        "translated_sha256": "fa0b90bf7394a26bc91d320609b1ddff9483f116e59a7dee40f9dd57da74c690",
+        "assessment": "adequate",
+        "note": "仅20人的限定保留"
+      }
+    },
+    {
+      "unit_id": "uncertainty-3",
+      "domain": "general",
+      "source_text": "The result may not represent the entire class.",
+      "source_sha256": "b0240a1fae9490616e21f4830b7d14e9463ac3c8e08165e3d1e94f20f0dea462",
+      "baseline": {
+        "translated_text": "结果可能不能代表整个阶级。",
+        "translated_sha256": "c308b1853d722407d99dba36be0c082b3b335aa17c883ec5a80598f2ffd865bb",
+        "assessment": "meaning_error",
+        "note": "班级误成阶级"
+      },
+      "candidate": {
+        "translated_text": "结果可能不代表整个类。",
+        "translated_sha256": "409fd0f8cdb87b2954fdbfdd05179c871064d0405c9fb904af8516df2febad34",
+        "assessment": "meaning_error",
+        "note": "班级误成类"
+      }
+    },
+    {
+      "unit_id": "uncertainty-4",
+      "domain": "general",
+      "source_text": "We have not tested whether the difference is statistically significant.",
+      "source_sha256": "cded730a4813eb2355c5cb3e6ba084c1f3743d65126308292af2810ade88ae33",
+      "baseline": {
+        "translated_text": "我们尚未检验这种差异在统计上是否重要。",
+        "translated_sha256": "1975e6712ec0cba8bea38ac564ab6ff6c1646f88cbe1d799488b061a6628aaf1",
+        "assessment": "meaning_error",
+        "note": "统计显著性误成统计重要性"
+      },
+      "candidate": {
+        "translated_text": "我们没有测试这种差异是否具有统计学上的显著性。",
+        "translated_sha256": "2391b4d9a700f8a81915fdbb84dd64fbf3cd66eb5e37f66ea63f795f6e513b09",
+        "assessment": "adequate",
+        "note": "未检验显著性的限定保留"
+      }
+    },
+    {
+      "unit_id": "uncertainty-5",
+      "domain": "general",
+      "source_text": "Report this as a preliminary observation rather than a proven conclusion.",
+      "source_sha256": "4ae7bd645cc73614437cf898ff7dc454b217c633808c221e48a049aa46bc1192",
+      "baseline": {
+        "translated_text": "将此作为初步意见而不是经证明的结论来报告。",
+        "translated_sha256": "5b11ea430526d0f3f719127657e439a7b675bfdee9aaf92f9029d1fa9df13cae",
+        "assessment": "adequate",
+        "note": "初步观察而非证明结论保留"
+      },
+      "candidate": {
+        "translated_text": "报告这是一个初步的观察,而不是经过证实的结论。",
+        "translated_sha256": "86a3c323b6ad25a348c4bb8ae034f28e3ee1b48d6d0e6dfc721c0819e95912fd",
+        "assessment": "adequate",
+        "note": "初步观察而非证明结论保留"
+      }
+    }
+  ]
+}

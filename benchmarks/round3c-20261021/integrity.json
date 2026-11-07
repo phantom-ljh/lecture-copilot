@@ -1,0 +1,113 @@
+{
+  "base_remote_commit": "3c8a4b8fb23fc7aea57c72ab7462706725cc8387",
+  "files": {
+    "README.md": {
+      "sha256": "ca238930fac315fde47b542c9c516142285b16050b93f0dd8a0a9285a66699cf",
+      "git_blob_sha1": "1c69d8d932664e9c3b93a78d6eb90fce322dcf83"
+    },
+    "benchmarks/round3c-20261021/acquire.py.txt": {
+      "sha256": "1e30606a335201699bbcc61beb361d0b3d41f74adc9f592945e4710a88f63db6",
+      "git_blob_sha1": "5bac3981638686175c475cce1b63889e953d4b04"
+    },
+    "benchmarks/round3c-20261021/acquisition-preflight.json": {
+      "sha256": "104c856b33f292301a48bccc3602d0e9cfabedc18f8ba10c8e31c98ce1b3c593",
+      "git_blob_sha1": "062c03106a8d9842067d4d3e04be7f4e1d78c1eb"
+    },
+    "benchmarks/round3c-20261021/acquisition.json": {
+      "sha256": "c0511488ffd8c92329f5bb040fbfd4333e74f736a6a0d380b29538f92259966e",
+      "git_blob_sha1": "e6a5c504d06ed77822c61ffbe56877776f19c33d"
+    },
+    "benchmarks/round3c-20261021/acquisition.log.txt": {
+      "sha256": "dc44fffa71f42262379d3afdaae0c49f5935d521aa6786ea09fe3af8e9f0e4c9",
+      "git_blob_sha1": "b7936982375df9b0e4dd65801dd94adad335736f"
+    },
+    "benchmarks/round3c-20261021/decision.json": {
+      "sha256": "bc5708661312c3455178ab39732fa80e04595dae6305845659924e07db95cca5",
+      "git_blob_sha1": "259b13eb22ef885f028451fe89dedcd9cbb02766"
+    },
+    "benchmarks/round3c-20261021/full_pytest.log.txt": {
+      "sha256": "6918727972d8c7beb466cd11a51f515699a434f5d70294f69389d58ab969e109",
+      "git_blob_sha1": "63b0cd5cb6eb625c5f5247aa955f304bf7c55c7e"
+    },
+    "benchmarks/round3c-20261021/full_ruff.log.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "git_blob_sha1": "1f5f344d054fae10f39140fb7199c99321d9190a"
+    },
+    "benchmarks/round3c-20261021/glossary-quality-gates.json": {
+      "sha256": "d826e758d73c68a99ab72b14abc1f23484e8407f835aba67ddc92947287d3ff8",
+      "git_blob_sha1": "0233d0e21484bdb294826115460328f8932345ee"
+    },
+    "benchmarks/round3c-20261021/measured-harness.py.txt": {
+      "sha256": "1c70e2bb7d04881506260cf2037facfe0983620450af317eda625429057bb3e6",
+      "git_blob_sha1": "bd3c915f68d75c48e514cec1a4fb7a9578c25868"
+    },
+    "benchmarks/round3c-20261021/measured-provider.py.txt": {
+      "sha256": "77dfcb28890828e7360cf3896a8d8cf98d4996cb18ef64e960588f91a10f5901",
+      "git_blob_sha1": "4628ae3e81ba10d303de00e4699fd78308f29358"
+    },
+    "benchmarks/round3c-20261021/measured-trial.py.txt": {
+      "sha256": "37afde183602a1e16bc60f66ce409f7c2ec7b9262934cf2ac50b815119dc428f",
+      "git_blob_sha1": "9d07d3b80abb56b97e35ff8aad5251d67a5ce4e2"
+    },
+    "benchmarks/round3c-20261021/native-input.json": {
+      "sha256": "ead7326fa8f228a09a0abaa8ba47c14ecb3b795bf6a86e0c7942c1c1765799b1",
+      "git_blob_sha1": "f3849dc4084b2fe8ee9914521d5f569104fb015a"
+    },
+    "benchmarks/round3c-20261021/native-report.json": {
+      "sha256": "ff8f82ea9716ecad051aca59bf994f9a389358ccace9520ddf440eaa57c9432f",
+      "git_blob_sha1": "16177ab760951b2112090727f6823bb3c1be5f86"
+    },
+    "benchmarks/round3c-20261021/native.log.txt": {
+      "sha256": "c810585225a7867935524472639ee709e0e4cdf5d8ef0da5b85a8cbf190c2a33",
+      "git_blob_sha1": "cf1bcc8bee27cbac384d8a4c0d885473b0ac1169"
+    },
+    "benchmarks/round3c-20261021/prompt-source-audit.json": {
+      "sha256": "87e78197360c508da53a6708c7b369df173f33d8414d76d94cfb825081d495fb",
+      "git_blob_sha1": "4699b367b810536c442323bf0adfb40ecf4a77b4"
+    },
+    "benchmarks/round3c-20261021/receipt-verification.json": {
+      "sha256": "099ccec9cfaca4500a51f67b3fe49a351235bda42d0355e9adcc6541eaf5d0cb",
+      "git_blob_sha1": "9d35f0b3ec79ee6c102c78694bb53896b41df1b0"
+    },
+    "benchmarks/round3c-20261021/targeted-integration.log.txt": {
+      "sha256": "00db711c99853242b29a4462fd89f71e978cdbd1f5403b174b10650528683e4c",
+      "git_blob_sha1": "a05367335e45f864b2910f8b02e7846de85723dd"
+    },
+    "benchmarks/round3c-20261021/targeted.log.txt": {
+      "sha256": "e07cf3ea2f75a57c4af107165a06eebecbe08d801151fd5e0c8513beca4b5599",
+      "git_blob_sha1": "9f529f69e5f13f1d4ea14ed17a4069bc16b2cd1c"
+    },
+    "benchmarks/round3c-20261021/validation.json": {
+      "sha256": "f1bbf6435fcb06b90dfc66368e18e9fb74bd66a45abca5f85b24e93b9ceac047",
+      "git_blob_sha1": "ff8cdaddf42b6fd2c0b28dfc0ef27f6415391963"
+    },
+    "benchmarks/round3c-20261021/verify.py.txt": {
+      "sha256": "88408009757b0d5c7feaed819735d03367a861f4d7cdcb7a435a557b38f53765",
+      "git_blob_sha1": "d11209401d8106f3a3afb8ef66509092bf1d7593"
+    },
+    "docs/asr_comparison.md": {
+      "sha256": "dc03f16d1904eb52f8cdb5fe67f97394890020591c721778ca6010d275971f48",
+      "git_blob_sha1": "3923b7b048ce317194ca216de68cc9e5f44eae8e"
+    },
+    "docs/finalization_plan_20261019.md": {
+      "sha256": "80d852cc180b2d856c9ed5ef0997d5b00b374a11be4fc3d36baf7175ccc1df62",
+      "git_blob_sha1": "4b9fd3eff88ee915a7cf84f80f4a8973ffcca1f6"
+    },
+    "docs/round3c_formal_hints_20261021.md": {
+      "sha256": "1ae29c6742a1aad5e225e57b6322e6a9040512a9ed6fcd9cc8ccad9072a67801",
+      "git_blob_sha1": "e569f71cc84a0f5225f90a85cd1764c2e98b869c"
+    },
+    "src/lecture_copilot/asr/provider.py": {
+      "sha256": "77dfcb28890828e7360cf3896a8d8cf98d4996cb18ef64e960588f91a10f5901",
+      "git_blob_sha1": "4628ae3e81ba10d303de00e4699fd78308f29358"
+    },
+    "tests/test_domain_asr_benchmark.py": {
+      "sha256": "dbaa2ba50cbe1252e7054e7712eb36a4c231434402fe7baa4688888d29f6b7ec",
+      "git_blob_sha1": "a64a0f8d6bf5df5d264b1cc88fc85a3612323159"
+    },
+    "tools/benchmark_domain_asr.py": {
+      "sha256": "1c70e2bb7d04881506260cf2037facfe0983620450af317eda625429057bb3e6",
+      "git_blob_sha1": "bd3c915f68d75c48e514cec1a4fb7a9578c25868"
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "status": "completed",
+  "input_audio_seconds": 3600.0,
+  "completed_audio_seconds": 3600.0,
+  "elapsed_seconds": 1005.963074,
+  "processing_over_audio_ratio": 0.278989,
+  "translated_chunks": 240,
+  "all_chunks_translated": true,
+  "chunks_slower_than_audio": 3,
+  "max_simulated_completion_delay_seconds": 26.669967,
+  "cleanup_completed": true,
+  "worker_reuse": {
+    "asr": true,
+    "translation": true
+  },
+  "checkpoint_audio_verified": true,
+  "replay_audio_sha256": "65b50a077c3b5883ed817cfecbffb811b98fbf72bfb97800230249777da2cea1",
+  "source_id": "mit-804-s13-lecture2",
+  "tested_on": "2026-10-11",
+  "single_pass": true,
+  "report_sha256": "a6c23aef12cc058ef5813a6cfed6e35c129d6f63092dfa0ecacd5f96d5819410",
+  "caption_error_counts": {
+    "reference_units": 10595,
+    "substitutions": 366,
+    "deletions": 1168,
+    "insertions": 1296
+  },
+  "segmented_word_error_rate": 0.26710712600283154,
+  "timings": {
+    "processing_seconds": {
+      "count": 240,
+      "mean_seconds": 4.184840420833334,
+      "p95_seconds": 9.131521,
+      "max_seconds": 26.669967
+    },
+    "asr_seconds": {
+      "count": 240,
+      "mean_seconds": 3.953069708333333,
+      "p95_seconds": 8.855644,
+      "max_seconds": 26.31622
+    },
+    "translation_seconds": {
+      "count": 240,
+      "mean_seconds": 0.23170359166666668,
+      "p95_seconds": 0.342751,
+      "max_seconds": 1.642261
+    }
+  },
+  "translation_outcomes": {
+    "completed": 240
+  },
+  "recovery_sequences": [
+    12,
+    141
+  ],
+  "slow_sequences": [
+    20,
+    78,
+    144
+  ],
+  "scope_limits": {
+    "one_hour_audio_processed": true,
+    "one_hour_wall_clock_endurance_tested": false,
+    "paced_replay_tested": false,
+    "browser_tested": false,
+    "microphone_tested": false,
+    "chinese_semantics_reviewed": false,
+    "global_whole_transcript_wer": false,
+    "independent_human_reference": false,
+    "training_performed": false,
+    "peak_memory_measured": false
+  },
+  "note": "Shared Linux development container; fixed production defaults, two CPU threads per service, int8, serial warm-worker replay with per-chunk checkpoints. No other native model benchmark ran concurrently. Publisher-caption segment alignment affects errors; no cross-video accuracy comparison. Raw media and model weights excluded from git.",
+  "validation": {
+    "full_regression_passed": 981,
+    "full_regression_skipped": 21,
+    "full_regression_warnings": 1,
+    "full_regression_seconds": 69.52,
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "targeted_replay_tests_passed": 58,
+    "targeted_replay_tests_seconds": 3.93
+  },
+  "native_api_integration": {
+    "status": "passed",
+    "tests_passed": 2,
+    "seconds": 15.46,
+    "modes": [
+      "local",
+      "network_login"
+    ],
+    "audio_seconds_per_test": 30,
+    "chunks_per_test": 2,
+    "real_asr_and_translation": true,
+    "durable_sqlite": true,
+    "combined_progress_source_hashes_verified": true,
+    "cached_receipts_after_reopen": true,
+    "transport": "FastAPI TestClient in-process HTTP/HTTPS scheme; no socket/TLS or browser",
+    "browser_tested": false
+  }
+}

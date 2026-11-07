@@ -81,8 +81,11 @@ def page(server):
                 "--use-fake-ui-for-media-stream",
             ],
         )
-        page = browser.new_page(viewport={"width": 1440, "height": 1100})
+        context = browser.new_context(viewport={"width": 1440, "height": 1100})
+        page = context.new_page()
         page.on("pageerror", lambda error: errors.append(str(error)))
+        # Existing cross-feature contracts exercise the explicit expanded workspace.
+        page.on("domcontentloaded", lambda: page.locator('[data-workspace-target="all"]').click())
         page.goto(server)
         playwright.expect(page.locator("#build-button")).to_be_enabled()
         yield page
@@ -761,9 +764,9 @@ def test_rolling_caption_range_gap_history_and_final_remain_separate(page):
     page.evaluate("window.feedPCM(32)")
     page.clock.fast_forward(8000)
     playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "1")
-    assert page.evaluate("window.captionRequests[0].size") == 960044
+    assert page.evaluate("window.captionRequests[0].size") == 384044
     page.evaluate("window.releaseCaption(0, 'first raw window')")
-    playwright.expect(page.locator("#live-info")).to_contain_text("2.0–32.0")
+    playwright.expect(page.locator("#live-info")).to_contain_text("20.0–32.0")
     playwright.expect(page.locator("#live-gap-note")).to_contain_text("缺口")
     page.evaluate("window.feedPCM(8)")
     page.clock.fast_forward(8000)
@@ -772,12 +775,12 @@ def test_rolling_caption_range_gap_history_and_final_remain_separate(page):
     page.clock.fast_forward(40000)
     assert page.evaluate("window.captionRequests.length") == 2  # No busy snapshot queue.
     page.evaluate("window.releaseCaption(1, 'second raw window')")
-    playwright.expect(page.locator("#live-info")).to_contain_text("10.0–40.0")
+    playwright.expect(page.locator("#live-info")).to_contain_text("28.0–40.0")
     page.clock.fast_forward(8000)
     playwright.expect(page.locator("#live-info")).to_have_attribute("data-request-count", "3")
-    assert page.evaluate("window.captionRequests[2].size") == 960044
+    assert page.evaluate("window.captionRequests[2].size") == 384044
     page.evaluate("window.releaseCaption(2, 'third raw window')")
-    playwright.expect(page.locator("#live-info")).to_contain_text("50.0–80.0")
+    playwright.expect(page.locator("#live-info")).to_contain_text("68.0–80.0")
     playwright.expect(page.locator("#live-text")).to_have_text("third raw window")
     playwright.expect(page.locator("#transcript-output")).to_be_hidden()
     page.locator("#record-stop").click()
@@ -790,9 +793,9 @@ def test_rolling_caption_range_gap_history_and_final_remain_separate(page):
     history = json.loads(Path(downloaded.value.path()).read_text())
     assert history["schema_version"] == "2" and history["mode"] == "periodic-windowed"
     assert history["preview_timebase"] == "captured-pcm"
-    assert history["revisions"][0]["window"] == {"start_seconds": 2, "end_seconds": 32}
+    assert history["revisions"][0]["window"] == {"start_seconds": 20, "end_seconds": 32}
     assert history["revisions"][1]["gap_before"] is None
-    assert history["revisions"][2]["gap_before"] == {"start_seconds": 40, "end_seconds": 50}
+    assert history["revisions"][2]["gap_before"] == {"start_seconds": 40, "end_seconds": 68}
     assert history["revisions"][3]["window"] is None
     assert [r["result"]["raw_text"] for r in history["revisions"]] == [
         "first raw window", "second raw window", "third raw window", "complete original recording"
@@ -1029,14 +1032,14 @@ def test_bilingual_latest_queue_final_priority_history_export_and_mobile(page):
     page.evaluate("data => window.releaseTranslation(0, data)", translation_response("raw one"))
     playwright.expect(page.locator("#live-translation-status")).to_have_attribute("data-requests", "2")
     assert page.evaluate("window.translationRequests[1].text") == "raw three"
-    playwright.expect(page.locator("#live-translation-output")).to_be_hidden()
+    playwright.expect(page.locator("#live-translation-source")).to_have_text("raw one")
     page.evaluate("data => window.releaseTranslation(1, data)", translation_response("raw three"))
     playwright.expect(page.locator("#live-translation-output")).to_be_visible()
     assert page.locator("#live-translation-source").text_content() == "raw three"
     assert page.locator("#live-translation-panel img").count() == 0
     for text in ["raw four", "raw five"]:
         bilingual_preview(page, text)
-    playwright.expect(page.locator("#live-translation-output")).to_be_hidden()
+    playwright.expect(page.locator("#live-translation-source")).to_have_text("raw three")
     finish_bilingual_asr(page)
     playwright.expect(page.locator("#translate-button")).to_be_disabled()
     page.evaluate("data => window.releaseTranslation(2, data)", translation_response("raw four"))
@@ -1108,6 +1111,9 @@ def test_cancel_bilingual_late_response_cannot_touch_next_recording(page, button
     page.evaluate("data => window.releaseTranslation(0, data)", translation_response("OLD recording"))
     page.wait_for_timeout(100)
     playwright.expect(page.locator("#live-translation-cancel")).to_be_visible()
+    # The new recording has no completed translation yet. The old response
+    # must not populate its output ("raw one" belongs to a different test).
+    playwright.expect(page.locator("#live-translation-source")).to_have_text("")
     playwright.expect(page.locator("#live-translation-output")).to_be_hidden()
     page.evaluate("data => window.releaseTranslation(1, data)", translation_response("NEW recording"))
     playwright.expect(page.locator("#live-translation-output")).to_be_visible()
@@ -1255,3 +1261,68 @@ def test_setup_rejects_invalid_report_and_renders_text_without_html(page):
     playwright.expect(page.locator('#setup-results')).to_contain_text('<img')
     assert page.evaluate('window.setupInjected') is None
     page.unroute(pattern)
+
+
+def test_caption_recovery_keeps_recording_and_exports_failed_window_before_any_success(page):
+    prepare_live_ui(page)
+    install_held_caption_requests(page)
+    page.evaluate("""() => {
+      const Original = window.AudioContext;
+      window.AudioContext = class extends Original {
+        createMediaStreamSource() {return {connect() {}, disconnect() {}};}
+      };
+      window.AudioWorkletNode = class {
+        constructor() {this.port = {close() {}}; window.controlledPCM = this.port;}
+        connect() {} disconnect() {}
+      };
+      window.feedPCM = seconds => {
+        for (let i = 0; i < seconds; i++) window.controlledPCM.onmessage({data: new Int16Array(16000).buffer});
+      };
+    }""")
+    page.locator('#record-start').click()
+    playwright.expect(page.locator('#live-status')).to_contain_text('周期字幕已开启')
+    page.evaluate('window.feedPCM(4)')
+    page.clock.fast_forward(4000)
+    playwright.expect(page.locator('#live-info')).to_have_attribute('data-request-count', '1')
+    page.evaluate("window.releaseCaption(0, 'failed', 502)")
+    playwright.expect(page.locator('#live-status')).to_contain_text('连续恢复 1/2')
+    playwright.expect(page.locator('#record-stop')).to_be_enabled()
+    playwright.expect(page.locator('#live-download')).to_be_enabled()
+    with page.expect_download() as downloaded:
+        page.locator('#live-download').click()
+    history = json.loads(Path(downloaded.value.path()).read_text())
+    assert not history['revisions']
+    assert history['failures'][0]['http_status'] == 502
+    assert history['failures'][0]['window'] == {'start_seconds': 0, 'end_seconds': 4}
+    assert history['failures'][0]['recovery'] == 'next-fresh-window'
+    page.evaluate('window.feedPCM(4)')
+    page.clock.fast_forward(4000)
+    playwright.expect(page.locator('#live-info')).to_have_attribute('data-request-count', '2')
+    page.evaluate("window.releaseCaption(1, 'recovered original raw')")
+    playwright.expect(page.locator('#live-text')).to_have_text('recovered original raw')
+    playwright.expect(page.locator('#live-info')).to_contain_text('0.0–8.0')
+    page.locator('#record-stop').click()
+    playwright.expect(page.locator('#live-info')).to_have_attribute('data-request-count', '3')
+    page.evaluate("window.releaseCaption(2, 'complete original raw')")
+    playwright.expect(page.locator('#transcript-text')).to_have_text('complete original raw')
+
+
+def test_workspace_navigation_default_and_preserved_form(page, server):
+    separate = page.context.new_page()
+    try:
+        separate.goto(server)
+        playwright.expect(separate.locator('#view-classroom')).to_be_visible()
+        playwright.expect(separate.locator('#view-materials')).to_be_hidden()
+        playwright.expect(separate.locator('.workspace-secondary')).not_to_have_attribute('open', '')
+        separate.locator('#classroom-title').fill('Keep this classroom')
+        separate.locator('[data-workspace-target="materials"]').click()
+        playwright.expect(separate.locator('#view-classroom')).to_be_hidden()
+        playwright.expect(separate.locator('#view-materials')).to_be_visible()
+        separate.locator('[data-workspace-target="classroom"]').click()
+        playwright.expect(separate.locator('#classroom-title')).to_have_value('Keep this classroom')
+        separate.locator('[data-workspace-target="all"]').click()
+        playwright.expect(separate.locator('.workspace-secondary')).to_have_attribute('open', '')
+        separate.set_viewport_size({'width': 390, 'height': 844})
+        assert separate.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    finally:
+        separate.close()

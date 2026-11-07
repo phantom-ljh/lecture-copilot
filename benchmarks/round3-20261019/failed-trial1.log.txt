@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/8d164939169d/lecture-copilot/tools/benchmark_domain_asr.py", line 129, in <module>
+    main()
+  File "/workspace/scratch/8d164939169d/lecture-copilot/tools/benchmark_domain_asr.py", line 115, in main
+    report, runs = run(read_model(args.corpus, EvaluationCorpus),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/8d164939169d/lecture-copilot/tools/benchmark_domain_asr.py", line 82, in run
+    'short_text_decode': model.short_text_decode, 'cpu_threads': model.cpu_threads,
+                                                                 ^^^^^^^^^^^^^^^^^
+AttributeError: 'FasterWhisperProvider' object has no attribute 'cpu_threads'

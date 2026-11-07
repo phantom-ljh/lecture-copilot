@@ -1,0 +1,28 @@
+{
+  "date": "2026-10-22",
+  "full_suite": {
+    "command": ".venv/bin/python -m pytest -q",
+    "passed": 1504,
+    "skipped": 23,
+    "warnings": 2,
+    "seconds": 175.36
+  },
+  "targeted": {
+    "passed": 75,
+    "seconds": 3.13
+  },
+  "ruff": "passed",
+  "pip_check": "passed",
+  "git_diff_check": "passed",
+  "workspace_js_syntax": "passed",
+  "native_attempts": 18,
+  "native_completed": 17,
+  "native_timeout": 1,
+  "native_receipt_verification": "all 18 attempts checked; scores recomputed",
+  "context_reimport": "same 227 parsed elements; 121 false glossary labels removed; 120 source-bound topics verified; saved course unchanged",
+  "browser_interaction": "not run this round; previous Chromium acquisition failure remains unresolved",
+  "human_reference_or_accent_review": false,
+  "accuracy_improvement_established": false,
+  "release_approved": false,
+  "native_runtime_warning": "one semaphore reported at shutdown after the timed-out worker was killed; not leak-free endurance evidence"
+}

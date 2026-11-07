@@ -36,45 +36,78 @@
   <script src="/assets/classroom-summary-client.js" defer></script>
   <script src="/assets/classroom-summaries.js" defer></script>
   <script src="/assets/classroom-live-client.js" defer></script>
+  <script src="/assets/classroom-preview-client.js" defer></script>
+  <script src="/assets/course-hint-picker.js" defer></script>
   <script src="/assets/classroom-live.js" defer></script>
   <script src="/assets/classroom-live-review-client.js" defer></script>
   <script src="/assets/classroom-review-export-client.js" defer></script>
   <script src="/assets/classroom-live-review.js" defer></script>
   <script src="/assets/setup.js" defer></script>
+  <script src="/assets/workspace-navigation.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳转到课程工作台</a>
   <aside class="sidebar">
     <a class="brand" href="/" aria-label="Lecture Copilot 首页"><span class="brand-icon">LC</span><span>Lecture<br>Copilot</span></a>
     <p class="sidebar-label">学习空间</p>
-    <div class="nav-current"><span aria-hidden="true">▤</span> 课程工作台</div>
-    <div class="nav-future">实时课堂 <span>开发中</span></div>
-    <div class="sidebar-note"><span class="status-dot"></span> 本地工作台<br><small>保存后可重新打开课程。<br>资料仅存于本地服务。</small></div>
+    <nav class="workspace-navigation" aria-label="功能分类">
+      <button type="button" data-workspace-target="classroom" aria-controls="view-classroom">课堂翻译<span>持续录音 · 双语字幕</span></button>
+      <button type="button" data-workspace-target="materials" aria-controls="view-materials">课件准备<span>上传资料 · 确认术语</span></button>
+      <button type="button" data-workspace-target="recordings" aria-controls="view-recordings">短录音与存档<span>五分钟测试 · 保存结果</span></button>
+      <button type="button" data-workspace-target="settings" aria-controls="view-settings">设置<span>服务状态与检查</span></button>
+      <button type="button" data-workspace-target="all">展开全部功能</button>
+    </nav>
+    <div class="sidebar-note"><span class="status-dot"></span> 课堂工作台<br><small>保存后可重新打开课程。<br>保存位置：当前服务端。</small></div>
   </aside>
   <main id="main">
-    <header class="topbar"><span>课程准备 / Course preparation</span><span class="version">基础提取版</span></header>
-    <section class="intro"><p class="eyebrow">先了解课程，再走进课堂</p><h1>把课件变成你的课程地图。</h1><p>上传讲义、幻灯片或笔记，整理章节、术语和缩写。每条结果都能追溯到原文。</p></section>
-    <section class="panel" aria-labelledby="setup-heading"><h2 id="setup-heading">本地功能配置检查</h2>
-    <p>免费本地使用，无需购买 API 额度或订阅。模型下载与安装步骤见仓库 docs/local_setup.md；下载失败不会切换到付费服务。</p>
-    <p>课件解析、识别、翻译和摘要可分别配置；已有课堂内容仍可查看。检查仅确认依赖与配置存在，不会下载或加载模型，也不验证服务在线、准确率或速度。</p>
-    <button id="setup-refresh" class="secondary" type="button">检查本地配置</button><p id="setup-status" role="status" aria-live="polite"></p><div id="setup-results"></div></section>
-    <section class="panel saved-library" aria-label="已保存课程"><label for="saved-courses">已保存课程（最近 100 门）</label><select id="saved-courses"><option value="">选择课程…</option></select><button type="button" class="secondary" id="load-button" disabled>打开课程</button><button type="button" class="text-button" id="refresh-courses">刷新列表</button></section>
+    <header class="topbar"><span>课程助理 / Lecture Copilot</span><span class="version">课堂翻译测试版</span><form id="network-logout" method="post" action="/network/logout" hidden><button class="text-button" type="submit">退出登录</button></form></header>
+    <section class="intro"><p class="eyebrow">LECTURE COPILOT</p><h1>专注听课，随时回看。</h1><p id="workspace-view-description">选择课堂翻译开始录制；课件可提前上传，帮助识别专业术语。</p></section>
+    <div id="view-classroom" data-workspace-view="classroom">
     <section class="panel audio-panel classroom-panel" aria-labelledby="classroom-heading">
-      <p class="eyebrow">整堂课录制 · 分段保存版</p><h2 id="classroom-heading">边录边保存，保留已采集的声音。</h2>
-      <p>点击开始后自动上传至本地服务，每 30 秒保存一个独立 WAV 音频段，最多两小时采样音频。刷新后可恢复已保存片段；未保存尾部无法恢复。默认停止后再处理文字；主动开启自动处理后，可在录音期间识别已保存音频，并选择翻译或摘要。</p>
-      <label for="classroom-title">录制名称<input id="classroom-title" maxlength="120" placeholder="例如：第 3 次课"></label>
-      <label class="candidate-option"><input id="classroom-live-enabled" type="checkbox" disabled> 录音期间自动识别已保存音频</label><label for="classroom-live-language">自动处理语言<select id="classroom-live-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label>
-      <label class="candidate-option"><input id="classroom-live-summarize" type="checkbox" disabled> 自动生成中文摘要（需本地摘要模型）</label>
-      <label class="candidate-option"><input id="classroom-live-translate" type="checkbox" disabled> 同时自动翻译英语原文为中文（需本地翻译模型）</label>
-      <label class="candidate-option"><input id="classroom-live-hints" type="checkbox" disabled> 自动英文识别使用当前课程已确认术语</label><p id="classroom-live-config" class="results-footnote"></p>
-      <p class="results-footnote">只处理确认保存的完整 30 秒音频段；选择自动摘要后，四段原文齐全再生成摘要，停止后再处理短尾段。固定语言及术语配置，页面刷新后不会自动重新开启。摘要可能出错，请核对原句和录音。</p>
-      <p id="classroom-live-status" role="status" aria-live="polite"></p><div class="form-actions"><button id="classroom-live-cancel" type="button" class="text-button" hidden>停止自动处理（继续录音保存）</button><button id="classroom-live-retry" type="button" class="secondary" hidden>重试自动处理</button><button id="classroom-live-resume" type="button" class="secondary" disabled>继续已打开录制的自动处理</button></div>
-      <section id="classroom-live-raw" hidden aria-labelledby="classroom-live-raw-heading"><h3 id="classroom-live-raw-heading">录音期间最新识别原文</h3><p id="classroom-live-raw-info"></p><pre id="classroom-live-raw-text"></pre><p class="results-footnote">展示已保存音频的原始识别结果，可能有错词或遗漏；术语未替换原文。此处显示最新音频段；历史回看可在录音期间打开已保存原文，停止后可导出。</p></section>
-      <section id="classroom-live-bilingual" hidden aria-labelledby="classroom-live-bilingual-heading"><h3 id="classroom-live-bilingual-heading">录音期间最新中文译文</h3><p id="classroom-live-translation-info"></p><details><summary>对应原始英语</summary><pre id="classroom-live-translation-source"></pre></details><pre id="classroom-live-translation-text"></pre><p id="classroom-live-translation-review" class="results-footnote"></p><p class="results-footnote">原文和译文分别保存；时间按音频段定位，尚无译文句级对齐。历史回看可在录音期间打开已有译文，停止后可导出双语文本。译文可能出错，请对照原文和录音。</p></section>
-      <section id="classroom-live-output" hidden aria-labelledby="classroom-live-heading"><h3 id="classroom-live-heading">录音期间最新中文摘要</h3><p id="classroom-live-info"></p><div id="classroom-live-points"></div><p class="results-footnote">已核对引用来自对应识别原句，但不保证归纳正确。原文与摘要均已保存；历史回看可在录音期间打开已有窗口，停止后可回听。</p></section>
-      <div class="form-actions"><button id="classroom-start" class="primary" type="button" disabled>开始整堂课录制（自动保存）</button><button id="classroom-stop" class="secondary" type="button" disabled>停止并保存</button><button id="classroom-retry" class="secondary" type="button" hidden>重试保存待确认片段</button><button id="classroom-discard" class="text-button" type="button" hidden>结束本页等待</button></div>
+      <p class="eyebrow">课堂工作台</p><h2 id="classroom-heading">课堂翻译</h2>
+      <p class="classroom-lead">录下课堂，按需生成原文和中文译文。</p>
+      <p class="classroom-privacy">音频会上传并保存在当前服务端。请保持页面打开；刷新或休眠可能丢失尚未保存的音频。</p>
+      <label for="classroom-title">课堂名称<input id="classroom-title" maxlength="120" placeholder="例如：管理会计 · 第 3 课"></label>
+      <div class="classroom-quick-options" aria-label="课堂功能">
+        <label class="candidate-option"><input id="classroom-live-enabled" type="checkbox" disabled> 边录音，边显示原文</label>
+        <label class="candidate-option"><input id="classroom-live-translate" type="checkbox" disabled> 同时显示中文译文</label>
+      </div>
+      <p id="classroom-live-config" class="results-footnote"></p>
+      <details id="classroom-options" class="classroom-options"><summary>更多选项</summary>
+        <div class="classroom-option-grid">
+      <label for="classroom-segment-seconds">音频保存间隔<select id="classroom-segment-seconds"><option value="10">每 10 秒</option><option value="15" selected>每 15 秒（默认）</option><option value="30">每 30 秒</option></select></label>
+<label for="classroom-live-language">识别语言<select id="classroom-live-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label>
+        </div>
+<label class="candidate-option"><input id="classroom-live-hints" type="checkbox" disabled> 使用本次选定的课程术语（实验）</label>
+      <fieldset id="course-hint-picker"><legend>本堂课术语范围</legend>
+        <p class="results-footnote">只勾选本节课相关词，最多 16 个、合计 400 字符。提示可能降低准确率；不确定时保持关闭。也用于下方整堂课术语绑定，短录音工具不受此选择影响。</p>
+        <div id="course-hint-options"></div><p id="course-hint-status" role="status">先保存课程并确认术语。</p>
+      </fieldset>
+      <label class="candidate-option"><input id="classroom-live-summarize" type="checkbox" disabled> 自动生成中文摘要</label>
+      <label class="candidate-option"><input id="classroom-live-overlap" type="checkbox" disabled> 实验：识别与翻译并行</label>
+      <label class="candidate-option"><input id="classroom-live-preview" type="checkbox" disabled> 实验：更早显示临时字幕（可能改写）</label>
+        <p class="results-footnote">选项需在录音前设置。临时字幕可能改写；并行处理效果取决于服务器负载。</p>
+      </details>
+      <details class="classroom-help"><summary>录音与字幕说明</summary>
+        <p>各模式最长录制两小时。默认只录音保存，开启自动识别后才处理已保存音频；未保存的尾部会在停止后处理。摘要每四段生成一次，优先处理字幕。</p>
+        <p>保存间隔越短，等待音频的时间越少，但上下文可能不足；实际字幕速度还取决于网络和服务器。临时字幕不归档，正式原文和译文分别保存，内容可能有误，请结合录音核对。</p>
+        <p>刷新后可重新打开已保存内容，但不会自动重新开启识别、翻译或摘要。</p>
+      </details>
+      <div class="form-actions"><button id="classroom-start" class="primary" type="button" disabled>开始录音</button><button id="classroom-stop" class="secondary" type="button" disabled>结束并保存</button><button id="classroom-retry" class="secondary" type="button" hidden>重试保存待确认片段</button><button id="classroom-discard" class="text-button" type="button" hidden>结束本页等待</button></div>
       <div id="classroom-pending" class="form-actions" aria-label="待确认音频下载"></div>
       <p id="classroom-status" role="status" aria-live="polite">待开始。请保持页面打开；系统休眠或麦克风中断会停止采集。</p>
+      <p id="classroom-live-summary" class="classroom-processing-summary" role="status" aria-live="polite">准备好后，点击开始录音。</p>
+      <div id="classroom-preview" hidden><p id="classroom-preview-info" role="status"></p><p id="classroom-preview-raw"><strong id="classroom-preview-prefix" title="两次识别一致，仍可能有误"></strong><span id="classroom-preview-pending" title="临时内容，可能改写"></span></p><p id="classroom-preview-translation"></p></div>
+      <details class="classroom-processing-details"><summary>查看处理详情</summary><p id="classroom-live-status" role="status" aria-live="polite"></p></details><div class="form-actions"><button id="classroom-live-cancel" type="button" class="text-button" hidden>停止自动处理（继续录音保存）</button><button id="classroom-live-retry" type="button" class="secondary" hidden>重试自动处理</button><button id="classroom-live-resume" type="button" class="secondary" disabled>继续已打开录制的自动处理</button></div>
+      <details class="classroom-timing"><summary>处理速度与测试报告</summary>
+        <p id="classroom-timing-status" role="status">开始自动识别和翻译后显示本页处理耗时。</p>
+        <p class="results-footnote">请求等待包含服务调用和结果校验，不含录音、保存前等待、排队或摘要；不是字幕总延迟。报告仅包含数量、耗时和状态，不包含录音、原文、译文或课程名称。刷新后重新统计。</p>
+        <button id="classroom-timing-download" type="button" class="secondary" disabled>下载不含课堂内容的测速报告</button>
+      </details>
+      <section id="classroom-live-raw" hidden aria-labelledby="classroom-live-raw-heading"><h3 id="classroom-live-raw-heading">最新原文</h3><p id="classroom-live-raw-info"></p><pre id="classroom-live-raw-text"></pre><p class="results-footnote">展示已保存音频的原始识别结果，可能有错词或遗漏；术语未替换原文。此处显示最新音频段；历史回看可在录音期间打开已保存原文，停止后可导出。</p></section>
+      <section id="classroom-live-bilingual" hidden aria-labelledby="classroom-live-bilingual-heading"><h3 id="classroom-live-bilingual-heading">最新中文</h3><p id="classroom-live-translation-info"></p><details><summary>对应原始英语</summary><pre id="classroom-live-translation-source"></pre></details><pre id="classroom-live-translation-text"></pre><p id="classroom-live-translation-review" class="results-footnote"></p><p class="results-footnote">原文和译文分别保存；时间按音频段定位，尚无译文句级对齐。历史回看可在录音期间打开已有译文，停止后可导出双语文本。译文可能出错，请对照原文和录音。</p></section>
+      <section id="classroom-live-output" hidden aria-labelledby="classroom-live-heading"><h3 id="classroom-live-heading">课堂摘要</h3><p id="classroom-live-info"></p><div id="classroom-live-points"></div><p class="results-footnote">已核对引用来自对应识别原句，但不保证归纳正确。原文与摘要均已保存；历史回看可在录音期间打开已有窗口，停止后可回听。</p></section>
+      <details class="workspace-secondary"><summary>历史课堂：回看、回听、检索与导出</summary>
       <section id="classroom-review" hidden aria-labelledby="classroom-review-heading"><h3 id="classroom-review-heading">课堂历史回看 · 录音可继续</h3>
       <p>选择已保存的原文、译文或独立摘要窗口。回看只读取已有结果，未完成内容不会自动生成；当前查看内容不会被新结果替换。识别、翻译与归纳可能出错。展开原文分句可查看时间；停止并保存后，可从原句或摘要引用定位回听，音频会核验后再提供播放。</p>
       <label for="classroom-review-mode">回看内容<select id="classroom-review-mode"><option value="text">原文与已保存译文</option><option value="summary">摘要与原句引用</option></select></label>
@@ -100,7 +133,7 @@
       <div id="classroom-audio-output" hidden><audio id="classroom-player" controls preload="metadata" aria-label="课堂音频段回放"></audio><a id="classroom-audio-download" class="secondary">下载此段 WAV</a></div>
       <div class="form-actions"><button id="classroom-close" type="button" class="secondary" disabled>将未结束录制标记为中断</button><button id="classroom-manifest" type="button" class="secondary" disabled>下载分段清单</button><button id="classroom-delete" type="button" class="text-button" disabled>删除整堂录制及音频</button></div><p class="results-footnote">清单仅包含片段顺序、采样位置和校验值；可逐段下载音频，或生成整堂课 WAV 并下载其来源清单。时间位置按采样数计算，不代表课堂墙钟时间。英文分段识别可在首次识别前明确绑定已确认的课程术语。</p></section>
       <section id="classroom-transcription-panel" hidden aria-labelledby="classroom-text-heading"><h3 id="classroom-text-heading">整堂课原始文字 · 分段识别</h3>
-      <p>停止录制后明确启动，本地服务会依序识别已保存音频；按所选语言复用已有结果。刷新后需手动继续未完成部分。片段边界可能截断词句，尚未做跨段重解码或纠错。</p>
+      <p>停止录制后明确启动，当前服务端会依序识别已保存音频；按所选语言复用已有结果。刷新后需手动继续未完成部分。片段边界可能截断词句，尚未做跨段重解码或纠错。</p>
       <div class="transcription-controls"><label for="classroom-language">识别语言<select id="classroom-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label><button id="classroom-transcribe" class="primary" type="button" disabled>生成／继续整堂课文字</button><button id="classroom-transcribe-cancel" class="text-button" type="button" hidden>停止后续转录</button><button id="classroom-transcript-refresh" class="secondary" type="button" disabled>刷新转录进度</button></div>
       <button id="classroom-bind-hints" type="button" class="secondary" disabled>将当前课程术语绑定本堂课英文识别</button><p id="classroom-hints-info" role="status"></p><p class="results-footnote">实验功能。绑定后不可更换；未绑定直接开始英文识别会固定为无提示。术语可能影响识别文字，请对照录音核查。课程后来编辑或删除不会改动已选配置。</p>
       <p id="classroom-text-status" role="status" aria-live="polite"></p><label for="classroom-text-chunk">查看音频段文字<select id="classroom-text-chunk" disabled></select></label>
@@ -138,79 +171,11 @@
       <div id="classroom-translation-output" hidden><p id="classroom-bilingual-info"></p><h4>原始转录</h4><pre id="classroom-bilingual-source"></pre><h4>简体中文机器译文</h4><pre id="classroom-bilingual-target"></pre><p id="classroom-bilingual-review"></p><button id="classroom-bilingual-chunk-json" class="secondary" type="button" disabled>下载本段双语 JSON</button></div>
       <p>译文单独保存，不修改原文；数字提示只检查表面写法。双语 JSON 保留完整来源，最大 32 MiB；音频仍需单独下载。刷新后可继续处理尚未完成的片段。</p></section>
       <p class="results-footnote">课堂时间＝本段采样起点＋原始 ASR 时间戳，可能有识别或时间误差。录制中断后的缺失声音不会补入；各段原文分别保留，尚非经过核查的完整讲稿。停止等待不保证服务端立即取消当前识别。</p></section>
-    </section>
-    <section class="panel audio-panel" aria-labelledby="audio-title">
-      <div class="results-heading"><div><p class="eyebrow">课堂音频 · 录音测试版</p><h2 id="audio-title">录下声音，准备转录。</h2><p>音频保留在当前页面，可回放和下载。刷新后清空。默认点击生成文字后才上传。开启周期字幕后，录音期间会自动上传到本地服务，停止后自动生成完整转录。</p></div><span id="audio-clock" class="audio-clock" aria-label="录音时长">00:00</span></div>
-      <p id="audio-course">未关联课程；也可以独立录音。</p>
-      <div class="transcription-controls"><label for="transcript-language">录音语言<select id="transcript-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label><label class="candidate-option"><input id="live-enabled" type="checkbox" disabled> 开启周期字幕（约每 8 秒，自动上传）</label><label class="candidate-option"><input id="live-translation-enabled" type="checkbox" disabled> 自动生成中文（需周期字幕）</label></div>
-      <label class="candidate-option"><input id="asr-course-hints" type="checkbox" disabled> 使用已确认的课件术语辅助英文识别（实验）</label><p class="results-footnote">先保存课程并确认术语；提示可能影响识别结果，请对照录音核查。可在录音结束后切换并重新识别同一音频。整堂课分段识别使用上方单独的课程绑定按钮。</p>
-      <section id="live-output" aria-labelledby="live-title" hidden><h3 id="live-title">暂定字幕 · 可被后续结果替换</h3><p id="live-status" role="status" aria-live="polite"></p><p id="live-info"></p><p id="live-gap-note" class="results-footnote"></p><pre id="live-text"></pre><div class="form-actions"><button id="live-cancel" type="button" class="text-button">停止字幕等待</button><button id="live-download" type="button" class="secondary" disabled>下载字幕原始历史</button></div><p class="results-footnote">周期识别最近最多 30 秒，尚非低延迟流式 ASR。当前只显示最新窗口；历史中保留原始窗口结果。预览可能遗漏或改写识别文字；以停止后的完整转录为核查版本，原始识别历史始终可查看。</p></section>
-      <section id="live-translation-panel" aria-labelledby="live-translation-title" hidden><h3 id="live-translation-title">自动中文翻译</h3><p id="live-translation-status" role="status" aria-live="polite"></p><div id="live-translation-output" hidden><p id="live-translation-info"></p><details><summary>对应英文原文</summary><pre id="live-translation-source"></pre></details><pre id="live-translation-text"></pre><p id="live-translation-quality" class="results-footnote"></p></div><div class="form-actions"><button id="live-translation-cancel" type="button" class="text-button">停止自动翻译</button><button id="live-translation-download" type="button" class="secondary" disabled>下载中英字幕历史</button></div><p class="results-footnote">录音前勾选后，会将英文字幕自动提交给本地翻译服务。暂定译文对应最近的字幕窗口，可能被替换或跳过；重叠窗口不能拼接为完整讲稿。停止后翻译完整转录。取消只停止等待，服务器任务可能继续至完成或超时。</p></section>
-      <div class="form-actions"><button id="record-start" class="primary" type="button">开始录音</button><button id="record-stop" class="secondary" type="button" disabled>停止录音</button><button id="record-clear" class="text-button" type="button" disabled>清除录音</button></div>
-      <p id="audio-status" class="audio-status" role="status" aria-live="polite">每段最多 5 分钟、16 MB。请在安静环境中测试麦克风。</p>
-      <p id="asr-status" role="status" aria-live="polite">正在检查转录服务…</p>
-      <div id="audio-output" hidden><audio id="audio-player" controls preload="metadata" aria-label="录音回放"></audio><p id="audio-details"></p><div class="form-actions"><a id="audio-download" class="secondary">下载音频</a><button id="audio-metadata" type="button" class="secondary">下载录音信息</button></div>
-        <div id="audio-attach-panel" hidden><label for="audio-attach-file">重新关联原音频<input id="audio-attach-file" type="file" accept="audio/*,.webm,.ogg,.m4a,.wav,.mp3,.flac"></label><p class="results-footnote">选择单独下载的原音频（最多 16 MiB）。允许改名；编辑或转码后的文件无法通过校验。仅用于本页回放。</p><p id="audio-attach-status" role="status"></p></div>
-        <div class="transcription-controls"><button id="transcribe-button" type="button" class="primary" disabled>生成原始文字</button><button id="transcribe-cancel" type="button" class="text-button" hidden>取消等待</button></div>
-        <section id="transcript-output" aria-labelledby="transcript-title" hidden><h3 id="transcript-title">原始转录</h3><p id="transcript-info"></p><pre id="transcript-text"></pre><section class="transcript-browser" aria-labelledby="transcript-browser-title"><h4 id="transcript-browser-title">查找原文 · 定位回听</h4>
-          <div class="transcription-controls"><label for="transcript-search">搜索原始片段<input id="transcript-search" type="search" maxlength="200" placeholder="输入术语或原文短语" aria-describedby="transcript-search-help" disabled></label><button id="transcript-search-clear" type="button" class="text-button" disabled>清除搜索</button></div>
-          <p id="transcript-search-help" class="results-footnote">逐片段匹配完整输入，忽略大小写；不跨片段搜索，不进行语义推断。每页最多 50 个片段。筛选不影响完整原文、翻译、摘录或导出。</p>
-          <label class="candidate-option"><input id="transcript-follow" type="checkbox" disabled> 跟随回放自动翻页</label><p class="results-footnote">按 ASR 原始时间戳提示对应片段；时间戳可能不准确。重叠时显示起点较晚的片段，同起点取后一个。手动翻页会关闭跟随。</p><p id="transcript-playback-status" role="status"></p>
-          <p id="transcript-search-info" role="status"></p><div id="transcript-segments"></div>
-          <div class="form-actions"><button id="transcript-prev" type="button" class="secondary" disabled>上一页片段</button><button id="transcript-next" type="button" class="secondary" disabled>下一页片段</button></div>
-          <p id="transcript-seek-status" role="status"></p></section><button id="transcript-download" type="button" class="secondary">下载转录 JSON</button><button id="asr-hints-download" type="button" class="secondary" hidden>下载识别术语配置</button><p class="results-footnote">这是 ASR 的原始输出，可能有误识别。课程术语未自动修正文字；这是完整录音的整段转录；暂定字幕历史单独保留。</p><section id="translation-panel" aria-labelledby="translation-title"><h3 id="translation-title">中文翻译</h3><div class="transcription-controls"><button id="translate-button" type="button" class="primary" disabled>翻译为中文</button><button id="translate-cancel" type="button" class="text-button" hidden>取消翻译等待</button></div><p id="translation-status" role="status">正在检查本地翻译服务…</p><div id="translation-output" hidden><pre id="translation-text"></pre><p id="translation-info"></p><p id="translation-quality" class="results-footnote"></p><button id="translation-download" type="button" class="secondary">下载原文与译文 JSON</button></div><p class="results-footnote">点击后才会提交完整英文转录进行本地翻译（最多 6000 字符）。译文可能有误，请对照原文；不会自动修正原始转录。取消等待不会立即终止服务器任务，任务受超时限制。</p></section><section id="notes-panel" aria-labelledby="notes-title">
-          <h3 id="notes-title">课堂原文摘录 · 按时间补听</h3>
-          <p class="results-footnote">仅选择完整转录中的原始片段，不生成新结论。ASR 原文可能有误，摘录不保证涵盖所有重点；请保留完整转录和录音。</p>
-          <form id="notes-form">
-            <div class="transcription-controls">
-              <label for="notes-mode">摘录范围<select id="notes-mode"><option value="full">完整录音重点摘录</option><option value="range">我错过了某个时段</option></select></label>
-              <label for="notes-count">最多摘录片段<select id="notes-count"><option value="3">3 个</option><option value="6" selected>6 个</option><option value="12">12 个</option></select></label>
-              <div id="notes-range" class="notes-range" hidden><label for="notes-start">开始（秒）<input id="notes-start" type="number" min="0" max="300" step="any" value="0" required disabled></label><label for="notes-end">结束（秒）<input id="notes-end" type="number" min="0" max="300" step="any" required disabled></label></div>
-              <label class="candidate-option"><input id="notes-course" type="checkbox" disabled> 关联录音开始时的课件依据</label>
-              <button id="notes-button" type="submit" class="primary" disabled>生成原文摘录</button><button id="notes-cancel" type="button" class="text-button" hidden>取消摘录等待</button>
-            </div>
-          </form>
-          <p id="notes-status" role="status" aria-live="polite">等待完整录音转录。</p>
-          <div id="notes-output" hidden><p id="notes-info"></p><div id="notes-warnings" class="results-footnote"></div><div id="notes-list"></div><button id="notes-download" type="button" class="secondary">下载摘录与原文 JSON</button></div>
-        </section></section>
-      </div>
-    </section>
-    <section class="panel session-panel" aria-labelledby="sessions-title">
-      <h2 id="sessions-title">课堂存档 · 保存与继续</h2>
-      <p>显式保存完整转录、当前译文和摘录到本地服务，刷新后可重新打开。音频与暂定字幕历史请单独下载。存档保留 ASR 原文与来源，内容仍需核查。</p>
-      <p id="session-capture-info"></p>
-      <div class="transcription-controls">
-        <label for="session-title">新存档名称<input id="session-title" maxlength="200" placeholder="例如：管理会计 · 成本分析"></label>
-        <label class="candidate-option"><input id="session-include-translation" type="checkbox" checked disabled> 包含当前中文译文</label>
-        <label class="candidate-option"><input id="session-include-notes" type="checkbox" checked disabled> 包含当前原文摘录与依据</label>
-        <button id="session-save" type="button" class="primary" disabled>保存课堂存档</button>
-      </div>
-      <details class="session-import-panel">
-        <summary>导入已导出的课堂存档 JSON</summary>
-        <p>选择“导出完整存档 JSON”生成的文件（最多 12 MiB）。导入建立新副本，使用新的编号和保存时间。原始转录、译文和摘录会重新校验；音频仍需单独保存。</p>
-        <label for="session-import-file">存档文件<input id="session-import-file" type="file" accept=".json,application/json" disabled></label>
-        <label class="candidate-option"><input id="session-import-omit-links" type="checkbox" disabled> 导入时移除课件关联，保留原文、译文和摘录</label>
-        <p id="session-import-info">尚未选择存档文件。</p>
-        <button id="session-import" type="button" class="secondary" disabled>导入为新存档</button>
       </details>
-      <form id="session-search-form" class="transcription-controls">
-        <label for="session-query">按存档名或课程名查找<input id="session-query" maxlength="200" type="search" placeholder="输入名称片段"></label>
-        <button id="session-search-button" type="submit" class="secondary" disabled>查找 / 刷新</button>
-      </form>
-      <label for="session-list">已保存课堂<select id="session-list"><option value="">选择课堂存档…</option></select></label>
-      <div class="form-actions"><button id="session-open" type="button" class="secondary" disabled>打开存档</button><button id="session-prev" type="button" class="text-button" disabled>上一页</button><button id="session-next" type="button" class="text-button" disabled>下一页</button><span id="session-page"></span></div>
-      <p id="session-status" role="status" aria-live="polite"></p><button id="session-cancel" type="button" class="text-button" hidden>停止存档等待</button>
-      <div id="session-preview" hidden>
-        <h3 id="session-preview-title"></h3><p id="session-preview-info"></p>
-        <section aria-labelledby="session-audio-title"><h4 id="session-audio-title">存档原音频 · 独立附件</h4><p id="session-audio-info" role="status"></p><p class="results-footnote">点击保存后才上传到本地服务。单文件最多 16 MiB，音频附件总计最多 512 MiB；删除存档会一起删除附件。JSON 导出不含音频，请单独下载备份。</p><div class="form-actions"><button id="session-audio-save" type="button" class="secondary" disabled>保存原音频到此存档</button><button id="session-audio-refresh" type="button" class="text-button" disabled>检查音频状态</button><button id="session-audio-load" type="button" class="secondary" disabled>读取已保存音频</button></div></section>
-        <details><summary>完整 ASR 原文</summary><pre id="session-preview-source"></pre></details>
-        <details><summary>已保存译文</summary><pre id="session-preview-translation"></pre></details>
-        <details><summary>已保存摘录</summary><pre id="session-preview-notes"></pre></details>
-        <div class="form-actions"><button id="session-restore" type="button" class="primary" disabled>恢复到工作区</button><button id="session-download" type="button" class="secondary" disabled>导出完整存档 JSON</button></div>
-        <label for="session-rename-title">修改当前存档名称<input id="session-rename-title" maxlength="200"></label>
-        <div class="form-actions"><button id="session-rename" type="button" class="secondary" disabled>改名</button><button id="session-delete" type="button" class="text-button" disabled>删除当前存档</button></div>
-      </div>
     </section>
+    </div>
+    <div id="view-materials" data-workspace-view="materials">
+    <section class="panel saved-library" aria-label="已保存课程"><label for="saved-courses">已保存课程（最近 100 门）</label><select id="saved-courses"><option value="">选择课程…</option></select><button type="button" class="secondary" id="load-button" disabled>打开课程</button><button type="button" class="text-button" id="refresh-courses">刷新列表</button></section>
     <div class="workspace-grid">
       <section class="panel preparation" aria-labelledby="prepare-title">
         <div class="section-heading"><span class="step-number">01</span><div><h2 id="prepare-title">准备课程资料</h2><p>适用于物理、会计及其他专业课程</p></div></div>
@@ -259,7 +224,88 @@
       </section>
       <p class="results-footnote">来源位置缺失时会显示“位置未提供”。请先保存课程，再确认或编辑术语与缩写。原始结果和引用始终保留，导出包含确认历史。</p>
     </section>
-    <footer>Lecture Copilot <span>课程准备工作台 · 实时转录与翻译仍在开发中</span></footer>
+    </div>
+    <div id="view-recordings" data-workspace-view="recordings">
+    <section class="panel audio-panel" aria-labelledby="audio-title">
+      <div class="results-heading"><div><p class="eyebrow">课堂音频 · 录音测试版</p><h2 id="audio-title">录下声音，准备转录。</h2><p>音频保留在当前页面，可回放和下载。刷新后清空。默认点击生成文字后才上传。开启周期字幕后，录音期间会自动上传到当前服务端，停止后自动生成完整转录。</p></div><span id="audio-clock" class="audio-clock" aria-label="录音时长">00:00</span></div>
+      <p id="audio-course">未关联课程；也可以独立录音。</p>
+      <div class="transcription-controls"><label for="transcript-language">录音语言<select id="transcript-language"><option value="en">英语</option><option value="auto">自动检测</option><option value="zh">中文（需多语言模型）</option></select></label><label class="candidate-option"><input id="live-enabled" type="checkbox" disabled> 开启周期字幕（约每 4 秒，自动上传）</label><label class="candidate-option"><input id="live-translation-enabled" type="checkbox" disabled> 自动生成中文（需周期字幕）</label></div>
+      <label class="candidate-option"><input id="asr-course-hints" type="checkbox" disabled> 使用已确认的课件术语辅助英文识别（实验）</label><p class="results-footnote">先保存课程并确认术语；提示可能影响识别结果，请对照录音核查。可在录音结束后切换并重新识别同一音频。整堂课分段识别使用上方单独的课程绑定按钮。</p>
+      <section id="live-output" aria-labelledby="live-title" hidden><h3 id="live-title">暂定字幕 · 可被后续结果替换</h3><p id="live-status" role="status" aria-live="polite"></p><p id="live-info"></p><p id="live-gap-note" class="results-footnote"></p><pre id="live-text"></pre><div class="form-actions"><button id="live-cancel" type="button" class="text-button">停止字幕等待</button><button id="live-download" type="button" class="secondary" disabled>下载字幕原始历史</button></div><p class="results-footnote">周期识别最近最多 12 秒，尚非低延迟流式 ASR。当前只显示最新窗口；历史中保留原始窗口结果。预览可能遗漏或改写识别文字；以停止后的完整转录为核查版本，原始识别历史始终可查看。</p></section>
+      <section id="live-translation-panel" aria-labelledby="live-translation-title" hidden><h3 id="live-translation-title">自动中文翻译</h3><p id="live-translation-status" role="status" aria-live="polite"></p><div id="live-translation-output" hidden><p id="live-translation-info"></p><details><summary>对应英文原文</summary><pre id="live-translation-source"></pre></details><pre id="live-translation-text"></pre><p id="live-translation-quality" class="results-footnote"></p></div><div class="form-actions"><button id="live-translation-cancel" type="button" class="text-button">停止自动翻译</button><button id="live-translation-download" type="button" class="secondary" disabled>下载中英字幕历史</button></div><p class="results-footnote">录音前勾选后，会将英文字幕自动提交给本地翻译服务。暂定译文对应最近的字幕窗口，可能被替换或跳过；重叠窗口不能拼接为完整讲稿。停止后翻译完整转录。取消只停止等待，服务器任务可能继续至完成或超时。</p></section>
+      <div class="form-actions"><button id="record-start" class="primary" type="button">开始录音</button><button id="record-stop" class="secondary" type="button" disabled>停止录音</button><button id="record-clear" class="text-button" type="button" disabled>清除录音</button></div>
+      <p id="audio-status" class="audio-status" role="status" aria-live="polite">每段最多 5 分钟、16 MB。请在安静环境中测试麦克风。</p>
+      <p id="asr-status" role="status" aria-live="polite">正在检查转录服务…</p>
+      <div id="audio-output" hidden><audio id="audio-player" controls preload="metadata" aria-label="录音回放"></audio><p id="audio-details"></p><div class="form-actions"><a id="audio-download" class="secondary">下载音频</a><button id="audio-metadata" type="button" class="secondary">下载录音信息</button></div>
+        <div id="audio-attach-panel" hidden><label for="audio-attach-file">重新关联原音频<input id="audio-attach-file" type="file" accept="audio/*,.webm,.ogg,.m4a,.wav,.mp3,.flac"></label><p class="results-footnote">选择单独下载的原音频（最多 16 MiB）。允许改名；编辑或转码后的文件无法通过校验。仅用于本页回放。</p><p id="audio-attach-status" role="status"></p></div>
+        <div class="transcription-controls"><button id="transcribe-button" type="button" class="primary" disabled>生成原始文字</button><button id="transcribe-cancel" type="button" class="text-button" hidden>取消等待</button></div>
+        <section id="transcript-output" aria-labelledby="transcript-title" hidden><h3 id="transcript-title">原始转录</h3><p id="transcript-info"></p><pre id="transcript-text"></pre><section class="transcript-browser" aria-labelledby="transcript-browser-title"><h4 id="transcript-browser-title">查找原文 · 定位回听</h4>
+          <div class="transcription-controls"><label for="transcript-search">搜索原始片段<input id="transcript-search" type="search" maxlength="200" placeholder="输入术语或原文短语" aria-describedby="transcript-search-help" disabled></label><button id="transcript-search-clear" type="button" class="text-button" disabled>清除搜索</button></div>
+          <p id="transcript-search-help" class="results-footnote">逐片段匹配完整输入，忽略大小写；不跨片段搜索，不进行语义推断。每页最多 50 个片段。筛选不影响完整原文、翻译、摘录或导出。</p>
+          <label class="candidate-option"><input id="transcript-follow" type="checkbox" disabled> 跟随回放自动翻页</label><p class="results-footnote">按 ASR 原始时间戳提示对应片段；时间戳可能不准确。重叠时显示起点较晚的片段，同起点取后一个。手动翻页会关闭跟随。</p><p id="transcript-playback-status" role="status"></p>
+          <p id="transcript-search-info" role="status"></p><div id="transcript-segments"></div>
+          <div class="form-actions"><button id="transcript-prev" type="button" class="secondary" disabled>上一页片段</button><button id="transcript-next" type="button" class="secondary" disabled>下一页片段</button></div>
+          <p id="transcript-seek-status" role="status"></p></section><button id="transcript-download" type="button" class="secondary">下载转录 JSON</button><button id="asr-hints-download" type="button" class="secondary" hidden>下载识别术语配置</button><p class="results-footnote">这是 ASR 的原始输出，可能有误识别。课程术语未自动修正文字；这是完整录音的整段转录；暂定字幕历史单独保留。</p><section id="translation-panel" aria-labelledby="translation-title"><h3 id="translation-title">中文翻译</h3><div class="transcription-controls"><button id="translate-button" type="button" class="primary" disabled>翻译为中文</button><button id="translate-cancel" type="button" class="text-button" hidden>取消翻译等待</button></div><p id="translation-status" role="status">正在检查本地翻译服务…</p><div id="translation-output" hidden><pre id="translation-text"></pre><p id="translation-info"></p><p id="translation-quality" class="results-footnote"></p><button id="translation-download" type="button" class="secondary">下载原文与译文 JSON</button></div><p class="results-footnote">点击后才会提交完整英文转录进行本地翻译（最多 6000 字符）。译文可能有误，请对照原文；不会自动修正原始转录。取消等待不会立即终止服务器任务，任务受超时限制。</p></section><section id="notes-panel" aria-labelledby="notes-title">
+          <h3 id="notes-title">课堂原文摘录 · 按时间补听</h3>
+          <p class="results-footnote">仅选择完整转录中的原始片段，不生成新结论。ASR 原文可能有误，摘录不保证涵盖所有重点；请保留完整转录和录音。</p>
+          <form id="notes-form">
+            <div class="transcription-controls">
+              <label for="notes-mode">摘录范围<select id="notes-mode"><option value="full">完整录音重点摘录</option><option value="range">我错过了某个时段</option></select></label>
+              <label for="notes-count">最多摘录片段<select id="notes-count"><option value="3">3 个</option><option value="6" selected>6 个</option><option value="12">12 个</option></select></label>
+              <div id="notes-range" class="notes-range" hidden><label for="notes-start">开始（秒）<input id="notes-start" type="number" min="0" max="300" step="any" value="0" required disabled></label><label for="notes-end">结束（秒）<input id="notes-end" type="number" min="0" max="300" step="any" required disabled></label></div>
+              <label class="candidate-option"><input id="notes-course" type="checkbox" disabled> 关联录音开始时的课件依据</label>
+              <button id="notes-button" type="submit" class="primary" disabled>生成原文摘录</button><button id="notes-cancel" type="button" class="text-button" hidden>取消摘录等待</button>
+            </div>
+          </form>
+          <p id="notes-status" role="status" aria-live="polite">等待完整录音转录。</p>
+          <div id="notes-output" hidden><p id="notes-info"></p><div id="notes-warnings" class="results-footnote"></div><div id="notes-list"></div><button id="notes-download" type="button" class="secondary">下载摘录与原文 JSON</button></div>
+        </section></section>
+      </div>
+    </section>
+    <section class="panel session-panel" aria-labelledby="sessions-title">
+      <h2 id="sessions-title">课堂存档 · 保存与继续</h2>
+      <p>显式保存完整转录、当前译文和摘录到当前服务端，刷新后可重新打开。音频与暂定字幕历史请单独下载。存档保留 ASR 原文与来源，内容仍需核查。</p>
+      <p id="session-capture-info"></p>
+      <div class="transcription-controls">
+        <label for="session-title">新存档名称<input id="session-title" maxlength="200" placeholder="例如：管理会计 · 成本分析"></label>
+        <label class="candidate-option"><input id="session-include-translation" type="checkbox" checked disabled> 包含当前中文译文</label>
+        <label class="candidate-option"><input id="session-include-notes" type="checkbox" checked disabled> 包含当前原文摘录与依据</label>
+        <button id="session-save" type="button" class="primary" disabled>保存课堂存档</button>
+      </div>
+      <details class="session-import-panel">
+        <summary>导入已导出的课堂存档 JSON</summary>
+        <p>选择“导出完整存档 JSON”生成的文件（最多 12 MiB）。导入建立新副本，使用新的编号和保存时间。原始转录、译文和摘录会重新校验；音频仍需单独保存。</p>
+        <label for="session-import-file">存档文件<input id="session-import-file" type="file" accept=".json,application/json" disabled></label>
+        <label class="candidate-option"><input id="session-import-omit-links" type="checkbox" disabled> 导入时移除课件关联，保留原文、译文和摘录</label>
+        <p id="session-import-info">尚未选择存档文件。</p>
+        <button id="session-import" type="button" class="secondary" disabled>导入为新存档</button>
+      </details>
+      <form id="session-search-form" class="transcription-controls">
+        <label for="session-query">按存档名或课程名查找<input id="session-query" maxlength="200" type="search" placeholder="输入名称片段"></label>
+        <button id="session-search-button" type="submit" class="secondary" disabled>查找 / 刷新</button>
+      </form>
+      <label for="session-list">已保存课堂<select id="session-list"><option value="">选择课堂存档…</option></select></label>
+      <div class="form-actions"><button id="session-open" type="button" class="secondary" disabled>打开存档</button><button id="session-prev" type="button" class="text-button" disabled>上一页</button><button id="session-next" type="button" class="text-button" disabled>下一页</button><span id="session-page"></span></div>
+      <p id="session-status" role="status" aria-live="polite"></p><button id="session-cancel" type="button" class="text-button" hidden>停止存档等待</button>
+      <div id="session-preview" hidden>
+        <h3 id="session-preview-title"></h3><p id="session-preview-info"></p>
+        <section aria-labelledby="session-audio-title"><h4 id="session-audio-title">存档原音频 · 独立附件</h4><p id="session-audio-info" role="status"></p><p class="results-footnote">点击保存后才上传到当前服务端。单文件最多 16 MiB，音频附件总计最多 512 MiB；删除存档会一起删除附件。JSON 导出不含音频，请单独下载备份。</p><div class="form-actions"><button id="session-audio-save" type="button" class="secondary" disabled>保存原音频到此存档</button><button id="session-audio-refresh" type="button" class="text-button" disabled>检查音频状态</button><button id="session-audio-load" type="button" class="secondary" disabled>读取已保存音频</button></div></section>
+        <details><summary>完整 ASR 原文</summary><pre id="session-preview-source"></pre></details>
+        <details><summary>已保存译文</summary><pre id="session-preview-translation"></pre></details>
+        <details><summary>已保存摘录</summary><pre id="session-preview-notes"></pre></details>
+        <div class="form-actions"><button id="session-restore" type="button" class="primary" disabled>恢复到工作区</button><button id="session-download" type="button" class="secondary" disabled>导出完整存档 JSON</button></div>
+        <label for="session-rename-title">修改当前存档名称<input id="session-rename-title" maxlength="200"></label>
+        <div class="form-actions"><button id="session-rename" type="button" class="secondary" disabled>改名</button><button id="session-delete" type="button" class="text-button" disabled>删除当前存档</button></div>
+      </div>
+    </section>
+    </div>
+    <div id="view-settings" data-workspace-view="settings">
+    <section class="panel" aria-labelledby="setup-heading"><h2 id="setup-heading">服务端功能配置检查</h2>
+    <p>用户电脑无需安装模型；识别与翻译由当前服务端运行。联网使用需要网络连接，服务端由管理员配置；不会自动切换到付费服务。</p>
+    <p>课件解析、识别、翻译和摘要可分别配置；已有课堂内容仍可查看。检查仅确认依赖与配置存在，不会下载或加载模型，也不验证服务在线、准确率或速度。</p>
+    <button id="setup-refresh" class="secondary" type="button">检查服务配置</button><p id="setup-status" role="status" aria-live="polite"></p><div id="setup-results"></div></section>
+    </div>
+    <footer>Lecture Copilot <span>课堂翻译测试版 · 识别与译文请对照原声核查</span></footer>
   </main>
 </body>
 </html>

@@ -1,0 +1,36 @@
+{
+  "checked_at": "2026-10-19T08:05:55.469027+00:00",
+  "physics": {
+    "publisher": "AI4Bharat",
+    "page_url": "https://github.com/AI4Bharat/NPTEL2020-Indian-English-Speech-Dataset",
+    "release": "v0.1",
+    "archive_url": "https://github.com/AI4Bharat/NPTEL2020-Indian-English-Speech-Dataset/releases/download/v0.1/nptel-pure-set.tar.gz",
+    "archive_sha256": "cad8b68cce78adb4af2b432a2112d43c4c4425b0762564db20a03c3263bc051e",
+    "archive_bytes": 188815224,
+    "reference_origin": "corrected_txt: publisher says Pure Set manually annotated; main corpus not manually annotated",
+    "accent_origin": "publisher labels Indian/South-Asian English; not individually voice-verified",
+    "license_claim": "Publisher README says Creative Commons, links YouTube licensing; every selected original metadata license field is null. NPTEL FAQ displays CC BY-NC-SA without version.",
+    "scope": "noncommercial local evaluation only; no audio/transcript redistribution, training or new weights"
+  },
+  "accounting": {
+    "page_url": "https://nptel.ac.in/courses/110106147",
+    "download_api_url": "https://nptel.ac.in/api/downloads/110106147",
+    "caption_url_origin": "Official course SSR vtt_url English gs:// bucket mapped to equivalent public HTTPS object, no authentication used",
+    "reference_origin": "official WebVTT, provisional and not personally reviewed",
+    "accent": "unverified; institution/nationality not treated as verified accent"
+  },
+  "license_url": "https://nptel.ac.in/faq",
+  "adopted_code_or_weights": false,
+  "models": "Existing pinned small and base.en only; see round2 catalogue and reports",
+  "unavailable_sources": [
+    {
+      "url": "https://nptel.ac.in/api/downloads/110101131",
+      "result": "Public metadata returned, video URLs empty and transcript/audio URLs null for selected first lecture"
+    },
+    {
+      "url": "https://github.com/raianand1991/TIE",
+      "result": "Dataset requires request; README CC BY-SA 2.0 conflicts with repository CC0 label. Not acquired."
+    }
+  ],
+  "personally_audio_reviewed": false
+}

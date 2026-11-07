@@ -1,0 +1,268 @@
+{
+  "schema_version": "1",
+  "kind": "asr_metric_gates",
+  "corpus_sha256": "34688ad81c21d19f61f1ff0f269ab13871a9564c30dda01fb7fd961b7af854fb",
+  "baseline_run_id": "candidate",
+  "evidence_kind": "public",
+  "candidate_run_id": "hinted",
+  "metric_gates_passed": false,
+  "checks": [
+    {
+      "name": "complete-paired-coverage",
+      "passed": true
+    },
+    {
+      "name": "global-wer",
+      "passed": false,
+      "measured": 0.25980392156862747,
+      "maximum": 0.1
+    },
+    {
+      "name": "grounded-term-recall",
+      "passed": false,
+      "measured": 0.9230769230769231,
+      "minimum": 0.95,
+      "expected": 13
+    },
+    {
+      "name": "group-wer",
+      "passed": false,
+      "dimension": "accent",
+      "label": "Indian-English-publisher-labelled",
+      "measured": 0.18446601941747573,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": false,
+      "dimension": "accent",
+      "label": "Indian-English-publisher-labelled",
+      "measured_delta": 0.03155339805825244,
+      "maximum_delta": 0.01,
+      "baseline": 0.1529126213592233,
+      "candidate": 0.18446601941747573
+    },
+    {
+      "name": "group-wer",
+      "passed": false,
+      "dimension": "accent",
+      "label": "unverified",
+      "measured": 0.415,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": false,
+      "dimension": "accent",
+      "label": "unverified",
+      "measured_delta": 0.26,
+      "maximum_delta": 0.01,
+      "baseline": 0.155,
+      "candidate": 0.415
+    },
+    {
+      "name": "group-wer",
+      "passed": false,
+      "dimension": "subject",
+      "label": "accounting",
+      "measured": 0.415,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": false,
+      "dimension": "subject",
+      "label": "accounting",
+      "measured_delta": 0.26,
+      "maximum_delta": 0.01,
+      "baseline": 0.155,
+      "candidate": 0.415
+    },
+    {
+      "name": "group-wer",
+      "passed": false,
+      "dimension": "subject",
+      "label": "physics",
+      "measured": 0.18446601941747573,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": false,
+      "dimension": "subject",
+      "label": "physics",
+      "measured_delta": 0.03155339805825244,
+      "maximum_delta": 0.01,
+      "baseline": 0.1529126213592233,
+      "candidate": 0.18446601941747573
+    },
+    {
+      "name": "group-wer",
+      "passed": false,
+      "dimension": "speaker_id",
+      "label": "prof-puran-singh",
+      "measured": 0.415,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": false,
+      "dimension": "speaker_id",
+      "label": "prof-puran-singh",
+      "measured_delta": 0.26,
+      "maximum_delta": 0.01,
+      "baseline": 0.155,
+      "candidate": 0.415
+    },
+    {
+      "name": "group-wer",
+      "passed": false,
+      "dimension": "speaker_id",
+      "label": "profajoyghatak",
+      "measured": 0.27380952380952384,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": false,
+      "dimension": "speaker_id",
+      "label": "profajoyghatak",
+      "measured_delta": 0.07142857142857145,
+      "maximum_delta": 0.01,
+      "baseline": 0.20238095238095238,
+      "candidate": 0.27380952380952384
+    },
+    {
+      "name": "group-wer",
+      "passed": true,
+      "dimension": "speaker_id",
+      "label": "profapoorvadpatel",
+      "measured": 0.14285714285714285,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": true,
+      "dimension": "speaker_id",
+      "label": "profapoorvadpatel",
+      "measured_delta": 0.0,
+      "maximum_delta": 0.01,
+      "baseline": 0.14285714285714285,
+      "candidate": 0.14285714285714285
+    },
+    {
+      "name": "group-wer",
+      "passed": false,
+      "dimension": "speaker_id",
+      "label": "profdkghosh",
+      "measured": 0.1875,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": true,
+      "dimension": "speaker_id",
+      "label": "profdkghosh",
+      "measured_delta": 0.0,
+      "maximum_delta": 0.01,
+      "baseline": 0.1875,
+      "candidate": 0.1875
+    },
+    {
+      "name": "group-wer",
+      "passed": true,
+      "dimension": "speaker_id",
+      "label": "profklsebastian",
+      "measured": 0.06666666666666667,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": true,
+      "dimension": "speaker_id",
+      "label": "profklsebastian",
+      "measured_delta": -0.06666666666666667,
+      "maximum_delta": 0.01,
+      "baseline": 0.13333333333333333,
+      "candidate": 0.06666666666666667
+    },
+    {
+      "name": "group-wer",
+      "passed": false,
+      "dimension": "speaker_id",
+      "label": "profpcdeshmukh",
+      "measured": 0.15178571428571427,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": true,
+      "dimension": "speaker_id",
+      "label": "profpcdeshmukh",
+      "measured_delta": 0.008928571428571425,
+      "maximum_delta": 0.01,
+      "baseline": 0.14285714285714285,
+      "candidate": 0.15178571428571427
+    },
+    {
+      "name": "group-wer",
+      "passed": false,
+      "dimension": "speaker_id",
+      "label": "profsbharadwaj",
+      "measured": 0.16,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": false,
+      "dimension": "speaker_id",
+      "label": "profsbharadwaj",
+      "measured_delta": 0.04000000000000001,
+      "maximum_delta": 0.01,
+      "baseline": 0.12,
+      "candidate": 0.16
+    },
+    {
+      "name": "group-wer",
+      "passed": true,
+      "dimension": "speaker_id",
+      "label": "profslakshmibala",
+      "measured": 0.06666666666666667,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": true,
+      "dimension": "speaker_id",
+      "label": "profslakshmibala",
+      "measured_delta": -0.06666666666666667,
+      "maximum_delta": 0.01,
+      "baseline": 0.13333333333333333,
+      "candidate": 0.06666666666666667
+    },
+    {
+      "name": "group-wer",
+      "passed": false,
+      "dimension": "speaker_id",
+      "label": "profvbalakrishnan",
+      "measured": 0.23214285714285715,
+      "maximum": 0.15
+    },
+    {
+      "name": "group-regression",
+      "passed": false,
+      "dimension": "speaker_id",
+      "label": "profvbalakrishnan",
+      "measured_delta": 0.07142857142857142,
+      "maximum_delta": 0.01,
+      "baseline": 0.16071428571428573,
+      "candidate": 0.23214285714285715
+    }
+  ],
+  "release_approved": false,
+  "limits": [
+    "Published references and labels are caller inputs, not verified here.",
+    "No minimum sample size or statistical confidence is established.",
+    "Human reference/semantic review, source breadth, accounting coverage, browser latency and endurance require separate acceptance evidence."
+  ]
+}
